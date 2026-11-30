@@ -1,0 +1,7 @@
+/target
+# Local test data (may contain personal listening history) and recordings
+/spike-data
+*.mp3
+*.aac
+*.ogg
+*.opus

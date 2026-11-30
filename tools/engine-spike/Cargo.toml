@@ -1,0 +1,12 @@
+[package]
+name = "engine-spike"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossbeam-channel = "0.5"
+radiopyra-engine = { version = "0.1.0", path = "../../crates/radiopyra-engine" }
