@@ -22,6 +22,7 @@ use crate::output::AudioOutput;
 use crate::record::{Recorder, TeeReader};
 use crate::resample::{LinearResampler, map_channels};
 use crate::source::{self, Opened, StreamInfo};
+use crate::spectrum::SpectrumTap;
 
 #[derive(Debug, Clone)]
 pub struct RecordOptions {
@@ -76,6 +77,8 @@ pub struct PlayerHandle {
     cancel: Arc<Cancel>,
     thread: Option<JoinHandle<()>>,
     volume: Arc<AtomicU32>,
+    buffer: Arc<AtomicU32>,
+    tap: Arc<SpectrumTap>,
 }
 
 impl PlayerHandle {
@@ -83,6 +86,16 @@ impl PlayerHandle {
     pub fn set_volume(&self, v: f32) {
         self.volume
             .store(v.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
+    }
+
+    /// Output buffer fill, 0..=100 %.
+    pub fn buffer_percent(&self) -> u32 {
+        self.buffer.load(Ordering::Relaxed)
+    }
+
+    /// What is being played, for the spectrum display.
+    pub fn spectrum_tap(&self) -> Arc<SpectrumTap> {
+        self.tap.clone()
     }
 
     /// Ask the player to stop without waiting for its thread.
@@ -113,11 +126,15 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
     let c2 = cancel.clone();
     let volume = Arc::new(AtomicU32::new(opts.volume.clamp(0.0, 1.0).to_bits()));
     let v2 = volume.clone();
+    let buffer = Arc::new(AtomicU32::new(0));
+    let b2 = buffer.clone();
+    let tap = SpectrumTap::new();
+    let t2 = tap.clone();
     let url = url.to_string();
     let thread = thread::Builder::new()
         .name("radiopyra-player".into())
         .spawn(move || {
-            if let Err(e) = run(&url, &opts, &events, &c2, &v2)
+            if let Err(e) = run(&url, &opts, &events, &c2, &v2, &b2, t2)
                 && !c2.is_cancelled()
             {
                 let _ = events.send(PlayerEvent::Error(e));
@@ -129,6 +146,8 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
         cancel,
         thread: Some(thread),
         volume,
+        buffer,
+        tap,
     }
 }
 
@@ -138,6 +157,8 @@ fn run(
     events: &Sender<PlayerEvent>,
     cancel: &Arc<Cancel>,
     volume: &Arc<AtomicU32>,
+    buffer: &Arc<AtomicU32>,
+    tap: Arc<SpectrumTap>,
 ) -> Result<(), String> {
     let started = Instant::now();
     let _ = events.send(PlayerEvent::Connecting(url.to_string()));
@@ -151,7 +172,8 @@ fn run(
     }
     let _ = events.send(PlayerEvent::Decoder(kind));
 
-    let output = AudioOutput::open_default(opts.buffer_secs).map_err(|e| e.to_string())?;
+    let output = AudioOutput::open_default_with_tap(opts.buffer_secs, Some(tap))
+        .map_err(|e| e.to_string())?;
     let mut applied_volume = f32::from_bits(volume.load(Ordering::Relaxed));
     output.set_volume(applied_volume);
     let out_fmt = output.format;
@@ -241,6 +263,10 @@ fn run(
                 if !output.push(&resampled, Some(cancel)) {
                     return false;
                 }
+                buffer.store(
+                    (output.buffer_fill() * 100.0).round() as u32,
+                    Ordering::Relaxed,
+                );
                 if !announced {
                     announced = true;
                     let _ = events.send(PlayerEvent::Playing {

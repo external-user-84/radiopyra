@@ -11,6 +11,7 @@ use cpal::{FromSample, SampleFormat, SizedSample};
 
 use crate::PcmFormat;
 use crate::cancel::Cancel;
+use crate::spectrum::SpectrumTap;
 
 #[derive(Debug, thiserror::Error)]
 pub enum OutputError {
@@ -45,6 +46,15 @@ impl AudioOutput {
     /// Open the default output device with its preferred format and a queue of
     /// `buffer_secs` seconds.
     pub fn open_default(buffer_secs: f32) -> Result<Self, OutputError> {
+        Self::open_default_with_tap(buffer_secs, None)
+    }
+
+    /// Like [`open_default`](Self::open_default), also feeding what is played
+    /// into a spectrum tap.
+    pub fn open_default_with_tap(
+        buffer_secs: f32,
+        tap: Option<Arc<SpectrumTap>>,
+    ) -> Result<Self, OutputError> {
         let host = cpal::default_host();
         let device = host.default_output_device().ok_or(OutputError::NoDevice)?;
         let device_name = device
@@ -69,11 +79,14 @@ impl AudioOutput {
             started: AtomicU32::new(0),
         });
 
+        if let Some(t) = &tap {
+            t.set_rate(format.rate);
+        }
         let stream = match supported.sample_format() {
-            SampleFormat::F32 => build::<f32>(&device, &config, shared.clone()),
-            SampleFormat::I16 => build::<i16>(&device, &config, shared.clone()),
-            SampleFormat::U16 => build::<u16>(&device, &config, shared.clone()),
-            SampleFormat::I32 => build::<i32>(&device, &config, shared.clone()),
+            SampleFormat::F32 => build::<f32>(&device, &config, shared.clone(), tap),
+            SampleFormat::I16 => build::<i16>(&device, &config, shared.clone(), tap),
+            SampleFormat::U16 => build::<u16>(&device, &config, shared.clone(), tap),
+            SampleFormat::I32 => build::<i32>(&device, &config, shared.clone(), tap),
             other => return Err(OutputError::Format(other)),
         }?;
         stream
@@ -121,6 +134,12 @@ impl AudioOutput {
             .store(v.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
     }
 
+    /// Queue fill level, 0..=1.
+    pub fn buffer_fill(&self) -> f32 {
+        let len = self.shared.queue.lock().map(|q| q.len()).unwrap_or(0);
+        (len as f32 / self.shared.capacity.max(1) as f32).clamp(0.0, 1.0)
+    }
+
     pub fn buffered_secs(&self) -> f32 {
         let len = self.shared.queue.lock().map(|q| q.len()).unwrap_or(0);
         len as f32 / (self.format.rate as f32 * f32::from(self.format.channels))
@@ -136,10 +155,12 @@ fn build<T>(
     device: &cpal::Device,
     config: &cpal::StreamConfig,
     shared: Arc<Shared>,
+    tap: Option<Arc<SpectrumTap>>,
 ) -> Result<cpal::Stream, OutputError>
 where
     T: SizedSample + FromSample<f32>,
 {
+    let channels = config.channels;
     device
         .build_output_stream::<T, _, _>(
             *config,
@@ -152,15 +173,24 @@ where
                     return;
                 };
                 let mut starved = false;
-                for s in data.iter_mut() {
-                    let v = match q.pop_front() {
-                        Some(v) => v * vol,
-                        None => {
-                            starved = true;
-                            0.0
-                        }
-                    };
-                    *s = T::from_sample(v);
+                let channels = usize::from(channels.max(1));
+                let mut writer = tap.as_ref().and_then(|t| t.writer());
+                for frame in data.chunks_mut(channels) {
+                    let mut sum = 0.0;
+                    for s in frame.iter_mut() {
+                        let v = match q.pop_front() {
+                            Some(v) => v,
+                            None => {
+                                starved = true;
+                                0.0
+                            }
+                        };
+                        sum += v;
+                        *s = T::from_sample(v * vol);
+                    }
+                    if let Some(w) = writer.as_mut() {
+                        w.push(sum / channels as f32);
+                    }
                 }
                 if starved && shared.started.load(Ordering::Relaxed) == 1 {
                     shared.underruns.fetch_add(1, Ordering::Relaxed);

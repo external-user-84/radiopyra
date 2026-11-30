@@ -49,3 +49,7 @@ Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji;
 ## D8. Interfejs: Slint (2026-11-30)
 
 Interfejs w **Slint** (licencja GPL-3, zgodna z projektem): całość w Rust, niskie zużycie pamięci (cel ~30–50 MB), wbudowana wirtualizacja list. Rdzeń aplikacji (`radiopyra-app`) jest niezależny od UI, więc w razie problemów można przejść na Tauri bez przepisywania logiki. Kryterium weryfikacji w M1: lista 50 000 stacji, płynne przewijanie i pomiar pamięci.
+
+## D9. Klasyczny wygląd okna jak w RadioSure (2026-12-01)
+
+Na życzenie: okno główne odwzorowuje układ RadioSure – stały rozmiar 490×346 (zwinięty 490×100), te same położenia elementów, lista Tytuł/Kraj/Typ/Język, spektrum, bufor, 8 przycisków, menu kontekstowe. Grafiki są własne (wektorowe), bez kopiowania skórek RadioSure. Dodatkowo motyw jasny/ciemny/automatyczny. Pozostałe elementy (opcje, okna dialogowe, menu) w `todo-wyglad-klasyczny.pl.md`. Zastępuje „widok kompaktowy/rozszerzony 900×600” ze specyfikacji (F7.1, rozdz. 6).

@@ -1,0 +1,78 @@
+# TODO: klasyczny wygląd i zachowanie (wzór: RadioSure)
+
+Na podstawie zrzutów oryginalnej aplikacji (2026-12-01). Układ i proporcje odwzorowujemy, grafiki rysujemy własne (ikony wektorowe), bez kopiowania skórek RadioSure.
+
+Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
+
+## Okno główne
+
+| Element | Stan |
+|---|---|
+| Stały rozmiar 490×346, brak maksymalizacji i zmiany rozmiaru | ✅ |
+| Widok zwinięty 490×100 (przycisk w prawym górnym rogu, menu Okno, `--compact`) | ✅ |
+| Tytuł okna = bieżący utwór (lub stacja) | ✅ |
+| Górna linia rotująca co 5 s: strona WWW stacji (link) / nazwa stacji / utwór | ✅ |
+| Pole wyszukiwania 126×21 z lupą, „Znaleziono radiostacji: N” | ✅ |
+| Historia wyszukiwań w rozwijanej liście (strzałka w polu) | ⏳ M2 (`piwnica.pyra`) |
+| Plakietka kodeka „MP3, 192 kbps” | ✅ |
+| Plakietka jako przycisk „Wybierz źródło” (lista adresów stacji) | ⏳ M2 |
+| Lista: Tytuł 262 / Kraj 63 / Typ 63 / Język 63, wiersz 17 px, zaznaczenie na niebiesko | ✅ |
+| Zmiana szerokości kolumn i sortowanie po kliknięciu nagłówka | ⏳ M2 |
+| Klawiatura: ↑/↓/PgUp/PgDn w polu wyszukiwania, Enter = graj | ✅ |
+| „Bufor: N%” + zielony pasek, status „Odtwarzanie (mm:ss)” | ✅ |
+| Spektrum 200×56 (24 pasma, opadające szczyty, szklany efekt) | ✅ |
+| Suwak głośności z pionowym uchwytem, kółko myszy | ✅ |
+| Przyciski: Stop/Play, Poprzednia, Następna, Nagrywanie · Ulubione, Wycisz, Opcje, Wyłącz | ✅ (Nagrywanie ⏳ M3, Ulubione ⏳ M2, Opcje ⏳ M2) |
+| Podpowiedzi (tooltips) na przyciskach | ⏳ M2 |
+| Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywanie ⏳ M2) |
+| Ciemny pasek tytułu w trybie ciemnym (Windows DWM) | ⏳ M4 |
+| Zapamiętywanie pozycji okna, trybu zwiniętego, „na wierzchu”, głośności | ⏳ M2 (`settings.toml`) |
+| Ikona w zasobniku systemowym, minimalizacja do zasobnika | ⏳ M4 |
+
+## Menu główne (prawy przycisk na oknie)
+
+| Pozycja | Stan |
+|---|---|
+| Włącz/Wyłącz radiostację, Wycisz | ✅ |
+| Rozpocznij nagrywanie, Nagraj tylko bieżący utwór | ⏳ M3 |
+| Szczegóły, Dodaj nową radiostację | ⏳ M2 |
+| Historia utworów („Played Songs”) | ⏳ M3 |
+| Ulubione ▸ (lista ulubionych), Poprzednia radiostacja ▸ (historia) | ⏳ M2 |
+| Korektor ▸ (Wył., presety) | ⏳ M4 |
+| Okno ▸ Zwiń/Rozwiń, Zawsze na wierzchu, Motyw | ✅ |
+| Schowek ▸ Kopiuj adres, Kopiuj tytuł, Odtwórz adres ze schowka | ✅ |
+| Wyłącznik czasowy ▸ | ⏳ M3 |
+| Język ▸ (Polski/English) | ⏳ M4 (teraz tylko polski) |
+| Opcje, O programie | ⏳ M2 |
+| Zamknij | ✅ |
+
+## Menu kontekstowe listy
+
+| Pozycja | Stan |
+|---|---|
+| Włącz radiostację | ✅ |
+| Wybierz źródło ▸ (adres główny / alternatywny) | ✅ (wszystkie źródła stacji użytkownika ⏳ M2) |
+| Szczegóły, Dodaj nową radiostację | ⏳ M2 |
+| Dodaj do ulubionych / Usuń z ulubionych | ⏳ M2 |
+| Usuń radiostację (tylko własne) | ⏳ M2 |
+
+## Okno „Opcje” (drzewko po lewej, przyciski OK / Anuluj / Zastosuj / Pomoc) – ⏳ M2
+
+| Strona | Zawartość (jak w RadioSure, z naszymi uzupełnieniami) |
+|---|---|
+| Ogólne | uruchom z systemem; włącz ostatnią stację przy starcie; crossfade; sprawdzaj aktualizacje; minimalizuj do zasobnika; powiadomienia; usuń historię wyszukiwania; **+ motyw**, **+ język** |
+| Skórki → **Wygląd** | motyw jasny/ciemny/automatyczny, widok startowy (zwinięty/rozwinięty); skórki użytkownika – 💡 później |
+| Nagrywanie | folder + „Otwórz folder”; jakość (auto = oryginał); dziel na utwory; nie nagrywaj duplikatów; nagrywaj od początku utworu (bufor wsteczny); pomijaj reklamy < 90 s; zapis bezpośredni (u nas domyślny); fade-in/out – 💡 tylko przy przekodowaniu |
+| Zaawansowane | zdjęcia/okładki utworów; nazwa stacji na pasku; wycisz przy blokadzie sesji; jedna kopia programu; Ulubione: sortuj alfabetycznie, grupuj, synchronizuj z bazą, Eksport / Import / Usuń wszystkie |
+| Audio | lista urządzeń (Standardowe + konkretne), automatyczne dostosowanie głośności (normalizacja) |
+| Sieć | proxy (systemowe / ręczne HTTP/SOCKS, uwierzytelnianie) |
+| Klawisze skrótu | włącz globalne skróty; Włącz/Wyłącz (Shift+Alt+P), Wycisz (M), Nagrywanie (R), Głośniej (Num +), Ciszej (Num −), Następna (N), Poprzednia (B), Ukryj/Pokaż (H); Przywróć domyślne |
+| Info | parametry wiersza poleceń (`--play`, `--record`, `--search`, `--station`, `--url`, `--hidden`, `--mute`, `--duration`, `--compact`, `--theme`) |
+
+## Okno „O programie” – ⏳ M2
+
+Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Dekodowanie: FFmpeg (LGPL)”, „Dane stacji: Radio-Browser.info”, tłumaczenie, informacja o nowej wersji („Posiadasz najnowszą wersję!”), link do radiopyra.com. Bez rejestracji ani kluczy.
+
+## Wydajność widoku
+
+* Renderer programowy Slint przerysowuje całe okno przy każdej klatce spektrum (~1 ms/klatkę). Teraz: 20 kl./s ≈ 2,9% CPU, a przy zminimalizowanym oknie animacja stoi (~1,25%). 💡 M5: sprawdzić częściowe odświeżanie (tylko obszar spektrum), by zejść do ≤ 2%.

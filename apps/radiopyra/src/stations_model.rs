@@ -70,13 +70,35 @@ impl StationsModel {
 fn to_row(s: &Station) -> StationRow {
     StationRow {
         name: SharedString::from(s.name.as_str()),
-        country: SharedString::from(s.countrycode.as_str()),
+        country: SharedString::from(short_country(&s.country, &s.countrycode)),
         tags: SharedString::from(s.tags.replace(',', ", ")),
-        codec: SharedString::from(s.codec.as_deref().unwrap_or("")),
-        bitrate: s
-            .bitrate
-            .map(|b| SharedString::from(b.to_string()))
-            .unwrap_or_default(),
+        language: SharedString::from(s.language.replace(',', ", ")),
+        has_alt: s.url_alt.is_some(),
+    }
+}
+
+/// Radio-Browser uses official long names ("The United States Of America");
+/// keep the narrow column readable.
+fn short_country(name: &str, code: &str) -> String {
+    match code {
+        "US" => "USA".into(),
+        "GB" => "United Kingdom".into(),
+        "RU" => "Russia".into(),
+        "KR" => "South Korea".into(),
+        "KP" => "North Korea".into(),
+        "IR" => "Iran".into(),
+        "SY" => "Syria".into(),
+        "TW" => "Taiwan".into(),
+        "VE" => "Venezuela".into(),
+        "BO" => "Bolivia".into(),
+        "TZ" => "Tanzania".into(),
+        "MD" => "Moldova".into(),
+        "CZ" => "Czechia".into(),
+        "NL" => "Netherlands".into(),
+        "PH" => "Philippines".into(),
+        "AE" => "UAE".into(),
+        "DO" => "Dominican Rep.".into(),
+        _ => name.strip_prefix("The ").unwrap_or(name).to_string(),
     }
 }
 

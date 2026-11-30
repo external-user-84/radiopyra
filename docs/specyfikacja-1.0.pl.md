@@ -129,7 +129,7 @@ Zasady, które rozstrzygają spory przy projektowaniu:
 
 | ID | Wymaganie | Prio |
 |---|---|---|
-| F7.1 | **Widok kompaktowy** (pasek odtwarzacza jak „zwinięty” RadioSure) i **rozszerzony** (wyszukiwarka + lista + panel szczegółów); przełączanie jednym przyciskiem; zapamiętana pozycja i rozmiar. | M |
+| F7.1 | **Klasyczne okno jak w RadioSure** (D9): stały rozmiar 490×346 z listą stacji i zwinięty 490×100; przełączanie przyciskiem; zapamiętana pozycja. Szczegóły: `todo-wyglad-klasyczny.pl.md`. | M |
 | F7.2 | Motyw jasny, ciemny i „jak system”; kolor akcentu. | M |
 | F7.3 | Skalowanie HiDPI, poprawne na wielu monitorach o różnej skali. | M |
 | F7.4 | Motywy użytkownika (pliki motywu instalowane przeciągnięciem). | C |
@@ -237,6 +237,8 @@ flowchart TB
 **Rekomendacja: Slint.** Najlepiej spełnia zasadę nr 1 (lekkość, jak RadioSure: ~20 MB) i daje jeden język w całym projekcie. Ryzyko: mniej gotowych komponentów niż w świecie WWW i trudniejsze rozbudowane skórki. Zabezpieczenie: rdzeń jest niezależny od UI (rozdz. 5), a pierwszy kamień milowy (M1) to szkielet okna z listą 50 000 stacji i pomiarem pamięci. Jeśli Slint zawiedzie, przechodzimy na Tauri bez straty logiki.
 
 ## 6. Ekrany
+
+> Zmiana (D9, 2026-12-01): okno główne odwzorowuje klasyczny układ RadioSure (490×346 / 490×100). Poniższe makiety są nieaktualne; obowiązuje `todo-wyglad-klasyczny.pl.md`.
 
 **Widok kompaktowy** (domyślny po pierwszym uruchomieniu, ~480×110 px):
 

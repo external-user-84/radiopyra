@@ -1,252 +1,777 @@
-// RadioPyra – main window (M1: player bar, search, station list).
+// RadioPyra – main window.
+//
+// Layout follows the classic RadioSure window the users know: fixed size
+// 490×346 (collapsed 490×100), element positions taken from the RadioSure
+// layout, but all graphics (buttons, icons, spectrum) are RadioPyra's own.
 
-import { LineEdit, Button, Slider, ListView, Palette } from "std-widgets.slint";
+import { ListView, Palette } from "std-widgets.slint";
 
 export struct StationRow {
     name: string,
     country: string,
     tags: string,
-    codec: string,
-    bitrate: string,
+    language: string,
+    has-alt: bool,
 }
 
-component HeaderText inherits Text {
-    font-size: 11px;
-    font-weight: 600;
-    color: Palette.foreground;
-    opacity: 0.65;
-    vertical-alignment: center;
-    overflow: elide;
+// ------------------------------------------------------------------ theme
+
+// Light and dark colours. `mode`: 0 = follow the system, 1 = light, 2 = dark.
+// The playback buttons and the spectrum stay dark in both, like the classic look.
+export global Theme {
+    in-out property <int> mode: 0;
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+    out property <color> bg: dark ? #1f1f1f : #ffffff;
+    out property <color> text: dark ? #e6e6e6 : #111111;
+    out property <color> text-dim: dark ? #8a8a8a : #9a9a9a;
+    out property <color> link: dark ? #7cb1ff : #0b57d0;
+    out property <color> list-bg: dark ? #181818 : #ffffff;
+    out property <color> list-border: dark ? #3c3c3c : #a8a8a8;
+    out property <brush> header-bg: dark ? @linear-gradient(180deg, #2d2d2d 0%, #252525 100%) : @linear-gradient(180deg, #ffffff 0%, #f1f1f1 100%);
+    out property <color> header-line: dark ? #3a3a3a : #d5d5d5;
+    out property <color> col-sep: dark ? #3a3a3a : #dedede;
+    out property <color> hover: dark ? #2a3846 : #e5f1fb;
+    out property <color> selected: #0a64d6;
+    out property <color> input-bg: dark ? #2a2a2a : #ffffff;
+    out property <color> input-border: dark ? #5c5c5c : #9a9a9a;
+    out property <color> icon: dark ? #b4b4b4 : #6a6a6a;
+    out property <color> track-bg: dark ? #3a3a3a : #e4e4e4;
+    out property <color> track-border: dark ? #5c5c5c : #8a8a8a;
+    out property <color> track-fill: dark ? #a8a8a8 : #7a7a7a;
+    out property <brush> thumb-bg: dark ? @linear-gradient(90deg, #6a6a6a 0%, #474747 100%) : @linear-gradient(90deg, #fbfbfb 0%, #d2d2d2 100%);
+    out property <color> thumb-border: dark ? #8a8a8a : #6b6b6b;
+    out property <brush> badge-bg: dark ? @linear-gradient(180deg, #3d3d3d 0%, #2b2b2b 100%) : @linear-gradient(180deg, #f2f2f2 0%, #d9d9d9 100%);
+    out property <color> badge-border: dark ? #5a5a5a : #8c8c8c;
+    out property <color> badge-text: dark ? #e2e2e2 : #222222;
+    out property <color> meter-bg: dark ? #2a2a2a : #f4f4f4;
+    out property <color> meter-border: dark ? #5a5a5a : #8f8f8f;
 }
 
-// Flexible column: its width comes only from the stretch factor, never from
-// the text length, so the header and all rows line up.
-component FlexHeader inherits HeaderText {
-    min-width: 0px;
-    preferred-width: 0px;
+// ------------------------------------------------------------------ icons
+
+// Vector icons on a 24×24 grid, drawn in white on the dark buttons.
+component Icon inherits Rectangle {
+    in property <string> kind;
+    in property <bool> active;
+
+    if kind == "play": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M8 5 L19 12 L8 19 Z";
+    }
+    if kind == "stop": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M6.5 6.5 H17.5 V17.5 H6.5 Z";
+    }
+    if kind == "prev": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M6 6 H8.2 V18 H6 Z M18 6 V18 L9 12 Z";
+    }
+    if kind == "next": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M6 6 L15 12 L6 18 Z M15.8 6 H18 V18 H15.8 Z";
+    }
+    if kind == "rec": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: active ? #ff4040 : #d41c1c;
+        stroke: white;
+        stroke-width: 1.2px;
+        commands: "M12 5.5 A6.5 6.5 0 1 1 11.99 5.5 Z";
+    }
+    if kind == "fav": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M12 20 C5.5 15.2 2.5 11.8 2.5 8.3 C2.5 5.6 4.6 3.6 7.1 3.6 C9.2 3.6 10.9 4.9 12 6.9 C13.1 4.9 14.8 3.6 16.9 3.6 C19.4 3.6 21.5 5.6 21.5 8.3 C21.5 11.8 18.5 15.2 12 20 Z";
+    }
+    if kind == "mute": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M3 9.2 H7 L12 5 V19 L7 14.8 H3 Z";
+    }
+    if kind == "mute" && !active: Path {
+        viewbox-width: 24; viewbox-height: 24;
+        stroke: white;
+        stroke-width: 1.7px;
+        commands: "M14.8 9.2 C16.2 10.8 16.2 13.2 14.8 14.8 M17.3 6.8 C20 9.6 20 14.4 17.3 17.2";
+    }
+    if kind == "mute" && active: Path {
+        viewbox-width: 24; viewbox-height: 24;
+        stroke: #ff6060;
+        stroke-width: 2px;
+        commands: "M15 9 L21 15 M21 9 L15 15";
+    }
+    if kind == "options": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        fill: white;
+        commands: "M14.6 3.2 C12.1 3.2 10.2 5.4 10.7 7.9 L3.6 15 C2.8 15.8 2.8 17.1 3.6 17.9 L6.1 20.4 C6.9 21.2 8.2 21.2 9 20.4 L16.1 13.3 C18.6 13.8 20.8 11.9 20.8 9.4 C20.8 8.9 20.7 8.4 20.6 8 L17.9 10.7 L15 9 L13.3 6.1 L16 3.4 C15.6 3.3 15.1 3.2 14.6 3.2 Z";
+    }
+    if kind == "power": Path {
+        viewbox-width: 24; viewbox-height: 24;
+        stroke: white;
+        stroke-width: 2.2px;
+        commands: "M8.2 6.6 C5.5 8.1 4.2 11.3 5.2 14.3 C6.2 17.3 9.1 19.3 12.2 19.1 C15.4 18.9 18 16.6 18.7 13.5 C19.3 10.6 18 7.7 15.6 6.4 M12 3.5 V11.2";
+    }
 }
 
-component CellText inherits Text {
-    font-size: 13px;
-    vertical-alignment: center;
-    overflow: elide;
+// Dark, slightly glossy square button (33×34 like the classic layout).
+component PyraButton inherits Rectangle {
+    in property <string> kind;
+    in property <bool> active;
+    callback clicked;
+
+    width: 33px;
+    height: 34px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: #1d1d1d;
+    background: touch.pressed ? @linear-gradient(180deg, #2a2a2a 0%, #444444 100%)
+        : touch.has-hover ? @linear-gradient(180deg, #7a7a7a 0%, #4a4a4a 50%, #333333 51%, #3d3d3d 100%)
+        : @linear-gradient(180deg, #686868 0%, #3f3f3f 50%, #2a2a2a 51%, #343434 100%);
+
+    // top highlight
+    Rectangle {
+        x: 2px; y: 2px;
+        width: parent.width - 4px;
+        height: parent.height / 2 - 2px;
+        border-radius: 3px;
+        background: @linear-gradient(180deg, #ffffff30 0%, #ffffff08 100%);
+    }
+
+    Icon {
+        kind: root.kind;
+        active: root.active;
+        x: 6px; y: 6px;
+        width: 21px; height: 22px;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
 }
+
+// Light gray rounded "badge" (shows codec / bitrate, like the source button).
+component Badge inherits Rectangle {
+    in property <string> text;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.badge-border;
+    background: Theme.badge-bg;
+    Text {
+        text: root.text;
+        color: Theme.badge-text;
+        font-size: 12px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width - 8px;
+        overflow: elide;
+    }
+}
+
+// Horizontal volume slider with a vertical thumb.
+component VolumeSlider inherits Rectangle {
+    in-out property <float> value: 0.7;
+    callback changed(float);
+
+    property <length> thumb-w: 11px;
+
+    Rectangle {
+        x: root.thumb-w / 2;
+        y: (root.height - 4px) / 2;
+        width: root.width - root.thumb-w;
+        height: 4px;
+        border-radius: 2px;
+        border-width: 1px;
+        border-color: Theme.track-border;
+        background: Theme.track-bg;
+        Rectangle {
+            x: 1px; y: 1px;
+            height: 2px;
+            width: max(0px, (parent.width - 2px) * root.value);
+            background: Theme.track-fill;
+        }
+    }
+
+    Rectangle {
+        x: (root.width - root.thumb-w) * root.value;
+        y: (root.height - 22px) / 2;
+        width: root.thumb-w;
+        height: 22px;
+        border-radius: 2px;
+        border-width: 1px;
+        border-color: Theme.thumb-border;
+        background: Theme.thumb-bg;
+    }
+
+    touch := TouchArea {
+        function set-from(px: length) {
+            root.value = clamp((px - root.thumb-w / 2) / (root.width - root.thumb-w), 0, 1);
+            root.changed(root.value);
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                self.set-from(self.mouse-x);
+            }
+        }
+        moved => {
+            if self.pressed {
+                self.set-from(self.mouse-x);
+            }
+        }
+        scroll-event(e) => {
+            root.value = clamp(root.value + (e.delta-y > 0 ? 0.05 : -0.05), 0, 1);
+            root.changed(root.value);
+            accept
+        }
+    }
+}
+
+// Black glass spectrum display with white bars and falling peaks.
+component Spectrum inherits Rectangle {
+    in property <[float]> levels;
+    in property <[float]> peaks;
+
+    border-width: 1px;
+    border-color: #3c3c3c;
+    background: @linear-gradient(180deg, #6a6a6a 0%, #242424 55%, #111111 100%);
+    clip: true;
+
+    for v[i] in root.levels: Rectangle {
+        x: 4px + i * 8px;
+        width: 6px;
+        height: max(1px, (root.height - 8px) * v);
+        y: root.height - 4px - self.height;
+        background: #ececec;
+    }
+    for p[i] in root.peaks: Rectangle {
+        x: 4px + i * 8px;
+        width: 6px;
+        height: 2px;
+        y: root.height - 6px - (root.height - 8px) * p;
+        background: #f0f0f0;
+        visible: p > 0.02;
+    }
+    // glass reflection
+    Rectangle {
+        x: 1px; y: 1px;
+        width: parent.width - 2px;
+        height: parent.height * 0.45;
+        background: @linear-gradient(180deg, #ffffff28 0%, #ffffff05 100%);
+    }
+}
+
+component SmallIconButton inherits Rectangle {
+    in property <string> kind;
+    callback clicked;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: #6f6f6f;
+    background: touch.has-hover ? @linear-gradient(180deg, #8a8a8a 0%, #4a4a4a 100%)
+        : @linear-gradient(180deg, #727272 0%, #3c3c3c 100%);
+    Path {
+        x: 2px; y: 2px;
+        width: 12px; height: 12px;
+        viewbox-width: 12; viewbox-height: 12;
+        stroke: white;
+        stroke-width: 1.4px;
+        // single chevron: down = expand, up = collapse
+        commands: root.kind == "expand" ? "M2.5 4.5 L6 8 L9.5 4.5" : "M2.5 7.5 L6 4 L9.5 7.5";
+    }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+// ------------------------------------------------------------------ window
 
 export component MainWindow inherits Window {
-    title: root.station-name == "" ? "RadioPyra" : root.station-name + " – RadioPyra";
+    // Window title: current track, else station, else the app name.
+    title: root.track-title != "" ? root.track-title
+        : root.station-name != "" ? root.station-name
+        : "RadioPyra";
     icon: @image-url("radiopyra.svg");
-    preferred-width: 920px;
-    preferred-height: 620px;
-    min-width: 560px;
-    min-height: 380px;
+    background: Theme.bg;
+    default-font-size: 12px;
+    default-font-family: "Segoe UI";
+    always-on-top: root.on-top;
+
+    // Fixed size, like the classic player: no maximise, no resizing.
+    width: 490px;
+    height: root.compact ? 100px : 346px;
 
     in property <[StationRow]> stations;
     in property <int> found-count;
     in property <string> station-name;
     in property <string> track-title;
-    in property <string> status-text: "Wybierz stację z listy";
-    in property <string> codec-text;
-    in property <string> db-text;
+    in property <string> rotated-text;
+    in property <bool> rotated-is-link;
+    in property <string> status-text: "Zatrzymano";
+    in property <string> badge-text;
+    in property <int> buffer-percent;
+    in property <[float]> spectrum;
+    in property <[float]> peaks;
     in property <bool> playing;
+    in property <bool> muted;
+    in property <string> db-text;
     in-out property <float> volume: 0.7;
     in-out property <int> selected: -1;
     in-out property <string> search-text;
+    in-out property <bool> compact: false;
+    in-out property <bool> on-top: false;
 
     callback search(string);
     callback play-row(int);
+    callback play-row-alt(int);
+    callback select-row(int);
     callback toggle-play();
+    callback prev();
+    callback next();
+    callback toggle-mute();
     callback volume-changed(float);
+    callback open-link();
+    callback copy-url();
+    callback copy-title();
+    callback play-clipboard();
+    callback quit();
 
-    VerticalLayout {
-        // ---------------------------------------------------------- player bar
-        Rectangle {
-            background: Palette.alternate-background;
-            height: 92px;
+    property <length> dy: root.compact ? -240px : 0px;
+    property <length> row-h: 17px;
+    property <length> list-body-h: 202px - 21px - 2px;
 
-            HorizontalLayout {
-                padding: 14px;
-                spacing: 14px;
+    init => {
+        root.apply-theme(Theme.mode);
+    }
 
-                Image {
-                    source: @image-url("radiopyra.svg");
-                    width: 56px;
-                    height: 56px;
-                    image-fit: contain;
-                }
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
 
-                Button {
-                    text: root.playing ? "■" : "▶";
-                    width: 56px;
-                    height: 56px;
-                    y: (parent.height - self.height) / 2;
-                    clicked => { root.toggle-play(); }
-                }
-
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 3px;
-                    horizontal-stretch: 1;
-
-                    Text {
-                        text: root.station-name == "" ? "RadioPyra" : root.station-name;
-                        font-size: 19px;
-                        font-weight: 700;
-                        overflow: elide;
-                    }
-                    Text {
-                        text: root.track-title == "" ? " " : "♪ " + root.track-title;
-                        font-size: 14px;
-                        overflow: elide;
-                    }
-                    Text {
-                        text: root.codec-text == "" ? root.status-text : root.status-text + "  ·  " + root.codec-text;
-                        font-size: 11px;
-                        opacity: 0.7;
-                        overflow: elide;
-                    }
-                }
-
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 8px;
-
-                    Text {
-                        text: "Głośność";
-                        font-size: 11px;
-                        opacity: 0.7;
-                        vertical-alignment: center;
-                    }
-                    Slider {
-                        width: 140px;
-                        minimum: 0;
-                        maximum: 1;
-                        value <=> root.volume;
-                        changed(v) => { root.volume-changed(v); }
-                    }
-                }
+    function scroll-to-selected() {
+        if root.selected >= 0 {
+            if root.selected * root.row-h < -list.content-y {
+                list.content-y = -root.selected * root.row-h;
+            }
+            if (root.selected + 1) * root.row-h > -list.content-y + root.list-body-h {
+                list.content-y = -((root.selected + 1) * root.row-h - root.list-body-h);
             }
         }
+    }
 
-        // ---------------------------------------------------------- search
-        HorizontalLayout {
-            padding-left: 12px;
-            padding-right: 12px;
-            padding-top: 10px;
-            padding-bottom: 6px;
-            spacing: 12px;
+    function move-selection(delta: int) {
+        if root.found-count > 0 {
+            root.selected = clamp(root.selected + delta, 0, root.found-count - 1);
+            root.select-row(root.selected);
+            root.scroll-to-selected();
+        }
+    }
 
-            search-edit := LineEdit {
-                placeholder-text: "Szukaj stacji, gatunku, kraju lub języka…";
-                text <=> root.search-text;
-                edited(t) => {
-                    root.selected = -1;
-                    root.search(t);
+    ContextMenuArea {
+        Menu {
+            MenuItem {
+                title: root.playing ? "Wyłącz radiostację" : "Włącz radiostację";
+                activated => { root.toggle-play(); }
+            }
+            MenuItem {
+                title: root.muted ? "Włącz dźwięk" : "Wycisz";
+                activated => { root.toggle-mute(); }
+            }
+            MenuItem { title: "Rozpocznij nagrywanie"; enabled: false; }
+            MenuItem { title: "Nagraj tylko bieżący utwór"; enabled: false; }
+            MenuItem { title: "Szczegóły"; enabled: false; }
+            MenuItem { title: "Dodaj nową radiostację"; enabled: false; }
+            MenuItem { title: "Historia utworów"; enabled: false; }
+            MenuSeparator { }
+            Menu {
+                title: "Ulubione";
+                MenuItem { title: "(wkrótce)"; enabled: false; }
+            }
+            Menu {
+                title: "Poprzednia radiostacja";
+                MenuItem { title: "(wkrótce)"; enabled: false; }
+            }
+            Menu {
+                title: "Korektor";
+                MenuItem { title: "(wkrótce)"; enabled: false; }
+            }
+            Menu {
+                title: "Okno";
+                MenuItem {
+                    title: root.compact ? "Rozwiń" : "Zwiń";
+                    activated => { root.compact = !root.compact; }
                 }
-                accepted(t) => {
-                    if root.found-count > 0 {
-                        root.play-row(root.selected < 0 ? 0 : root.selected);
+                MenuItem {
+                    title: "Zawsze na wierzchu";
+                    checkable: true;
+                    checked <=> root.on-top;
+                }
+                Menu {
+                    title: "Motyw";
+                    MenuItem {
+                        title: "Automatyczny (jak system)";
+                        checkable: true;
+                        checked: Theme.mode == 0;
+                        activated => { root.apply-theme(0); }
+                    }
+                    MenuItem {
+                        title: "Jasny";
+                        checkable: true;
+                        checked: Theme.mode == 1;
+                        activated => { root.apply-theme(1); }
+                    }
+                    MenuItem {
+                        title: "Ciemny";
+                        checkable: true;
+                        checked: Theme.mode == 2;
+                        activated => { root.apply-theme(2); }
                     }
                 }
             }
-            Text {
-                text: "Znaleziono: " + root.found-count;
+            Menu {
+                title: "Schowek";
+                MenuItem { title: "Kopiuj adres radiostacji"; activated => { root.copy-url(); } }
+                MenuItem { title: "Kopiuj tytuł utworu"; activated => { root.copy-title(); } }
+                MenuItem { title: "Odtwórz adres ze schowka"; activated => { root.play-clipboard(); } }
+            }
+            Menu {
+                title: "Wyłącznik czasowy";
+                MenuItem { title: "(wkrótce)"; enabled: false; }
+            }
+            MenuSeparator { }
+            Menu {
+                title: "Język";
+                MenuItem { title: "Polski"; checkable: true; checked: true; }
+                MenuItem { title: "English"; enabled: false; }
+            }
+            MenuItem { title: "Opcje"; enabled: false; }
+            MenuItem { title: "O programie"; enabled: false; }
+            MenuItem { title: "Zamknij RadioPyra"; activated => { root.quit(); } }
+        }
+
+        Rectangle {
+            width: 490px;
+            height: root.height;
+
+            // ---------------------------------------------- top info line
+            info := Text {
+                x: 11px; y: 5px;
+                width: 430px; height: 15px;
+                text: root.rotated-text;
+                color: root.rotated-is-link ? Theme.link : Theme.text;
                 vertical-alignment: center;
-                font-size: 12px;
-                min-width: 120px;
-                horizontal-alignment: right;
+                overflow: elide;
             }
-        }
-
-        // ---------------------------------------------------------- list header
-        HorizontalLayout {
-            height: 26px;
-            padding-left: 14px;
-            padding-right: 14px;
-            spacing: 10px;
-
-            FlexHeader { text: "Nazwa"; horizontal-stretch: 58; }
-            HeaderText { text: "Kraj"; width: 44px; }
-            FlexHeader { text: "Gatunki"; horizontal-stretch: 42; }
-            HeaderText { text: "Kodek"; width: 56px; }
-            HeaderText { text: "kb/s"; width: 44px; horizontal-alignment: right; }
-        }
-
-        // ---------------------------------------------------------- station list
-        ListView {
-            vertical-stretch: 1;
-
-            for row[i] in root.stations: Rectangle {
-                height: 30px;
-                background: i == root.selected ? Palette.selection-background
-                    : touch.has-hover ? Palette.alternate-background
-                    : transparent;
-
-                HorizontalLayout {
-                    padding-left: 14px;
-                    padding-right: 14px;
-                    spacing: 10px;
-
-                    CellText {
-                        text: row.name;
-                        horizontal-stretch: 58;
-                        min-width: 0px;
-                        preferred-width: 0px;
-                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
-                    }
-                    CellText {
-                        text: row.country;
-                        width: 44px;
-                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
-                    }
-                    CellText {
-                        text: row.tags;
-                        horizontal-stretch: 42;
-                        min-width: 0px;
-                        preferred-width: 0px;
-                        opacity: 0.75;
-                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
-                    }
-                    CellText {
-                        text: row.codec;
-                        width: 56px;
-                        opacity: 0.75;
-                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
-                    }
-                    CellText {
-                        text: row.bitrate;
-                        width: 44px;
-                        horizontal-alignment: right;
-                        opacity: 0.75;
-                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
-                    }
-                }
-
-                touch := TouchArea {
-                    clicked => { root.selected = i; }
-                    double-clicked => {
-                        root.selected = i;
-                        root.play-row(i);
+            if root.rotated-is-link: Rectangle {
+                x: 11px; y: 19px;
+                width: min(info.preferred-width, 430px);
+                height: 1px;
+                background: Theme.link;
+            }
+            TouchArea {
+                x: 11px; y: 5px;
+                width: min(info.preferred-width, 430px); height: 15px;
+                mouse-cursor: root.rotated-is-link ? MouseCursor.pointer : MouseCursor.default;
+                clicked => {
+                    if root.rotated-is-link {
+                        root.open-link();
                     }
                 }
             }
-        }
 
-        // ---------------------------------------------------------- status bar
-        Rectangle {
-            height: 24px;
-            background: Palette.alternate-background;
+            SmallIconButton {
+                x: 464px; y: 4px;
+                kind: root.compact ? "expand" : "collapse";
+                clicked => { root.compact = !root.compact; }
+            }
 
-            HorizontalLayout {
-                padding-left: 14px;
-                padding-right: 14px;
+            // ---------------------------------------------- search row
+            if !root.compact: Rectangle {
+                x: 11px; y: 27px;
+                width: 126px; height: 21px;
+                border-width: 1px;
+                border-color: Theme.input-border;
+                background: Theme.input-bg;
 
-                Text {
-                    text: root.db-text;
-                    font-size: 11px;
-                    opacity: 0.75;
+                FocusScope {
+                    key-pressed(event) => {
+                        if event.text == Key.DownArrow {
+                            root.move-selection(1);
+                            return accept;
+                        }
+                        if event.text == Key.UpArrow {
+                            root.move-selection(-1);
+                            return accept;
+                        }
+                        if event.text == Key.PageDown {
+                            root.move-selection(10);
+                            return accept;
+                        }
+                        if event.text == Key.PageUp {
+                            root.move-selection(-10);
+                            return accept;
+                        }
+                        reject
+                    }
+
+                    TextInput {
+                        x: 4px;
+                        width: parent.width - 22px;
+                        height: parent.height;
+                        vertical-alignment: center;
+                        single-line: true;
+                        color: Theme.text;
+                        text <=> root.search-text;
+                        init => { self.focus(); }
+                        edited => {
+                            root.selected = -1;
+                            root.search(self.text);
+                            list.content-y = 0;
+                        }
+                        accepted => {
+                            if root.found-count > 0 {
+                                root.play-row(root.selected < 0 ? 0 : root.selected);
+                            }
+                        }
+                    }
+                }
+                if root.search-text == "": Text {
+                    x: 4px;
+                    height: parent.height;
                     vertical-alignment: center;
-                    overflow: elide;
+                    text: "szukaj…";
+                    color: Theme.text-dim;
                 }
+                // drop-down arrow (search history comes with M2)
+                Rectangle {
+                    x: parent.width - 18px; y: 1px;
+                    width: 17px; height: parent.height - 2px;
+                    Path {
+                        x: 4px; y: 6px; width: 9px; height: 6px;
+                        viewbox-width: 9; viewbox-height: 6;
+                        stroke: Theme.icon;
+                        stroke-width: 1.2px;
+                        commands: "M0.5 0.8 L4.5 4.8 L8.5 0.8";
+                    }
+                }
+            }
+
+            if !root.compact: Path {
+                x: 143px; y: 28px;
+                width: 20px; height: 20px;
+                viewbox-width: 20; viewbox-height: 20;
+                stroke: Theme.icon;
+                stroke-width: 1.8px;
+                commands: "M8.5 3 A5.5 5.5 0 1 1 8.49 3 Z M12.5 12.5 L17.5 17.5";
+            }
+
+            if !root.compact: Text {
+                x: 168px; y: 30px;
+                width: 175px; height: 15px;
+                text: "Znaleziono radiostacji: " + root.found-count;
+                color: Theme.text;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            if !root.compact: Badge {
+                x: 350px; y: 24px;
+                width: 131px; height: 26px;
+                text: root.badge-text;
+            }
+
+            // ---------------------------------------------- station list
+            Rectangle {
+                x: 11px; y: 53px;
+                width: 468px; height: 202px;
+                visible: !root.compact;
+                border-width: 1px;
+                border-color: Theme.list-border;
+                background: Theme.list-bg;
+
+                // header
+                Rectangle {
+                    x: 1px; y: 1px;
+                    width: parent.width - 2px; height: 21px;
+                    background: Theme.header-bg;
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.header-line; }
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        alignment: start;
+                        Text { text: "Tytuł"; width: 256px; vertical-alignment: center; color: Theme.text; }
+                        Rectangle { width: 1px; background: Theme.col-sep; }
+                        Text { text: "  Kraj"; width: 62px; vertical-alignment: center; color: Theme.text; }
+                        Rectangle { width: 1px; background: Theme.col-sep; }
+                        Text { text: "  Typ"; width: 62px; vertical-alignment: center; color: Theme.text; }
+                        Rectangle { width: 1px; background: Theme.col-sep; }
+                        Text { text: "  Język"; width: 62px; vertical-alignment: center; color: Theme.text; }
+                        Rectangle { width: 1px; background: Theme.col-sep; }
+                    }
+                }
+
+                list := ListView {
+                    x: 1px; y: 22px;
+                    width: parent.width - 2px;
+                    height: root.list-body-h;
+
+                    for row[i] in root.stations: Rectangle {
+                        height: root.row-h;
+                        background: i == root.selected ? Theme.selected : touch.has-hover ? Theme.hover : transparent;
+
+                        ContextMenuArea {
+                            Menu {
+                                MenuItem { title: "Włącz radiostację"; activated => { root.play-row(i); } }
+                                Menu {
+                                    title: "Wybierz źródło";
+                                    MenuItem { title: "Adres główny"; activated => { root.play-row(i); } }
+                                    MenuItem {
+                                        title: "Adres alternatywny";
+                                        enabled: row.has-alt;
+                                        activated => { root.play-row-alt(i); }
+                                    }
+                                }
+                                MenuItem { title: "Szczegóły"; enabled: false; }
+                                MenuItem { title: "Dodaj nową radiostację"; enabled: false; }
+                                MenuSeparator { }
+                                MenuItem { title: "Dodaj do ulubionych"; enabled: false; }
+                                MenuItem { title: "Usuń z ulubionych"; enabled: false; }
+                                MenuSeparator { }
+                                MenuItem { title: "Usuń radiostację"; enabled: false; }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 6px;
+                                alignment: start;
+                                Text {
+                                    text: row.name;
+                                    width: 256px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    color: i == root.selected ? white : Theme.text;
+                                }
+                                Text {
+                                    text: "  " + row.country;
+                                    width: 63px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    color: i == root.selected ? white : Theme.text;
+                                }
+                                Text {
+                                    text: "  " + row.tags;
+                                    width: 63px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    color: i == root.selected ? white : Theme.text;
+                                }
+                                Text {
+                                    text: "  " + row.language;
+                                    width: 63px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    color: i == root.selected ? white : Theme.text;
+                                }
+                            }
+
+                            touch := TouchArea {
+                                pointer-event(e) => {
+                                    if e.kind == PointerEventKind.down {
+                                        root.selected = i;
+                                        root.select-row(i);
+                                    }
+                                }
+                                double-clicked => { root.play-row(i); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------------------------------------------- buffer / status
+            Text {
+                x: 11px; y: 261px + root.dy;
+                width: 128px; height: 15px;
+                text: "Bufor: " + root.buffer-percent + "%";
+                color: Theme.text;
+                vertical-alignment: center;
+            }
+            Rectangle {
+                x: 11px; y: 280px + root.dy;
+                width: 128px; height: 12px;
+                border-width: 1px;
+                border-color: Theme.meter-border;
+                background: Theme.meter-bg;
+                Rectangle {
+                    x: 1px; y: 1px;
+                    height: parent.height - 2px;
+                    width: (parent.width - 2px) * root.buffer-percent / 100;
+                    background: @linear-gradient(180deg, #2fb32f 0%, #158c15 100%);
+                }
+            }
+
+            Text {
+                x: 147px; y: 261px + root.dy;
+                width: 200px; height: 15px;
+                text: root.status-text;
+                color: Theme.text;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            Spectrum {
+                x: 147px; y: 280px + root.dy;
+                width: 200px; height: 56px;
+                levels: root.spectrum;
+                peaks: root.peaks;
+            }
+
+            VolumeSlider {
+                x: 348px; y: 266px + root.dy;
+                width: 140px; height: 33px;
+                value <=> root.volume;
+                changed(v) => { root.volume-changed(v); }
+            }
+
+            // ---------------------------------------------- buttons
+            PyraButton {
+                x: 9px; y: 303px + root.dy;
+                kind: root.playing ? "stop" : "play";
+                clicked => { root.toggle-play(); }
+            }
+            PyraButton {
+                x: 42px; y: 303px + root.dy;
+                kind: "prev";
+                clicked => { root.prev(); }
+            }
+            PyraButton {
+                x: 75px; y: 303px + root.dy;
+                kind: "next";
+                clicked => { root.next(); }
+            }
+            PyraButton {
+                x: 108px; y: 303px + root.dy;
+                kind: "rec";
+            }
+
+            PyraButton {
+                x: 352px; y: 303px + root.dy;
+                kind: "fav";
+            }
+            PyraButton {
+                x: 385px; y: 303px + root.dy;
+                kind: "mute";
+                active: root.muted;
+                clicked => { root.toggle-mute(); }
+            }
+            PyraButton {
+                x: 418px; y: 303px + root.dy;
+                kind: "options";
+            }
+            PyraButton {
+                x: 451px; y: 303px + root.dy;
+                kind: "power";
+                clicked => { root.quit(); }
             }
         }
     }

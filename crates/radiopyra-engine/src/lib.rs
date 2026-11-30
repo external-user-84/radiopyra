@@ -19,6 +19,7 @@ pub mod playlist;
 pub mod record;
 pub mod resample;
 pub mod source;
+pub mod spectrum;
 
 pub use radiopyra_net::{USER_AGENT, cancel, http};
 
