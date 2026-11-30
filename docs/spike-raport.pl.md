@@ -76,7 +76,7 @@ Oba warianty są lekkie, porównywalnie ze starym RadioSure.
 
 1. **Projekt jest technicznie wykonalny w Rust.** Silnik odtwarza praktycznie wszystko, co jest osiągalne w sieci.
 2. **Dekoder: FFmpeg dla wszystkich formatów.** Sam czysty Rust traci ~10% stacji i pogarsza kolejne ~16%. Jedna ścieżka dekodowania jest też prostsza w utrzymaniu niż dwie. Symphonię można zostawić jako zapas albo usunąć.
-3. **Sposób integracji FFmpeg na wersję 1.0: podproces** (tak jak w spike'u), z **własną minimalną kompilacją FFmpeg „tylko audio”** (szacunkowo kilka MB zamiast ~80 MB pełnej paczki). Uzasadnienie:
+3. **Sposób integracji FFmpeg (wstępnie): podproces** – zmienione, patrz sekcja „Aktualizacja” niżej – (tak jak w spike'u), z **własną minimalną kompilacją FFmpeg „tylko audio”** (szacunkowo kilka MB zamiast ~80 MB pełnej paczki). Uzasadnienie:
    * izolacja: awaria dekodera nie wyłącza aplikacji (stary RadioSure miał takie awarie w logach);
    * najczystsze spełnienie licencji LGPL (osobny program);
    * brak dodatkowych narzędzi do kompilacji (wariant w procesie, `ffmpeg-next`, wymaga LLVM/libclang u programisty i w CI).
@@ -85,6 +85,29 @@ Oba warianty są lekkie, porównywalnie ze starym RadioSure.
 4. **Własna warstwa HTTP/ICY zostaje.** Daje tytuły utworów (87% stacji), nagrywanie bez strat i obsługę starych serwerów.
 5. **TLS przez system operacyjny** (już wdrożone).
 6. Do poprawy w aplikacji (oznaczone `SPIKE:` w kodzie): resampler wyższej jakości (z FFmpeg i tak dostajemy dźwięk w częstotliwości urządzenia), podział nagrań na granicy ramek + tagi ID3, nagrywanie HLS (`ffmpeg -c copy`), automatyczne ponowne łączenie po zerwaniu, crossfade.
+
+## Aktualizacja: FFmpeg wbudowany w proces (po instalacji LLVM)
+
+Dodałem trzeci dekoder, `ffmpeg-lib` (moduł `decode_lib.rs`, flaga kompilacji `ffmpeg-inproc`). Biblioteki FFmpeg (libavformat/libavcodec/libswresample) są podlinkowane przez `ffmpeg-next` 9.1. Nasz strumień trafia do nich przez własny kanał wejścia (`StreamIo`), więc metadane ICY i nagrywanie zostają po naszej stronie. HLS otwiera bezpośrednio libavformat. Zatrzymanie działa przez callback przerwania.
+
+Porównanie na tych samych 307 stacjach:
+
+| | FFmpeg jako podproces | FFmpeg w procesie |
+|---|---|---|
+| Gra | 304/307 | 303/307 (różnica: zerwane połączenie przed odpowiedzią serwera, losowy przypadek sieciowy) |
+| Mediana czasu do dźwięku | 941 ms | 924 ms |
+| CPU (stacja 128 kb/s) | ~0,7% jednego rdzenia | **~0,3%** |
+| RAM | ~42 MB (2 procesy) | **~30 MB** |
+
+### Zmieniona rekomendacja
+
+Skoro LLVM jest dostępny (u programisty i w CI), **na wersję 1.0 rekomenduję FFmpeg w procesie** jako jedyny dekoder:
+
+* mniej zasobów, jeden proces, prostsza dystrybucja (bez dodatkowego `ffmpeg.exe`);
+* pełna kontrola nad dekodowaniem (crossfade, zmiana stacji bez przerw, dokładne metadane kodeka);
+* LGPL jest spełnione przez dynamiczne linkowanie bibliotek współdzielonych (DLL/.so/.dylib wymienne przez użytkownika) i dołączenie informacji o licencji.
+
+Wariant z podprocesem zostaje w kodzie jako zapasowy. Minimalna kompilacja FFmpeg „tylko audio” jest potrzebna w obu wariantach, bo pełna paczka bibliotek waży ~154 MB.
 
 ## Czego nie zweryfikowano
 

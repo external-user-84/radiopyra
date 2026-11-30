@@ -24,6 +24,8 @@ enum Dec {
     Auto,
     Symphonia,
     Ffmpeg,
+    /// FFmpeg linked in-process (build with `--features ffmpeg-inproc`).
+    FfmpegLib,
 }
 
 impl From<Dec> for DecoderKind {
@@ -32,6 +34,7 @@ impl From<Dec> for DecoderKind {
             Dec::Auto => DecoderKind::Auto,
             Dec::Symphonia => DecoderKind::Symphonia,
             Dec::Ffmpeg => DecoderKind::Ffmpeg,
+            Dec::FfmpegLib => DecoderKind::FfmpegLib,
         }
     }
 }

@@ -1,0 +1,217 @@
+//! FFmpeg decoder linked in-process (libavformat/libavcodec/libswresample).
+//!
+//! Same contract as `decode::decode_ffmpeg`, but without a child process: our
+//! own byte stream (after ICY demuxing and recording) is handed to libavformat
+//! through a custom `AVIOContext` (`StreamIo`). HLS URLs are opened by
+//! libavformat directly.
+//!
+//! Requires the `ffmpeg-inproc` feature, FFmpeg development files
+//! (`FFMPEG_DIR`) and libclang (`LIBCLANG_PATH`) at build time, and the FFmpeg
+//! shared libraries at run time.
+
+use std::sync::{Arc, Once};
+
+use ffmpeg_next as ff;
+
+use crate::PcmFormat;
+use crate::cancel::Cancel;
+use crate::decode::{DecodeError, DecodeOut, DecodeSummary, FfmpegInput, Sink};
+
+fn init() {
+    static INIT: Once = Once::new();
+    INIT.call_once(|| {
+        let _ = ff::init();
+        ff::util::log::set_level(ff::util::log::Level::Fatal);
+    });
+}
+
+/// A filename gives libavformat a format hint and speeds up probing.
+fn filename_hint(ct: Option<&str>) -> Option<&'static str> {
+    Some(match ct? {
+        "audio/mpeg" | "audio/mp3" | "audio/mpeg3" | "audio/x-mpeg" => "stream.mp3",
+        "audio/aac" | "audio/aacp" | "audio/x-aac" | "audio/x-aacp" => "stream.aac",
+        "audio/ogg" | "application/ogg" | "audio/vorbis" => "stream.ogg",
+        "audio/opus" => "stream.opus",
+        "audio/flac" | "audio/x-flac" => "stream.flac",
+        "video/x-ms-asf" | "audio/x-ms-wma" => "stream.asf",
+        _ => return None,
+    })
+}
+
+fn describe(dec: &ff::decoder::Audio, rate: u32, channels: u16) -> String {
+    let name = dec
+        .codec()
+        .map(|c| c.name().to_string())
+        .unwrap_or_else(|| "?".into());
+    // SAFETY: `as_ptr` points at the live codec context owned by `dec`;
+    // `avcodec_profile_name` returns a static string or null.
+    let profile = unsafe {
+        let ctx = dec.as_ptr();
+        let p = ff::ffi::avcodec_profile_name((*ctx).codec_id, (*ctx).profile);
+        if p.is_null() {
+            None
+        } else {
+            Some(std::ffi::CStr::from_ptr(p).to_string_lossy().into_owned())
+        }
+    };
+    let bitrate = dec.bit_rate();
+    let mut s = match profile {
+        Some(p) => format!("{name} ({p})"),
+        None => name,
+    };
+    s.push_str(&format!(", {rate} Hz, {channels} ch"));
+    if bitrate > 0 {
+        s.push_str(&format!(", {} kb/s", bitrate / 1000));
+    }
+    s
+}
+
+pub fn decode_ffmpeg_lib(
+    input: FfmpegInput,
+    content_type: Option<&str>,
+    out_rate: u32,
+    cancel: Option<&Arc<Cancel>>,
+    sink: Sink<'_>,
+) -> Result<DecodeSummary, DecodeError> {
+    const MAX_CONSECUTIVE_ERRORS: u32 = 100;
+    init();
+
+    let c2 = cancel.cloned();
+    let interrupted = move || c2.as_ref().is_some_and(|c| c.is_cancelled());
+
+    // Keep start-up fast on live streams: probe ~128 KB / 1.5 s at most.
+    let mut opts = ff::Dictionary::new();
+    opts.set("probesize", "131072");
+    opts.set("analyzeduration", "1500000");
+
+    let mut ictx = match input {
+        FfmpegInput::Reader(r) => {
+            let io = ff::format::context::StreamIo::from_read_with_capacity(r, 64 * 1024)
+                .map_err(|e| DecodeError::Probe(e.to_string()))?;
+            ff::format::input_from_stream_with_interrupt(
+                io,
+                filename_hint(content_type),
+                Some(opts),
+                interrupted,
+            )
+        }
+        FfmpegInput::Url(url) => {
+            opts.set("user_agent", crate::USER_AGENT);
+            opts.set("reconnect", "1");
+            opts.set("reconnect_streamed", "1");
+            opts.set("reconnect_delay_max", "5");
+            ff::format::input_with_interrupt_and_dictionary(&url, interrupted, opts)
+        }
+    }
+    .map_err(|e| DecodeError::Probe(e.to_string()))?;
+
+    let stream = ictx
+        .streams()
+        .best(ff::media::Type::Audio)
+        .ok_or(DecodeError::NoTrack)?;
+    let stream_index = stream.index();
+    let codec_ctx = ff::codec::context::Context::from_parameters(stream.parameters())
+        .map_err(|e| DecodeError::Unsupported(e.to_string()))?;
+    let mut decoder = codec_ctx
+        .decoder()
+        .audio()
+        .map_err(|e| DecodeError::Unsupported(e.to_string()))?;
+
+    let mut summary = DecodeSummary {
+        codec: describe(&decoder, decoder.rate(), decoder.channels()),
+        format: Some(PcmFormat {
+            rate: out_rate,
+            channels: 2,
+        }),
+        ..Default::default()
+    };
+    if !sink(DecodeOut::Codec(summary.codec.clone())) {
+        return Ok(summary);
+    }
+
+    let out_format = ff::format::Sample::F32(ff::format::sample::Type::Packed);
+    let out_fmt = PcmFormat {
+        rate: out_rate,
+        channels: 2,
+    };
+    // The resampler is rebuilt whenever the decoded format changes; HE-AAC
+    // streams, for example, may switch sample rate after the first frames.
+    let mut resampler: Option<(
+        (ff::format::Sample, u16, u32),
+        ff::software::resampling::Context,
+    )> = None;
+    let mut packet = ff::Packet::empty();
+    let mut frame = ff::frame::Audio::empty();
+    let mut samples: Vec<f32> = Vec::new();
+    let mut consecutive = 0u32;
+
+    'outer: loop {
+        match packet.read(&mut ictx) {
+            Ok(()) => {}
+            Err(ff::Error::Eof) | Err(ff::Error::Exit) => break,
+            Err(ff::Error::Other { errno }) if errno == ff::util::error::EAGAIN => continue,
+            Err(e) => {
+                if summary.frames > 0 {
+                    break; // stream dropped after playing: treat as end
+                }
+                return Err(DecodeError::Codec(e.to_string()));
+            }
+        }
+        if packet.stream() != stream_index {
+            continue;
+        }
+        if decoder.send_packet(&packet).is_err() {
+            summary.errors += 1;
+            consecutive += 1;
+            if consecutive > MAX_CONSECUTIVE_ERRORS {
+                return Err(DecodeError::Corrupt);
+            }
+            continue;
+        }
+        while decoder.receive_frame(&mut frame).is_ok() {
+            consecutive = 0;
+            if frame.samples() == 0 || frame.rate() == 0 {
+                continue;
+            }
+            let key = (frame.format(), frame.channels(), frame.rate());
+            if resampler.as_ref().is_none_or(|(k, _)| *k != key) {
+                let mut layout = frame.channel_layout();
+                if layout.channels() <= 0 {
+                    layout = ff::ChannelLayout::default(i32::from(frame.channels().max(1)));
+                }
+                let ctx = ff::software::resampling::Context::get(
+                    frame.format(),
+                    layout,
+                    frame.rate(),
+                    out_format,
+                    ff::ChannelLayout::STEREO,
+                    out_rate,
+                )
+                .map_err(|e| DecodeError::Codec(format!("resampler: {e}")))?;
+                resampler = Some((key, ctx));
+            }
+            let (_, swr) = resampler.as_mut().expect("resampler set above");
+            let mut out = ff::frame::Audio::empty();
+            if swr.run(&frame, &mut out).is_err() {
+                summary.errors += 1;
+                continue;
+            }
+            let n = out.samples();
+            if n == 0 {
+                continue;
+            }
+            let bytes = &out.data(0)[..n * 2 * 4];
+            samples.clear();
+            samples.extend(
+                bytes
+                    .as_chunks::<4>().0.iter()
+                    .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])),
+            );
+            summary.frames += n as u64;
+            if !sink(DecodeOut::Pcm(&samples, out_fmt)) {
+                break 'outer;
+            }
+        }
+    }
+    Ok(summary)
+}

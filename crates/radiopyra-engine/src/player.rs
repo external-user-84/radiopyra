@@ -230,14 +230,15 @@ fn run(
         !cancel.is_cancelled()
     };
 
-    let result = match (kind, input) {
-        (DecoderKind::Symphonia, FfmpegInput::Reader(r)) => {
-            decode::decode_symphonia(r, info.content_type.as_deref(), &mut sink)
-        }
-        (_, input) => {
-            decode::decode_ffmpeg(&opts.ffmpeg, input, out_fmt.rate, Some(cancel), &mut sink)
-        }
-    };
+    let result = decode::run(
+        kind,
+        input,
+        info.content_type.as_deref(),
+        &opts.ffmpeg,
+        out_fmt.rate,
+        Some(cancel),
+        &mut sink,
+    );
 
     if let Some(rec) = recorder_handle
         && let Ok(mut r) = rec.lock()

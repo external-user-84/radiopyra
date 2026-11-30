@@ -24,6 +24,21 @@ cargo build --release
 
 The station list is tab-separated: `title<TAB>url<TAB>origin`.
 
+### In-process FFmpeg (`ffmpeg-lib` decoder)
+
+Links FFmpeg's shared libraries instead of running `ffmpeg` as a child process. Needs FFmpeg development files and libclang at build time:
+
+```sh
+# Windows example (PowerShell): FFmpeg "shared" build with include/ and lib/, LLVM installed
+$env:FFMPEG_DIR = "C:\path\to\ffmpeg"
+$env:LIBCLANG_PATH = "C:\Program Files\LLVM\bin"
+cargo build --release --features engine-spike/ffmpeg-inproc
+# copy the FFmpeg DLLs next to the executable, then:
+./target/release/engine-spike play "<url>" --decoder ffmpeg-lib
+```
+
+On Linux and macOS, install the FFmpeg development packages (found through pkg-config) and clang.
+
 ## License
 
 Proposed: GPL-3.0-or-later (not final yet).

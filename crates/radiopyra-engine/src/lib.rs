@@ -11,6 +11,8 @@
 
 pub mod cancel;
 pub mod decode;
+#[cfg(feature = "ffmpeg-inproc")]
+pub mod decode_lib;
 pub mod http;
 pub mod icy;
 pub mod output;

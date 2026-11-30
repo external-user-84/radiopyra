@@ -221,17 +221,15 @@ fn probe_one(
                     }
                 }
             };
-            let res = match (dec, input) {
-                (DecoderKind::Symphonia, FfmpegInput::Url(_)) => Err(
-                    decode::DecodeError::Unsupported("HLS (segmented stream)".into()),
-                ),
-                (DecoderKind::Symphonia, FfmpegInput::Reader(rd)) => {
-                    decode::decode_symphonia(rd, info.content_type.as_deref(), &mut sink)
-                }
-                (_, input) => {
-                    decode::decode_ffmpeg(ffmpeg, input, 48_000, Some(&cancel), &mut sink)
-                }
-            };
+            let res = decode::run(
+                dec,
+                input,
+                info.content_type.as_deref(),
+                ffmpeg,
+                48_000,
+                Some(&cancel),
+                &mut sink,
+            );
             r.first_audio_ms = first_audio;
             r.decoded_s = if rate > 0 {
                 frames as f64 / f64::from(rate)

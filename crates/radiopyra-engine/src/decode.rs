@@ -32,7 +32,10 @@ pub enum DecoderKind {
     /// Pick per stream: Symphonia for formats it handles fully, FFmpeg otherwise.
     Auto,
     Symphonia,
+    /// FFmpeg as a child process.
     Ffmpeg,
+    /// FFmpeg libraries linked in-process (feature `ffmpeg-inproc`).
+    FfmpegLib,
 }
 
 impl DecoderKind {
@@ -41,6 +44,7 @@ impl DecoderKind {
             DecoderKind::Auto => "auto",
             DecoderKind::Symphonia => "symphonia",
             DecoderKind::Ffmpeg => "ffmpeg",
+            DecoderKind::FfmpegLib => "ffmpeg-lib",
         }
     }
 
@@ -59,6 +63,33 @@ impl DecoderKind {
             | "audio/x-flac" => DecoderKind::Symphonia,
             _ => DecoderKind::Ffmpeg,
         }
+    }
+}
+
+/// Run the chosen decoder (`Auto` must be resolved first).
+pub fn run(
+    kind: DecoderKind,
+    input: FfmpegInput,
+    content_type: Option<&str>,
+    ffmpeg: &Path,
+    out_rate: u32,
+    cancel: Option<&Arc<Cancel>>,
+    sink: Sink<'_>,
+) -> Result<DecodeSummary, DecodeError> {
+    match (kind, input) {
+        (DecoderKind::Symphonia, FfmpegInput::Reader(r)) => decode_symphonia(r, content_type, sink),
+        (DecoderKind::Symphonia, FfmpegInput::Url(_)) => {
+            Err(DecodeError::Unsupported("HLS (segmented stream)".into()))
+        }
+        #[cfg(feature = "ffmpeg-inproc")]
+        (DecoderKind::FfmpegLib, input) => {
+            crate::decode_lib::decode_ffmpeg_lib(input, content_type, out_rate, cancel, sink)
+        }
+        #[cfg(not(feature = "ffmpeg-inproc"))]
+        (DecoderKind::FfmpegLib, _) => Err(DecodeError::Unsupported(
+            "built without the ffmpeg-inproc feature".into(),
+        )),
+        (_, input) => decode_ffmpeg(ffmpeg, input, out_rate, cancel, sink),
     }
 }
 
