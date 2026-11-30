@@ -1,0 +1,30 @@
+# radiopyra.com/db/ – signed station database for the RadioPyra app.
+Options -Indexes
+
+<IfModule mod_mime.c>
+    AddType application/json .json
+    AddType application/zstd .zst
+    AddType text/plain .sig
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    # The manifest changes daily: always revalidate.
+    <FilesMatch "^manifest\.json(\.sig)?$">
+        Header set Cache-Control "no-cache, max-age=0"
+    </FilesMatch>
+    # Database files are versioned by name and never change.
+    <FilesMatch "\.pyra\.zst$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# Already compressed; the app does not request transfer compression.
+<IfModule mod_deflate.c>
+    SetEnvIfNoCase Request_URI "\.(zst|json|sig)$" no-gzip
+</IfModule>
+
+# Only the published files are reachable.
+<FilesMatch "\.(tmp|part|secret|key|log)$">
+    Require all denied
+</FilesMatch>

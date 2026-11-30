@@ -79,9 +79,12 @@ pyra-builder stats  --db fresh.pyra
 pyra-builder update --manifest-url https://radiopyra.com/db/manifest.json --public-key db-signing.pub --dir <folder aplikacji>
 ```
 
+## Publikacja
+
+Działa codziennie (cron na Hostido, 4:17): `https://radiopyra.com/db/manifest.json`. Opis: `deploy/hostido/README.md`.
+
 ## Do zrobienia
 
-* Codzienna automatyczna publikacja na radiopyra.com: zbudowanie i podpisanie na zaufanej maszynie (Twój komputer z harmonogramem zadań albo GitHub Actions z kluczem w sekretach) i wysłanie przez SSH na Hostido.
-* Wbudowanie klucza publicznego i adresu manifestu w aplikację.
+* Wbudowanie w aplikację adresu manifestu i dwóch kluczy publicznych (serwerowy `31f44a7e…1103` i domowy `40229826…1805`).
 * `piwnica.pyra`: dane użytkownika (ulubione, historia, własne stacje) i import z `RadioSure.xml`.
 * Aktualizacje różnicowe (później).

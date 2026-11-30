@@ -39,3 +39,9 @@ Sprawdzone: wszystkie zależności są zgodne z GPL-3 (MIT, Apache-2.0, MPL-2.0,
 Obowiązki przy dystrybucji: udostępnić kod źródłowy RadioPyra (repozytorium publiczne) i FFmpeg (link do źródeł użytej wersji), dołączyć teksty licencji i informację o komponentach w oknie „O programie”.
 
 Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji; potrzebna jest kopia zdalna (backup).
+
+## D7. Codzienna baza: cron na Hostido, repozytorium na Hostido (2026-11-30)
+
+* Cron na koncie KONTO codziennie o 4:17 uruchamia `build-db.sh`: pobranie z Radio-Browser, budowa, podpis kluczem **serwerowym**, publikacja na `https://radiopyra.com/db/`. Szczegóły i polecenia: `deploy/hostido/README.md`.
+* Klucz serwerowy wygenerowany na serwerze (nie opuszcza go). Świadomie zaakceptowane ryzyko klucza na hostingu współdzielonym, ograniczone drugim, domowym kluczem zapasowym, któremu aplikacja też ufa.
+* Repozytorium git: prywatne, „gołe” repozytorium na Hostido (`~/git/radiopyra.git`, remote `hostido`). Commity wypychamy tam. GitHub na razie niepotrzebny.
