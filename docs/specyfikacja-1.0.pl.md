@@ -220,7 +220,7 @@ flowchart TB
 * **Wątki:** UI (główny), odtwarzacz (jeden na stację, dwa w trakcie crossfade), nagrywanie, aktualizacje i pobieranie obrazów w tle. Interfejs nigdy nie czeka na sieć.
 * **Dane:** `fresh.pyra` (tylko odczyt, z serwera), `piwnica.pyra` (SQLite użytkownika, migracje schematu), `settings.toml`, cache obrazów, logi.
 
-### 5.1 Technologia interfejsu – decyzja do podjęcia (D8)
+### 5.1 Technologia interfejsu – **wybrano Slint** (D8, 2026-11-30)
 
 | | **Slint** (rekomendacja) | **Tauri 2** (HTML/CSS + Rust) |
 |---|---|---|
@@ -280,7 +280,7 @@ Strona projektu (PHP + Markdown + ładne adresy URL) – po 1.0, według wzoru, 
 
 ## 9. Pytania otwarte (do Twojej decyzji)
 
-1. **D8 – technologia interfejsu:** Slint (rekomendacja) czy Tauri 2?
+1. ~~D8 – technologia interfejsu~~ → **Slint** (rozstrzygnięte 2026-11-30).
 2. **macOS w 1.0:** wymaga konta Apple Developer (99 USD/rok) do podpisu i notaryzacji. W 1.0 (S) czy później?
 3. **Podpis kodu na Windows:** bez niego SmartScreen ostrzega przy instalacji. Koszt ~10 USD/mies. (Azure Trusted Signing) – od 1.0 czy później?
 4. **Zgłaszanie kliknięć do Radio-Browser** (F11.2): zgoda na „domyślnie wyłączone, propozycja w kreatorze”?

@@ -1,0 +1,11 @@
+[package]
+name = "radiopyra-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+dirs = "7"
+radiopyra-stations = { version = "0.1.0", path = "../radiopyra-stations" }
+thiserror = "2"

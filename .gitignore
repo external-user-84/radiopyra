@@ -8,3 +8,5 @@
 # Signing keys must never be committed
 *.secret
 *.key
+# Machine-specific Cargo settings (FFmpeg/libclang paths)
+/.cargo/config.toml

@@ -1,9 +1,14 @@
 [workspace]
 resolver = "3"
-members = ["crates/radiopyra-engine", "crates/radiopyra-net", "crates/radiopyra-stations", "tools/engine-spike", "tools/pyra-builder"]
+members = ["apps/radiopyra","crates/radiopyra-app","crates/radiopyra-engine", "crates/radiopyra-net", "crates/radiopyra-stations", "tools/engine-spike", "tools/pyra-builder"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/radiopyra/radiopyra"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

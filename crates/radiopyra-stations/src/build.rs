@@ -54,9 +54,10 @@ pub fn fetch_radio_browser() -> Result<Vec<u8>, BuildError> {
         if let Ok(list) = serde_json::from_slice::<Vec<serde_json::Value>>(&body) {
             for s in list {
                 if let Some(n) = s.get("name").and_then(|v| v.as_str())
-                    && !hosts.iter().any(|h| h == n) {
-                        hosts.push(n.to_string());
-                    }
+                    && !hosts.iter().any(|h| h == n)
+                {
+                    hosts.push(n.to_string());
+                }
             }
         }
     }

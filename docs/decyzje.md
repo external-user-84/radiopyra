@@ -45,3 +45,7 @@ Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji;
 * Cron na koncie KONTO codziennie o 4:17 uruchamia `build-db.sh`: pobranie z Radio-Browser, budowa, podpis kluczem **serwerowym**, publikacja na `https://radiopyra.com/db/`. Szczegóły i polecenia: `deploy/hostido/README.md`.
 * Klucz serwerowy wygenerowany na serwerze (nie opuszcza go). Świadomie zaakceptowane ryzyko klucza na hostingu współdzielonym, ograniczone drugim, domowym kluczem zapasowym, któremu aplikacja też ufa.
 * Repozytorium git: prywatne, „gołe” repozytorium na Hostido (`~/git/radiopyra.git`, remote `hostido`). Commity wypychamy tam. GitHub na razie niepotrzebny.
+
+## D8. Interfejs: Slint (2026-11-30)
+
+Interfejs w **Slint** (licencja GPL-3, zgodna z projektem): całość w Rust, niskie zużycie pamięci (cel ~30–50 MB), wbudowana wirtualizacja list. Rdzeń aplikacji (`radiopyra-app`) jest niezależny od UI, więc w razie problemów można przejść na Tauri bez przepisywania logiki. Kryterium weryfikacji w M1: lista 50 000 stacji, płynne przewijanie i pomiar pamięci.

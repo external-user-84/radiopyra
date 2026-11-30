@@ -53,6 +53,10 @@ impl DecoderKind {
         if self != DecoderKind::Auto {
             return self;
         }
+        // Decision D3: with FFmpeg linked in-process it decodes everything.
+        if cfg!(feature = "ffmpeg-inproc") {
+            return DecoderKind::FfmpegLib;
+        }
         if hls {
             return DecoderKind::Ffmpeg;
         }
@@ -526,6 +530,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(feature = "ffmpeg-inproc"))]
     fn auto_selection() {
         assert_eq!(
             DecoderKind::Auto.resolve(Some("audio/mpeg"), false),

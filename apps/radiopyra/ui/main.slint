@@ -1,0 +1,253 @@
+// RadioPyra – main window (M1: player bar, search, station list).
+
+import { LineEdit, Button, Slider, ListView, Palette } from "std-widgets.slint";
+
+export struct StationRow {
+    name: string,
+    country: string,
+    tags: string,
+    codec: string,
+    bitrate: string,
+}
+
+component HeaderText inherits Text {
+    font-size: 11px;
+    font-weight: 600;
+    color: Palette.foreground;
+    opacity: 0.65;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// Flexible column: its width comes only from the stretch factor, never from
+// the text length, so the header and all rows line up.
+component FlexHeader inherits HeaderText {
+    min-width: 0px;
+    preferred-width: 0px;
+}
+
+component CellText inherits Text {
+    font-size: 13px;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component MainWindow inherits Window {
+    title: root.station-name == "" ? "RadioPyra" : root.station-name + " – RadioPyra";
+    icon: @image-url("radiopyra.svg");
+    preferred-width: 920px;
+    preferred-height: 620px;
+    min-width: 560px;
+    min-height: 380px;
+
+    in property <[StationRow]> stations;
+    in property <int> found-count;
+    in property <string> station-name;
+    in property <string> track-title;
+    in property <string> status-text: "Wybierz stację z listy";
+    in property <string> codec-text;
+    in property <string> db-text;
+    in property <bool> playing;
+    in-out property <float> volume: 0.7;
+    in-out property <int> selected: -1;
+    in-out property <string> search-text;
+
+    callback search(string);
+    callback play-row(int);
+    callback toggle-play();
+    callback volume-changed(float);
+
+    VerticalLayout {
+        // ---------------------------------------------------------- player bar
+        Rectangle {
+            background: Palette.alternate-background;
+            height: 92px;
+
+            HorizontalLayout {
+                padding: 14px;
+                spacing: 14px;
+
+                Image {
+                    source: @image-url("radiopyra.svg");
+                    width: 56px;
+                    height: 56px;
+                    image-fit: contain;
+                }
+
+                Button {
+                    text: root.playing ? "■" : "▶";
+                    width: 56px;
+                    height: 56px;
+                    y: (parent.height - self.height) / 2;
+                    clicked => { root.toggle-play(); }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 3px;
+                    horizontal-stretch: 1;
+
+                    Text {
+                        text: root.station-name == "" ? "RadioPyra" : root.station-name;
+                        font-size: 19px;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.track-title == "" ? " " : "♪ " + root.track-title;
+                        font-size: 14px;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.codec-text == "" ? root.status-text : root.status-text + "  ·  " + root.codec-text;
+                        font-size: 11px;
+                        opacity: 0.7;
+                        overflow: elide;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 8px;
+
+                    Text {
+                        text: "Głośność";
+                        font-size: 11px;
+                        opacity: 0.7;
+                        vertical-alignment: center;
+                    }
+                    Slider {
+                        width: 140px;
+                        minimum: 0;
+                        maximum: 1;
+                        value <=> root.volume;
+                        changed(v) => { root.volume-changed(v); }
+                    }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------- search
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 10px;
+            padding-bottom: 6px;
+            spacing: 12px;
+
+            search-edit := LineEdit {
+                placeholder-text: "Szukaj stacji, gatunku, kraju lub języka…";
+                text <=> root.search-text;
+                edited(t) => {
+                    root.selected = -1;
+                    root.search(t);
+                }
+                accepted(t) => {
+                    if root.found-count > 0 {
+                        root.play-row(root.selected < 0 ? 0 : root.selected);
+                    }
+                }
+            }
+            Text {
+                text: "Znaleziono: " + root.found-count;
+                vertical-alignment: center;
+                font-size: 12px;
+                min-width: 120px;
+                horizontal-alignment: right;
+            }
+        }
+
+        // ---------------------------------------------------------- list header
+        HorizontalLayout {
+            height: 26px;
+            padding-left: 14px;
+            padding-right: 14px;
+            spacing: 10px;
+
+            FlexHeader { text: "Nazwa"; horizontal-stretch: 58; }
+            HeaderText { text: "Kraj"; width: 44px; }
+            FlexHeader { text: "Gatunki"; horizontal-stretch: 42; }
+            HeaderText { text: "Kodek"; width: 56px; }
+            HeaderText { text: "kb/s"; width: 44px; horizontal-alignment: right; }
+        }
+
+        // ---------------------------------------------------------- station list
+        ListView {
+            vertical-stretch: 1;
+
+            for row[i] in root.stations: Rectangle {
+                height: 30px;
+                background: i == root.selected ? Palette.selection-background
+                    : touch.has-hover ? Palette.alternate-background
+                    : transparent;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 10px;
+
+                    CellText {
+                        text: row.name;
+                        horizontal-stretch: 58;
+                        min-width: 0px;
+                        preferred-width: 0px;
+                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
+                    }
+                    CellText {
+                        text: row.country;
+                        width: 44px;
+                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
+                    }
+                    CellText {
+                        text: row.tags;
+                        horizontal-stretch: 42;
+                        min-width: 0px;
+                        preferred-width: 0px;
+                        opacity: 0.75;
+                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
+                    }
+                    CellText {
+                        text: row.codec;
+                        width: 56px;
+                        opacity: 0.75;
+                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
+                    }
+                    CellText {
+                        text: row.bitrate;
+                        width: 44px;
+                        horizontal-alignment: right;
+                        opacity: 0.75;
+                        color: i == root.selected ? Palette.selection-foreground : Palette.foreground;
+                    }
+                }
+
+                touch := TouchArea {
+                    clicked => { root.selected = i; }
+                    double-clicked => {
+                        root.selected = i;
+                        root.play-row(i);
+                    }
+                }
+            }
+        }
+
+        // ---------------------------------------------------------- status bar
+        Rectangle {
+            height: 24px;
+            background: Palette.alternate-background;
+
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+
+                Text {
+                    text: root.db-text;
+                    font-size: 11px;
+                    opacity: 0.75;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}
