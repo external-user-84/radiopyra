@@ -2,14 +2,17 @@
 
 A lightweight, cross-platform internet radio player for Windows, Linux and macOS, written in Rust. A spiritual successor to the much-loved (and long abandoned) RadioSure.
 
-> Status: **engine spike**. The audio engine works and has been tested against 300+ real stations; the application itself is not built yet.
+> Status: **foundations**. The audio engine is tested against 300+ real stations and the signed station database (`fresh.pyra`, 51k stations) works end to end; the application UI is not built yet.
 
 ## Repository layout
 
 | Path | What |
 |---|---|
-| `crates/radiopyra-engine` | Audio engine: HTTP/ICY client, playlists, metadata, recording, decoders, audio output, player |
+| `crates/radiopyra-net` | Blocking HTTP/1.1 client (ICY-tolerant, HTTPS with OS certificate verification), cancellation |
+| `crates/radiopyra-engine` | Audio engine: playlists, ICY metadata, recording, decoders, audio output, player |
+| `crates/radiopyra-stations` | Station database `fresh.pyra`: build from Radio-Browser, search (SQLite FTS5), signed packaging and verified updates |
 | `tools/engine-spike` | CLI to play a station and batch-test the engine against many stations |
+| `tools/pyra-builder` | CLI to fetch, build, sign, verify, search and update the station database |
 | `docs/` | Design notes and spike results |
 
 ## Building

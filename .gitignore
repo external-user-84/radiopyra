@@ -5,3 +5,6 @@
 *.aac
 *.ogg
 *.opus
+# Signing keys must never be committed
+*.secret
+*.key

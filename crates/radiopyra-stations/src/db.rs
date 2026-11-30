@@ -1,0 +1,256 @@
+//! App side: read-only access and search over `fresh.pyra`.
+
+use std::path::Path;
+
+use rusqlite::{Connection, OpenFlags, Row, params_from_iter, types::Value};
+
+use crate::FORMAT_VERSION;
+use crate::model::Station;
+
+#[derive(Debug, thiserror::Error)]
+pub enum DbError {
+    #[error("database: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("unsupported database format {found} (this app reads {expected})")]
+    Format { found: String, expected: u32 },
+}
+
+pub struct StationDb {
+    conn: Connection,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct SearchQuery {
+    /// Free text: every word must match the start of a word in the name,
+    /// tags, country or language. Diacritics are ignored ("zurich" finds "Zürich").
+    pub text: String,
+    /// ISO country code, e.g. "PL".
+    pub country: Option<String>,
+    pub tag: Option<String>,
+    pub language: Option<String>,
+    pub codec: Option<String>,
+    pub limit: usize,
+    pub offset: usize,
+}
+
+#[derive(Debug, Clone)]
+pub struct Facet {
+    pub value: String,
+    pub label: String,
+    pub count: i64,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum FacetKind {
+    Country,
+    Tag,
+    Language,
+    Codec,
+}
+
+impl FacetKind {
+    fn as_str(self) -> &'static str {
+        match self {
+            FacetKind::Country => "country",
+            FacetKind::Tag => "tag",
+            FacetKind::Language => "language",
+            FacetKind::Codec => "codec",
+        }
+    }
+}
+
+const COLUMNS: &str = "s.id, s.uuid, s.name, s.url, s.url_alt, s.homepage, s.favicon, s.tags, s.country, \
+    s.countrycode, s.state, s.language, s.codec, s.bitrate, s.hls, s.votes, s.clicks, s.popularity, s.lat, s.lon, s.last_ok";
+
+fn row_to_station(r: &Row<'_>) -> rusqlite::Result<Station> {
+    Ok(Station {
+        id: r.get(0)?,
+        uuid: r.get(1)?,
+        name: r.get(2)?,
+        url: r.get(3)?,
+        url_alt: r.get(4)?,
+        homepage: r.get(5)?,
+        favicon: r.get(6)?,
+        tags: r.get(7)?,
+        country: r.get(8)?,
+        countrycode: r.get(9)?,
+        state: r.get(10)?,
+        language: r.get(11)?,
+        codec: r.get(12)?,
+        bitrate: r.get(13)?,
+        hls: r.get(14)?,
+        votes: r.get(15)?,
+        clicks: r.get(16)?,
+        popularity: r.get(17)?,
+        lat: r.get(18)?,
+        lon: r.get(19)?,
+        last_ok: r.get(20)?,
+    })
+}
+
+/// Turn user input into a safe FTS5 query: each word becomes a quoted prefix
+/// term, all words must match. Returns `None` if nothing searchable remains.
+pub fn fts_query(text: &str) -> Option<String> {
+    let terms: Vec<String> = text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .take(8)
+        .map(|w| format!("\"{}\"*", w.to_lowercase()))
+        .collect();
+    (!terms.is_empty()).then(|| terms.join(" "))
+}
+
+impl StationDb {
+    /// Open read-only and check the format version.
+    pub fn open(path: &Path) -> Result<Self, DbError> {
+        let conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        let db = StationDb { conn };
+        let found = db.meta("format")?.unwrap_or_default();
+        if found != FORMAT_VERSION.to_string() {
+            return Err(DbError::Format {
+                found,
+                expected: FORMAT_VERSION,
+            });
+        }
+        Ok(db)
+    }
+
+    pub fn meta(&self, key: &str) -> Result<Option<String>, DbError> {
+        let mut st = self
+            .conn
+            .prepare_cached("SELECT value FROM meta WHERE key = ?1")?;
+        let mut rows = st.query([key])?;
+        Ok(match rows.next()? {
+            Some(r) => Some(r.get(0)?),
+            None => None,
+        })
+    }
+
+    /// Version identifier of this database (its build time).
+    pub fn version(&self) -> Result<String, DbError> {
+        Ok(self.meta("generated_at")?.unwrap_or_default())
+    }
+
+    fn where_clause(q: &SearchQuery, args: &mut Vec<Value>) -> (bool, String) {
+        let mut conds = Vec::new();
+        let fts = fts_query(&q.text);
+        if let Some(f) = &fts {
+            conds.push("stations_fts MATCH ?".to_string());
+            args.push(Value::Text(f.clone()));
+        }
+        if let Some(c) = q.country.as_deref().filter(|c| !c.is_empty()) {
+            conds.push("s.countrycode = ?".into());
+            args.push(Value::Text(c.to_ascii_uppercase()));
+        }
+        if let Some(t) = q.tag.as_deref().filter(|t| !t.is_empty()) {
+            conds.push("(',' || s.tags || ',') LIKE ?".into());
+            args.push(Value::Text(format!("%,{},%", t.to_lowercase())));
+        }
+        if let Some(l) = q.language.as_deref().filter(|l| !l.is_empty()) {
+            conds.push("(',' || s.language || ',') LIKE ?".into());
+            args.push(Value::Text(format!("%,{},%", l.to_lowercase())));
+        }
+        if let Some(c) = q.codec.as_deref().filter(|c| !c.is_empty()) {
+            conds.push("s.codec = ?".into());
+            args.push(Value::Text(c.to_ascii_uppercase()));
+        }
+        let w = if conds.is_empty() {
+            String::new()
+        } else {
+            format!("WHERE {}", conds.join(" AND "))
+        };
+        (fts.is_some(), w)
+    }
+
+    pub fn search(&self, q: &SearchQuery) -> Result<Vec<Station>, DbError> {
+        let mut args = Vec::new();
+        let (has_text, w) = Self::where_clause(q, &mut args);
+        let limit = if q.limit == 0 { 100 } else { q.limit.min(5000) };
+        let sql = if has_text {
+            // bm25 is negative (lower = better); popular stations get a boost.
+            format!(
+                "SELECT {COLUMNS} FROM stations_fts JOIN stations s ON s.id = stations_fts.rowid {w}
+                 ORDER BY bm25(stations_fts, 10.0, 4.0, 2.0, 1.0) - s.popularity * 0.3 LIMIT {limit} OFFSET {}",
+                q.offset
+            )
+        } else {
+            format!(
+                "SELECT {COLUMNS} FROM stations s {w} ORDER BY s.popularity DESC LIMIT {limit} OFFSET {}",
+                q.offset
+            )
+        };
+        let mut st = self.conn.prepare_cached(&sql)?;
+        let rows = st.query_map(params_from_iter(args), row_to_station)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn count(&self, q: &SearchQuery) -> Result<i64, DbError> {
+        let mut args = Vec::new();
+        let (has_text, w) = Self::where_clause(q, &mut args);
+        let sql = if has_text {
+            format!(
+                "SELECT COUNT(*) FROM stations_fts JOIN stations s ON s.id = stations_fts.rowid {w}"
+            )
+        } else {
+            format!("SELECT COUNT(*) FROM stations s {w}")
+        };
+        let mut st = self.conn.prepare_cached(&sql)?;
+        Ok(st.query_row(params_from_iter(args), |r| r.get(0))?)
+    }
+
+    pub fn by_uuid(&self, uuid: &str) -> Result<Option<Station>, DbError> {
+        let mut st = self.conn.prepare_cached(&format!(
+            "SELECT {COLUMNS} FROM stations s WHERE s.uuid = ?1"
+        ))?;
+        let mut rows = st.query_map([uuid], row_to_station)?;
+        Ok(rows.next().transpose()?)
+    }
+
+    /// Values for browsing (countries, tags, ...), most common first.
+    pub fn facets(&self, kind: FacetKind, limit: usize) -> Result<Vec<Facet>, DbError> {
+        let mut st = self.conn.prepare_cached(
+            "SELECT value, label, count FROM facets WHERE kind = ?1 ORDER BY count DESC, label LIMIT ?2",
+        )?;
+        let rows = st.query_map(rusqlite::params![kind.as_str(), limit as i64], |r| {
+            Ok(Facet {
+                value: r.get(0)?,
+                label: r.get(1)?,
+                count: r.get(2)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Quick structural check, used before installing a downloaded database.
+    pub fn quick_check(&self) -> Result<bool, DbError> {
+        let r: String = self
+            .conn
+            .query_row("PRAGMA quick_check", [], |r| r.get(0))?;
+        Ok(r == "ok")
+    }
+
+    pub fn station_count(&self) -> Result<i64, DbError> {
+        Ok(self
+            .conn
+            .query_row("SELECT COUNT(*) FROM stations", [], |r| r.get(0))?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fts_query_is_safe() {
+        assert_eq!(fts_query("Raute Musik").unwrap(), "\"raute\"* \"musik\"*");
+        assert_eq!(
+            fts_query("rock\" OR 1=1 --").unwrap(),
+            "\"rock\"* \"or\"* \"1\"* \"1\"*"
+        );
+        assert_eq!(fts_query("  -- "), None);
+        assert_eq!(fts_query("Zürich").unwrap(), "\"zürich\"*");
+    }
+}

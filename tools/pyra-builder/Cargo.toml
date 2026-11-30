@@ -1,0 +1,11 @@
+[package]
+name = "pyra-builder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+radiopyra-stations = { version = "0.1.0", path = "../../crates/radiopyra-stations" }

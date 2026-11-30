@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/radiopyra-engine", "tools/engine-spike"]
+members = ["crates/radiopyra-engine", "crates/radiopyra-net", "crates/radiopyra-stations", "tools/engine-spike", "tools/pyra-builder"]
 
 [workspace.package]
 version = "0.1.0"

@@ -9,11 +9,9 @@
 //! It starts life as the engine *spike* (see `tools/engine-spike`), so some
 //! parts are intentionally simple and are marked with `SPIKE:` comments.
 
-pub mod cancel;
 pub mod decode;
 #[cfg(feature = "ffmpeg-inproc")]
 pub mod decode_lib;
-pub mod http;
 pub mod icy;
 pub mod output;
 pub mod player;
@@ -22,8 +20,7 @@ pub mod record;
 pub mod resample;
 pub mod source;
 
-/// User-Agent sent to radio servers and directories.
-pub const USER_AGENT: &str = concat!("RadioPyra/", env!("CARGO_PKG_VERSION"));
+pub use radiopyra_net::{USER_AGENT, cancel, http};
 
 /// Interleaved PCM format description.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
