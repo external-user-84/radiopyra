@@ -29,3 +29,13 @@ Uzasadnienie (spike, 307 stacji): FFmpeg odtwarza 98–99% stacji. Czysty Rust (
 ## D5. Podpis bazy stacji (2026-11-30)
 
 Ed25519. Klucz publiczny `40229826a69e94eb94713a7fdf76a5d7ca6aed28868615a78ad2f8192aa11805` będzie wbudowany w aplikację. Klucz prywatny jest poza repozytorium (`radiopyra-secrets/`) i nie trafia na hosting współdzielony: na serwer wysyłamy wyłącznie gotowe, podpisane pliki. Opis formatu i procesu: `baza-stacji.pl.md`.
+
+## D6. Licencja: open source, GPL-3.0-or-later (2026-11-30)
+
+Kod jest otwarty na licencji GNU GPL w wersji 3 lub nowszej (plik `LICENSE`, oficjalny tekst z gnu.org). Prawa autorskie należą do Jakuba Górnego i współtwórców. Nazwa i logo RadioPyra nie są objęte GPL: kopie projektu (forki) muszą nosić inną nazwę.
+
+Sprawdzone: wszystkie zależności są zgodne z GPL-3 (MIT, Apache-2.0, MPL-2.0, BSD, ISC, Zlib, Unicode-3.0, CDLA-Permissive-2.0, WTFPL). FFmpeg w kompilacji `--enable-version3` jest na LGPL-3, zgodnej z GPL-3 (nie z GPL-2, dlatego „3 lub nowsza”).
+
+Obowiązki przy dystrybucji: udostępnić kod źródłowy RadioPyra (repozytorium publiczne) i FFmpeg (link do źródeł użytej wersji), dołączyć teksty licencji i informację o komponentach w oknie „O programie”.
+
+Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji; potrzebna jest kopia zdalna (backup).

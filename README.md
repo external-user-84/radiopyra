@@ -44,4 +44,10 @@ On Linux and macOS, install the FFmpeg development packages (found through pkg-c
 
 ## License
 
-Proposed: GPL-3.0-or-later (not final yet).
+RadioPyra is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 or (at your option) any later version** (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
+
+Copyright © 2026 Jakub Górny and RadioPyra contributors.
+
+The name **RadioPyra** and its logo are not covered by the GPL; forks must use a different name.
+
+Third-party components keep their own licenses: FFmpeg (LGPL, linked dynamically), Symphonia (MPL-2.0), rustls/ring, SQLite (public domain), and other crates under MIT, Apache-2.0, BSD, ISC or Zlib. Station data comes from [Radio-Browser.info](https://www.radio-browser.info) (public domain).
