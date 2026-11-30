@@ -76,3 +76,23 @@ Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Deko
 ## Wydajność widoku
 
 * Renderer programowy Slint przerysowuje całe okno przy każdej klatce spektrum (~1 ms/klatkę). Teraz: 20 kl./s ≈ 2,9% CPU, a przy zminimalizowanym oknie animacja stoi (~1,25%). 💡 M5: sprawdzić częściowe odświeżanie (tylko obszar spektrum), by zejść do ≤ 2%.
+
+## Uzupełnienie ze zrzutów (2026-12-01, druga partia)
+
+| Element | Opis z oryginału | Stan |
+|---|---|---|
+| **Szczegóły radiostacji** (okno) | pola: *Tytuł, Opis radiostacji, Typ, Kraj; **6 × Źródłowy URL**, przy każdym 2 listy rozwijane (format i bitrate); Save / Cancel. Stacje z bazy – tylko do odczytu, własne – edytowalne | ⏳ M2 |
+| **Dodawanie nowej radiostacji** | ten sam formularz, pusty | ⏳ M2 |
+| **Songs History** (osobne okno ~300×400) | lista „Song / Time”, zamykane krzyżykiem | ⏳ M3 |
+| Przycisk ❤ (Ulubione) | menu z listą ulubionych (✓ przy granej), separator, „Usuń z ulubionych”; to samo w menu głównym Ulubione ▸ | ⏳ M2 |
+| Plakietka kodeka (klik) | menu z adresami źródeł stacji, ✓ przy używanym | ⏳ M2 |
+| Pole wyszukiwania (strzałka) | lista ostatnich fraz (raute, eldo, fest, jarre…) | ⏳ M2 |
+| Okno ▸ | Zawsze na wierzchu · Rozwiń/Zwiń listę radiostacji · Ukryj w Tray'u | ✅ (Ukryj w zasobniku ⏳ M4) |
+| Schowek ▸ | Skopiuj URL do schowka · Kopiuj tytuł aktualnie granego utworu · Włącz radiostację z adresu URL w schowku | ✅ |
+| Equalizer ▸ | Off ✓ · Jazz · Pop · Rock · Classic | menu ✅, działanie ⏳ M4 |
+| Sleep timer ▸ | wył. · 5/10/15/20/30/60/90/120 min | menu ✅, działanie ⏳ M3 |
+| Język ▸ | lista języków z flagami (42 w oryginale) | ⏳ M4 (na start PL + EN, flagi własne lub emoji) |
+| Opcje → Skórki | wybór skórki z podglądem, upuszczanie paczki ZIP, link „Więcej skórek” | 💡 u nas „Wygląd” (motyw); skórki później |
+| Opcje → Sieć | „Użyj proxy” (Serwer, Port), „Zezwól na użycie serwera proxy” (Nazwa, Hasło) – pola nieaktywne do zaznaczenia | ⏳ M2 (hasło w systemowym magazynie haseł) |
+
+Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equalizer, Sleep timer, Save/Cancel) – u nas wszystko po polsku: Historia utworów, Korektor, Wyłącznik czasowy, Zapisz/Anuluj.

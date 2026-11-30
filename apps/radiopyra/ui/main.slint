@@ -394,14 +394,19 @@ export component MainWindow inherits Window {
             }
             Menu {
                 title: "Korektor";
-                MenuItem { title: "(wkrótce)"; enabled: false; }
+                MenuItem { title: "Wyłączony"; checkable: true; checked: true; }
+                MenuItem { title: "Jazz"; enabled: false; }
+                MenuItem { title: "Pop"; enabled: false; }
+                MenuItem { title: "Rock"; enabled: false; }
+                MenuItem { title: "Klasyka"; enabled: false; }
             }
             Menu {
                 title: "Okno";
                 MenuItem {
-                    title: root.compact ? "Rozwiń" : "Zwiń";
+                    title: "Rozwiń/Zwiń listę radiostacji";
                     activated => { root.compact = !root.compact; }
                 }
+                MenuItem { title: "Ukryj w zasobniku"; enabled: false; }
                 MenuItem {
                     title: "Zawsze na wierzchu";
                     checkable: true;
@@ -431,13 +436,21 @@ export component MainWindow inherits Window {
             }
             Menu {
                 title: "Schowek";
-                MenuItem { title: "Kopiuj adres radiostacji"; activated => { root.copy-url(); } }
-                MenuItem { title: "Kopiuj tytuł utworu"; activated => { root.copy-title(); } }
-                MenuItem { title: "Odtwórz adres ze schowka"; activated => { root.play-clipboard(); } }
+                MenuItem { title: "Skopiuj URL do schowka"; activated => { root.copy-url(); } }
+                MenuItem { title: "Kopiuj tytuł aktualnie granego utworu do schowka"; activated => { root.copy-title(); } }
+                MenuItem { title: "Włącz radiostację z adresu URL w schowku"; activated => { root.play-clipboard(); } }
             }
             Menu {
                 title: "Wyłącznik czasowy";
-                MenuItem { title: "(wkrótce)"; enabled: false; }
+                MenuItem { title: "Wyłącznik czasowy wył."; checkable: true; checked: true; }
+                MenuItem { title: "Wyłącz po 5 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 10 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 15 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 20 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 30 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 60 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 90 min"; enabled: false; }
+                MenuItem { title: "Wyłącz po 120 min"; enabled: false; }
             }
             MenuSeparator { }
             Menu {
