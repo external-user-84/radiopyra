@@ -12,3 +12,18 @@ repository = "https://github.com/radiopyra/radiopyra"
 lto = "thin"
 codegen-units = 1
 strip = true
+# Small executable (~25 % smaller); the code that runs all the time while
+# playing (drawing the window, spectrum, equaliser) stays fully optimised.
+opt-level = "s"
+
+[profile.release.package.i-slint-core]
+opt-level = 3
+
+[profile.release.package.i-slint-renderer-software]
+opt-level = 3
+
+[profile.release.package.radiopyra-engine]
+opt-level = 3
+
+[profile.release.package.rustfft]
+opt-level = 3

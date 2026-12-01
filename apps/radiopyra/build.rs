@@ -8,7 +8,43 @@ fn main() {
     slint_build::compile_with_config("ui/main.slint", config).expect("Slint UI must compile");
     println!("cargo:rerun-if-changed=translations");
     copy_ffmpeg_dlls();
+    windows_resources();
 }
+
+/// Icon, file properties (name, version, author) and manifest of the exe.
+#[cfg(windows)]
+fn windows_resources() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
+    println!("cargo:rerun-if-changed=radiopyra.ico");
+    println!("cargo:rerun-if-changed=radiopyra.manifest");
+    let version = env!("CARGO_PKG_VERSION");
+    let year = 2026;
+    let mut res = winresource::WindowsResource::new();
+    res.set_icon("radiopyra.ico")
+        .set_manifest_file("radiopyra.manifest")
+        .set("ProductName", "RadioPyra")
+        .set("FileDescription", "RadioPyra – radio internetowe")
+        .set("CompanyName", "Jakub Górny i współtwórcy")
+        .set(
+            "LegalCopyright",
+            &format!("© {year} Jakub Górny i współtwórcy. Licencja GPL-3.0-or-later."),
+        )
+        .set("OriginalFilename", "radiopyra.exe")
+        .set("InternalName", "radiopyra")
+        .set("Comments", "https://radiopyra.com")
+        .set("ProductVersion", version)
+        .set("FileVersion", version)
+        // Polish (Poland), Unicode
+        .set_language(0x0415);
+    if let Err(e) = res.compile() {
+        println!("cargo:warning=no Windows resources (icon, version): {e}");
+    }
+}
+
+#[cfg(not(windows))]
+fn windows_resources() {}
 
 /// On Windows, copy the FFmpeg DLLs from `FFMPEG_DIR/bin` next to the built
 /// executable so `cargo run` works without touching PATH.
