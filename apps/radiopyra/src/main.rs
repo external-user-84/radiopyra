@@ -14,7 +14,7 @@ mod instance;
 mod stations_model;
 mod titlebar;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -274,11 +274,63 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     restore_window_position(&ui);
     ui.show()?;
+    hook_context_menus(&ui);
     if args.iter().any(|a| a == "--hidden") {
         hide_to_tray(&ui);
     }
     // keeps running while the window is hidden in the tray
     slint::run_event_loop_until_quit()
+}
+
+thread_local! {
+    static MENU_BUSY: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Show a native menu: the spectrum first switches to the pixel pyra and gets
+/// a frame painted, then the menu opens outside winit's event handler (on
+/// Windows `show` returns once the menu is closed).
+fn open_menu(ui: &MainWindow, show: impl FnOnce(&MainWindow) + 'static) {
+    if MENU_BUSY.with(|b| b.replace(true)) {
+        return;
+    }
+    ui.set_menu_open(true);
+    let weak = ui.as_weak();
+    titlebar::run_outside_event_after(60, move || {
+        if let Some(ui) = weak.upgrade() {
+            show(&ui);
+            ui.set_menu_open(false);
+        }
+        MENU_BUSY.with(|b| b.set(false));
+    });
+}
+
+/// Right-click menus (window, station list) go through [`open_menu`] too:
+/// the click is taken from Windows and replayed to Slint afterwards.
+fn hook_context_menus(ui: &MainWindow) {
+    let weak = ui.as_weak();
+    let on_right: Rc<dyn Fn(f32, f32)> = Rc::new(move |x, y| {
+        let Some(ui) = weak.upgrade() else { return };
+        let scale = ui.window().scale_factor();
+        let position = slint::LogicalPosition::new(x / scale, y / scale);
+        open_menu(&ui, move |ui| {
+            use slint::platform::{PointerEventButton, WindowEvent};
+            let button = PointerEventButton::Right;
+            ui.window()
+                .dispatch_event(WindowEvent::PointerPressed { position, button });
+            ui.window()
+                .dispatch_event(WindowEvent::PointerReleased { position, button });
+        });
+    });
+    // the native window appears once the event loop runs: retry until then
+    let weak = ui.as_weak();
+    let timer = Rc::new(Timer::default());
+    let keep = timer.clone();
+    timer.start(TimerMode::Repeated, Duration::from_millis(50), move || {
+        let Some(ui) = weak.upgrade() else { return };
+        if titlebar::hook_right_click(ui.window(), on_right.clone()) {
+            keep.stop();
+        }
+    });
 }
 
 fn wire_callbacks(ui: &MainWindow) {
@@ -451,18 +503,15 @@ fn wire_callbacks(ui: &MainWindow) {
         }
     });
 
-    // header click: sort by that column, again = reverse, third time = off
     ui.on_request_menu({
         let weak = ui.as_weak();
         move |which| {
-            let weak = weak.clone();
-            titlebar::run_outside_event(move || {
-                if let Some(ui) = weak.upgrade() {
-                    ui.invoke_show_menu(which);
-                }
-            });
+            if let Some(ui) = weak.upgrade() {
+                open_menu(&ui, move |ui| ui.invoke_show_menu(which));
+            }
         }
     });
+    // header click: sort by that column, again = reverse, third time = off
     ui.on_sort_by({
         let weak = ui.as_weak();
         move |col| {

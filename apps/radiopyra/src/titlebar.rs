@@ -147,26 +147,31 @@ pub fn start_modal_timer_pump() {}
 /// event. Native popup menus shown this way run their modal loop outside
 /// winit's event handler, so the window keeps repainting (spectrum, time)
 /// while the menu is open.
+/// The job runs `ms` milliseconds later (lets the window paint a frame
+/// first).
 #[cfg(windows)]
-pub fn run_outside_event(f: impl FnOnce() + 'static) {
+pub fn run_outside_event_after(ms: u32, f: impl FnOnce() + 'static) {
     use std::cell::RefCell;
     use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
 
+    type Job = (usize, Box<dyn FnOnce()>);
     thread_local! {
-        static PENDING: RefCell<Vec<(usize, Box<dyn FnOnce()>)>> = const { RefCell::new(Vec::new()) };
+        static PENDING: RefCell<Vec<Job>> = const { RefCell::new(Vec::new()) };
     }
     unsafe extern "system" fn fire(_: HWND, _: u32, id: usize, _: u32) {
         unsafe { KillTimer(std::ptr::null_mut(), id) };
         let job = PENDING.with(|p| {
             let mut p = p.borrow_mut();
-            p.iter().position(|(i, _)| *i == id).map(|at| p.remove(at).1)
+            p.iter()
+                .position(|(i, _)| *i == id)
+                .map(|at| p.remove(at).1)
         });
         if let Some(job) = job {
             job();
         }
     }
-    let id = unsafe { SetTimer(std::ptr::null_mut(), 0, 0, Some(fire)) };
+    let id = unsafe { SetTimer(std::ptr::null_mut(), 0, ms, Some(fire)) };
     if id == 0 {
         f();
     } else {
@@ -175,6 +180,69 @@ pub fn run_outside_event(f: impl FnOnce() + 'static) {
 }
 
 #[cfg(not(windows))]
-pub fn run_outside_event(f: impl FnOnce() + 'static) {
-    f();
+pub fn run_outside_event_after(_ms: u32, f: impl FnOnce() + 'static) {
+    slint::Timer::single_shot(std::time::Duration::from_millis(_ms as u64), f);
+}
+
+/// Take over right clicks on the main window: `on_right` gets the click
+/// position (physical pixels) instead of Slint, so the app can show the menu
+/// outside winit's event handler (and paint a frame first).
+/// Returns `false` while the native window does not exist yet.
+#[cfg(windows)]
+pub fn hook_right_click(window: &slint::Window, on_right: std::rc::Rc<dyn Fn(f32, f32)>) -> bool {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use std::cell::RefCell;
+    use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallWindowProcW, GWLP_WNDPROC, SetWindowLongPtrW, WM_RBUTTONDOWN, WM_RBUTTONUP, WNDPROC,
+    };
+
+    type Handler = std::rc::Rc<dyn Fn(f32, f32)>;
+    thread_local! {
+        static OLD: RefCell<WNDPROC> = const { RefCell::new(None) };
+        static HANDLER: RefCell<Option<Handler>> = const { RefCell::new(None) };
+    }
+    unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        match msg {
+            WM_RBUTTONDOWN => {
+                let x = (lp & 0xffff) as i16 as f32;
+                let y = ((lp >> 16) & 0xffff) as i16 as f32;
+                if let Some(h) = HANDLER.with(|h| h.borrow().clone()) {
+                    h(x, y);
+                }
+                0
+            }
+            WM_RBUTTONUP => 0,
+            _ => {
+                let old = OLD.with(|o| *o.borrow());
+                unsafe { CallWindowProcW(old, hwnd, msg, wp, lp) }
+            }
+        }
+    }
+
+    let slint_handle = window.window_handle();
+    let Ok(handle) = slint_handle.window_handle() else {
+        return false;
+    };
+    let RawWindowHandle::Win32(h) = handle.as_raw() else {
+        return false;
+    };
+    let hwnd = h.hwnd.get() as HWND;
+    if OLD.with(|o| o.borrow().is_some()) {
+        return true;
+    }
+    HANDLER.with(|h| *h.borrow_mut() = Some(on_right));
+    let old = unsafe {
+        SetWindowLongPtrW(hwnd, GWLP_WNDPROC, {
+            let f: unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT = proc;
+            f as usize as isize
+        })
+    };
+    OLD.with(|o| *o.borrow_mut() = unsafe { std::mem::transmute::<isize, WNDPROC>(old) });
+    true
+}
+
+#[cfg(not(windows))]
+pub fn hook_right_click(_window: &slint::Window, _on_right: std::rc::Rc<dyn Fn(f32, f32)>) -> bool {
+    true
 }

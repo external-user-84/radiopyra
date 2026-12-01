@@ -4049,6 +4049,7 @@ dependencies = [
  "radiopyra-app",
  "radiopyra-engine",
  "radiopyra-stations",
+ "raw-window-handle",
  "rfd",
  "serde_json",
  "slint",
@@ -4788,6 +4789,7 @@ dependencies = [
  "i-slint-renderer-software",
  "once_cell",
  "pin-weak",
+ "raw-window-handle",
  "slint-macros",
  "vtable",
 ]

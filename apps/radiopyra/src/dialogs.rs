@@ -364,9 +364,10 @@ fn open_options(main: Weak<MainWindow>) {
     };
     dlg.invoke_apply_theme(theme_mode());
     // developer aid: --open options:<page number>
-    if let Some(page) = std::env::args()
-        .find_map(|a| a.strip_prefix("options:").and_then(|n| n.parse::<i32>().ok()))
-    {
+    if let Some(page) = std::env::args().find_map(|a| {
+        a.strip_prefix("options:")
+            .and_then(|n| n.parse::<i32>().ok())
+    }) {
         dlg.set_page(page);
     }
     let Some(ui) = main.upgrade() else { return };
@@ -399,7 +400,14 @@ fn open_options(main: Weak<MainWindow>) {
     STATE.with(|s| {
         if let Some(p) = &s.borrow().piwnica {
             let dev = p.get("audio_device").unwrap_or_default();
-            dlg.set_device(if dev.is_empty() { default_label.clone() } else { dev }.into());
+            dlg.set_device(
+                if dev.is_empty() {
+                    default_label.clone()
+                } else {
+                    dev
+                }
+                .into(),
+            );
             dlg.set_proxy_on(p.get_bool("proxy_on", false));
             dlg.set_proxy_host(p.get("proxy_host").unwrap_or_default().into());
             dlg.set_proxy_port(p.get("proxy_port").unwrap_or_default().into());

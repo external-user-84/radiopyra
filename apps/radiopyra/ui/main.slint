@@ -247,20 +247,30 @@ component VolumeSlider inherits Rectangle {
 component Spectrum inherits Rectangle {
     in property <[float]> levels;
     in property <[float]> peaks;
+    // a native menu is open: the window may not repaint, so show a still image
+    in property <bool> pyra;
 
     border-width: 1px;
     border-color: #3c3c3c;
     background: @linear-gradient(180deg, #6a6a6a 0%, #242424 55%, #111111 100%);
     clip: true;
 
-    for v[i] in root.levels: Rectangle {
+    if root.pyra: Image {
+        source: @image-url("pyra-pixel.png");
+        image-rendering: pixelated;
+        width: 44px;
+        height: 52px;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+    }
+    for v[i] in root.pyra ? [] : root.levels: Rectangle {
         x: 4px + i * 8px;
         width: 6px;
         height: max(1px, (root.height - 8px) * v);
         y: root.height - 4px - self.height;
         background: #ececec;
     }
-    for p[i] in root.peaks: Rectangle {
+    for p[i] in root.pyra ? [] : root.peaks: Rectangle {
         x: 4px + i * 8px;
         width: 6px;
         height: 2px;
@@ -334,11 +344,14 @@ export component MainWindow inherits Window {
     callback sort-by(int);
     // Button menus are opened by the app outside the click event (see
     // titlebar.rs), so the spectrum keeps moving while a menu is open.
-    // 0 = favourites (the others live in nested elements and open directly)
+    // 0 = favourites, 1 = search history, 2 = stream sources
     callback request-menu(int);
     public function show-menu(which: int) {
         if which == 0 { fav-menu.show({ x: 0px, y: 35px }); }
+        if which == 1 { search-menu.show({ x: 18px - 126px, y: 20px }); }
+        if which == 2 { source-menu.show({ x: 0px, y: 27px }); }
     }
+    in property <bool> menu-open;
     callback set-eq(int);
     callback set-language(string);
     in property <string> status-text: @tr("Zatrzymano");
@@ -644,20 +657,7 @@ export component MainWindow inherits Window {
                     text: @tr("szukaj…");
                     color: Theme.text-dim;
                 }
-                // drop-down arrow: search history
-                search-menu := ContextMenuArea {
-                    x: parent.width - 18px; y: 1px;
-                    width: 17px; height: parent.height - 2px;
-                    Menu {
-                        for t in root.searches: MenuItem {
-                            title: t;
-                            activated => { root.pick-search(t); }
-                        }
-                    }
-                    TouchArea {
-                        clicked => { search-menu.show({ x: 18px - 126px, y: 20px }); }
-                    }
-                }
+                // drop-down arrow: search history (menu below, outside the `if`)
                 Rectangle {
                     x: parent.width - 18px; y: 1px;
                     width: 17px; height: parent.height - 2px;
@@ -689,23 +689,43 @@ export component MainWindow inherits Window {
                 overflow: elide;
             }
 
-            if !root.compact: source-menu := ContextMenuArea {
-                x: 350px; y: 24px;
-                width: 131px; height: 26px;
-                Menu {
-                    for src[i] in root.sources: MenuItem {
-                        title: src.title;
-                        checkable: true;
-                        checked: src.checked;
-                        activated => { root.play-source(i); }
+            Rectangle {
+                x: 11px + 126px - 18px; y: 28px;
+                width: 17px; height: 19px;
+                visible: !root.compact;
+                search-menu := ContextMenuArea {
+                    Menu {
+                        for t in root.searches: MenuItem {
+                            title: t;
+                            activated => { root.pick-search(t); }
+                        }
+                    }
+                    TouchArea {
+                        clicked => { root.request-menu(1); }
                     }
                 }
-                Badge {
-                    width: 131px; height: 26px;
-                    text: root.badge-text;
-                }
-                TouchArea {
-                    clicked => { source-menu.show({ x: 0px, y: 27px }); }
+            }
+
+            Rectangle {
+                x: 350px; y: 24px;
+                width: 131px; height: 26px;
+                visible: !root.compact;
+                source-menu := ContextMenuArea {
+                    Menu {
+                        for src[i] in root.sources: MenuItem {
+                            title: src.title;
+                            checkable: true;
+                            checked: src.checked;
+                            activated => { root.play-source(i); }
+                        }
+                    }
+                    Badge {
+                        width: 131px; height: 26px;
+                        text: root.badge-text;
+                    }
+                    TouchArea {
+                        clicked => { root.request-menu(2); }
+                    }
                 }
             }
 
@@ -896,6 +916,7 @@ export component MainWindow inherits Window {
                 width: 200px; height: 56px;
                 levels: root.spectrum;
                 peaks: root.peaks;
+                pyra: root.menu-open;
             }
 
             VolumeSlider {
