@@ -107,3 +107,18 @@ pub fn session_locked() -> bool {
 pub fn session_locked() -> bool {
     false
 }
+
+/// Whether a screen point lies on one of the connected monitors, so a saved
+/// window position from a since-removed second screen is not restored
+/// off-screen.
+#[cfg(windows)]
+pub fn point_on_screen(x: i32, y: i32) -> bool {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromPoint};
+    !unsafe { MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONULL) }.is_null()
+}
+
+#[cfg(not(windows))]
+pub fn point_on_screen(x: i32, y: i32) -> bool {
+    (-50..8000).contains(&x) && (0..5000).contains(&y)
+}

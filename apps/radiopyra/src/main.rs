@@ -269,6 +269,7 @@ fn main() -> Result<(), slint::PlatformError> {
             slint::CloseRequestResponse::HideWindow
         }
     });
+    restore_window_position(&ui);
     ui.show()?;
     if args.iter().any(|a| a == "--hidden") {
         hide_to_tray(&ui);
@@ -632,12 +633,39 @@ fn radiosure_xml() -> Option<String> {
 
 fn settings_snapshot(ui: &MainWindow) -> String {
     format!(
-        "{:.3}|{}|{}|{}",
+        "{:.3}|{}|{}|{}|{:?}",
         ui.get_volume(),
         ui.get_compact(),
         ui.get_on_top(),
-        ui.global::<Theme>().get_mode()
+        ui.global::<Theme>().get_mode(),
+        window_position(ui)
     )
+}
+
+/// The window's screen position, while it is shown normally (a minimised
+/// window sits at -32000 on Windows and must not be remembered).
+fn window_position(ui: &MainWindow) -> Option<(i32, i32)> {
+    let w = ui.window();
+    if !w.is_visible() || w.is_minimized() {
+        return None;
+    }
+    let p = w.position();
+    (p.x > -10000 && p.y > -10000).then_some((p.x, p.y))
+}
+
+/// Put the window where it was last time, if that place is still on a screen.
+fn restore_window_position(ui: &MainWindow) {
+    let pos = STATE.with(|s| {
+        let s = s.borrow();
+        let p = s.piwnica.as_ref()?;
+        Some((p.get("win_x")?.parse::<i32>().ok()?, p.get("win_y")?.parse::<i32>().ok()?))
+    });
+    if let Some((x, y)) = pos
+        && titlebar::point_on_screen(x + 60, y + 15)
+    {
+        ui.window()
+            .set_position(slint::PhysicalPosition::new(x, y));
+    }
 }
 
 fn save_settings_if_changed(ui: &MainWindow) {
@@ -652,6 +680,10 @@ fn save_settings_if_changed(ui: &MainWindow) {
             let _ = p.set("compact", if ui.get_compact() { "1" } else { "0" });
             let _ = p.set("on_top", if ui.get_on_top() { "1" } else { "0" });
             let _ = p.set("theme", &ui.global::<Theme>().get_mode().to_string());
+            if let Some((x, y)) = window_position(ui) {
+                let _ = p.set("win_x", &x.to_string());
+                let _ = p.set("win_y", &y.to_string());
+            }
         }
         s.saved_settings = snap;
     });
