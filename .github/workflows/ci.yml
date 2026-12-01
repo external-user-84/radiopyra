@@ -1,11 +1,17 @@
-# Checks for every push and pull request: formatting, lints, tests on
-# Windows, Linux and macOS, with the minimal FFmpeg the releases use.
+# Formatting, lints and tests with the minimal FFmpeg the releases use.
+# The repository is private, where Actions minutes are limited and Windows
+# counts double and macOS tenfold: every push is checked on Linux only;
+# Windows and macOS join for pull requests, a weekly run and on request
+# (Actions → CI → Run workflow).
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -28,8 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["windows-latest", "ubuntu-latest", "macos-latest"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
