@@ -19,7 +19,7 @@ use crate::decode::{self, DecodeOut, DecoderKind, FfmpegInput};
 use crate::http::RequestOptions;
 use crate::icy::IcyReader;
 use crate::output::AudioOutput;
-use crate::record::{Recorder, TeeReader};
+use crate::record::{RecordSlot, Recorder, TeeReader};
 use crate::resample::{LinearResampler, map_channels};
 use crate::source::{self, Opened, StreamInfo};
 use crate::spectrum::SpectrumTap;
@@ -54,6 +54,9 @@ impl Default for PlayerOptions {
     }
 }
 
+/// (ICY name, content type, is HLS) of the connected stream.
+type StreamInfoSlot = Arc<std::sync::Mutex<Option<(String, Option<String>, bool)>>>;
+
 #[derive(Debug, Clone)]
 pub enum PlayerEvent {
     Connecting(String),
@@ -79,6 +82,9 @@ pub struct PlayerHandle {
     volume: Arc<AtomicU32>,
     buffer: Arc<AtomicU32>,
     tap: Arc<SpectrumTap>,
+    record: RecordSlot,
+    /// (station name, content type, HLS) once connected.
+    stream: StreamInfoSlot,
 }
 
 impl PlayerHandle {
@@ -96,6 +102,51 @@ impl PlayerHandle {
     /// What is being played, for the spectrum display.
     pub fn spectrum_tap(&self) -> Arc<SpectrumTap> {
         self.tap.clone()
+    }
+
+    /// Start recording the stream as received (no re-encoding).
+    pub fn start_recording(
+        &self,
+        dir: &std::path::Path,
+        station: &str,
+        split_by_track: bool,
+        only_current: bool,
+        current_title: Option<&str>,
+    ) -> Result<(), String> {
+        let info = self.stream.lock().ok().and_then(|s| s.clone());
+        let Some((icy_name, content_type, hls)) = info else {
+            return Err("stacja jeszcze się łączy".into());
+        };
+        if hls {
+            return Err("nagrywanie strumieni HLS będzie dostępne później".into());
+        }
+        let name = if station.is_empty() {
+            icy_name
+        } else {
+            station.to_string()
+        };
+        let rec = Recorder::new(dir, &name, content_type.as_deref(), split_by_track)
+            .map_err(|e| e.to_string())?
+            .only_current_track(only_current)
+            .with_title(current_title);
+        if let Ok(mut slot) = self.record.lock() {
+            *slot = Some(rec);
+        }
+        Ok(())
+    }
+
+    /// Stop recording; returns the files written.
+    pub fn stop_recording(&self) -> Vec<PathBuf> {
+        let rec = self.record.lock().ok().and_then(|mut s| s.take());
+        rec.and_then(|mut r| r.finish().ok()).unwrap_or_default()
+    }
+
+    /// `Some(done)` while a recorder is attached.
+    pub fn recording_state(&self) -> Option<bool> {
+        self.record
+            .lock()
+            .ok()
+            .and_then(|s| s.as_ref().map(|r| r.is_done()))
     }
 
     /// Ask the player to stop without waiting for its thread.
@@ -130,11 +181,15 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
     let b2 = buffer.clone();
     let tap = SpectrumTap::new();
     let t2 = tap.clone();
+    let record: RecordSlot = Arc::new(std::sync::Mutex::new(None));
+    let r2 = record.clone();
+    let stream = Arc::new(std::sync::Mutex::new(None));
+    let s2 = stream.clone();
     let url = url.to_string();
     let thread = thread::Builder::new()
         .name("radiopyra-player".into())
         .spawn(move || {
-            if let Err(e) = run(&url, &opts, &events, &c2, &v2, &b2, t2)
+            if let Err(e) = run(&url, &opts, &events, &c2, &v2, &b2, t2, r2, s2)
                 && !c2.is_cancelled()
             {
                 let _ = events.send(PlayerEvent::Error(e));
@@ -148,9 +203,12 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
         volume,
         buffer,
         tap,
+        record,
+        stream,
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run(
     url: &str,
     opts: &PlayerOptions,
@@ -159,12 +217,21 @@ fn run(
     volume: &Arc<AtomicU32>,
     buffer: &Arc<AtomicU32>,
     tap: Arc<SpectrumTap>,
+    record: RecordSlot,
+    stream: StreamInfoSlot,
 ) -> Result<(), String> {
     let started = Instant::now();
     let _ = events.send(PlayerEvent::Connecting(url.to_string()));
     let opened = source::open(url, &opts.request, Some(cancel)).map_err(|e| e.to_string())?;
     let info = opened.info().clone();
     let _ = events.send(PlayerEvent::Connected(Box::new(info.clone())));
+    if let Ok(mut s) = stream.lock() {
+        *s = Some((
+            info.icy_name.clone().unwrap_or_default(),
+            info.content_type.clone(),
+            info.hls,
+        ));
+    }
 
     let kind = opts.decoder.resolve(info.content_type.as_deref(), info.hls);
     if kind == DecoderKind::Symphonia && info.hls {
@@ -178,47 +245,41 @@ fn run(
     output.set_volume(applied_volume);
     let out_fmt = output.format;
 
-    let mut recorder_handle = None;
-    let input = match opened {
-        Opened::Hls { url, .. } => {
-            if opts.record.is_some() {
-                let _ = events.send(PlayerEvent::Error(
-                    "recording HLS is not supported yet".into(),
-                ));
+    if let Some(rec) = &opts.record {
+        let station = info.icy_name.clone().unwrap_or_else(|| "station".into());
+        match Recorder::new(
+            &rec.dir,
+            &station,
+            info.content_type.as_deref(),
+            rec.split_by_track,
+        ) {
+            Ok(r) => {
+                if let Ok(mut slot) = record.lock() {
+                    *slot = Some(r);
+                }
+                let _ = events.send(PlayerEvent::RecordingStarted(rec.dir.clone()));
             }
-            FfmpegInput::Url(url.to_string())
+            Err(e) => {
+                let _ = events.send(PlayerEvent::Error(format!("cannot record: {e}")));
+            }
         }
+    }
+    let input = match opened {
+        Opened::Hls { url, .. } => FfmpegInput::Url(url.to_string()),
         Opened::Stream { body, .. } => {
             let mut reader: Box<dyn Read + Send> = body;
-            if let Some(rec) = &opts.record {
-                let station = info.icy_name.clone().unwrap_or_else(|| "station".into());
-                match Recorder::new(
-                    &rec.dir,
-                    &station,
-                    info.content_type.as_deref(),
-                    rec.split_by_track,
-                ) {
-                    Ok(r) => {
-                        recorder_handle = Some(r.shared());
-                        let _ = events.send(PlayerEvent::RecordingStarted(rec.dir.clone()));
-                    }
-                    Err(e) => {
-                        let _ = events.send(PlayerEvent::Error(format!("cannot record: {e}")));
-                    }
-                }
-            }
             // Order matters: strip ICY metadata first, then record, so that
             // recordings contain clean audio only.
             if let Some(metaint) = info.icy_metaint {
                 let ev = events.clone();
-                let rec = recorder_handle.clone();
+                let rec = record.clone();
                 reader = Box::new(IcyReader::new(
                     reader,
                     metaint,
                     Box::new(move |m| {
                         if let Some(t) = m.stream_title {
-                            if let Some(r) = &rec
-                                && let Ok(mut r) = r.lock()
+                            if let Ok(mut slot) = rec.lock()
+                                && let Some(r) = slot.as_mut()
                             {
                                 r.on_title(&t);
                             }
@@ -227,9 +288,7 @@ fn run(
                     }),
                 ));
             }
-            if let Some(shared) = &recorder_handle {
-                reader = Box::new(TeeReader::new(reader, shared.clone()));
-            }
+            reader = Box::new(TeeReader::new(reader, record.clone()));
             FfmpegInput::Reader(reader)
         }
     };
@@ -289,10 +348,12 @@ fn run(
         &mut sink,
     );
 
-    if let Some(rec) = recorder_handle
-        && let Ok(mut r) = rec.lock()
-        && let Ok(files) = r.finish()
-    {
+    let files = record
+        .lock()
+        .ok()
+        .and_then(|mut s| s.take())
+        .and_then(|mut r| r.finish().ok());
+    if let Some(files) = files {
         let _ = events.send(PlayerEvent::RecordingFiles(files));
     }
 

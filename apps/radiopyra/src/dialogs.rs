@@ -6,14 +6,15 @@ use radiopyra_stations::model::Station;
 use slint::{ComponentHandle, Weak};
 
 use crate::{
-    AboutDialog, MainWindow, OptionsDialog, STATE, StationDialog, Theme, refresh_lists,
-    set_results, station_at,
+    AboutDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog, StationDialog, Theme,
+    record_dir, refresh_lists, set_clipboard, set_results, station_at,
 };
 
 thread_local! {
     static STATION_DLG: RefCell<Option<StationDialog>> = const { RefCell::new(None) };
     static OPTIONS_DLG: RefCell<Option<OptionsDialog>> = const { RefCell::new(None) };
     static ABOUT_DLG: RefCell<Option<AboutDialog>> = const { RefCell::new(None) };
+    static SONGS_DLG: RefCell<Option<SongsDialog>> = const { RefCell::new(None) };
 }
 
 pub fn wire(ui: &MainWindow) {
@@ -66,6 +67,88 @@ pub fn wire(ui: &MainWindow) {
         let weak = ui.as_weak();
         move || open_about(weak.clone())
     });
+    ui.on_show_songs(open_songs);
+}
+
+// ------------------------------------------------------------------ songs
+
+fn song_rows() -> Vec<SongRow> {
+    STATE.with(|s| {
+        s.borrow()
+            .songs
+            .iter()
+            .rev()
+            .map(|(time, title, station)| SongRow {
+                time: time.as_str().into(),
+                title: title.as_str().into(),
+                station: station.as_str().into(),
+            })
+            .collect()
+    })
+}
+
+/// Refresh the songs window if it is open.
+pub fn refresh_songs() {
+    SONGS_DLG.with(|d| {
+        if let Some(d) = d.borrow().as_ref() {
+            d.set_songs(slint::ModelRc::new(slint::VecModel::from(song_rows())));
+        }
+    });
+}
+
+fn open_songs() {
+    let existing = SONGS_DLG.with(|d| d.borrow().as_ref().map(|d| d.as_weak()));
+    if let Some(d) = existing.and_then(|w| w.upgrade()) {
+        refresh_songs();
+        let _ = d.show();
+        return;
+    }
+    let Ok(dlg) = SongsDialog::new() else { return };
+    let selected = |d: &SongsDialog| -> Option<String> {
+        let i = d.get_current();
+        let rows = song_rows();
+        usize::try_from(i)
+            .ok()
+            .and_then(|i| rows.get(i).map(|r| r.title.to_string()))
+    };
+    dlg.on_copy_selected({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(t) = dw.upgrade().and_then(|d| selected(&d)) {
+                set_clipboard(&t);
+            }
+        }
+    });
+    dlg.on_search_selected({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(t) = dw.upgrade().and_then(|d| selected(&d)) {
+                let q = query_encode(&t);
+                let _ = open::that_detached(format!("https://duckduckgo.com/?q={q}"));
+            }
+        }
+    });
+    dlg.on_clear({
+        let dw = dlg.as_weak();
+        move || {
+            STATE.with(|s| s.borrow_mut().songs.clear());
+            if let Some(d) = dw.upgrade() {
+                d.set_current(-1);
+            }
+            refresh_songs();
+        }
+    });
+    dlg.on_close_clicked({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    let _ = dlg.show();
+    SONGS_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+    refresh_songs();
 }
 
 // ------------------------------------------------------------------ station
@@ -241,7 +324,10 @@ const INFO: &str = "Parametry wiersza poleceń:\n\
   --play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n\
   --search \"fraza\"  – wpisz frazę w pole wyszukiwania\n\
   --compact  – uruchom w widoku zwiniętym\n\
-  --theme auto|light|dark  – motyw\n\n\
+  --theme auto|light|dark  – motyw\n\
+  --record  – nagrywaj od razu po włączeniu stacji\n\
+  --record-track  – nagraj tylko bieżący utwór\n\
+  --sleep N  – wyłącznik czasowy po N minutach\n\n\
 Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n\
 Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)";
 
@@ -256,6 +342,32 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_check_updates(p.get_bool("check_updates", true));
             dlg.set_sort_favorites(p.get_bool("sort_favorites", true));
             dlg.set_start_compact(p.get_bool("compact", false));
+            dlg.set_record_split(p.get_bool("record_split", true));
+            dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
+            dlg.set_crossfade(p.get_bool("crossfade", false));
+        }
+    });
+    dlg.set_record_dir(record_dir().display().to_string().into());
+    dlg.on_choose_record_dir({
+        let dw = dlg.as_weak();
+        move || {
+            let Some(d) = dw.upgrade() else { return };
+            if let Some(dir) = rfd::FileDialog::new()
+                .set_title("Folder nagrań")
+                .set_directory(d.get_record_dir().as_str())
+                .pick_folder()
+            {
+                d.set_record_dir(dir.display().to_string().into());
+            }
+        }
+    });
+    dlg.on_open_record_dir({
+        let dw = dlg.as_weak();
+        move || {
+            let Some(d) = dw.upgrade() else { return };
+            let dir = std::path::PathBuf::from(d.get_record_dir().as_str());
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = open::that_detached(dir);
         }
     });
     dlg.set_theme_mode(ui.global::<Theme>().get_mode());
@@ -277,6 +389,16 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("autoplay", b(d.get_autoplay()));
                     let _ = p.set("check_updates", b(d.get_check_updates()));
                     let _ = p.set("sort_favorites", b(d.get_sort_favorites()));
+                    let _ = p.set("record_split", b(d.get_record_split()));
+                    let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
+                    let _ = p.set("crossfade", b(d.get_crossfade()));
+                    let dir = d.get_record_dir().trim().to_string();
+                    let default = radiopyra_app::paths::default_recordings_dir();
+                    if dir.is_empty() || std::path::Path::new(&dir) == default {
+                        let _ = p.set("record_dir", "");
+                    } else {
+                        let _ = p.set("record_dir", &dir);
+                    }
                 }
             });
             ui.set_compact(d.get_start_compact());
@@ -494,4 +616,18 @@ fn open_about(main: Weak<MainWindow>) {
     let _ = main;
     let _ = dlg.show();
     ABOUT_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+fn query_encode(text: &str) -> String {
+    let mut out = String::new();
+    for b in text.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
+            b' ' => out.push('+'),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
 }

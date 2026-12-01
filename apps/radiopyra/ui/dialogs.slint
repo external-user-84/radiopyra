@@ -1,6 +1,6 @@
 // RadioPyra – dialogs: station details / new station, options, about.
 
-import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette } from "std-widgets.slint";
+import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette, ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 
 component Label inherits Text {
@@ -134,6 +134,12 @@ export component OptionsDialog inherits Window {
     in-out property <bool> sort-favorites;
     in-out property <int> theme-mode;
     in-out property <bool> start-compact;
+    in-out property <string> record-dir;
+    in-out property <bool> record-split;
+    in-out property <bool> sleep-fade;
+    in-out property <bool> crossfade;
+    callback choose-record-dir();
+    callback open-record-dir();
     in property <string> info-text;
     in property <string> message;
     callback ok();
@@ -174,7 +180,7 @@ export component OptionsDialog inherits Window {
                         heading: "Ogólne";
                         CheckBox { text: "Uruchom wraz z systemem (wkrótce)"; enabled: false; }
                         CheckBox { text: "Włącz ostatnio słuchaną stację po uruchomieniu programu"; checked <=> root.autoplay; }
-                        CheckBox { text: "Nachodzenie się radiostacji – crossfade (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Płynne przejście między radiostacjami (crossfade)"; checked <=> root.crossfade; }
                         CheckBox { text: "Automatycznie aktualizuj bazę stacji"; checked <=> root.check-updates; }
                         CheckBox { text: "Minimalizuj do zasobnika systemowego (wkrótce)"; enabled: false; }
                         CheckBox { text: "Pokazuj powiadomienia o utworach (wkrótce)"; enabled: false; }
@@ -192,7 +198,17 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 2: Page {
                         heading: "Nagrywanie";
-                        Soon { text: "Nagrywanie (folder, podział na utwory, pomijanie reklam i duplikatów, zapis bezpośredni) pojawi się w kolejnej wersji."; }
+                        Text { text: "Folder nagrań:"; color: Theme.text; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            LineEdit { text <=> root.record-dir; horizontal-stretch: 1; }
+                            Button { text: "Wybierz…"; clicked => { root.choose-record-dir(); } }
+                            Button { text: "Otwórz"; clicked => { root.open-record-dir(); } }
+                        }
+                        CheckBox { text: "Dziel nagranie na pliki według tytułów utworów"; checked <=> root.record-split; }
+                        Soon { text: "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja). Nagrywanie strumieni HLS nie jest jeszcze obsługiwane."; }
+                        Rectangle { height: 8px; }
+                        CheckBox { text: "Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"; checked <=> root.sleep-fade; }
                     }
                     if root.page == 3: Page {
                         heading: "Zaawansowane";
@@ -274,6 +290,78 @@ export component AboutDialog inherits Window {
                 TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
             Rectangle { height: 8px; }
             HorizontalLayout { alignment: end; Button { text: "OK"; primary: true; clicked => { root.close-clicked(); } } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ songs
+
+export struct SongRow {
+    time: string,
+    title: string,
+    station: string,
+}
+
+// "Historia utworów": titles heard in this session (newest first).
+export component SongsDialog inherits Window {
+    in property <[SongRow]> songs;
+    in-out property <int> current: -1;
+    callback copy-selected();
+    callback search-selected();
+    callback clear();
+    callback close-clicked();
+
+    title: "Historia utworów";
+    icon: @image-url("radiopyra.svg");
+    width: 520px;
+    height: 360px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Theme.list-border;
+            background: Theme.list-bg;
+            VerticalLayout {
+                Rectangle {
+                    height: 21px;
+                    background: Theme.header-bg;
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        Text { text: "Czas"; width: 60px; color: Theme.text; vertical-alignment: center; }
+                        Text { text: "Utwór"; horizontal-stretch: 1; color: Theme.text; vertical-alignment: center; }
+                        Text { text: "Radiostacja"; width: 140px; color: Theme.text; vertical-alignment: center; }
+                    }
+                }
+                ListView {
+                    for s[i] in root.songs: Rectangle {
+                        height: 18px;
+                        background: i == root.current ? Theme.selected : transparent;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            Text { text: s.time; width: 60px; vertical-alignment: center; color: i == root.current ? white : Theme.text; }
+                            Text { text: s.title; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; color: i == root.current ? white : Theme.text; }
+                            Text { text: s.station; width: 140px; vertical-alignment: center; overflow: elide; color: i == root.current ? white : Theme.text-dim; }
+                        }
+                        TouchArea {
+                            clicked => { root.current = i; }
+                            double-clicked => { root.current = i; root.copy-selected(); }
+                        }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Button { text: "Kopiuj"; enabled: root.current >= 0; clicked => { root.copy-selected(); } }
+            Button { text: "Szukaj w sieci"; enabled: root.current >= 0; clicked => { root.search-selected(); } }
+            Button { text: "Wyczyść"; clicked => { root.clear(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Button { text: "Zamknij"; primary: true; clicked => { root.close-clicked(); } }
         }
     }
 }

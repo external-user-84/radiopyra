@@ -6,6 +6,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+chrono = "0.4.45"
 cpal = "0.18"
 crossbeam-channel = "0.5"
 ffmpeg-next = { version = "9.1", default-features = false, features = ["format", "codec", "software-resampling"], optional = true }

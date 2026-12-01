@@ -28,6 +28,9 @@ use stations_model::StationsModel;
 slint::include_modules!();
 
 const BANDS: usize = 24;
+const CROSSFADE: Duration = Duration::from_millis(2500);
+const MAX_RETRIES: u32 = 5;
+const MAX_SONGS: usize = 500;
 
 pub(crate) struct AppState {
     db: Option<Rc<StationDb>>,
@@ -53,6 +56,21 @@ pub(crate) struct AppState {
     /// Last saved snapshot of window settings, to save only on change.
     saved_settings: String,
     autoplay: bool,
+    /// Titles heard in this session: (time, title, station).
+    pub(crate) songs: Vec<(String, String, String)>,
+    /// Sleep timer: when to stop, and the chosen length in minutes.
+    sleep_deadline: Option<Instant>,
+    /// Auto-reconnect: attempts so far, and whether one is scheduled.
+    retry: u32,
+    reconnect_pending: bool,
+    /// The current station has played at least once since it was chosen.
+    played_ok: bool,
+    /// `--record` / `--record-track`: start recording once playback starts.
+    record_on_start: Option<bool>,
+    /// Crossfade: the previous station keeps playing until the new one
+    /// starts, then fades out over `CROSSFADE`.
+    fading_out: Option<PlayerHandle>,
+    fade_start: Option<Instant>,
 }
 
 impl Default for AppState {
@@ -77,6 +95,14 @@ impl Default for AppState {
             current_url: None,
             saved_settings: String::new(),
             autoplay: true,
+            songs: Vec::new(),
+            sleep_deadline: None,
+            retry: 0,
+            reconnect_pending: false,
+            played_ok: false,
+            record_on_start: None,
+            fading_out: None,
+            fade_start: None,
         }
     }
 }
@@ -114,6 +140,22 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.set_peaks(ModelRc::from(peaks.clone()));
 
     wire_callbacks(&ui);
+    wire_m3(&ui);
+    // --record / --record-track: record once playing; --sleep <minutes>
+    STATE.with(|s| {
+        s.borrow_mut().record_on_start = if args.iter().any(|a| a == "--record-track") {
+            Some(true)
+        } else if args.iter().any(|a| a == "--record") {
+            Some(false)
+        } else {
+            None
+        }
+    });
+    if let Some(i) = args.iter().position(|a| a == "--sleep")
+        && let Some(m) = args.get(i + 1).and_then(|m| m.parse::<i32>().ok())
+    {
+        set_sleep(&ui, m);
+    }
 
     // Spectrum and buffer while playing. The software renderer redraws the
     // window on every frame (~1 ms each), so 20 fps keeps playback around 3%
@@ -154,6 +196,7 @@ fn main() -> Result<(), slint::PlatformError> {
             Some("about") => ui.invoke_open_about(),
             Some("details") => ui.invoke_show_details(0),
             Some("new") => ui.invoke_new_station(),
+            Some("songs") => ui.invoke_show_songs(),
             _ => {}
         }
     }
@@ -651,6 +694,7 @@ fn step_station(ui: &MainWindow, delta: i64) {
 }
 
 fn on_frame(ui: &MainWindow, levels: &VecModel<f32>, peaks: &VecModel<f32>) {
+    update_fades();
     let window = ui.window();
     if window.is_minimized() || !window.is_visible() {
         return;
@@ -700,6 +744,8 @@ fn on_frame(ui: &MainWindow, levels: &VecModel<f32>, peaks: &VecModel<f32>) {
 
 fn on_second(ui: &MainWindow) {
     save_settings_if_changed(ui);
+    check_recording(ui);
+    check_sleep_timer(ui);
     let since = STATE.with(|s| s.borrow().playing_since);
     if let Some(t) = since
         && ui.get_playing()
@@ -710,7 +756,12 @@ fn on_second(ui: &MainWindow) {
         } else {
             format!("{:02}:{:02}", secs / 60, secs % 60)
         };
-        ui.set_status_text(format!("Odtwarzanie ({time})").into());
+        let what = if ui.get_recording() {
+            "Nagrywanie"
+        } else {
+            "Odtwarzanie"
+        };
+        ui.set_status_text(format!("{what} ({time})").into());
     }
     // advance the rotating line every 5 s
     let step = STATE.with(|s| {
@@ -869,14 +920,34 @@ pub(crate) fn set_results(ui: &MainWindow, text: &str) {
 }
 
 fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.retry = 0;
+        s.played_ok = false;
+    });
+    play_inner(ui, station, url, row, false);
+}
+
+fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>, reconnect: bool) {
+    finish_recording(ui);
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     let (tx, rx) = crossbeam_channel::unbounded();
-    let (volume, muted) = STATE.with(|s| {
+    let (volume, muted, crossfade) = STATE.with(|s| {
         let s = s.borrow();
-        (s.volume, s.muted)
+        let fade = !reconnect
+            && s.playing_since.is_some()
+            && s.piwnica
+                .as_ref()
+                .is_some_and(|p| p.get_bool("crossfade", false));
+        (s.volume, s.muted, fade)
     });
     let opts = PlayerOptions {
-        volume: if muted { 0.0 } else { perceptual(volume) },
+        // with crossfade the new station starts silent and fades in
+        volume: if muted || crossfade {
+            0.0
+        } else {
+            perceptual(volume)
+        },
         ..Default::default()
     };
     let handle = player::play(&url, opts, tx);
@@ -890,11 +961,22 @@ fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
 
     STATE.with(|s| {
         let mut s = s.borrow_mut();
-        if let Some(old) = s.player.take() {
-            old.cancel(); // its thread finishes on its own
+        if let Some(old) = s.fading_out.take() {
+            old.cancel();
         }
+        if let Some(old) = s.player.take() {
+            if crossfade {
+                s.fading_out = Some(old);
+            } else {
+                old.cancel(); // its thread finishes on its own
+            }
+        }
+        s.fade_start = None;
+        s.reconnect_pending = false;
         s.player = Some(handle);
-        if let Some(p) = &s.piwnica {
+        if reconnect {
+            // keep history and searches as they are
+        } else if let Some(p) = &s.piwnica {
             let _ = p.push_history(&station);
             let text = ui.get_search_text();
             if !text.trim().is_empty() && row.is_some() {
@@ -915,12 +997,18 @@ fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
 }
 
 fn stop(ui: &MainWindow) {
+    finish_recording(ui);
     GENERATION.fetch_add(1, Ordering::SeqCst);
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         if let Some(p) = s.player.take() {
             p.cancel();
         }
+        if let Some(p) = s.fading_out.take() {
+            p.cancel();
+        }
+        s.fade_start = None;
+        s.reconnect_pending = false;
         s.playing_since = None;
     });
     ui.set_playing(false);
@@ -964,24 +1052,47 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
             }
         }
         PlayerEvent::Playing { .. } => {
-            STATE.with(|s| s.borrow_mut().playing_since = Some(Instant::now()));
+            STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                s.playing_since = Some(Instant::now());
+                s.played_ok = true;
+                if s.fading_out.is_some() {
+                    s.fade_start = Some(Instant::now());
+                }
+            });
             ui.set_status_text("Odtwarzanie (00:00)".into());
+            if let Some(track) = STATE.with(|s| s.borrow_mut().record_on_start.take()) {
+                start_recording(ui, track);
+            }
         }
         PlayerEvent::Title(t) => {
+            add_song(&t);
             ui.set_track_title(t.into());
             update_info_line(ui);
         }
         PlayerEvent::Error(e) => {
+            if schedule_reconnect(ui) {
+                return;
+            }
+            finish_recording(ui);
             STATE.with(|s| {
                 let mut s = s.borrow_mut();
                 s.player = None;
                 s.playing_since = None;
+                if let Some(p) = s.fading_out.take() {
+                    p.cancel();
+                }
             });
             ui.set_status_text(format!("Błąd: {e}").into());
             ui.set_playing(false);
             ui.set_buffer_percent(0);
         }
         PlayerEvent::Stopped if ui.get_playing() => {
+            // the server closed the stream: try to reconnect
+            if schedule_reconnect(ui) {
+                return;
+            }
+            finish_recording(ui);
             STATE.with(|s| s.borrow_mut().player = None);
             ui.set_playing(false);
             ui.set_buffer_percent(0);
@@ -1004,4 +1115,283 @@ fn short_codec(content_type: &str) -> String {
         _ => "",
     }
     .to_string()
+}
+
+// ------------------------------------------------------------------ M3
+
+/// Folder for recordings: the user's choice or Music/RadioPyra.
+pub(crate) fn record_dir() -> std::path::PathBuf {
+    STATE
+        .with(|s| {
+            s.borrow()
+                .piwnica
+                .as_ref()
+                .and_then(|p| p.get("record_dir"))
+                .filter(|d| !d.trim().is_empty())
+        })
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(paths::default_recordings_dir)
+}
+
+fn start_recording(ui: &MainWindow, only_current: bool) {
+    let dir = record_dir();
+    let split = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .map(|p| p.get_bool("record_split", true))
+            .unwrap_or(true)
+    });
+    let title = ui.get_track_title().to_string();
+    let title = (!title.is_empty()).then_some(title);
+    let result = STATE.with(|s| {
+        let s = s.borrow();
+        match (&s.player, &s.current) {
+            (Some(p), Some(st)) => p.start_recording(
+                &dir,
+                &st.name,
+                split || only_current,
+                only_current,
+                title.as_deref(),
+            ),
+            _ => Err("Nic nie jest odtwarzane.".to_string()),
+        }
+    });
+    match result {
+        Ok(()) => {
+            ui.set_recording(true);
+            ui.set_recording_track(only_current);
+        }
+        Err(e) => ui.set_status_text(format!("Nagrywanie: {e}").into()),
+    }
+}
+
+/// Stop recording (if any) and show where the files went.
+fn finish_recording(ui: &MainWindow) {
+    if !ui.get_recording() {
+        return;
+    }
+    let files = STATE.with(|s| {
+        s.borrow()
+            .player
+            .as_ref()
+            .map(|p| p.stop_recording())
+            .unwrap_or_default()
+    });
+    ui.set_recording(false);
+    ui.set_recording_track(false);
+    if let Some(last) = files.last() {
+        let name = last
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        ui.set_rotated_text(format!("Zapisano: {name}").into());
+        ui.set_rotated_is_link(false);
+    }
+}
+
+/// Called every second: notice a recording that finished on its own
+/// (only the current track) or failed (disk full, stream ended).
+fn check_recording(ui: &MainWindow) {
+    if !ui.get_recording() {
+        return;
+    }
+    let state = STATE.with(|s| s.borrow().player.as_ref().and_then(|p| p.recording_state()));
+    match state {
+        Some(false) => {}
+        Some(true) | None => finish_recording(ui),
+    }
+}
+
+fn wire_m3(ui: &MainWindow) {
+    ui.on_toggle_record({
+        let weak = ui.as_weak();
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            if ui.get_recording() {
+                finish_recording(&ui);
+            } else if ui.get_playing() {
+                start_recording(&ui, false);
+            }
+        }
+    });
+    ui.on_record_track({
+        let weak = ui.as_weak();
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            if ui.get_recording() {
+                finish_recording(&ui);
+            } else if ui.get_playing() {
+                start_recording(&ui, true);
+            }
+        }
+    });
+    ui.on_set_sleep({
+        let weak = ui.as_weak();
+        move |minutes| {
+            let Some(ui) = weak.upgrade() else { return };
+            set_sleep(&ui, minutes);
+        }
+    });
+}
+
+fn set_sleep(ui: &MainWindow, minutes: i32) {
+    let deadline = (minutes > 0).then(|| Instant::now() + Duration::from_secs(minutes as u64 * 60));
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.sleep_deadline = deadline;
+        // restore the volume if a fade was in progress
+        let gain = if s.muted { 0.0 } else { perceptual(s.volume) };
+        if s.fade_start.is_none()
+            && let Some(p) = &s.player
+        {
+            p.set_volume(gain);
+        }
+    });
+    ui.set_sleep_minutes(minutes.max(0));
+}
+
+/// Sleep timer: fade out during the last minute, then stop.
+fn check_sleep_timer(ui: &MainWindow) {
+    let Some(deadline) = STATE.with(|s| s.borrow().sleep_deadline) else {
+        return;
+    };
+    let left = deadline.saturating_duration_since(Instant::now());
+    if left.is_zero() {
+        stop(ui);
+        set_sleep(ui, 0);
+        ui.set_status_text("Zatrzymano (wyłącznik czasowy)".into());
+        return;
+    }
+    let fade = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .map(|p| p.get_bool("sleep_fade", true))
+            .unwrap_or(true)
+    });
+    if fade && left < Duration::from_secs(60) {
+        STATE.with(|s| {
+            let s = s.borrow();
+            if s.fade_start.is_none()
+                && !s.muted
+                && let Some(p) = &s.player
+            {
+                p.set_volume(perceptual(s.volume) * left.as_secs_f32() / 60.0);
+            }
+        });
+    }
+}
+
+/// Crossfade step (called with every frame).
+fn update_fades() {
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        let Some(start) = s.fade_start else { return };
+        let t = (start.elapsed().as_secs_f32() / CROSSFADE.as_secs_f32()).min(1.0);
+        let gain = if s.muted { 0.0 } else { perceptual(s.volume) };
+        if let Some(p) = &s.player {
+            p.set_volume(gain * t);
+        }
+        if let Some(p) = &s.fading_out {
+            p.set_volume(gain * (1.0 - t));
+        }
+        if t >= 1.0 {
+            if let Some(p) = s.fading_out.take() {
+                p.cancel();
+            }
+            s.fade_start = None;
+        }
+    });
+}
+
+/// Remember a track title for "Historia utworów".
+fn add_song(title: &str) {
+    let title = title.trim();
+    if title.is_empty() {
+        return;
+    }
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        let station = s
+            .current
+            .as_ref()
+            .map(|c| c.name.clone())
+            .unwrap_or_default();
+        if s.songs
+            .last()
+            .is_some_and(|(_, t, st)| t == title && *st == station)
+        {
+            return;
+        }
+        let time = chrono::Local::now().format("%H:%M").to_string();
+        s.songs.push((time, title.to_string(), station));
+        if s.songs.len() > MAX_SONGS {
+            let extra = s.songs.len() - MAX_SONGS;
+            s.songs.drain(..extra);
+        }
+    });
+    dialogs::refresh_songs();
+}
+
+/// After a connection error or an unexpected end of stream, try again a
+/// few times with growing pauses, alternating with the backup address.
+/// Returns false when giving up (or nothing to reconnect).
+fn schedule_reconnect(ui: &MainWindow) -> bool {
+    let plan = STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        if s.reconnect_pending {
+            return Some(None); // already scheduled
+        }
+        let st = s.current.clone()?;
+        // a station that played for a while gets a fresh set of attempts
+        if s.playing_since
+            .is_some_and(|t| t.elapsed() > Duration::from_secs(60))
+        {
+            s.retry = 0;
+        }
+        // a station that never started gets only two more tries
+        let max = if s.played_ok { MAX_RETRIES } else { 2 };
+        if s.retry >= max {
+            return None;
+        }
+        s.retry += 1;
+        s.reconnect_pending = true;
+        s.playing_since = None;
+        if let Some(p) = s.player.take() {
+            p.cancel();
+        }
+        let current = s.current_url.clone().unwrap_or_else(|| st.url.clone());
+        let url = match &st.url_alt {
+            // switch between the main and the backup address on each attempt
+            Some(alt) if s.retry % 2 == 0 => {
+                if current == *alt {
+                    st.url.clone()
+                } else {
+                    alt.clone()
+                }
+            }
+            _ => current,
+        };
+        Some(Some((st, url, s.current_row, s.retry)))
+    });
+    let Some(plan) = plan else { return false };
+    let Some((st, url, row, attempt)) = plan else {
+        return true;
+    };
+    finish_recording(ui);
+    let delay = [1u64, 2, 4, 8, 15][(attempt as usize - 1).min(4)];
+    ui.set_status_text(format!("Ponowne łączenie ({attempt}/{MAX_RETRIES})…").into());
+    ui.set_buffer_percent(0);
+    let generation = GENERATION.load(Ordering::SeqCst);
+    let weak = ui.as_weak();
+    Timer::single_shot(Duration::from_secs(delay), move || {
+        let Some(ui) = weak.upgrade() else { return };
+        // stopped or another station chosen in the meantime
+        if GENERATION.load(Ordering::SeqCst) != generation || !ui.get_playing() {
+            return;
+        }
+        play_inner(&ui, st, url, row, true);
+    });
+    true
 }

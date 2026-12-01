@@ -22,9 +22,15 @@ pub struct Recorder {
     pending_title: Option<String>,
     started: bool,
     files: Vec<PathBuf>,
+    /// Stop at the next title change ("record only the current track").
+    only_current: bool,
+    done: bool,
 }
 
 pub type SharedRecorder = Arc<Mutex<Recorder>>;
+
+/// A recorder that can be started and stopped while the stream plays.
+pub type RecordSlot = Arc<Mutex<Option<Recorder>>>;
 
 impl Recorder {
     pub fn new(
@@ -43,7 +49,26 @@ impl Recorder {
             pending_title: None,
             started: false,
             files: Vec::new(),
+            only_current: false,
+            done: false,
         })
+    }
+
+    /// Stop after the current track (at the next title change).
+    pub fn only_current_track(mut self, yes: bool) -> Self {
+        self.only_current = yes;
+        self
+    }
+
+    /// Name the first file after the track that is playing now.
+    pub fn with_title(mut self, title: Option<&str>) -> Self {
+        self.pending_title = title.filter(|t| !t.trim().is_empty()).map(str::to_string);
+        self
+    }
+
+    /// `true` once a "current track only" recording has finished.
+    pub fn is_done(&self) -> bool {
+        self.done
     }
 
     pub fn shared(self) -> SharedRecorder {
@@ -52,12 +77,22 @@ impl Recorder {
 
     /// Called when the stream title changes.
     pub fn on_title(&mut self, title: &str) {
+        if self.only_current && self.started {
+            self.done = true;
+            if let Some((_, mut w)) = self.current.take() {
+                let _ = w.flush();
+            }
+            return;
+        }
         if self.split_by_track || !self.started {
             self.pending_title = Some(title.to_string());
         }
     }
 
     pub fn write(&mut self, data: &[u8]) -> io::Result<()> {
+        if self.done {
+            return Ok(());
+        }
         if self.current.is_none()
             || (self.split_by_track && self.pending_title.is_some() && self.started)
         {
@@ -74,10 +109,11 @@ impl Recorder {
             w.flush()?;
         }
         let title = self.pending_title.take();
-        let stamp = timestamp();
-        let base = match &title {
-            Some(t) => format!("{} - {}", sanitize(t), stamp),
-            None => format!("{} - {}", self.station, stamp),
+        // "Artist - Title.mp3" for tracks, "Station 2026-12-01 21.05.33.mp3"
+        // when the station sends no titles; duplicates get " (2)", " (3)"…
+        let base = match title.as_deref().map(sanitize).filter(|t| !t.is_empty()) {
+            Some(t) => t,
+            None => format!("{} {}", self.station, timestamp()),
         };
         let mut path = self.dir.join(format!("{base}.{}", self.extension));
         let mut n = 2;
@@ -103,30 +139,27 @@ impl Recorder {
 /// Reader adapter that copies everything it reads into the recorder.
 pub struct TeeReader<R: Read> {
     inner: R,
-    recorder: SharedRecorder,
-    failed: bool,
+    slot: RecordSlot,
 }
 
 impl<R: Read> TeeReader<R> {
-    pub fn new(inner: R, recorder: SharedRecorder) -> Self {
-        Self {
-            inner,
-            recorder,
-            failed: false,
-        }
+    pub fn new(inner: R, slot: RecordSlot) -> Self {
+        Self { inner, slot }
     }
 }
 
 impl<R: Read> Read for TeeReader<R> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         let n = self.inner.read(buf)?;
-        if n > 0 && !self.failed {
+        if n > 0
+            && let Ok(mut slot) = self.slot.lock()
+            && let Some(r) = slot.as_mut()
+        {
             // A recording failure (disk full, folder removed) must never stop
-            // playback; the player reports it separately.
-            if let Ok(mut r) = self.recorder.lock()
-                && r.write(&buf[..n]).is_err()
-            {
-                self.failed = true;
+            // playback: the recorder is dropped and the player carries on.
+            if r.write(&buf[..n]).is_err() {
+                let _ = r.finish();
+                *slot = None;
             }
         }
         Ok(n)
@@ -174,13 +207,7 @@ pub fn sanitize(s: &str) -> String {
 }
 
 fn timestamp() -> String {
-    // Seconds since the Unix epoch keep names unique without a date crate.
-    // SPIKE: the real app will use local date/time.
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
-    secs.to_string()
+    chrono::Local::now().format("%Y-%m-%d %H.%M.%S").to_string()
 }
 
 #[cfg(test)]

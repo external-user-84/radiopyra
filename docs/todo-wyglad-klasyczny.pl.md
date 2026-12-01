@@ -13,20 +13,20 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Tytuł okna = bieżący utwór (lub stacja) | ✅ |
 | Górna linia rotująca co 5 s: strona WWW stacji (link) / nazwa stacji / utwór | ✅ |
 | Pole wyszukiwania 126×21 z lupą, „Znaleziono radiostacji: N” | ✅ |
-| Historia wyszukiwań w rozwijanej liście (strzałka w polu) | ⏳ M2 (`piwnica.pyra`) |
+| Historia wyszukiwań w rozwijanej liście (strzałka w polu) | ✅ (`piwnica.pyra`) |
 | Plakietka kodeka „MP3, 192 kbps” | ✅ |
-| Plakietka jako przycisk „Wybierz źródło” (lista adresów stacji) | ⏳ M2 |
+| Plakietka jako przycisk „Wybierz źródło” (lista adresów stacji) | ✅ |
 | Lista: Tytuł 262 / Kraj 63 / Typ 63 / Język 63, wiersz 17 px, zaznaczenie na niebiesko | ✅ |
 | Zmiana szerokości kolumn i sortowanie po kliknięciu nagłówka | ⏳ M2 |
 | Klawiatura: ↑/↓/PgUp/PgDn w polu wyszukiwania, Enter = graj | ✅ |
 | „Bufor: N%” + zielony pasek, status „Odtwarzanie (mm:ss)” | ✅ |
 | Spektrum 200×56 (24 pasma, opadające szczyty, szklany efekt) | ✅ |
 | Suwak głośności z pionowym uchwytem, kółko myszy | ✅ |
-| Przyciski: Stop/Play, Poprzednia, Następna, Nagrywanie · Ulubione, Wycisz, Opcje, Wyłącz | ✅ (Nagrywanie ⏳ M3, Ulubione ⏳ M2, Opcje ⏳ M2) |
+| Przyciski: Stop/Play, Poprzednia, Następna, Nagrywanie · Ulubione, Wycisz, Opcje, Wyłącz | ✅ (Nagrywanie: czerwona ramka w trakcie) |
 | Podpowiedzi (tooltips) na przyciskach | ⏳ M2 |
-| Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywanie ⏳ M2) |
+| Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywany) |
 | Ciemny pasek tytułu w trybie ciemnym (Windows DWM) | ⏳ M4 |
-| Zapamiętywanie pozycji okna, trybu zwiniętego, „na wierzchu”, głośności | ⏳ M2 (`settings.toml`) |
+| Zapamiętywanie trybu zwiniętego, „na wierzchu”, głośności, motywu | ✅ (`piwnica.pyra`); pozycja okna ⏳ M4 |
 | Ikona w zasobniku systemowym, minimalizacja do zasobnika | ⏳ M4 |
 
 ## Menu główne (prawy przycisk na oknie)
@@ -34,16 +34,16 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Pozycja | Stan |
 |---|---|
 | Włącz/Wyłącz radiostację, Wycisz | ✅ |
-| Rozpocznij nagrywanie, Nagraj tylko bieżący utwór | ⏳ M3 |
-| Szczegóły, Dodaj nową radiostację | ⏳ M2 |
-| Historia utworów („Played Songs”) | ⏳ M3 |
-| Ulubione ▸ (lista ulubionych), Poprzednia radiostacja ▸ (historia) | ⏳ M2 |
+| Rozpocznij nagrywanie, Nagraj tylko bieżący utwór | ✅ |
+| Szczegóły, Dodaj nową radiostację | ✅ |
+| Historia utworów („Played Songs”) | ✅ (czas, utwór, stacja; kopiuj, szukaj w sieci) |
+| Ulubione ▸ (lista ulubionych), Poprzednia radiostacja ▸ (historia) | ✅ |
 | Korektor ▸ (Wył., presety) | ⏳ M4 |
 | Okno ▸ Zwiń/Rozwiń, Zawsze na wierzchu, Motyw | ✅ |
 | Schowek ▸ Kopiuj adres, Kopiuj tytuł, Odtwórz adres ze schowka | ✅ |
-| Wyłącznik czasowy ▸ | ⏳ M3 |
+| Wyłącznik czasowy ▸ | ✅ (5–120 min, ściszanie w ostatniej minucie, `--sleep N`) |
 | Język ▸ (Polski/English) | ⏳ M4 (teraz tylko polski) |
-| Opcje, O programie | ⏳ M2 |
+| Opcje, O programie | ✅ |
 | Zamknij | ✅ |
 
 ## Menu kontekstowe listy
@@ -52,11 +52,11 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 |---|---|
 | Włącz radiostację | ✅ |
 | Wybierz źródło ▸ (adres główny / alternatywny) | ✅ (wszystkie źródła stacji użytkownika ⏳ M2) |
-| Szczegóły, Dodaj nową radiostację | ⏳ M2 |
-| Dodaj do ulubionych / Usuń z ulubionych | ⏳ M2 |
-| Usuń radiostację (tylko własne) | ⏳ M2 |
+| Szczegóły, Dodaj nową radiostację | ✅ |
+| Dodaj do ulubionych / Usuń z ulubionych | ✅ |
+| Usuń radiostację (tylko własne) | ✅ |
 
-## Okno „Opcje” (drzewko po lewej, przyciski OK / Anuluj / Zastosuj / Pomoc) – ⏳ M2
+## Okno „Opcje” (drzewko po lewej, przyciski OK / Anuluj / Zastosuj / Pomoc) – ✅ Ogólne, Wygląd, Nagrywanie (folder, podział), Zaawansowane/Ulubione, Info; reszta ⏳ M4
 
 | Strona | Zawartość (jak w RadioSure, z naszymi uzupełnieniami) |
 |---|---|
@@ -69,7 +69,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Klawisze skrótu | włącz globalne skróty; Włącz/Wyłącz (Shift+Alt+P), Wycisz (M), Nagrywanie (R), Głośniej (Num +), Ciszej (Num −), Następna (N), Poprzednia (B), Ukryj/Pokaż (H); Przywróć domyślne |
 | Info | parametry wiersza poleceń (`--play`, `--record`, `--search`, `--station`, `--url`, `--hidden`, `--mute`, `--duration`, `--compact`, `--theme`) |
 
-## Okno „O programie” – ⏳ M2
+## Okno „O programie” – ✅
 
 Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Dekodowanie: FFmpeg (LGPL)”, „Dane stacji: Radio-Browser.info”, tłumaczenie, informacja o nowej wersji („Posiadasz najnowszą wersję!”), link do radiopyra.com. Bez rejestracji ani kluczy.
 

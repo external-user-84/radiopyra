@@ -4004,6 +4004,7 @@ name = "radiopyra"
 version = "0.1.0"
 dependencies = [
  "arboard",
+ "chrono",
  "crossbeam-channel",
  "open",
  "radiopyra-app",
@@ -4029,6 +4030,7 @@ dependencies = [
 name = "radiopyra-engine"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "cpal",
  "crossbeam-channel",
  "ffmpeg-next",

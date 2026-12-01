@@ -7,7 +7,7 @@
 import { ListView, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 export { Theme }
-export { StationDialog, OptionsDialog, AboutDialog } from "dialogs.slint";
+export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow } from "dialogs.slint";
 
 export struct StationRow {
     name: string,
@@ -103,7 +103,7 @@ component PyraButton inherits Rectangle {
     height: 34px;
     border-radius: 4px;
     border-width: 1px;
-    border-color: #1d1d1d;
+    border-color: root.kind == "rec" && root.active ? #ff3030 : #1d1d1d;
     background: touch.pressed ? @linear-gradient(180deg, #2a2a2a 0%, #444444 100%)
         : touch.has-hover ? @linear-gradient(180deg, #7a7a7a 0%, #4a4a4a 50%, #333333 51%, #3d3d3d 100%)
         : @linear-gradient(180deg, #686868 0%, #3f3f3f 50%, #2a2a2a 51%, #343434 100%);
@@ -302,6 +302,10 @@ export component MainWindow inherits Window {
     in property <[string]> searches;
     in property <[MenuEntry]> sources;
     in property <bool> current-is-fav;
+    in property <bool> recording;
+    in property <bool> recording-track;
+    in property <int> sleep-minutes;
+    in property <string> sleep-left;
 
     callback search(string);
     callback play-row(int);
@@ -329,6 +333,10 @@ export component MainWindow inherits Window {
     callback delete-row(int);
     callback open-options();
     callback open-about();
+    callback toggle-record();
+    callback record-track();
+    callback show-songs();
+    callback set-sleep(int);
 
     property <length> dy: root.compact ? -240px : 0px;
     property <length> row-h: 17px;
@@ -372,11 +380,19 @@ export component MainWindow inherits Window {
                 title: root.muted ? "Włącz dźwięk" : "Wycisz";
                 activated => { root.toggle-mute(); }
             }
-            MenuItem { title: "Rozpocznij nagrywanie"; enabled: false; }
-            MenuItem { title: "Nagraj tylko bieżący utwór"; enabled: false; }
+            MenuItem {
+                title: root.recording && !root.recording-track ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
+                enabled: root.playing || root.recording;
+                activated => { root.toggle-record(); }
+            }
+            MenuItem {
+                title: root.recording-track ? "Zatrzymaj nagrywanie utworu" : "Nagraj tylko bieżący utwór";
+                enabled: (root.playing && !root.recording) || root.recording-track;
+                activated => { root.record-track(); }
+            }
             MenuItem { title: "Szczegóły"; enabled: root.station-name != ""; activated => { root.show-details(-1); } }
             MenuItem { title: "Dodaj nową radiostację"; activated => { root.new-station(); } }
-            MenuItem { title: "Historia utworów"; enabled: false; }
+            MenuItem { title: "Historia utworów"; activated => { root.show-songs(); } }
             MenuSeparator { }
             Menu {
                 title: "Ulubione";
@@ -452,15 +468,15 @@ export component MainWindow inherits Window {
             }
             Menu {
                 title: "Wyłącznik czasowy";
-                MenuItem { title: "Wyłącznik czasowy wył."; checkable: true; checked: true; }
-                MenuItem { title: "Wyłącz po 5 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 10 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 15 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 20 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 30 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 60 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 90 min"; enabled: false; }
-                MenuItem { title: "Wyłącz po 120 min"; enabled: false; }
+                MenuItem { title: "Wyłącznik czasowy wył."; checkable: true; checked: root.sleep-minutes == 0; activated => { root.set-sleep(0); } }
+                MenuItem { title: "Wyłącz po 5 min"; checkable: true; checked: root.sleep-minutes == 5; activated => { root.set-sleep(5); } }
+                MenuItem { title: "Wyłącz po 10 min"; checkable: true; checked: root.sleep-minutes == 10; activated => { root.set-sleep(10); } }
+                MenuItem { title: "Wyłącz po 15 min"; checkable: true; checked: root.sleep-minutes == 15; activated => { root.set-sleep(15); } }
+                MenuItem { title: "Wyłącz po 20 min"; checkable: true; checked: root.sleep-minutes == 20; activated => { root.set-sleep(20); } }
+                MenuItem { title: "Wyłącz po 30 min"; checkable: true; checked: root.sleep-minutes == 30; activated => { root.set-sleep(30); } }
+                MenuItem { title: "Wyłącz po 60 min"; checkable: true; checked: root.sleep-minutes == 60; activated => { root.set-sleep(60); } }
+                MenuItem { title: "Wyłącz po 90 min"; checkable: true; checked: root.sleep-minutes == 90; activated => { root.set-sleep(90); } }
+                MenuItem { title: "Wyłącz po 120 min"; checkable: true; checked: root.sleep-minutes == 120; activated => { root.set-sleep(120); } }
             }
             MenuSeparator { }
             Menu {
@@ -810,6 +826,8 @@ export component MainWindow inherits Window {
             PyraButton {
                 x: 108px; y: 303px + root.dy;
                 kind: "rec";
+                active: root.recording;
+                clicked => { root.toggle-record(); }
             }
 
             fav-menu := ContextMenuArea {

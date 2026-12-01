@@ -30,3 +30,11 @@ fn portable_dir() -> Option<PathBuf> {
 pub fn db_dir() -> PathBuf {
     data_dir()
 }
+
+/// Default folder for recordings: the system Music folder + `RadioPyra`.
+pub fn default_recordings_dir() -> PathBuf {
+    dirs::audio_dir()
+        .or_else(dirs::home_dir)
+        .unwrap_or_else(std::env::temp_dir)
+        .join("RadioPyra")
+}
