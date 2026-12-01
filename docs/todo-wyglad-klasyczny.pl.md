@@ -101,7 +101,7 @@ Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equal
 
 Zrobione: `piwnica.pyra` (ulubione, historia 50 stacji, historia 20 wyszukiwań, własne stacje z 6 źródłami, ustawienia, 5 kopii zapasowych), import z `RadioSure.xml` przy pierwszym uruchomieniu (ulubione, historia, frazy, autoodtwarzanie), autoodtwarzanie ostatniej stacji, menu ❤ i Ulubione ▸ z listą i dodawaniem/usuwaniem, Poprzednia radiostacja ▸, historia wyszukiwań pod strzałką, wybór źródła pod plakietką kodeka, okna Szczegóły / Dodaj radiostację / Opcje (Ogólne, Wygląd, Zaawansowane z eksportem/importem/usuwaniem ulubionych, Info) / O programie, zapamiętywanie głośności, motywu, widoku i „na wierzchu”.
 
-Pozostało z M2: zmiana szerokości kolumn i sortowanie, proxy (strona Sieć), grupy ulubionych.
+Pozostałości M2 zrobione później: zmiana szerokości kolumn i sortowanie, proxy (strona Sieć; hasło na razie jawnie w `piwnica.pyra`), grupy ulubionych.
 
 ## M4 – integracja z systemem (2026-12-01)
 
@@ -112,4 +112,8 @@ Pozostało z M2: zmiana szerokości kolumn i sortowanie, proxy (strona Sieć), g
 | Uruchom wraz z systemem (Windows: HKCU\…\Run, Linux: XDG autostart, macOS: LaunchAgent) | ✅ |
 | Ciemny pasek tytułu | ✅ |
 | Wyciszanie przy zablokowanej sesji (Windows) | ✅ |
-| Wersja angielska, korektor | ⏳ |
+| Wersja angielska, korektor | ✅ |
+| Wybór urządzenia audio | ✅ |
+| Powiadomienie przy zmianie utworu (Windows: dymek/toast z ikony w zasobniku; Linux/macOS później) | ✅ |
+| Okładki (MusicBrainz + Cover Art Archive, pamięć podręczna `covers/`): kliknięcie wizualizera przełącza na widok „teraz gra” | ✅ |
+| Pikselowa pyra w wizualizerze, gdy otwarte jest dowolne menu okna | ✅ |

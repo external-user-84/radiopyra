@@ -7,6 +7,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod autostart;
+mod covers;
 mod dialogs;
 mod hotkeys;
 mod i18n;
@@ -503,6 +504,20 @@ fn wire_callbacks(ui: &MainWindow) {
         }
     });
 
+    ui.on_cover_view_changed({
+        let weak = ui.as_weak();
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.set("cover_view", if ui.get_cover_view() { "1" } else { "0" });
+                }
+            });
+            if ui.get_cover_view() && !ui.get_has_cover() {
+                request_cover(&ui, &ui.get_track_title());
+            }
+        }
+    });
     ui.on_request_menu({
         let weak = ui.as_weak();
         move |which| {
@@ -726,6 +741,7 @@ fn open_piwnica(ui: &MainWindow) {
         .unwrap_or_else(|| i18n::system_language().to_string());
     set_language(ui, &lang);
     set_eq(ui, p.get_i32("eq", 0));
+    ui.set_cover_view(p.get_bool("cover_view", false));
     restore_columns(ui, &p);
     ui.set_volume(p.get_f32("volume", 0.7));
     ui.set_compact(p.get_bool("compact", false));
@@ -1377,6 +1393,7 @@ fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>
 
     ui.set_station_name(SharedString::from(station.name.as_str()));
     ui.set_track_title("".into());
+    ui.set_has_cover(false);
     ui.set_badge_text(badge(&station).into());
     ui.set_status_text(crate::tr!("Łączenie…").into());
     ui.set_buffer_percent(0);
@@ -1490,6 +1507,7 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
         }
         PlayerEvent::Title(t) => {
             add_song(&t);
+            request_cover(ui, &t);
             ui.set_track_title(t.into());
             update_info_line(ui);
         }
@@ -1740,6 +1758,35 @@ fn update_fades() {
             }
             s.fade_start = None;
         }
+    });
+}
+
+/// Look up the album cover of a new song, if the cover view is on.
+fn request_cover(ui: &MainWindow, title: &str) {
+    ui.set_has_cover(false);
+    let enabled = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .is_some_and(|p| p.get_bool("covers", true))
+    });
+    if !enabled || !ui.get_cover_view() || title.trim().is_empty() {
+        return;
+    }
+    let weak = ui.as_weak();
+    let title = title.to_string();
+    covers::lookup(&title.clone(), move |file| {
+        let Some(file) = file else { return };
+        let _ = weak.upgrade_in_event_loop(move |ui| {
+            // the song may have changed meanwhile
+            if ui.get_track_title() != title.as_str() {
+                return;
+            }
+            if let Ok(img) = slint::Image::load_from_path(&file) {
+                ui.set_cover(img);
+                ui.set_has_cover(true);
+            }
+        });
     });
 }
 

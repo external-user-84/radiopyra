@@ -6,4 +6,9 @@ pub mod cancel;
 pub mod http;
 
 /// User-Agent sent to radio servers and directories.
-pub const USER_AGENT: &str = concat!("RadioPyra/", env!("CARGO_PKG_VERSION"));
+/// MusicBrainz asks for a contact URL in it.
+pub const USER_AGENT: &str = concat!(
+    "RadioPyra/",
+    env!("CARGO_PKG_VERSION"),
+    " ( https://radiopyra.com )"
+);

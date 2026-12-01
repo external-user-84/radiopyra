@@ -83,6 +83,9 @@ msgstr "Minimize to the system tray"
 msgid "Pokazuj powiadomienie przy zmianie utworu"
 msgstr "Show a notification when the song changes"
 
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"
+msgstr "Download album covers (MusicBrainz, Cover Art Archive)"
+
 msgid "Usuń historię wyszukiwania"
 msgstr "Clear search history"
 

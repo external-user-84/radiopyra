@@ -145,6 +145,7 @@ export component OptionsDialog inherits Window {
     in-out property <bool> sleep-fade;
     in-out property <bool> crossfade;
     in-out property <bool> notify-songs;
+    in-out property <bool> covers;
     in-out property <bool> tray-minimize;
     in-out property <bool> autostart;
     in-out property <bool> mute-on-lock;
@@ -210,6 +211,7 @@ export component OptionsDialog inherits Window {
                         CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
                         CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
                         CheckBox { text: @tr("Pokazuj powiadomienie przy zmianie utworu"); checked <=> root.notify-songs; }
+                        CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"); checked <=> root.covers; }
                         Rectangle { height: 12px; }
                         HorizontalLayout { alignment: start; Button { text: @tr("Usuń historię wyszukiwania"); clicked => { root.clear-searches(); } } }
                     }

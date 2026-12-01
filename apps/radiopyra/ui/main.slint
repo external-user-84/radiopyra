@@ -257,6 +257,13 @@ component Spectrum inherits Rectangle {
     in property <[float]> peaks;
     // a native menu is open: the window may not repaint, so show a still image
     in property <bool> pyra;
+    // "now playing" view instead of the bars: cover (or the pyra) and title
+    in property <bool> now-playing;
+    in property <image> cover;
+    in property <bool> has-cover;
+    in property <string> title;
+    callback clicked();
+    property <bool> bars: !root.pyra && !root.now-playing;
 
     border-width: 1px;
     border-color: #3c3c3c;
@@ -271,14 +278,44 @@ component Spectrum inherits Rectangle {
         x: (root.width - self.width) / 2;
         y: (root.height - self.height) / 2;
     }
-    for v[i] in root.pyra ? [] : root.levels: Rectangle {
+    if root.now-playing && !root.pyra: Rectangle {
+        x: 4px; y: 4px;
+        width: root.height - 8px;
+        height: root.height - 8px;
+        background: #00000060;
+        if root.has-cover: Image {
+            source: root.cover;
+            width: parent.width;
+            height: parent.height;
+            image-fit: ImageFit.cover;
+        }
+        if !root.has-cover: Image {
+            source: @image-url("pyra-pixel.png");
+            image-rendering: pixelated;
+            width: 44px * (parent.height / 52px);
+            height: parent.height;
+        }
+    }
+    if root.now-playing && !root.pyra: Text {
+        x: root.height + 2px;
+        y: 4px;
+        width: root.width - root.height - 6px;
+        height: root.height - 8px;
+        text: root.title;
+        color: #f0f0f0;
+        font-size: 11px;
+        wrap: word-wrap;
+        overflow: elide;
+        vertical-alignment: center;
+    }
+    for v[i] in root.bars ? root.levels : []: Rectangle {
         x: 4px + i * 8px;
         width: 6px;
         height: max(1px, (root.height - 8px) * v);
         y: root.height - 4px - self.height;
         background: #ececec;
     }
-    for p[i] in root.pyra ? [] : root.peaks: Rectangle {
+    for p[i] in root.bars ? root.peaks : []: Rectangle {
         x: 4px + i * 8px;
         width: 6px;
         height: 2px;
@@ -293,6 +330,7 @@ component Spectrum inherits Rectangle {
         height: parent.height * 0.45;
         background: @linear-gradient(180deg, #ffffff28 0%, #ffffff05 100%);
     }
+    TouchArea { clicked => { root.clicked(); } }
 }
 
 component SmallIconButton inherits Rectangle {
@@ -360,6 +398,11 @@ export component MainWindow inherits Window {
         if which == 2 { source-menu.show({ x: 0px, y: 27px }); }
     }
     in property <bool> menu-open;
+    // the spectrum display shows the album cover and title (click toggles)
+    in-out property <bool> cover-view;
+    in property <image> cover;
+    in property <bool> has-cover;
+    callback cover-view-changed();
     callback set-eq(int);
     callback set-language(string);
     in property <string> status-text: @tr("Zatrzymano");
@@ -962,6 +1005,14 @@ export component MainWindow inherits Window {
                 levels: root.spectrum;
                 peaks: root.peaks;
                 pyra: root.menu-open;
+                now-playing: root.cover-view;
+                cover: root.cover;
+                has-cover: root.has-cover;
+                title: root.track-title != "" ? root.track-title : root.station-name;
+                clicked => {
+                    root.cover-view = !root.cover-view;
+                    root.cover-view-changed();
+                }
             }
 
             VolumeSlider {
