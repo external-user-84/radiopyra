@@ -38,7 +38,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Szczegóły, Dodaj nową radiostację | ✅ |
 | Historia utworów („Played Songs”) | ✅ (czas, utwór, stacja; kopiuj, szukaj w sieci) |
 | Ulubione ▸ (lista ulubionych), Poprzednia radiostacja ▸ (historia) | ✅ |
-| Korektor ▸ (Wył., presety) | ⏳ M4 |
+| Korektor ▸ (Wył., presety) | ✅ 10 pasm, presety: Wył., Jazz, Pop, Rock, Klasyka, Więcej basu, Mowa; `--eq N` |
 | Okno ▸ Zwiń/Rozwiń, Ukryj w zasobniku, Zawsze na wierzchu, Motyw | ✅ |
 | Schowek ▸ Kopiuj adres, Kopiuj tytuł, Odtwórz adres ze schowka | ✅ |
 | Wyłącznik czasowy ▸ | ✅ (5–120 min, ściszanie w ostatniej minucie, `--sleep N`) |

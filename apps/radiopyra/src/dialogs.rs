@@ -346,6 +346,7 @@ const INFO: &str = "Parametry wiersza poleceń:\n\
   --compact  – uruchom w widoku zwiniętym\n\
   --theme auto|light|dark  – motyw\n\
   --lang pl|en  – język interfejsu\n\
+  --eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n\
   --record  – nagrywaj od razu po włączeniu stacji\n\
   --record-track  – nagraj tylko bieżący utwór\n\
   --sleep N  – wyłącznik czasowy po N minutach\n\

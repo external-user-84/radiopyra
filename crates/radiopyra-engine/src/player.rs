@@ -296,6 +296,7 @@ fn run(
     let mut mapped = Vec::new();
     let mut resampled = Vec::new();
     let mut resampler: Option<LinearResampler> = None;
+    let mut equalizer = crate::eq::Equalizer::new(out_fmt.rate, usize::from(out_fmt.channels));
     let mut announced = false;
     let mut sink = |out: DecodeOut<'_>| -> bool {
         match out {
@@ -319,6 +320,7 @@ fn run(
                     &mut mapped,
                 );
                 rs.process(&mapped, &mut resampled);
+                equalizer.process(&mut resampled);
                 if !output.push(&resampled, Some(cancel)) {
                     return false;
                 }

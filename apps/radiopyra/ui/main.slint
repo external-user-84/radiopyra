@@ -288,6 +288,8 @@ export component MainWindow inherits Window {
     in property <string> rotated-text;
     in property <bool> rotated-is-link;
     in property <string> ui-language: "pl";
+    in property <int> eq-preset: 0;
+    callback set-eq(int);
     callback set-language(string);
     in property <string> status-text: @tr("Zatrzymano");
     in property <string> badge-text;
@@ -428,11 +430,13 @@ export component MainWindow inherits Window {
             }
             Menu {
                 title: @tr("Korektor");
-                MenuItem { title: @tr("Wyłączony"); checkable: true; checked: true; }
-                MenuItem { title: "Jazz"; enabled: false; }
-                MenuItem { title: "Pop"; enabled: false; }
-                MenuItem { title: "Rock"; enabled: false; }
-                MenuItem { title: @tr("Klasyka"); enabled: false; }
+                MenuItem { title: @tr("Wyłączony"); checkable: true; checked: root.eq-preset == 0; activated => { root.set-eq(0); } }
+                MenuItem { title: "Jazz"; checkable: true; checked: root.eq-preset == 1; activated => { root.set-eq(1); } }
+                MenuItem { title: "Pop"; checkable: true; checked: root.eq-preset == 2; activated => { root.set-eq(2); } }
+                MenuItem { title: "Rock"; checkable: true; checked: root.eq-preset == 3; activated => { root.set-eq(3); } }
+                MenuItem { title: @tr("Klasyka"); checkable: true; checked: root.eq-preset == 4; activated => { root.set-eq(4); } }
+                MenuItem { title: @tr("Więcej basu"); checkable: true; checked: root.eq-preset == 5; activated => { root.set-eq(5); } }
+                MenuItem { title: @tr("Mowa"); checkable: true; checked: root.eq-preset == 6; activated => { root.set-eq(6); } }
             }
             Menu {
                 title: @tr("Okno");

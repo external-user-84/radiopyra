@@ -449,6 +449,18 @@ fn wire_callbacks(ui: &MainWindow) {
         }
     });
 
+    ui.on_set_eq({
+        let weak = ui.as_weak();
+        move |preset| {
+            let Some(ui) = weak.upgrade() else { return };
+            set_eq(&ui, preset);
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.set("eq", &ui.get_eq_preset().to_string());
+                }
+            });
+        }
+    });
     ui.on_set_language({
         let weak = ui.as_weak();
         move |lang| {
@@ -622,6 +634,7 @@ fn open_piwnica(ui: &MainWindow) {
         .or_else(|| p.get("language"))
         .unwrap_or_else(|| i18n::system_language().to_string());
     set_language(ui, &lang);
+    set_eq(ui, p.get_i32("eq", 0));
     ui.set_volume(p.get_f32("volume", 0.7));
     ui.set_compact(p.get_bool("compact", false));
     ui.set_on_top(p.get_bool("on_top", false));
@@ -656,6 +669,13 @@ fn radiosure_xml() -> Option<String> {
         .find(|p| p.exists())
         .and_then(|p| std::fs::read(p).ok())
         .map(|b| String::from_utf8_lossy(&b).into_owned())
+}
+
+/// Choose an equalizer preset (applies to the playing station at once).
+fn set_eq(ui: &MainWindow, preset: i32) {
+    let i = usize::try_from(preset).unwrap_or(0);
+    radiopyra_engine::eq::set_preset(i);
+    ui.set_eq_preset(radiopyra_engine::eq::preset() as i32);
 }
 
 /// Switch the interface language (Slint windows follow at once; texts set
@@ -1596,7 +1616,7 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     let has = |name: &str| args.iter().any(|a| a == name);
     let control = [
         "--toggle", "--stop", "--mute", "--next", "--prev", "--record", "--sleep", "--quit",
-        "--lang",
+        "--lang", "--eq",
     ];
     if has("--quit") {
         ui.invoke_quit();
@@ -1608,6 +1628,9 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     }
     if has("--compact") {
         ui.set_compact(true);
+    }
+    if let Some(eq) = value("--eq").and_then(|v| v.parse::<i32>().ok()) {
+        ui.invoke_set_eq(eq);
     }
     if let Some(lang) = value("--lang") {
         ui.invoke_set_language(lang.into());
