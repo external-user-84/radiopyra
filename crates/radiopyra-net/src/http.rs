@@ -7,7 +7,7 @@
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, RwLock};
 use std::time::Duration;
 
 use url::Url;
@@ -34,6 +34,86 @@ pub enum HttpError {
     TooManyRedirects,
     #[error("cancelled")]
     Cancelled,
+}
+
+/// HTTP proxy used for every request (streams, playlists, database).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Proxy {
+    pub host: String,
+    pub port: u16,
+    /// Basic authentication, if the proxy needs it.
+    pub user: Option<String>,
+    pub password: Option<String>,
+}
+
+static PROXY: RwLock<Option<Proxy>> = RwLock::new(None);
+
+/// Route all requests through `proxy` (`None` = direct connection).
+pub fn set_proxy(proxy: Option<Proxy>) {
+    *PROXY.write().unwrap_or_else(|e| e.into_inner()) = proxy;
+}
+
+fn current_proxy() -> Option<Proxy> {
+    PROXY.read().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+impl Proxy {
+    fn auth_header(&self) -> String {
+        match &self.user {
+            Some(u) if !u.is_empty() => format!(
+                "Proxy-Authorization: Basic {}\r\n",
+                base64(format!("{u}:{}", self.password.as_deref().unwrap_or("")).as_bytes())
+            ),
+            _ => String::new(),
+        }
+    }
+}
+
+fn base64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
+    for chunk in data.chunks(3) {
+        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(T[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+/// Open a CONNECT tunnel through the proxy to `host:port` (for HTTPS).
+fn tunnel(tcp: &mut TcpStream, proxy: &Proxy, host: &str, port: u16) -> Result<(), HttpError> {
+    let req = format!(
+        "CONNECT {host}:{port} HTTP/1.1\r\nHost: {host}:{port}\r\nUser-Agent: {}\r\n{}\r\n",
+        crate::USER_AGENT,
+        proxy.auth_header()
+    );
+    tcp.write_all(req.as_bytes())?;
+    // read the answer byte by byte so nothing of the tunnel is consumed
+    let mut head = Vec::new();
+    let mut byte = [0u8; 1];
+    while !head.ends_with(b"\r\n\r\n") && !head.ends_with(b"\n\n") {
+        if tcp.read(&mut byte)? == 0 || head.len() > 16 * 1024 {
+            return Err(HttpError::Connect("proxy closed the connection".into()));
+        }
+        head.push(byte[0]);
+    }
+    let text = String::from_utf8_lossy(&head);
+    let code = text
+        .split_whitespace()
+        .nth(1)
+        .and_then(|c| c.parse::<u16>().ok())
+        .unwrap_or(0);
+    match code {
+        200..=299 => Ok(()),
+        407 => Err(HttpError::Connect("proxy: authentication required (407)".into())),
+        c => Err(HttpError::Connect(format!("proxy refused the connection ({c})"))),
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -214,7 +294,11 @@ fn get_once(
         .port_or_known_default()
         .unwrap_or(if tls { 443 } else { 80 });
 
-    let tcp = connect(&host, port, opts.connect_timeout)?;
+    let proxy = current_proxy();
+    let mut tcp = match &proxy {
+        Some(p) => connect(&p.host, p.port, opts.connect_timeout)?,
+        None => connect(&host, port, opts.connect_timeout)?,
+    };
     tcp.set_read_timeout(Some(opts.read_timeout))?;
     tcp.set_write_timeout(Some(opts.read_timeout))?;
     let _ = tcp.set_nodelay(true);
@@ -224,6 +308,9 @@ fn get_once(
         c.register_socket(clone);
     }
 
+    if tls && let Some(p) = &proxy {
+        tunnel(&mut tcp, p, &host, port)?;
+    }
     let mut conn = if tls {
         let name = rustls::pki_types::ServerName::try_from(host.clone())
             .map_err(|e| HttpError::Tls(format!("bad server name {host}: {e}")))?;
@@ -252,10 +339,17 @@ fn get_once(
         Some(p) => format!("{host}:{p}"),
         None => host.clone(),
     };
+    // a plain-HTTP request through a proxy names the whole URL
+    let mut proxy_auth = String::new();
+    if !tls && let Some(p) = &proxy {
+        path = format!("http://{host_header}{path}");
+        proxy_auth = p.auth_header();
+    }
     let mut req = format!(
         "GET {path} HTTP/1.1\r\nHost: {host_header}\r\nUser-Agent: {}\r\nAccept: */*\r\nConnection: close\r\n",
         crate::USER_AGENT
     );
+    req.push_str(&proxy_auth);
     if opts.icy_metadata {
         req.push_str("Icy-MetaData: 1\r\n");
     }
@@ -456,5 +550,17 @@ mod tests {
         let mut out = String::new();
         r.read_to_string(&mut out).unwrap();
         assert_eq!(out, "Wikipedia");
+    }
+}
+
+#[cfg(test)]
+mod proxy_tests {
+    #[test]
+    fn base64_matches_rfc4648() {
+        assert_eq!(super::base64(b""), "");
+        assert_eq!(super::base64(b"f"), "Zg==");
+        assert_eq!(super::base64(b"fo"), "Zm8=");
+        assert_eq!(super::base64(b"foo"), "Zm9v");
+        assert_eq!(super::base64(b"user:pass"), "dXNlcjpwYXNz");
     }
 }

@@ -37,6 +37,8 @@ pub struct PlayerOptions {
     pub request: RequestOptions,
     pub record: Option<RecordOptions>,
     pub volume: f32,
+    /// Output device name (see `output::output_devices`); `None` = default.
+    pub device: Option<String>,
     /// Output queue length in seconds.
     pub buffer_secs: f32,
 }
@@ -49,6 +51,7 @@ impl Default for PlayerOptions {
             request: RequestOptions::default(),
             record: None,
             volume: 1.0,
+            device: None,
             buffer_secs: 2.0,
         }
     }
@@ -239,7 +242,7 @@ fn run(
     }
     let _ = events.send(PlayerEvent::Decoder(kind));
 
-    let output = AudioOutput::open_default_with_tap(opts.buffer_secs, Some(tap))
+    let output = AudioOutput::open_with_tap(opts.device.as_deref(), opts.buffer_secs, Some(tap))
         .map_err(|e| e.to_string())?;
     let mut applied_volume = f32::from_bits(volume.load(Ordering::Relaxed));
     output.set_volume(applied_volume);

@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 
 use radiopyra_stations::model::Station;
-use slint::{ComponentHandle, Weak};
+use slint::{ComponentHandle, Model, Weak};
 
 use crate::{
     AboutDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog, StationDialog, Theme,
@@ -363,6 +363,12 @@ fn open_options(main: Weak<MainWindow>) {
         return;
     };
     dlg.invoke_apply_theme(theme_mode());
+    // developer aid: --open options:<page number>
+    if let Some(page) = std::env::args()
+        .find_map(|a| a.strip_prefix("options:").and_then(|n| n.parse::<i32>().ok()))
+    {
+        dlg.set_page(page);
+    }
     let Some(ui) = main.upgrade() else { return };
     STATE.with(|s| {
         if let Some(p) = &s.borrow().piwnica {
@@ -381,6 +387,26 @@ fn open_options(main: Weak<MainWindow>) {
         }
     });
     dlg.set_record_dir(record_dir().display().to_string().into());
+    // output devices: the first entry stands for the system default
+    let default_label = crate::tr!("Domyślne urządzenie systemowe");
+    let mut devices = vec![slint::SharedString::from(default_label.as_str())];
+    devices.extend(
+        radiopyra_engine::output::output_devices()
+            .into_iter()
+            .map(slint::SharedString::from),
+    );
+    dlg.set_devices(slint::ModelRc::new(slint::VecModel::from(devices)));
+    STATE.with(|s| {
+        if let Some(p) = &s.borrow().piwnica {
+            let dev = p.get("audio_device").unwrap_or_default();
+            dlg.set_device(if dev.is_empty() { default_label.clone() } else { dev }.into());
+            dlg.set_proxy_on(p.get_bool("proxy_on", false));
+            dlg.set_proxy_host(p.get("proxy_host").unwrap_or_default().into());
+            dlg.set_proxy_port(p.get("proxy_port").unwrap_or_default().into());
+            dlg.set_proxy_user(p.get("proxy_user").unwrap_or_default().into());
+            dlg.set_proxy_password(p.get("proxy_password").unwrap_or_default().into());
+        }
+    });
     dlg.set_autostart(crate::autostart::is_enabled());
     dlg.on_choose_record_dir({
         let dw = dlg.as_weak();
@@ -438,6 +464,14 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("single_instance", b(d.get_single_instance()));
                     let _ = p.set("media_keys", b(d.get_media_keys()));
                     let _ = p.set("global_hotkeys", b(d.get_global_hotkeys()));
+                    let dev = d.get_device().to_string();
+                    let is_default = d.get_devices().row_data(0).is_some_and(|f| f == dev);
+                    let _ = p.set("audio_device", if is_default { "" } else { &dev });
+                    let _ = p.set("proxy_on", b(d.get_proxy_on()));
+                    let _ = p.set("proxy_host", d.get_proxy_host().trim());
+                    let _ = p.set("proxy_port", d.get_proxy_port().trim());
+                    let _ = p.set("proxy_user", d.get_proxy_user().trim());
+                    let _ = p.set("proxy_password", &d.get_proxy_password());
                     let dir = d.get_record_dir().trim().to_string();
                     let default = radiopyra_app::paths::default_recordings_dir();
                     if dir.is_empty() || std::path::Path::new(&dir) == default {
@@ -455,6 +489,9 @@ fn open_options(main: Weak<MainWindow>) {
                 && let Err(e) = crate::autostart::set(d.get_autostart())
             {
                 problems.push(format!("Autostart: {e}."));
+            }
+            if let Err(e) = crate::apply_proxy() {
+                problems.push(e);
             }
             let taken = crate::configure_hotkeys();
             if taken > 0 {

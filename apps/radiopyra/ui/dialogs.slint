@@ -150,6 +150,13 @@ export component OptionsDialog inherits Window {
     in-out property <bool> single-instance;
     in-out property <bool> media-keys;
     in-out property <bool> global-hotkeys;
+    in property <[string]> devices: [];
+    in-out property <string> device;
+    in-out property <bool> proxy-on;
+    in-out property <string> proxy-host;
+    in-out property <string> proxy-port;
+    in-out property <string> proxy-user;
+    in-out property <string> proxy-password;
     callback choose-record-dir();
     callback open-record-dir();
     in property <string> info-text;
@@ -248,11 +255,36 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 4: Page {
                         heading: @tr("Audio");
-                        Soon { text: @tr("Wybór urządzenia wyjściowego i automatyczne dostosowanie głośności – wkrótce. Teraz używane jest domyślne urządzenie systemowe."); }
+                        Text { text: @tr("Urządzenie wyjściowe:"); color: Theme.text; }
+                        ComboBox {
+                            model: root.devices;
+                            current-value <=> root.device;
+                        }
+                        Soon { text: @tr("Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."); }
                     }
                     if root.page == 5: Page {
                         heading: @tr("Sieć");
-                        Soon { text: @tr("Ustawienia serwera proxy (serwer, port, nazwa i hasło) – wkrótce."); }
+                        CheckBox { text: @tr("Łącz przez serwer proxy HTTP"); checked <=> root.proxy-on; }
+                        GridLayout {
+                            spacing: 6px;
+                            Row {
+                                Text { text: @tr("Serwer:"); color: Theme.text; vertical-alignment: center; }
+                                LineEdit { text <=> root.proxy-host; enabled: root.proxy-on; placeholder-text: "proxy.example.com"; }
+                            }
+                            Row {
+                                Text { text: @tr("Port:"); color: Theme.text; vertical-alignment: center; }
+                                LineEdit { text <=> root.proxy-port; enabled: root.proxy-on; placeholder-text: "8080"; input-type: number; }
+                            }
+                            Row {
+                                Text { text: @tr("Nazwa użytkownika:"); color: Theme.text; vertical-alignment: center; }
+                                LineEdit { text <=> root.proxy-user; enabled: root.proxy-on; }
+                            }
+                            Row {
+                                Text { text: @tr("Hasło:"); color: Theme.text; vertical-alignment: center; }
+                                LineEdit { text <=> root.proxy-password; enabled: root.proxy-on; input-type: password; }
+                            }
+                        }
+                        Soon { text: @tr("Nazwa i hasło są potrzebne tylko, gdy serwer proxy tego wymaga. Strumienie HTTPS przechodzą przez proxy metodą CONNECT."); }
                     }
                     if root.page == 6: Page {
                         heading: @tr("Klawisze skrótu");

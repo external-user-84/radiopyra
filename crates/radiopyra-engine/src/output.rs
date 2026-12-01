@@ -31,6 +31,21 @@ struct Shared {
     started: AtomicU32,
 }
 
+fn device_label(d: &cpal::Device) -> Option<String> {
+    d.description().ok().map(|d| d.name().to_string())
+}
+
+/// Names of the output devices, for a device choice in the settings.
+pub fn output_devices() -> Vec<String> {
+    let host = cpal::default_host();
+    let mut names: Vec<String> = host
+        .output_devices()
+        .map(|it| it.filter_map(|d| device_label(&d)).collect())
+        .unwrap_or_default();
+    names.dedup();
+    names
+}
+
 /// An open output stream with a sample queue in front of it.
 ///
 /// `cpal::Stream` is not `Send` on every platform, so create and use the
@@ -55,12 +70,27 @@ impl AudioOutput {
         buffer_secs: f32,
         tap: Option<Arc<SpectrumTap>>,
     ) -> Result<Self, OutputError> {
+        Self::open_with_tap(None, buffer_secs, tap)
+    }
+
+    /// Open the output device called `device` (as listed by
+    /// [`output_devices`]); the system default if `None` or no longer present.
+    pub fn open_with_tap(
+        device: Option<&str>,
+        buffer_secs: f32,
+        tap: Option<Arc<SpectrumTap>>,
+    ) -> Result<Self, OutputError> {
         let host = cpal::default_host();
-        let device = host.default_output_device().ok_or(OutputError::NoDevice)?;
-        let device_name = device
-            .description()
-            .map(|d| d.name().to_string())
-            .unwrap_or_else(|_| "default".into());
+        let chosen = device.and_then(|want| {
+            host.output_devices()
+                .ok()?
+                .find(|d| device_label(d).as_deref() == Some(want))
+        });
+        let device = match chosen {
+            Some(d) => d,
+            None => host.default_output_device().ok_or(OutputError::NoDevice)?,
+        };
+        let device_name = device_label(&device).unwrap_or_else(|| "default".into());
         let supported = device
             .default_output_config()
             .map_err(|e| OutputError::Device(e.to_string()))?;

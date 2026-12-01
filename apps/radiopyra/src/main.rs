@@ -237,7 +237,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let args: Vec<String> = std::env::args().collect();
     if let Some(i) = args.iter().position(|a| a == "--open") {
         match args.get(i + 1).map(String::as_str) {
-            Some("options") => ui.invoke_open_options(),
+            Some(o) if o.starts_with("options") => ui.invoke_open_options(),
             Some("about") => ui.invoke_open_about(),
             Some("details") => ui.invoke_show_details(0),
             Some("new") => ui.invoke_new_station(),
@@ -646,6 +646,7 @@ fn open_piwnica(ui: &MainWindow) {
         s.piwnica = Some(p);
     });
     refresh_lists(ui);
+    let _ = apply_proxy();
     let snapshot = settings_snapshot(ui);
     STATE.with(|s| s.borrow_mut().saved_settings = snapshot);
 }
@@ -669,6 +670,39 @@ fn radiosure_xml() -> Option<String> {
         .find(|p| p.exists())
         .and_then(|p| std::fs::read(p).ok())
         .map(|b| String::from_utf8_lossy(&b).into_owned())
+}
+
+/// Route network traffic through the proxy from the settings (or directly).
+pub(crate) fn apply_proxy() -> Result<(), String> {
+    let proxy = STATE.with(|s| {
+        let s = s.borrow();
+        let p = s.piwnica.as_ref()?;
+        if !p.get_bool("proxy_on", false) {
+            return None;
+        }
+        let opt = |k: &str| p.get(k).filter(|v| !v.is_empty());
+        Some((
+            opt("proxy_host"),
+            opt("proxy_port"),
+            opt("proxy_user"),
+            opt("proxy_password"),
+        ))
+    });
+    let Some((host, port, user, password)) = proxy else {
+        radiopyra_engine::http::set_proxy(None);
+        return Ok(());
+    };
+    let (Some(host), Some(port)) = (host, port.and_then(|p| p.parse::<u16>().ok())) else {
+        radiopyra_engine::http::set_proxy(None);
+        return Err(tr!("Proxy: podaj serwer i port."));
+    };
+    radiopyra_engine::http::set_proxy(Some(radiopyra_engine::http::Proxy {
+        host,
+        port,
+        user,
+        password,
+    }));
+    Ok(())
 }
 
 /// Choose an equalizer preset (applies to the playing station at once).
@@ -1127,7 +1161,15 @@ fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>
                 .is_some_and(|p| p.get_bool("crossfade", false));
         (s.volume, s.muted, fade)
     });
+    let device = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .and_then(|p| p.get("audio_device"))
+            .filter(|d| !d.is_empty())
+    });
     let opts = PlayerOptions {
+        device,
         // with crossfade the new station starts silent and fades in
         volume: if muted || crossfade {
             0.0

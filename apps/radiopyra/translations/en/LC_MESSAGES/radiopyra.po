@@ -146,14 +146,32 @@ msgstr "Delete all"
 msgid "Audio"
 msgstr "Audio"
 
-msgid "Wybór urządzenia wyjściowego i automatyczne dostosowanie głośności – wkrótce. Teraz używane jest domyślne urządzenie systemowe."
-msgstr "Output device selection and automatic volume adjustment – coming soon. The default system device is used for now."
+msgid "Urządzenie wyjściowe:"
+msgstr "Output device:"
+
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
+msgstr "A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used."
 
 msgid "Sieć"
 msgstr "Network"
 
-msgid "Ustawienia serwera proxy (serwer, port, nazwa i hasło) – wkrótce."
-msgstr "Proxy settings (server, port, user name and password) – coming soon."
+msgid "Łącz przez serwer proxy HTTP"
+msgstr "Connect through an HTTP proxy server"
+
+msgid "Serwer:"
+msgstr "Server:"
+
+msgid "Port:"
+msgstr "Port:"
+
+msgid "Nazwa użytkownika:"
+msgstr "User name:"
+
+msgid "Hasło:"
+msgstr "Password:"
+
+msgid "Nazwa i hasło są potrzebne tylko, gdy serwer proxy tego wymaga. Strumienie HTTPS przechodzą przez proxy metodą CONNECT."
+msgstr "User name and password are needed only if the proxy requires them. HTTPS streams pass through the proxy using CONNECT."
 
 msgid "Klawisze skrótu"
 msgstr "Hotkeys"
@@ -430,6 +448,9 @@ msgstr "You already have a station with this address."
 msgid "Brak dostępu do danych użytkownika."
 msgstr "User data is not available."
 
+msgid "Domyślne urządzenie systemowe"
+msgstr "Default system device"
+
 msgid "Folder nagrań"
 msgstr "Recordings folder"
 
@@ -495,6 +516,9 @@ msgstr "User data error: {e}"
 
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
 msgstr "Imported from RadioSure: {f} favorites, {h} history entries"
+
+msgid "Proxy: podaj serwer i port."
+msgstr "Proxy: enter the server and port."
 
 msgid "Odtwarzanie"
 msgstr "Playing"
