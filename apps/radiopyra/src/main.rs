@@ -187,7 +187,25 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     update_info_line(&ui);
+    // --url <address>: play a stream that is not in the database
+    let start_url = args
+        .iter()
+        .position(|a| a == "--url")
+        .and_then(|i| args.get(i + 1))
+        .filter(|u| u.starts_with("http://") || u.starts_with("https://"))
+        .cloned();
+    if start_url.is_some() {
+        STATE.with(|s| s.borrow_mut().autoplay = false);
+    }
     load_database(&ui, dir);
+    if let Some(url) = start_url {
+        let st = Station {
+            name: url.clone(),
+            url: url.clone(),
+            ..Default::default()
+        };
+        play(&ui, st, url, None);
+    }
     // developer aid: open a dialog at start (--open options|about|details|new)
     let args: Vec<String> = std::env::args().collect();
     if let Some(i) = args.iter().position(|a| a == "--open") {
@@ -1373,15 +1391,15 @@ fn schedule_reconnect(ui: &MainWindow) -> bool {
             }
             _ => current,
         };
-        Some(Some((st, url, s.current_row, s.retry)))
+        Some(Some((st, url, s.current_row, s.retry, max)))
     });
     let Some(plan) = plan else { return false };
-    let Some((st, url, row, attempt)) = plan else {
+    let Some((st, url, row, attempt, max)) = plan else {
         return true;
     };
     finish_recording(ui);
     let delay = [1u64, 2, 4, 8, 15][(attempt as usize - 1).min(4)];
-    ui.set_status_text(format!("Ponowne łączenie ({attempt}/{MAX_RETRIES})…").into());
+    ui.set_status_text(format!("Ponowne łączenie ({attempt}/{max})…").into());
     ui.set_buffer_percent(0);
     let generation = GENERATION.load(Ordering::SeqCst);
     let weak = ui.as_weak();

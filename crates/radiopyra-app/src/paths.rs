@@ -3,12 +3,17 @@
 //! * Windows: `%APPDATA%\RadioPyra`
 //! * Linux: `~/.local/share/radiopyra`
 //! * macOS: `~/Library/Application Support/RadioPyra`
+//! * `RADIOPYRA_DATA=<folder>` overrides all of the above (tests).
 //! * Portable mode (Windows): a `portable.txt` file next to the executable
 //!   puts everything into a `data` folder beside it.
 
 use std::path::PathBuf;
 
 pub fn data_dir() -> PathBuf {
+    // developer / test override
+    if let Some(dir) = std::env::var_os("RADIOPYRA_DATA").filter(|d| !d.is_empty()) {
+        return PathBuf::from(dir);
+    }
     if let Some(dir) = portable_dir() {
         return dir;
     }
