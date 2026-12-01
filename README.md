@@ -2,7 +2,7 @@
 
 A lightweight, cross-platform internet radio player for Windows, Linux and macOS, written in Rust. A spiritual successor to the much-loved (and long abandoned) RadioSure.
 
-> Status: **foundations**. The audio engine is tested against 300+ real stations and the signed station database (`fresh.pyra`, 51k stations) works end to end; the desktop app (milestone M1: search, browse 51k stations, play) runs.
+> Status: **beta (M5, packaging)**. The desktop app plays 98–99 % of stations, has favourites, history, recording, cover art, a tray icon, global hotkeys, Polish and English, and a signed daily station database (`fresh.pyra`, 51k stations from Radio-Browser.info). A Windows installer is built; Linux and macOS packages are next.
 
 ## Repository layout
 
@@ -19,30 +19,25 @@ A lightweight, cross-platform internet radio player for Windows, Linux and macOS
 
 ## Building
 
-Requires Rust (stable) and, for the FFmpeg decoder, an `ffmpeg` executable (LGPL build is sufficient).
+Requires Rust (stable), libclang, and FFmpeg development files (headers, libraries), because the app links FFmpeg's shared libraries in-process. Point `FFMPEG_DIR` at an FFmpeg tree with `include/`, `lib/` and `bin/`; on Linux and macOS the system packages found through pkg-config work too.
+
+The releases use a minimal audio-only FFmpeg (about 2.5 MB of libraries) built by `tools/ffmpeg-min/build.sh` (on Windows inside the MSYS2 UCRT64 shell):
 
 ```sh
-cargo build --release
-./target/release/engine-spike play "https://stream.laut.fm/clubradio24" --ffmpeg /path/to/ffmpeg --seconds 20
-./target/release/engine-spike probe --list stations.tsv --out-dir results --ffmpeg /path/to/ffmpeg
+bash tools/ffmpeg-min/build.sh          # -> tools/ffmpeg-min/out
+FFMPEG_DIR=tools/ffmpeg-min/out cargo build --release -p radiopyra
+cargo test --workspace
 ```
 
-The station list is tab-separated: `title<TAB>url<TAB>origin`.
+Windows release (installer, portable ZIP, checksums): `packaging/windows/build-release.ps1`, see [packaging/README.md](packaging/README.md).
 
-### In-process FFmpeg (`ffmpeg-lib` decoder)
+Useful for development: `RADIOPYRA_DATA=<folder>` keeps all data in that folder; a `portable.txt` next to the executable keeps it in `data/` beside it.
 
-Links FFmpeg's shared libraries instead of running `ffmpeg` as a child process. Needs FFmpeg development files and libclang at build time:
+`tools/engine-spike` plays a single station or batch-tests the engine against a station list (`title<TAB>url<TAB>origin`):
 
 ```sh
-# Windows example (PowerShell): FFmpeg "shared" build with include/ and lib/, LLVM installed
-$env:FFMPEG_DIR = "C:\path\to\ffmpeg"
-$env:LIBCLANG_PATH = "C:\Program Files\LLVM\bin"
-cargo build --release --features engine-spike/ffmpeg-inproc
-# copy the FFmpeg DLLs next to the executable, then:
-./target/release/engine-spike play "<url>" --decoder ffmpeg-lib
+cargo run --release -p engine-spike --features engine-spike/ffmpeg-inproc -- probe --list stations.tsv --out-dir results --decoders ffmpeg-lib
 ```
-
-On Linux and macOS, install the FFmpeg development packages (found through pkg-config) and clang.
 
 ## License
 

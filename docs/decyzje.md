@@ -44,7 +44,7 @@ Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji;
 
 * Cron na koncie KONTO codziennie o 4:17 uruchamia `build-db.sh`: pobranie z Radio-Browser, budowa, podpis kluczem **serwerowym**, publikacja na `https://radiopyra.com/db/`. Szczegóły i polecenia: `deploy/hostido/README.md`.
 * Klucz serwerowy wygenerowany na serwerze (nie opuszcza go). Świadomie zaakceptowane ryzyko klucza na hostingu współdzielonym, ograniczone drugim, domowym kluczem zapasowym, któremu aplikacja też ufa.
-* Repozytorium git: prywatne, „gołe” repozytorium na Hostido (`~/git/radiopyra.git`, remote `hostido`). Commity wypychamy tam. GitHub na razie niepotrzebny.
+* Repozytorium git: prywatne, „gołe” repozytorium na Hostido (`~/git/radiopyra.git`, remote `hostido`). Commity wypychamy tam. (Od 2026-12-02 także na GitHub, zob. D11.)
 
 ## D8. Interfejs: Slint (2026-11-30)
 
@@ -53,3 +53,17 @@ Interfejs w **Slint** (licencja GPL-3, zgodna z projektem): całość w Rust, ni
 ## D9. Klasyczny wygląd okna jak w RadioSure (2026-12-01)
 
 Na życzenie: okno główne odwzorowuje układ RadioSure – stały rozmiar 490×346 (zwinięty 490×100), te same położenia elementów, lista Tytuł/Kraj/Typ/Język, spektrum, bufor, 8 przycisków, menu kontekstowe. Grafiki są własne (wektorowe), bez kopiowania skórek RadioSure. Dodatkowo motyw jasny/ciemny/automatyczny. Pozostałe elementy (opcje, okna dialogowe, menu) w `todo-wyglad-klasyczny.pl.md`. Zastępuje „widok kompaktowy/rozszerzony 900×600” ze specyfikacji (F7.1, rozdz. 6).
+
+## D10. Tłumaczenia w gettext, ustawienia w `piwnica.pyra` (2026-12-02)
+
+Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
+
+* **Tłumaczenia: gettext (`.po`) zamiast Fluent (F8.2).** Slint ma wbudowane tłumaczenia `@tr()` oparte na gettext. Jeden plik `translations/en/LC_MESSAGES/radiopyra.po` obsługuje okna i komunikaty z Rust. Format `.po` jest tak samo przyjazny dla tłumaczy społeczności (Poedit, Weblate), a test `every_message_translated` pilnuje kompletności.
+* **Ustawienia w `piwnica.pyra` zamiast `settings.toml` (F10).** Jeden plik danych użytkownika z zapisem transakcyjnym i 5 kopiami zapasowymi, eksport/import razem z ulubionymi. Błędna lub brakująca wartość daje wartość domyślną, więc start nigdy nie jest blokowany.
+
+## D11. GitHub: prywatne repozytorium i oszczędne CI (2026-12-02)
+
+* Repozytorium `github.com/external-user-84/radiopyra` (konto prywatne autora, nie organizacja), **prywatne** zgodnie z D6. Hostido zostaje jako kopia zapasowa; commity trafiają na oba remote'y (`hostido`, `github`).
+* Commity podpisane adresem noreply GitHuba; historia została przepisana, by nie zawierała prywatnego adresu e-mail.
+* CI w prywatnym repozytorium ma limit 2000 minut/mies. (Windows ×2, macOS ×10): każdy push sprawdza tylko Linuksa, a Windows i macOS – pull requesty, cotygodniowy przebieg i uruchomienie ręczne. Pełny przebieg na 3 systemach kosztuje ok. 85 minut z limitu.
+* Przed upublicznieniem: usunąć z dokumentacji szczegóły konta Hostido (login, port SSH, ścieżki kluczy).
