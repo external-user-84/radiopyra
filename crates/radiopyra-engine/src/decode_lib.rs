@@ -191,7 +191,17 @@ pub fn decode_ffmpeg_lib(
                 resampler = Some((key, ctx));
             }
             let (_, swr) = resampler.as_mut().expect("resampler set above");
-            let mut out = ff::frame::Audio::empty();
+            // Room for everything the resampler can give back now. (Left
+            // empty, `run` allocates only as many samples as came in: when
+            // upsampling, e.g. 44.1 -> 48 kHz, the rest piled up inside the
+            // resampler, so ~8 % less audio came out than the station sent
+            // and the buffer slowly ran dry.)
+            // SAFETY: `swr` is a live, initialised resampler context.
+            let room = unsafe {
+                ff::ffi::swr_get_out_samples(swr.as_mut_ptr(), frame.samples() as i32)
+            };
+            let room = usize::try_from(room).unwrap_or(0).max(frame.samples()) + 32;
+            let mut out = ff::frame::Audio::new(out_format, room, ff::ChannelLayout::STEREO);
             if swr.run(&frame, &mut out).is_err() {
                 summary.errors += 1;
                 continue;
@@ -216,4 +226,51 @@ pub fn decode_ffmpeg_lib(
         }
     }
     Ok(summary)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 44.1 kHz in, 48 kHz out: every second of the stream must give a full
+    /// second of audio (the buffer ran dry when the resampler held some back).
+    /// Needs `ffmpeg` (the command-line tool) to make the test file.
+    #[test]
+    fn upsampling_keeps_length() {
+        let dir = std::env::temp_dir().join("radiopyra-test-resample");
+        let _ = std::fs::create_dir_all(&dir);
+        let file = dir.join("tone.mp3");
+        let ffmpeg = std::env::var("FFMPEG_DIR")
+            .map(|d| std::path::Path::new(&d).join("bin").join("ffmpeg"))
+            .unwrap_or_else(|_| "ffmpeg".into());
+        let made = std::process::Command::new(&ffmpeg)
+            .args(["-y", "-loglevel", "error", "-f", "lavfi", "-i"])
+            .arg("sine=frequency=440:sample_rate=44100:duration=60")
+            .args(["-ac", "2", "-b:a", "128k"])
+            .arg(&file)
+            .status()
+            .is_ok_and(|s| s.success());
+        if !made {
+            eprintln!("ffmpeg not found, skipping");
+            return;
+        }
+        let reader = Box::new(std::fs::File::open(&file).unwrap());
+        let mut frames = 0usize;
+        let mut sink = |out: DecodeOut<'_>| {
+            if let DecodeOut::Pcm(s, _) = out {
+                frames += s.len() / 2;
+            }
+            true
+        };
+        decode_ffmpeg_lib(
+            FfmpegInput::Reader(reader),
+            Some("audio/mpeg"),
+            48_000,
+            None,
+            &mut sink,
+        )
+        .unwrap();
+        let secs = frames as f64 / 48_000.0;
+        assert!((secs - 60.0).abs() < 0.2, "{secs} s of audio from 60 s");
+    }
 }

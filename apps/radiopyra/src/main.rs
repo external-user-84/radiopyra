@@ -285,6 +285,8 @@ fn main() -> Result<(), slint::PlatformError> {
 
 thread_local! {
     static MENU_BUSY: Cell<bool> = const { Cell::new(false) };
+    /// Which button menu closed last, and when (see `on_request_menu`).
+    static MENU_CLOSED: Cell<Option<(i32, Instant)>> = const { Cell::new(None) };
 }
 
 /// Show a native menu: the spectrum first switches to the pixel pyra and gets
@@ -521,8 +523,20 @@ fn wire_callbacks(ui: &MainWindow) {
     ui.on_request_menu({
         let weak = ui.as_weak();
         move |which| {
+            // Clicking the button of an open menu closes the menu, and Windows
+            // then passes the click on to the button: don't reopen it, so the
+            // button toggles its menu.
+            let just_closed = MENU_CLOSED.with(|c| c.take()).is_some_and(|(w, at)| {
+                w == which && at.elapsed() < Duration::from_millis(500)
+            });
+            if just_closed {
+                return;
+            }
             if let Some(ui) = weak.upgrade() {
-                open_menu(&ui, move |ui| ui.invoke_show_menu(which));
+                open_menu(&ui, move |ui| {
+                    ui.invoke_show_menu(which);
+                    MENU_CLOSED.with(|c| c.set(Some((which, Instant::now()))));
+                });
             }
         }
     });
@@ -863,7 +877,7 @@ fn sort_setting(ui: &MainWindow) -> String {
     )
 }
 
-/// Restore column widths and sort from the settings.
+/// Restore column widths from the settings; the sort always starts by name.
 fn restore_columns(ui: &MainWindow, p: &Piwnica) {
     let w: Vec<f32> = p
         .get("columns")
@@ -878,11 +892,9 @@ fn restore_columns(ui: &MainWindow, p: &Piwnica) {
         ui.set_col_tags_w(w[2]);
         ui.set_col_lang_w(w[3]);
     }
-    let sort = p.get("sort").unwrap_or_default();
-    let desc = sort.ends_with('d');
-    let col = sort.trim_end_matches('d').parse::<i32>().unwrap_or(-1);
-    ui.set_sort_column(if (0..4).contains(&col) { col } else { -1 });
-    ui.set_sort_descending(desc && (0..4).contains(&col));
+    // the list always starts sorted by name, A to Z
+    ui.set_sort_column(0);
+    ui.set_sort_descending(false);
 }
 
 /// The window's screen position, while it is shown normally (a minimised
@@ -1236,31 +1248,49 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
                 });
             }
         }
-        Ok(None) => {
-            ui.set_status_text(crate::tr!("Pobieranie bazy stacji…").into());
-            let weak = ui.as_weak();
-            std::thread::spawn(move || {
-                let result = library::download_update(&dir).map_err(|e| e.to_string());
-                let _ = weak.upgrade_in_event_loop(move |ui| {
-                    match result
-                        .and_then(|_| library::open_installed(&dir).map_err(|e| e.to_string()))
-                    {
-                        Ok(Some(db)) => {
-                            install_db(&ui, db);
-                            ui.set_status_text(crate::tr!("Zatrzymano").into());
-                        }
-                        Ok(None) => {
-                            ui.set_status_text(crate::tr!("Baza stacji niedostępna").into())
-                        }
-                        Err(e) => {
-                            ui.set_status_text(crate::tr!("Brak bazy stacji: {e}", e = e).into())
-                        }
-                    }
-                });
-            });
-        }
+        Ok(None) => fetch_first_database(ui, dir),
         Err(e) => ui.set_status_text(crate::tr!("Błąd bazy stacji: {e}", e = e).into()),
     }
+}
+
+/// First start: there is no station database yet, so download it. Without
+/// internet the list stays empty; say so and keep trying until it works.
+fn fetch_first_database(ui: &MainWindow, dir: std::path::PathBuf) {
+    ui.set_status_text(crate::tr!("Pobieranie bazy stacji…").into());
+    if ui.get_list_message() != "" {
+        ui.set_list_message(crate::tr!("Pobieranie bazy stacji…").into());
+    }
+    let weak = ui.as_weak();
+    std::thread::spawn(move || {
+        let result = library::download_update(&dir).map_err(|e| e.to_string());
+        let _ = weak.upgrade_in_event_loop(move |ui| {
+            match result.and_then(|_| library::open_installed(&dir).map_err(|e| e.to_string())) {
+                Ok(Some(db)) => {
+                    ui.set_list_message("".into());
+                    install_db(&ui, db);
+                    ui.set_status_text(crate::tr!("Zatrzymano").into());
+                }
+                other => {
+                    if let Err(e) = &other {
+                        eprintln!("station database download failed: {e}");
+                    }
+                    ui.set_status_text(crate::tr!("Brak bazy stacji").into());
+                    ui.set_list_message(
+                        crate::tr!(
+                            "Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n\nRadioPyra spróbuje ponownie za 30 sekund."
+                        )
+                        .into(),
+                    );
+                    let weak = ui.as_weak();
+                    slint::Timer::single_shot(Duration::from_secs(30), move || {
+                        if let Some(ui) = weak.upgrade() {
+                            fetch_first_database(&ui, dir);
+                        }
+                    });
+                }
+            }
+        });
+    });
 }
 
 fn install_db(ui: &MainWindow, db: StationDb) {

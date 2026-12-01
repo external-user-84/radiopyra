@@ -374,6 +374,7 @@ export component MainWindow inherits Window {
 
     in property <[StationRow]> stations;
     in property <int> found-count;
+    in property <string> list-message;
     in property <string> station-name;
     in property <string> track-title;
     in property <string> rotated-text;
@@ -381,7 +382,7 @@ export component MainWindow inherits Window {
     in property <string> ui-language: "pl";
     in property <int> eq-preset: 0;
     // station list: sort column (-1 = best match) and column widths (sum 445px)
-    in-out property <int> sort-column: -1;
+    in-out property <int> sort-column: 0;
     in-out property <bool> sort-descending: false;
     in-out property <length> col-name-w: 256px;
     in-out property <length> col-country-w: 63px;
@@ -964,6 +965,18 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
+                }
+
+                // shown over the empty list, e.g. no station database yet
+                if root.list-message != "": Text {
+                    x: 12px; y: 30px;
+                    width: parent.width - 24px;
+                    height: root.list-body-h - 16px;
+                    text: root.list-message;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
                 }
             }
 

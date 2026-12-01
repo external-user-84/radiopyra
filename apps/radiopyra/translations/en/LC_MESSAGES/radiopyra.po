@@ -544,17 +544,23 @@ msgstr "Playing"
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – internet radio"
 
+msgid "Błąd bazy stacji: {e}"
+msgstr "Station database error: {e}"
+
 msgid "Pobieranie bazy stacji…"
 msgstr "Downloading the station database…"
 
-msgid "Baza stacji niedostępna"
-msgstr "Station database not available"
+msgid "Brak bazy stacji"
+msgstr "No station database"
 
-msgid "Brak bazy stacji: {e}"
-msgstr "No station database: {e}"
-
-msgid "Błąd bazy stacji: {e}"
-msgstr "Station database error: {e}"
+msgid ""
+"Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n"
+"\n"
+"RadioPyra spróbuje ponownie za 30 sekund."
+msgstr ""
+"Could not download the station database – check your internet connection.\n"
+"\n"
+"RadioPyra will try again in 30 seconds."
 
 msgid "Łączenie…"
 msgstr "Connecting…"
