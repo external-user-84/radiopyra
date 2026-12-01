@@ -344,7 +344,12 @@ const INFO: &str = "Parametry wiersza poleceń:\n\
   --theme auto|light|dark  – motyw\n\
   --record  – nagrywaj od razu po włączeniu stacji\n\
   --record-track  – nagraj tylko bieżący utwór\n\
-  --sleep N  – wyłącznik czasowy po N minutach\n\n\
+  --sleep N  – wyłącznik czasowy po N minutach\n\
+  --url adres  – włącz strumień spoza bazy\n\
+  --hidden  – uruchom ukryty w zasobniku\n\
+Do działającego programu (sterowanie z innych aplikacji):\n\
+  --toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n\
+  --new-instance  – uruchom osobną kopię\n\n\
 Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n\
 Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)";
 
@@ -363,9 +368,14 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_record_split(p.get_bool("record_split", true));
             dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
             dlg.set_crossfade(p.get_bool("crossfade", false));
+            dlg.set_tray_minimize(p.get_bool("tray_minimize", false));
+            dlg.set_single_instance(p.get_bool("single_instance", true));
+            dlg.set_media_keys(p.get_bool("media_keys", true));
+            dlg.set_global_hotkeys(p.get_bool("global_hotkeys", false));
         }
     });
     dlg.set_record_dir(record_dir().display().to_string().into());
+    dlg.set_autostart(crate::autostart::is_enabled());
     dlg.on_choose_record_dir({
         let dw = dlg.as_weak();
         move || {
@@ -410,6 +420,10 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("record_split", b(d.get_record_split()));
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
                     let _ = p.set("crossfade", b(d.get_crossfade()));
+                    let _ = p.set("tray_minimize", b(d.get_tray_minimize()));
+                    let _ = p.set("single_instance", b(d.get_single_instance()));
+                    let _ = p.set("media_keys", b(d.get_media_keys()));
+                    let _ = p.set("global_hotkeys", b(d.get_global_hotkeys()));
                     let dir = d.get_record_dir().trim().to_string();
                     let default = radiopyra_app::paths::default_recordings_dir();
                     if dir.is_empty() || std::path::Path::new(&dir) == default {
@@ -422,7 +436,17 @@ fn open_options(main: Weak<MainWindow>) {
             ui.set_compact(d.get_start_compact());
             ui.invoke_apply_theme(d.get_theme_mode());
             refresh_lists(&ui);
-            d.set_message("Zapisano.".into());
+            let mut problems = Vec::new();
+            if d.get_autostart() != crate::autostart::is_enabled()
+                && let Err(e) = crate::autostart::set(d.get_autostart())
+            {
+                problems.push(format!("Autostart: {e}."));
+            }
+            let taken = crate::configure_hotkeys();
+            if taken > 0 {
+                problems.push(format!("{taken} skrótów zajmuje inny program."));
+            }
+            d.set_message(format!("Zapisano. {}", problems.join(" ")).trim().into());
         }
     };
     dlg.on_apply(apply.clone());

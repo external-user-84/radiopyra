@@ -27,7 +27,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywany) |
 | Ciemny pasek tytułu w trybie ciemnym (Windows DWM), także w oknach dialogowych | ✅ |
 | Zapamiętywanie trybu zwiniętego, „na wierzchu”, głośności, motywu | ✅ (`piwnica.pyra`); pozycja okna ⏳ M4 |
-| Ikona w zasobniku systemowym, minimalizacja do zasobnika | ⏳ M4 |
+| Ikona w zasobniku systemowym (menu, podpowiedź z utworem), minimalizacja do zasobnika, `--hidden` | ✅ |
 
 ## Menu główne (prawy przycisk na oknie)
 
@@ -39,7 +39,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Historia utworów („Played Songs”) | ✅ (czas, utwór, stacja; kopiuj, szukaj w sieci) |
 | Ulubione ▸ (lista ulubionych), Poprzednia radiostacja ▸ (historia) | ✅ |
 | Korektor ▸ (Wył., presety) | ⏳ M4 |
-| Okno ▸ Zwiń/Rozwiń, Zawsze na wierzchu, Motyw | ✅ |
+| Okno ▸ Zwiń/Rozwiń, Ukryj w zasobniku, Zawsze na wierzchu, Motyw | ✅ |
 | Schowek ▸ Kopiuj adres, Kopiuj tytuł, Odtwórz adres ze schowka | ✅ |
 | Wyłącznik czasowy ▸ | ✅ (5–120 min, ściszanie w ostatniej minucie, `--sleep N`) |
 | Język ▸ (Polski/English) | ⏳ M4 (teraz tylko polski) |
@@ -102,3 +102,13 @@ Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equal
 Zrobione: `piwnica.pyra` (ulubione, historia 50 stacji, historia 20 wyszukiwań, własne stacje z 6 źródłami, ustawienia, 5 kopii zapasowych), import z `RadioSure.xml` przy pierwszym uruchomieniu (ulubione, historia, frazy, autoodtwarzanie), autoodtwarzanie ostatniej stacji, menu ❤ i Ulubione ▸ z listą i dodawaniem/usuwaniem, Poprzednia radiostacja ▸, historia wyszukiwań pod strzałką, wybór źródła pod plakietką kodeka, okna Szczegóły / Dodaj radiostację / Opcje (Ogólne, Wygląd, Zaawansowane z eksportem/importem/usuwaniem ulubionych, Info) / O programie, zapamiętywanie głośności, motywu, widoku i „na wierzchu”.
 
 Pozostało z M2: zmiana szerokości kolumn i sortowanie, podpowiedzi na przyciskach, proxy (strona Sieć), grupy ulubionych, zapamiętywanie pozycji okna.
+
+## M4 – integracja z systemem (2026-12-01)
+
+| Funkcja | Stan |
+|---|---|
+| Jedna kopia programu; kolejne uruchomienie przekazuje parametry działającej kopii (`--toggle`, `--next`, `--quit`…) | ✅ |
+| Klawisze multimedialne (domyślnie wł.) i globalne skróty Shift+Alt+… (domyślnie wył.) | ✅ |
+| Uruchom wraz z systemem (Windows: HKCU\…\Run, Linux: XDG autostart, macOS: LaunchAgent) | ✅ |
+| Ciemny pasek tytułu | ✅ |
+| Wyciszanie przy blokadzie sesji, wersja angielska, korektor | ⏳ |

@@ -6,7 +6,10 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod autostart;
 mod dialogs;
+mod hotkeys;
+mod instance;
 mod stations_model;
 mod titlebar;
 
@@ -109,6 +112,8 @@ impl Default for AppState {
 }
 
 thread_local! {
+    static TRAY: RefCell<Option<PyraTray>> = const { RefCell::new(None) };
+    static HOTKEYS: RefCell<Option<hotkeys::Hotkeys>> = const { RefCell::new(None) };
     pub(crate) static STATE: RefCell<AppState> = RefCell::new(AppState::default());
 }
 
@@ -116,11 +121,28 @@ thread_local! {
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 
 fn main() -> Result<(), slint::PlatformError> {
+    // a copy is running already: hand it our command line and quit
+    let cli: Vec<String> = std::env::args().skip(1).collect();
+    if !cli.iter().any(|a| a == "--new-instance") && instance::forward(&cli) {
+        return Ok(());
+    }
     let ui = MainWindow::new()?;
     let dir = paths::db_dir();
     STATE.with(|s| s.borrow_mut().startup = parse_args());
     open_piwnica(&ui);
     dialogs::wire(&ui);
+    let single = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .is_none_or(|p| p.get_bool("single_instance", true))
+    });
+    if single {
+        let weak = ui.as_weak();
+        instance::listen(move |args| {
+            let _ = weak.upgrade_in_event_loop(move |ui| remote_command(&ui, &args));
+        });
+    }
     if std::env::args().any(|a| a == "--compact") {
         ui.set_compact(true);
     }
@@ -219,7 +241,37 @@ fn main() -> Result<(), slint::PlatformError> {
             _ => {}
         }
     }
-    ui.run()
+    create_tray(&ui);
+    HOTKEYS.with(|h| *h.borrow_mut() = hotkeys::Hotkeys::new());
+    configure_hotkeys();
+    let hotkey_timer = Timer::default();
+    {
+        let weak = ui.as_weak();
+        hotkey_timer.start(TimerMode::Repeated, Duration::from_millis(80), move || {
+            let actions =
+                HOTKEYS.with(|h| h.borrow().as_ref().map(|h| h.poll()).unwrap_or_default());
+            if let Some(ui) = weak.upgrade() {
+                for a in actions {
+                    hotkey_action(&ui, a);
+                }
+            }
+        });
+    }
+    ui.window().on_close_requested({
+        let weak = ui.as_weak();
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.invoke_quit();
+            }
+            slint::CloseRequestResponse::HideWindow
+        }
+    });
+    ui.show()?;
+    if args.iter().any(|a| a == "--hidden") {
+        hide_to_tray(&ui);
+    }
+    // keeps running while the window is hidden in the tray
+    slint::run_event_loop_until_quit()
 }
 
 fn wire_callbacks(ui: &MainWindow) {
@@ -397,12 +449,19 @@ fn wire_callbacks(ui: &MainWindow) {
         move || {
             if let Some(ui) = weak.upgrade() {
                 save_settings_if_changed(&ui);
+                finish_recording(&ui); // flush the file before exiting
+                let _ = ui.hide();
             }
             STATE.with(|s| {
                 if let Some(p) = s.borrow_mut().player.take() {
                     p.cancel();
                 }
             });
+            // remove the tray icon now, or Windows leaves a ghost behind
+            if let Some(t) = TRAY.with(|t| t.borrow_mut().take()) {
+                t.set_shown(false);
+                drop(t);
+            }
             let _ = slint::quit_event_loop();
         }
     });
@@ -631,6 +690,11 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
         ))
     };
     ui.set_favorites(entries(&favs));
+    TRAY.with(|t| {
+        if let Some(t) = t.borrow().as_ref() {
+            t.set_favorites(ui.get_favorites());
+        }
+    });
     ui.set_history(entries(&hist.iter().take(20).cloned().collect::<Vec<_>>()));
     ui.set_searches(ModelRc::new(VecModel::from(
         searches
@@ -766,6 +830,7 @@ fn on_second(ui: &MainWindow) {
     titlebar::apply(ui.global::<Theme>().get_dark());
     check_recording(ui);
     check_sleep_timer(ui);
+    sync_tray(ui);
     let since = STATE.with(|s| s.borrow().playing_since);
     if let Some(t) = since
         && ui.get_playing()
@@ -1429,4 +1494,242 @@ fn schedule_reconnect(ui: &MainWindow) -> bool {
         play_inner(&ui, st, url, row, true);
     });
     true
+}
+
+/// Command line of a later launch (or a remote-control call such as
+/// `radiopyra --toggle`), delivered to the running copy.
+fn remote_command(ui: &MainWindow, args: &[String]) {
+    let value = |name: &str| {
+        args.iter()
+            .position(|a| a == name)
+            .and_then(|i| args.get(i + 1))
+            .cloned()
+    };
+    let has = |name: &str| args.iter().any(|a| a == name);
+    let control = [
+        "--toggle", "--stop", "--mute", "--next", "--prev", "--record", "--sleep", "--quit",
+    ];
+    if has("--quit") {
+        ui.invoke_quit();
+        return;
+    }
+    // a plain second launch brings the window to the front
+    if !control.iter().any(|c| has(c)) || has("--show") {
+        show_window(ui);
+    }
+    if has("--compact") {
+        ui.set_compact(true);
+    }
+    if let Some(url) =
+        value("--url").filter(|u| u.starts_with("http://") || u.starts_with("https://"))
+    {
+        let st = Station {
+            name: url.clone(),
+            url: url.clone(),
+            ..Default::default()
+        };
+        play(ui, st, url, None);
+    } else if let Some(text) = value("--search") {
+        ui.set_search_text(text.as_str().into());
+        set_results(ui, &text);
+        if has("--play")
+            && let Some(st) = station_at(0)
+        {
+            ui.set_selected(0);
+            let url = st.url.clone();
+            play(ui, st, url, Some(0));
+        }
+    } else if has("--play") && !ui.get_playing() {
+        ui.invoke_toggle_play();
+    }
+    if has("--toggle") || (has("--stop") && ui.get_playing()) {
+        ui.invoke_toggle_play();
+    }
+    if has("--mute") {
+        ui.invoke_toggle_mute();
+    }
+    if has("--next") {
+        ui.invoke_next();
+    }
+    if has("--prev") {
+        ui.invoke_prev();
+    }
+    if has("--record") {
+        ui.invoke_toggle_record();
+    }
+    if let Some(m) = value("--sleep").and_then(|m| m.parse::<i32>().ok()) {
+        set_sleep(ui, m);
+    }
+}
+
+/// Show the main window (also from the tray or minimised) and focus it.
+pub(crate) fn show_window(ui: &MainWindow) {
+    let _ = ui.show();
+    ui.window().set_minimized(false);
+    let title = [ui.get_track_title(), ui.get_station_name()]
+        .into_iter()
+        .find(|t| !t.is_empty())
+        .map(|t| t.to_string())
+        .unwrap_or_else(|| "RadioPyra".into());
+    // after the window had a moment to appear
+    Timer::single_shot(Duration::from_millis(50), move || {
+        titlebar::bring_to_front(&title)
+    });
+}
+
+// ------------------------------------------------------------------ tray
+
+fn create_tray(ui: &MainWindow) {
+    let Ok(tray) = PyraTray::new() else { return };
+    let w = ui.as_weak();
+    tray.on_toggle_window({
+        let w = w.clone();
+        move || {
+            if let Some(ui) = w.upgrade() {
+                if ui.window().is_visible() && !ui.window().is_minimized() {
+                    hide_to_tray(&ui);
+                } else {
+                    show_window(&ui);
+                }
+                sync_tray(&ui);
+            }
+        }
+    });
+    macro_rules! forward {
+        ($on:ident, $invoke:ident) => {{
+            let w = w.clone();
+            tray.$on(move || {
+                if let Some(ui) = w.upgrade() {
+                    ui.$invoke();
+                    sync_tray(&ui);
+                }
+            });
+        }};
+    }
+    forward!(on_toggle_play, invoke_toggle_play);
+    forward!(on_toggle_mute, invoke_toggle_mute);
+    forward!(on_toggle_record, invoke_toggle_record);
+    forward!(on_next, invoke_next);
+    forward!(on_prev, invoke_prev);
+    forward!(on_quit, invoke_quit);
+    tray.on_play_favorite({
+        let w = w.clone();
+        move |i| {
+            if let Some(ui) = w.upgrade() {
+                ui.invoke_play_favorite(i);
+                sync_tray(&ui);
+            }
+        }
+    });
+    ui.on_hide_to_tray({
+        let w = w.clone();
+        move || {
+            if let Some(ui) = w.upgrade() {
+                hide_to_tray(&ui);
+            }
+        }
+    });
+    tray.set_favorites(ui.get_favorites());
+    TRAY.with(|t| *t.borrow_mut() = Some(tray));
+    sync_tray(ui);
+}
+
+fn hide_to_tray(ui: &MainWindow) {
+    if TRAY.with(|t| t.borrow().is_some()) {
+        let _ = ui.hide();
+        sync_tray(ui);
+    }
+}
+
+/// Keep the tray menu and tooltip in step with the player.
+fn sync_tray(ui: &MainWindow) {
+    // "Minimalizuj do zasobnika": a minimised window goes to the tray
+    let to_tray = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .is_some_and(|p| p.get_bool("tray_minimize", false))
+    });
+    if to_tray && ui.window().is_visible() && ui.window().is_minimized() {
+        let _ = ui.hide();
+    }
+    TRAY.with(|t| {
+        let t = t.borrow();
+        let Some(t) = t.as_ref() else { return };
+        t.set_playing(ui.get_playing());
+        t.set_muted(ui.get_muted());
+        t.set_recording(ui.get_recording());
+        t.set_window_shown(ui.window().is_visible() && !ui.window().is_minimized());
+        let station = ui.get_station_name();
+        let track = ui.get_track_title();
+        let tip = match (station.is_empty(), track.is_empty()) {
+            (true, _) => "RadioPyra".to_string(),
+            (false, true) => format!("RadioPyra – {station}"),
+            (false, false) => format!("{station}\n{track}"),
+        };
+        // Windows limits tray tooltips to 127 characters
+        let tip: String = tip.chars().take(127).collect();
+        if t.get_tip() != tip.as_str() {
+            t.set_tip(tip.into());
+        }
+    });
+}
+
+// ------------------------------------------------------------------ hotkeys
+
+/// (Re)register media keys and global shortcuts from the settings; returns
+/// how many keys are taken by other programs.
+pub(crate) fn configure_hotkeys() -> usize {
+    let (media, global) = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .map(|p| {
+                (
+                    p.get_bool("media_keys", true),
+                    p.get_bool("global_hotkeys", false),
+                )
+            })
+            .unwrap_or((true, false))
+    });
+    HOTKEYS.with(|h| {
+        h.borrow_mut()
+            .as_mut()
+            .map(|h| h.configure(media, global))
+            .unwrap_or(0)
+    })
+}
+
+fn hotkey_action(ui: &MainWindow, action: hotkeys::Action) {
+    use hotkeys::Action::*;
+    match action {
+        TogglePlay => ui.invoke_toggle_play(),
+        Stop => {
+            if ui.get_playing() {
+                ui.invoke_toggle_play();
+            }
+        }
+        Mute => ui.invoke_toggle_mute(),
+        Record => ui.invoke_toggle_record(),
+        Next => ui.invoke_next(),
+        Prev => ui.invoke_prev(),
+        ShowHide => {
+            if ui.window().is_visible() && !ui.window().is_minimized() {
+                if TRAY.with(|t| t.borrow().is_some()) {
+                    hide_to_tray(ui);
+                } else {
+                    ui.window().set_minimized(true);
+                }
+            } else {
+                show_window(ui);
+            }
+        }
+        VolumeUp | VolumeDown => {
+            let step = if action == VolumeUp { 0.05 } else { -0.05 };
+            let v = (ui.get_volume() + step).clamp(0.0, 1.0);
+            ui.set_volume(v);
+            ui.invoke_volume_changed(v);
+        }
+    }
+    sync_tray(ui);
 }

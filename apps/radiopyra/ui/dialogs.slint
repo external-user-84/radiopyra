@@ -144,6 +144,11 @@ export component OptionsDialog inherits Window {
     in-out property <bool> record-split;
     in-out property <bool> sleep-fade;
     in-out property <bool> crossfade;
+    in-out property <bool> tray-minimize;
+    in-out property <bool> autostart;
+    in-out property <bool> single-instance;
+    in-out property <bool> media-keys;
+    in-out property <bool> global-hotkeys;
     callback choose-record-dir();
     callback open-record-dir();
     in property <string> info-text;
@@ -190,11 +195,11 @@ export component OptionsDialog inherits Window {
                     padding: 10px;
                     if root.page == 0: Page {
                         heading: "Ogólne";
-                        CheckBox { text: "Uruchom wraz z systemem (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Uruchom wraz z systemem"; checked <=> root.autostart; }
                         CheckBox { text: "Włącz ostatnio słuchaną stację po uruchomieniu programu"; checked <=> root.autoplay; }
                         CheckBox { text: "Płynne przejście między radiostacjami (crossfade)"; checked <=> root.crossfade; }
                         CheckBox { text: "Automatycznie aktualizuj bazę stacji"; checked <=> root.check-updates; }
-                        CheckBox { text: "Minimalizuj do zasobnika systemowego (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Minimalizuj do zasobnika systemowego"; checked <=> root.tray-minimize; }
                         CheckBox { text: "Pokazuj powiadomienia o utworach (wkrótce)"; enabled: false; }
                         Rectangle { height: 12px; }
                         HorizontalLayout { alignment: start; Button { text: "Usuń historię wyszukiwania"; clicked => { root.clear-searches(); } } }
@@ -226,7 +231,7 @@ export component OptionsDialog inherits Window {
                         heading: "Zaawansowane";
                         CheckBox { text: "Pokazuj okładki utworów (wkrótce)"; enabled: false; }
                         CheckBox { text: "Wycisz, gdy sesja użytkownika jest zablokowana (wkrótce)"; enabled: false; }
-                        CheckBox { text: "Zezwalaj na uruchomienie tylko jednej kopii programu (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Zezwalaj na uruchomienie tylko jednej kopii programu"; checked <=> root.single-instance; }
                         GroupBox {
                             title: "Ulubione";
                             VerticalLayout {
@@ -250,7 +255,13 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 6: Page {
                         heading: "Klawisze skrótu";
-                        Soon { text: "Globalne skróty klawiszowe (Shift+Alt+P, M, R, N, B, H, Num+/-) – wkrótce."; }
+                        CheckBox { text: "Klawisze multimedialne (Odtwórz/Pauza, Stop, Następny, Poprzedni)"; checked <=> root.media-keys; }
+                        CheckBox { text: "Globalne skróty klawiszowe"; checked <=> root.global-hotkeys; }
+                        Text {
+                            color: Theme.text;
+                            text: "Shift+Alt+P – włącz/wyłącz radiostację\nShift+Alt+M – wycisz\nShift+Alt+R – nagrywanie\nShift+Alt+N – następna radiostacja\nShift+Alt+B – poprzednia radiostacja\nShift+Alt+H – pokaż/ukryj okno\nShift+Alt+Num+ / Num− – głośniej / ciszej";
+                        }
+                        Soon { text: "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."; }
                     }
                     if root.page == 7: Page {
                         heading: "Info";

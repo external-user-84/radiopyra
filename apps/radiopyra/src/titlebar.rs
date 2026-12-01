@@ -12,7 +12,9 @@ mod imp {
     use windows_sys::Win32::Foundation::{HWND, LPARAM};
     use windows_sys::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
     use windows_sys::Win32::System::Threading::GetCurrentThreadId;
-    use windows_sys::Win32::UI::WindowsAndMessaging::EnumThreadWindows;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        EnumThreadWindows, GetWindowTextW, SW_RESTORE, SetForegroundWindow, ShowWindow,
+    };
     use windows_sys::core::BOOL;
 
     thread_local! {
@@ -26,7 +28,7 @@ mod imp {
         1
     }
 
-    pub fn apply(dark: bool) {
+    fn thread_windows() -> Vec<HWND> {
         let mut windows: Vec<HWND> = Vec::new();
         unsafe {
             EnumThreadWindows(
@@ -35,6 +37,26 @@ mod imp {
                 &mut windows as *mut Vec<HWND> as LPARAM,
             );
         }
+        windows
+    }
+
+    /// Restore and focus our window with this title.
+    pub fn bring_to_front(title: &str) {
+        for hwnd in thread_windows() {
+            let mut buf = [0u16; 512];
+            let n = unsafe { GetWindowTextW(hwnd, buf.as_mut_ptr(), buf.len() as i32) };
+            if n > 0 && String::from_utf16_lossy(&buf[..n as usize]) == title {
+                unsafe {
+                    ShowWindow(hwnd, SW_RESTORE);
+                    SetForegroundWindow(hwnd);
+                }
+                return;
+            }
+        }
+    }
+
+    pub fn apply(dark: bool) {
+        let windows = thread_windows();
         APPLIED.with(|applied| {
             let mut applied = applied.borrow_mut();
             for hwnd in windows {
@@ -58,7 +80,10 @@ mod imp {
 }
 
 #[cfg(windows)]
-pub use imp::apply;
+pub use imp::{apply, bring_to_front};
 
 #[cfg(not(windows))]
 pub fn apply(_dark: bool) {}
+
+#[cfg(not(windows))]
+pub fn bring_to_front(_title: &str) {}

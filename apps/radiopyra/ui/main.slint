@@ -335,6 +335,7 @@ export component MainWindow inherits Window {
     callback open-about();
     callback toggle-record();
     callback theme-changed();
+    callback hide-to-tray();
     callback record-track();
     callback show-songs();
     callback set-sleep(int);
@@ -434,7 +435,7 @@ export component MainWindow inherits Window {
                     title: "Rozwiń/Zwiń listę radiostacji";
                     activated => { root.compact = !root.compact; }
                 }
-                MenuItem { title: "Ukryj w zasobniku"; enabled: false; }
+                MenuItem { title: "Ukryj w zasobniku"; activated => { root.hide-to-tray(); } }
                 MenuItem {
                     title: "Zawsze na wierzchu";
                     checkable: true;
@@ -872,5 +873,56 @@ export component MainWindow inherits Window {
                 clicked => { root.quit(); }
             }
         }
+    }
+}
+
+// ------------------------------------------------------------------ tray
+
+// Notification-area icon with the most used commands (like RadioSure).
+export component PyraTray inherits SystemTrayIcon {
+    in property <bool> playing;
+    in property <bool> muted;
+    in property <bool> recording;
+    in property <bool> window-shown: true;
+    in property <[MenuEntry]> favorites;
+    callback toggle-window();
+    callback toggle-play();
+    callback toggle-mute();
+    callback toggle-record();
+    callback next();
+    callback prev();
+    callback play-favorite(int);
+    callback quit();
+
+    in property <string> tip: "RadioPyra";
+    in property <bool> shown: true;
+    icon: @image-url("radiopyra.svg");
+    tooltip: root.tip;
+    visible: root.shown;
+    clicked => { root.toggle-window(); }
+
+    Menu {
+        MenuItem { title: root.window-shown ? "Ukryj okno" : "Pokaż okno"; activated => { root.toggle-window(); } }
+        MenuSeparator { }
+        MenuItem { title: root.playing ? "Wyłącz radiostację" : "Włącz radiostację"; activated => { root.toggle-play(); } }
+        MenuItem { title: "Następna radiostacja"; activated => { root.next(); } }
+        MenuItem { title: "Poprzednia radiostacja"; activated => { root.prev(); } }
+        MenuItem { title: root.muted ? "Włącz dźwięk" : "Wycisz"; activated => { root.toggle-mute(); } }
+        MenuItem {
+            title: root.recording ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
+            enabled: root.playing || root.recording;
+            activated => { root.toggle-record(); }
+        }
+        Menu {
+            title: "Ulubione";
+            for f[i] in root.favorites: MenuItem {
+                title: f.title;
+                checkable: true;
+                checked: f.checked;
+                activated => { root.play-favorite(i); }
+            }
+        }
+        MenuSeparator { }
+        MenuItem { title: "Zamknij RadioPyra"; activated => { root.quit(); } }
     }
 }
