@@ -80,8 +80,8 @@ msgstr "Update the station database automatically"
 msgid "Minimalizuj do zasobnika systemowego"
 msgstr "Minimize to the system tray"
 
-msgid "Pokazuj powiadomienia o utworach (wkrótce)"
-msgstr "Show song notifications (coming soon)"
+msgid "Pokazuj powiadomienie przy zmianie utworu"
+msgstr "Show a notification when the song changes"
 
 msgid "Usuń historię wyszukiwania"
 msgstr "Clear search history"

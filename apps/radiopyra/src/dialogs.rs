@@ -416,6 +416,7 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_record_split(p.get_bool("record_split", true));
             dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
             dlg.set_crossfade(p.get_bool("crossfade", false));
+            dlg.set_notify_songs(p.get_bool("notify_songs", false));
             dlg.set_tray_minimize(p.get_bool("tray_minimize", false));
             dlg.set_mute_on_lock(p.get_bool("mute_on_lock", false));
             dlg.set_single_instance(p.get_bool("single_instance", true));
@@ -503,6 +504,7 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("record_split", b(d.get_record_split()));
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
                     let _ = p.set("crossfade", b(d.get_crossfade()));
+                    let _ = p.set("notify_songs", b(d.get_notify_songs()));
                     let _ = p.set("tray_minimize", b(d.get_tray_minimize()));
                     let _ = p.set("mute_on_lock", b(d.get_mute_on_lock()));
                     let _ = p.set("single_instance", b(d.get_single_instance()));

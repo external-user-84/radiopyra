@@ -1749,7 +1749,7 @@ fn add_song(title: &str) {
     if title.is_empty() {
         return;
     }
-    STATE.with(|s| {
+    let notify = STATE.with(|s| {
         let mut s = s.borrow_mut();
         let station = s
             .current
@@ -1760,15 +1760,28 @@ fn add_song(title: &str) {
             .last()
             .is_some_and(|(_, t, st)| t == title && *st == station)
         {
-            return;
+            return None;
         }
         let time = chrono::Local::now().format("%H:%M").to_string();
-        s.songs.push((time, title.to_string(), station));
+        s.songs.push((time, title.to_string(), station.clone()));
         if s.songs.len() > MAX_SONGS {
             let extra = s.songs.len() - MAX_SONGS;
             s.songs.drain(..extra);
         }
+        let notify = s
+            .piwnica
+            .as_ref()
+            .is_some_and(|p| p.get_bool("notify_songs", false));
+        notify.then_some(station)
     });
+    if let Some(station) = notify {
+        let heading = if station.is_empty() {
+            "RadioPyra"
+        } else {
+            &station
+        };
+        titlebar::tray_notify(heading, title);
+    }
     dialogs::refresh_songs();
 }
 

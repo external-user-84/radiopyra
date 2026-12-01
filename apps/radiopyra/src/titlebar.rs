@@ -28,7 +28,7 @@ mod imp {
         1
     }
 
-    fn thread_windows() -> Vec<HWND> {
+    pub fn thread_windows() -> Vec<HWND> {
         let mut windows: Vec<HWND> = Vec::new();
         unsafe {
             EnumThreadWindows(
@@ -106,6 +106,47 @@ pub fn session_locked() -> bool {
 #[cfg(not(windows))]
 pub fn session_locked() -> bool {
     false
+}
+
+/// Show a notification (a toast on Windows 10/11) from the tray icon:
+/// station name as the title, song as the text. Silent, and kept back by
+/// Windows during focus assist / quiet hours.
+#[cfg(windows)]
+pub fn tray_notify(title: &str, text: &str) {
+    use windows_sys::Win32::UI::Shell::{
+        NIF_INFO, NIIF_NONE, NIIF_NOSOUND, NIIF_RESPECT_QUIET_TIME, NIM_MODIFY, NOTIFYICONDATAW,
+        Shell_NotifyIconW,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetClassNameW;
+
+    let Some(tray) = imp_windows().into_iter().find(|&h| {
+        let mut buf = [0u16; 64];
+        let n = unsafe { GetClassNameW(h, buf.as_mut_ptr(), buf.len() as i32) };
+        String::from_utf16_lossy(&buf[..n.max(0) as usize]) == "SlintSystemTrayWindow"
+    }) else {
+        return;
+    };
+    fn copy(dst: &mut [u16], s: &str) {
+        let w: Vec<u16> = s.encode_utf16().take(dst.len() - 1).collect();
+        dst[..w.len()].copy_from_slice(&w);
+    }
+    let mut data: NOTIFYICONDATAW = unsafe { std::mem::zeroed() };
+    data.cbSize = size_of::<NOTIFYICONDATAW>() as u32;
+    data.hWnd = tray;
+    data.uID = 1; // Slint's tray icon id
+    data.uFlags = NIF_INFO;
+    data.dwInfoFlags = NIIF_NONE | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+    copy(&mut data.szInfoTitle, title);
+    copy(&mut data.szInfo, text);
+    unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) };
+}
+
+#[cfg(not(windows))]
+pub fn tray_notify(_title: &str, _text: &str) {}
+
+#[cfg(windows)]
+fn imp_windows() -> Vec<windows_sys::Win32::Foundation::HWND> {
+    imp::thread_windows()
 }
 
 /// Whether a screen point lies on one of the connected monitors, so a saved
