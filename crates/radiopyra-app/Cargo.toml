@@ -8,4 +8,5 @@ repository.workspace = true
 [dependencies]
 dirs = "7"
 radiopyra-stations = { version = "0.1.0", path = "../radiopyra-stations" }
+rusqlite = { version = "0.43", features = ["bundled"] }
 thiserror = "2"

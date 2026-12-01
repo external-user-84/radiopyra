@@ -1,0 +1,279 @@
+// RadioPyra – dialogs: station details / new station, options, about.
+
+import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+component Label inherits Text {
+    vertical-alignment: center;
+    horizontal-alignment: right;
+    color: Theme.text;
+    width: 92px;
+}
+
+component UrlRow inherits HorizontalLayout {
+    in-out property <string> url;
+    in-out property <string> codec;
+    in-out property <string> bitrate;
+    in property <bool> read-only;
+    spacing: 8px;
+    height: 26px;
+    Label { text: "Źródłowy URL:"; }
+    LineEdit { text <=> root.url; read-only: root.read-only; horizontal-stretch: 1; }
+    ComboBox {
+        width: 74px;
+        enabled: !root.read-only;
+        model: ["", "MP3", "AAC", "AAC+", "OGG", "Opus", "FLAC", "WMA"];
+        current-value <=> root.codec;
+    }
+    ComboBox {
+        width: 74px;
+        enabled: !root.read-only;
+        model: ["", "32", "48", "64", "96", "128", "160", "192", "256", "320"];
+        current-value <=> root.bitrate;
+    }
+}
+
+// "Szczegóły radiostacji" / "Dodawanie nowej radiostacji": title, description,
+// type (genres), country and up to six source URLs, like the classic dialog.
+export component StationDialog inherits Window {
+    in property <string> dialog-title: "Szczegóły radiostacji";
+    in property <bool> read-only;
+    in property <bool> can-delete;
+    in property <string> error-text;
+    in-out property <string> name;
+    in-out property <string> description;
+    in-out property <string> tags;
+    in-out property <string> country;
+    in-out property <string> url0;
+    in-out property <string> url1;
+    in-out property <string> url2;
+    in-out property <string> url3;
+    in-out property <string> url4;
+    in-out property <string> url5;
+    in-out property <string> codec0;
+    in-out property <string> bitrate0;
+    callback save();
+    callback cancel();
+    callback delete();
+
+    title: root.dialog-title;
+    icon: @image-url("radiopyra.svg");
+    width: 540px;
+    height: 400px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 6px;
+
+        HorizontalLayout { spacing: 8px; height: 26px;
+            Label { text: "* Tytuł:"; }
+            LineEdit { text <=> root.name; read-only: root.read-only; }
+        }
+        HorizontalLayout { spacing: 8px; height: 26px;
+            Label { text: "Opis radiostacji:"; }
+            LineEdit { text <=> root.description; read-only: root.read-only; }
+        }
+        HorizontalLayout { spacing: 8px; height: 26px;
+            Label { text: "Typ:"; }
+            LineEdit { text <=> root.tags; read-only: root.read-only; }
+        }
+        HorizontalLayout { spacing: 8px; height: 26px;
+            Label { text: "Kraj:"; }
+            LineEdit { text <=> root.country; read-only: root.read-only; }
+        }
+        Rectangle { height: 6px; }
+        UrlRow { url <=> root.url0; codec <=> root.codec0; bitrate <=> root.bitrate0; read-only: root.read-only; }
+        UrlRow { url <=> root.url1; read-only: root.read-only; }
+        UrlRow { url <=> root.url2; read-only: root.read-only; }
+        UrlRow { url <=> root.url3; read-only: root.read-only; }
+        UrlRow { url <=> root.url4; read-only: root.read-only; }
+        UrlRow { url <=> root.url5; read-only: root.read-only; }
+
+        HorizontalLayout {
+            spacing: 8px;
+            padding-top: 6px;
+            Text {
+                text: root.read-only ? "Stację z bazy można tylko podejrzeć." : root.error-text;
+                color: root.read-only ? Theme.text-dim : #d03030;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+            if root.can-delete: Button { text: "Usuń"; clicked => { root.delete(); } }
+            if !root.read-only: Button { text: "Zapisz"; primary: true; clicked => { root.save(); } }
+            Button { text: root.read-only ? "Zamknij" : "Anuluj"; clicked => { root.cancel(); } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ options
+
+component Page inherits VerticalLayout {
+    in property <string> heading;
+    spacing: 8px;
+    alignment: start;
+    Rectangle {
+        height: 24px;
+        background: @linear-gradient(90deg, Theme.dark ? #3a3f48 : #dfe6f0 0%, Theme.bg 100%);
+        Text { x: 6px; text: root.heading; font-weight: 700; font-size: 13px; color: Theme.text; vertical-alignment: center; height: parent.height; }
+    }
+}
+
+component Soon inherits Text {
+    color: Theme.text-dim;
+    font-italic: true;
+    wrap: word-wrap;
+}
+
+export component OptionsDialog inherits Window {
+    in-out property <int> page: 0;
+    in-out property <bool> autoplay;
+    in-out property <bool> check-updates;
+    in-out property <bool> sort-favorites;
+    in-out property <int> theme-mode;
+    in-out property <bool> start-compact;
+    in property <string> info-text;
+    in property <string> message;
+    callback ok();
+    callback cancel();
+    callback apply();
+    callback clear-searches();
+    callback export-favorites();
+    callback import-favorites();
+    callback delete-favorites();
+
+    title: "Opcje";
+    icon: @image-url("radiopyra.svg");
+    width: 560px;
+    height: 470px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            StandardListView {
+                width: 150px;
+                current-item <=> root.page;
+                model: [
+                    { text: "Ogólne" }, { text: "Wygląd" }, { text: "Nagrywanie" }, { text: "Zaawansowane" },
+                    { text: "    Audio" }, { text: "    Sieć" }, { text: "    Klawisze skrótu" }, { text: "    Info" },
+                ];
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                border-width: 1px;
+                border-color: Theme.list-border;
+                VerticalLayout {
+                    padding: 10px;
+                    if root.page == 0: Page {
+                        heading: "Ogólne";
+                        CheckBox { text: "Uruchom wraz z systemem (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Włącz ostatnio słuchaną stację po uruchomieniu programu"; checked <=> root.autoplay; }
+                        CheckBox { text: "Nachodzenie się radiostacji – crossfade (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Automatycznie aktualizuj bazę stacji"; checked <=> root.check-updates; }
+                        CheckBox { text: "Minimalizuj do zasobnika systemowego (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Pokazuj powiadomienia o utworach (wkrótce)"; enabled: false; }
+                        Rectangle { height: 12px; }
+                        HorizontalLayout { alignment: start; Button { text: "Usuń historię wyszukiwania"; clicked => { root.clear-searches(); } } }
+                    }
+                    if root.page == 1: Page {
+                        heading: "Wygląd";
+                        Text { text: "Motyw:"; color: Theme.text; }
+                        CheckBox { text: "Automatyczny (jak w systemie)"; checked: root.theme-mode == 0; toggled => { root.theme-mode = 0; } }
+                        CheckBox { text: "Jasny"; checked: root.theme-mode == 1; toggled => { root.theme-mode = 1; } }
+                        CheckBox { text: "Ciemny"; checked: root.theme-mode == 2; toggled => { root.theme-mode = 2; } }
+                        Rectangle { height: 8px; }
+                        CheckBox { text: "Uruchamiaj w widoku zwiniętym"; checked <=> root.start-compact; }
+                    }
+                    if root.page == 2: Page {
+                        heading: "Nagrywanie";
+                        Soon { text: "Nagrywanie (folder, podział na utwory, pomijanie reklam i duplikatów, zapis bezpośredni) pojawi się w kolejnej wersji."; }
+                    }
+                    if root.page == 3: Page {
+                        heading: "Zaawansowane";
+                        CheckBox { text: "Pokazuj okładki utworów (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Wycisz, gdy sesja użytkownika jest zablokowana (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Zezwalaj na uruchomienie tylko jednej kopii programu (wkrótce)"; enabled: false; }
+                        GroupBox {
+                            title: "Ulubione";
+                            VerticalLayout {
+                                spacing: 6px;
+                                CheckBox { text: "Sortuj alfabetycznie"; checked <=> root.sort-favorites; }
+                                HorizontalLayout { alignment: start; spacing: 6px;
+                                    Button { text: "Eksport"; clicked => { root.export-favorites(); } }
+                                    Button { text: "Import"; clicked => { root.import-favorites(); } }
+                                    Button { text: "Usuń wszystkie"; clicked => { root.delete-favorites(); } }
+                                }
+                            }
+                        }
+                    }
+                    if root.page == 4: Page {
+                        heading: "Audio";
+                        Soon { text: "Wybór urządzenia wyjściowego i automatyczne dostosowanie głośności – wkrótce. Teraz używane jest domyślne urządzenie systemowe."; }
+                    }
+                    if root.page == 5: Page {
+                        heading: "Sieć";
+                        Soon { text: "Ustawienia serwera proxy (serwer, port, nazwa i hasło) – wkrótce."; }
+                    }
+                    if root.page == 6: Page {
+                        heading: "Klawisze skrótu";
+                        Soon { text: "Globalne skróty klawiszowe (Shift+Alt+P, M, R, N, B, H, Num+/-) – wkrótce."; }
+                    }
+                    if root.page == 7: Page {
+                        heading: "Info";
+                        Text { text: root.info-text; color: Theme.text; wrap: word-wrap; }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Text { text: root.message; color: Theme.text-dim; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+            Button { text: "OK"; primary: true; clicked => { root.ok(); } }
+            Button { text: "Anuluj"; clicked => { root.cancel(); } }
+            Button { text: "Zastosuj"; clicked => { root.apply(); } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ about
+
+export component AboutDialog inherits Window {
+    in property <string> version;
+    in property <string> db-info;
+    callback close-clicked();
+    callback open-site();
+
+    title: "O programie RadioPyra";
+    icon: @image-url("radiopyra.svg");
+    width: 470px;
+    height: 290px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    HorizontalLayout {
+        padding: 16px;
+        spacing: 16px;
+        Image { source: @image-url("radiopyra.svg"); width: 120px; height: 120px; y: 10px; }
+        VerticalLayout {
+            spacing: 6px;
+            alignment: start;
+            Text { text: "RadioPyra, wersja " + root.version; font-size: 15px; font-weight: 700; color: Theme.link;
+                TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
+            Text { text: "© 2026 Jakub Górny i współtwórcy"; color: Theme.text; }
+            Text { text: "Licencja: GNU GPL 3.0 lub nowsza"; color: Theme.text; }
+            Text { text: "Dekodowanie dźwięku: FFmpeg (LGPL)"; color: Theme.text; }
+            Text { text: "Interfejs: Slint · Dane stacji: Radio-Browser.info"; color: Theme.text; }
+            Text { text: root.db-info; color: Theme.text; wrap: word-wrap; }
+            Text { text: "radiopyra.com"; color: Theme.link;
+                TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
+            Rectangle { height: 8px; }
+            HorizontalLayout { alignment: end; Button { text: "OK"; primary: true; clicked => { root.close-clicked(); } } }
+        }
+    }
+}

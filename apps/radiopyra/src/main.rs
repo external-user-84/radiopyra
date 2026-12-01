@@ -6,13 +6,16 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod dialogs;
 mod stations_model;
 
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use radiopyra_app::piwnica::{self, Piwnica};
 use radiopyra_app::{library, paths};
 use radiopyra_engine::player::{self, PlayerEvent, PlayerHandle, PlayerOptions};
 use radiopyra_engine::spectrum::Analyzer;
@@ -26,7 +29,7 @@ slint::include_modules!();
 
 const BANDS: usize = 24;
 
-struct AppState {
+pub(crate) struct AppState {
     db: Option<Rc<StationDb>>,
     model: Option<Rc<StationsModel>>,
     player: Option<PlayerHandle>,
@@ -42,6 +45,14 @@ struct AppState {
     last_frame: Instant,
     /// From the command line: search text and whether to play the first hit.
     startup: Option<(String, bool)>,
+    piwnica: Option<Piwnica>,
+    favs: Rc<RefCell<HashSet<String>>>,
+    favorites: Vec<Station>,
+    history: Vec<Station>,
+    current_url: Option<String>,
+    /// Last saved snapshot of window settings, to save only on change.
+    saved_settings: String,
+    autoplay: bool,
 }
 
 impl Default for AppState {
@@ -59,12 +70,19 @@ impl Default for AppState {
             analyzer: Analyzer::new(BANDS),
             last_frame: Instant::now(),
             startup: None,
+            piwnica: None,
+            favs: Rc::new(RefCell::new(HashSet::new())),
+            favorites: Vec::new(),
+            history: Vec::new(),
+            current_url: None,
+            saved_settings: String::new(),
+            autoplay: true,
         }
     }
 }
 
 thread_local! {
-    static STATE: RefCell<AppState> = RefCell::new(AppState::default());
+    pub(crate) static STATE: RefCell<AppState> = RefCell::new(AppState::default());
 }
 
 /// Incremented on every play/stop; events from an older player are ignored.
@@ -74,6 +92,8 @@ fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
     let dir = paths::db_dir();
     STATE.with(|s| s.borrow_mut().startup = parse_args());
+    open_piwnica(&ui);
+    dialogs::wire(&ui);
     if std::env::args().any(|a| a == "--compact") {
         ui.set_compact(true);
     }
@@ -126,6 +146,17 @@ fn main() -> Result<(), slint::PlatformError> {
 
     update_info_line(&ui);
     load_database(&ui, dir);
+    // developer aid: open a dialog at start (--open options|about|details|new)
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(i) = args.iter().position(|a| a == "--open") {
+        match args.get(i + 1).map(String::as_str) {
+            Some("options") => ui.invoke_open_options(),
+            Some("about") => ui.invoke_open_about(),
+            Some("details") => ui.invoke_show_details(0),
+            Some("new") => ui.invoke_new_station(),
+            _ => {}
+        }
+    }
     ui.run()
 }
 
@@ -299,14 +330,270 @@ fn wire_callbacks(ui: &MainWindow) {
         }
     });
 
-    ui.on_quit(|| {
-        STATE.with(|s| {
-            if let Some(p) = s.borrow_mut().player.take() {
-                p.cancel();
+    ui.on_quit({
+        let weak = ui.as_weak();
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                save_settings_if_changed(&ui);
             }
-        });
-        let _ = slint::quit_event_loop();
+            STATE.with(|s| {
+                if let Some(p) = s.borrow_mut().player.take() {
+                    p.cancel();
+                }
+            });
+            let _ = slint::quit_event_loop();
+        }
     });
+
+    ui.on_play_favorite({
+        let weak = ui.as_weak();
+        move |i| {
+            let st = STATE.with(|s| s.borrow().favorites.get(i as usize).cloned());
+            if let (Some(st), Some(ui)) = (st, weak.upgrade()) {
+                let url = st.url.clone();
+                play(&ui, st, url, None);
+            }
+        }
+    });
+    ui.on_play_history({
+        let weak = ui.as_weak();
+        move |i| {
+            let st = STATE.with(|s| s.borrow().history.get(i as usize).cloned());
+            if let (Some(st), Some(ui)) = (st, weak.upgrade()) {
+                let url = st.url.clone();
+                play(&ui, st, url, None);
+            }
+        }
+    });
+    ui.on_toggle_favorite_current({
+        let weak = ui.as_weak();
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            STATE.with(|s| {
+                let s = s.borrow();
+                if let (Some(p), Some(c)) = (&s.piwnica, &s.current) {
+                    if p.is_favorite(&c.url) {
+                        let _ = p.remove_favorite(&c.url);
+                    } else {
+                        let _ = p.add_favorite(c);
+                    }
+                }
+            });
+            refresh_lists(&ui);
+        }
+    });
+    ui.on_add_favorite_row({
+        let weak = ui.as_weak();
+        move |row| {
+            let Some(ui) = weak.upgrade() else { return };
+            if let Some(st) = station_at(row) {
+                STATE.with(|s| {
+                    if let Some(p) = &s.borrow().piwnica {
+                        let _ = p.add_favorite(&st);
+                    }
+                });
+                refresh_lists(&ui);
+            }
+        }
+    });
+    ui.on_remove_favorite_row({
+        let weak = ui.as_weak();
+        move |row| {
+            let Some(ui) = weak.upgrade() else { return };
+            if let Some(st) = station_at(row) {
+                STATE.with(|s| {
+                    if let Some(p) = &s.borrow().piwnica {
+                        let _ = p.remove_favorite(&st.url);
+                    }
+                });
+                refresh_lists(&ui);
+            }
+        }
+    });
+    ui.on_pick_search({
+        let weak = ui.as_weak();
+        move |text| {
+            if let Some(ui) = weak.upgrade() {
+                ui.set_search_text(text.clone());
+                ui.set_selected(-1);
+                set_results(&ui, &text);
+            }
+        }
+    });
+    ui.on_play_source({
+        let weak = ui.as_weak();
+        move |i| {
+            let Some(ui) = weak.upgrade() else { return };
+            let (st, row) = STATE.with(|s| {
+                let s = s.borrow();
+                (s.current.clone(), s.current_row)
+            });
+            if let Some(st) = st {
+                let url = if i == 0 {
+                    Some(st.url.clone())
+                } else {
+                    st.url_alt.clone()
+                };
+                if let Some(url) = url {
+                    play(&ui, st, url, row);
+                }
+            }
+        }
+    });
+}
+
+/// Open `piwnica.pyra`, import from RadioSure on the very first start, and
+/// apply the saved settings.
+fn open_piwnica(ui: &MainWindow) {
+    let path = paths::data_dir().join(piwnica::FILE);
+    let p = match Piwnica::open(&path) {
+        Ok(p) => p,
+        Err(e) => {
+            ui.set_status_text(format!("Błąd danych użytkownika: {e}").into());
+            return;
+        }
+    };
+    if p.get("initialized").is_none() {
+        let _ = p.set("initialized", "1");
+        if let Some(xml) = radiosure_xml() {
+            if let Ok((f, h, _)) = p.import_radiosure(&xml) {
+                ui.set_status_text(
+                    format!("Zaimportowano z RadioSure: {f} ulubionych, {h} w historii").into(),
+                );
+            }
+            if let Some(auto) = xml
+                .split("<Autoplay>")
+                .nth(1)
+                .and_then(|r| r.split('<').next())
+            {
+                let _ = p.set("autoplay", if auto.trim() == "0" { "0" } else { "1" });
+            }
+        }
+    }
+    ui.set_volume(p.get_f32("volume", 0.7));
+    ui.set_compact(p.get_bool("compact", false));
+    ui.set_on_top(p.get_bool("on_top", false));
+    ui.invoke_apply_theme(p.get_i32("theme", 0));
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.volume = p.get_f32("volume", 0.7);
+        s.autoplay = p.get_bool("autoplay", true);
+        s.piwnica = Some(p);
+    });
+    refresh_lists(ui);
+    let snapshot = settings_snapshot(ui);
+    STATE.with(|s| s.borrow_mut().saved_settings = snapshot);
+}
+
+/// The old RadioSure keeps its settings next to the program, usually in
+/// `%LOCALAPPDATA%\RadioSure`. Only the user's own local file is read.
+fn radiosure_xml() -> Option<String> {
+    let mut candidates = Vec::new();
+    if let Some(d) = std::env::var_os("LOCALAPPDATA") {
+        candidates.push(
+            std::path::PathBuf::from(d)
+                .join("RadioSure")
+                .join("RadioSure.xml"),
+        );
+    }
+    candidates.push(std::path::PathBuf::from(
+        r"C:\Program Files (x86)\RadioSure\RadioSure.xml",
+    ));
+    candidates
+        .into_iter()
+        .find(|p| p.exists())
+        .and_then(|p| std::fs::read(p).ok())
+        .map(|b| String::from_utf8_lossy(&b).into_owned())
+}
+
+fn settings_snapshot(ui: &MainWindow) -> String {
+    format!(
+        "{:.3}|{}|{}|{}",
+        ui.get_volume(),
+        ui.get_compact(),
+        ui.get_on_top(),
+        ui.global::<Theme>().get_mode()
+    )
+}
+
+fn save_settings_if_changed(ui: &MainWindow) {
+    let snap = settings_snapshot(ui);
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        if s.saved_settings == snap {
+            return;
+        }
+        if let Some(p) = &s.piwnica {
+            let _ = p.set("volume", &format!("{:.3}", ui.get_volume()));
+            let _ = p.set("compact", if ui.get_compact() { "1" } else { "0" });
+            let _ = p.set("on_top", if ui.get_on_top() { "1" } else { "0" });
+            let _ = p.set("theme", &ui.global::<Theme>().get_mode().to_string());
+        }
+        s.saved_settings = snap;
+    });
+}
+
+/// Reload favourites, history and searches into the menus.
+pub(crate) fn refresh_lists(ui: &MainWindow) {
+    let (favs, hist, searches, current, playing_url, model) = STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        let (favs, hist, searches) = match &s.piwnica {
+            Some(p) => (
+                p.favorites().unwrap_or_default(),
+                p.history().unwrap_or_default(),
+                p.searches().unwrap_or_default(),
+            ),
+            None => Default::default(),
+        };
+        *s.favs.borrow_mut() = favs.iter().map(|f| f.url.clone()).collect();
+        s.favorites = favs.clone();
+        s.history = hist.clone();
+        (
+            favs,
+            hist,
+            searches,
+            s.current.clone(),
+            s.current_url.clone().unwrap_or_default(),
+            s.model.clone(),
+        )
+    });
+    let cur_url = current.as_ref().map(|c| c.url.clone()).unwrap_or_default();
+    let entries = |list: &[Station]| -> ModelRc<MenuEntry> {
+        ModelRc::new(VecModel::from(
+            list.iter()
+                .map(|st| MenuEntry {
+                    title: st.name.as_str().into(),
+                    checked: !cur_url.is_empty() && st.url == cur_url,
+                })
+                .collect::<Vec<_>>(),
+        ))
+    };
+    ui.set_favorites(entries(&favs));
+    ui.set_history(entries(&hist.iter().take(20).cloned().collect::<Vec<_>>()));
+    ui.set_searches(ModelRc::new(VecModel::from(
+        searches
+            .into_iter()
+            .map(SharedString::from)
+            .collect::<Vec<_>>(),
+    )));
+    ui.set_current_is_fav(!cur_url.is_empty() && favs.iter().any(|f| f.url == cur_url));
+    let mut sources = Vec::new();
+    if let Some(c) = &current {
+        sources.push(MenuEntry {
+            title: c.url.as_str().into(),
+            checked: playing_url == c.url,
+        });
+        if let Some(alt) = &c.url_alt {
+            sources.push(MenuEntry {
+                title: alt.as_str().into(),
+                checked: playing_url == *alt,
+            });
+        }
+    }
+    ui.set_sources(ModelRc::new(VecModel::from(sources)));
+    if let Some(m) = model {
+        m.refresh();
+    }
 }
 
 fn set_clipboard(text: &str) {
@@ -315,7 +602,7 @@ fn set_clipboard(text: &str) {
     }
 }
 
-fn station_at(row: i32) -> Option<Station> {
+pub(crate) fn station_at(row: i32) -> Option<Station> {
     if row < 0 {
         return None;
     }
@@ -412,6 +699,7 @@ fn on_frame(ui: &MainWindow, levels: &VecModel<f32>, peaks: &VecModel<f32>) {
 }
 
 fn on_second(ui: &MainWindow) {
+    save_settings_if_changed(ui);
     let since = STATE.with(|s| s.borrow().playing_since);
     if let Some(t) = since
         && ui.get_playing()
@@ -471,9 +759,18 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
             install_db(ui, db);
             // Check for a newer database in the background; it is activated
             // on the next start (an open database cannot be replaced on Windows).
-            std::thread::spawn(move || {
-                let _ = library::download_update(&dir);
+            let enabled = STATE.with(|s| {
+                s.borrow()
+                    .piwnica
+                    .as_ref()
+                    .map(|p| p.get_bool("check_updates", true))
+                    .unwrap_or(true)
             });
+            if enabled {
+                std::thread::spawn(move || {
+                    let _ = library::download_update(&dir);
+                });
+            }
         }
         Ok(None) => {
             ui.set_status_text("Pobieranie bazy stacji…".into());
@@ -511,6 +808,18 @@ fn install_db(ui: &MainWindow, db: StationDb) {
         }
     } else {
         set_results(ui, &ui.get_search_text());
+        let last = STATE.with(|s| {
+            let s = s.borrow();
+            if s.autoplay {
+                s.history.first().cloned()
+            } else {
+                None
+            }
+        });
+        if let Some(st) = last {
+            let url = st.url.clone();
+            play(ui, st, url, None);
+        }
     }
 }
 
@@ -531,11 +840,20 @@ fn parse_args() -> Option<(String, bool)> {
     (search.is_some() || play).then(|| (search.unwrap_or_default(), play))
 }
 
-fn set_results(ui: &MainWindow, text: &str) {
+pub(crate) fn set_results(ui: &MainWindow, text: &str) {
     let model = STATE.with(|s| {
         let s = s.borrow();
-        s.db.as_ref()
-            .map(|db| Rc::new(StationsModel::new(db.clone(), text)))
+        s.db.as_ref().map(|db| {
+            Rc::new(StationsModel::new(
+                db.clone(),
+                text,
+                s.favs.clone(),
+                &s.piwnica
+                    .as_ref()
+                    .map(|p| p.own_stations().unwrap_or_default())
+                    .unwrap_or_default(),
+            ))
+        })
     });
     let Some(model) = model else { return };
     ui.set_found_count(model.count() as i32);
@@ -576,12 +894,21 @@ fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
             old.cancel(); // its thread finishes on its own
         }
         s.player = Some(handle);
+        if let Some(p) = &s.piwnica {
+            let _ = p.push_history(&station);
+            let text = ui.get_search_text();
+            if !text.trim().is_empty() && row.is_some() {
+                let _ = p.add_search(&text);
+            }
+        }
+        s.current_url = Some(url.clone());
         s.current = Some(station);
         s.current_row = row;
         s.playing_since = None;
         s.rotate_step = 0;
     });
     update_info_line(ui);
+    refresh_lists(ui);
 
     let weak = ui.as_weak();
     std::thread::spawn(move || forward_events(weak, rx, generation));

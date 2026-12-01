@@ -3,12 +3,12 @@
 //! all ~52 000 stations costs a few pages of memory, not the whole table.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use radiopyra_stations::db::{SearchQuery, StationDb};
 use radiopyra_stations::model::Station;
-use slint::{Model, ModelTracker, SharedString};
+use slint::{Model, ModelNotify, ModelTracker, SharedString};
 
 use crate::StationRow;
 
@@ -20,20 +20,58 @@ pub struct StationsModel {
     query: SearchQuery,
     count: usize,
     pages: RefCell<HashMap<usize, Rc<Vec<Station>>>>,
+    /// URLs of favourite stations (shared with the app, updated in place).
+    favs: Rc<RefCell<HashSet<String>>>,
+    notify: ModelNotify,
+    /// The user's own stations matching the search, shown first.
+    own: Vec<Station>,
 }
 
 impl StationsModel {
-    pub fn new(db: Rc<StationDb>, text: &str) -> Self {
+    pub fn new(
+        db: Rc<StationDb>,
+        text: &str,
+        favs: Rc<RefCell<HashSet<String>>>,
+        own_all: &[Station],
+    ) -> Self {
+        let words: Vec<String> = text.split_whitespace().map(|w| w.to_lowercase()).collect();
+        let own: Vec<Station> = own_all
+            .iter()
+            .filter(|s| {
+                let hay =
+                    format!("{} {} {} {}", s.name, s.tags, s.country, s.language).to_lowercase();
+                words.iter().all(|w| hay.contains(w.as_str()))
+            })
+            .cloned()
+            .collect();
         let query = SearchQuery {
             text: text.to_string(),
             ..Default::default()
         };
-        let count = db.count(&query).map(|c| c.max(0) as usize).unwrap_or(0);
+        let count = db.count(&query).map(|c| c.max(0) as usize).unwrap_or(0) + own.len();
         Self {
             db,
             query,
             count,
             pages: RefCell::new(HashMap::new()),
+            favs,
+            notify: ModelNotify::default(),
+            own,
+        }
+    }
+
+    /// Re-read visible rows (e.g. after favourites changed) without
+    /// resetting the scroll position.
+    pub fn refresh(&self) {
+        for row in 0..self.count.min(100_000) {
+            if row < self.own.len()
+                || self
+                    .pages
+                    .borrow()
+                    .contains_key(&((row - self.own.len()) / PAGE))
+            {
+                self.notify.row_changed(row);
+            }
         }
     }
 
@@ -63,17 +101,23 @@ impl StationsModel {
         if row >= self.count {
             return None;
         }
-        self.page(row / PAGE)?.get(row % PAGE).cloned()
+        if row < self.own.len() {
+            return Some(self.own[row].clone());
+        }
+        let r = row - self.own.len();
+        self.page(r / PAGE)?.get(r % PAGE).cloned()
     }
 }
 
-fn to_row(s: &Station) -> StationRow {
+fn to_row(s: &Station, fav: bool, own: bool) -> StationRow {
     StationRow {
         name: SharedString::from(s.name.as_str()),
         country: SharedString::from(short_country(&s.country, &s.countrycode)),
         tags: SharedString::from(s.tags.replace(',', ", ")),
         language: SharedString::from(s.language.replace(',', ", ")),
         has_alt: s.url_alt.is_some(),
+        fav,
+        own,
     }
 }
 
@@ -113,12 +157,18 @@ impl Model for StationsModel {
         if row >= self.count {
             return None;
         }
-        let page = self.page(row / PAGE)?;
-        page.get(row % PAGE).map(to_row)
+        let favs = self.favs.borrow();
+        if row < self.own.len() {
+            let s = &self.own[row];
+            return Some(to_row(s, favs.contains(&s.url), true));
+        }
+        let r = row - self.own.len();
+        let page = self.page(r / PAGE)?;
+        page.get(r % PAGE)
+            .map(|s| to_row(s, favs.contains(&s.url), false))
     }
 
     fn model_tracker(&self) -> &dyn ModelTracker {
-        // Results never change in place; a new search creates a new model.
-        &()
+        &self.notify
     }
 }

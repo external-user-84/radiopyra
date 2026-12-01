@@ -12,6 +12,8 @@ open = { version = "5", default-features = false }
 radiopyra-app = { version = "0.1.0", path = "../../crates/radiopyra-app" }
 radiopyra-engine = { version = "0.1.0", path = "../../crates/radiopyra-engine", features = ["ffmpeg-inproc"] }
 radiopyra-stations = { version = "0.1.0", path = "../../crates/radiopyra-stations" }
+rfd = "0.18"
+serde_json = "1"
 # Software renderer only: ~40 MB RAM and ~0.1 s window start vs ~100 MB and
 # ~1.2 s with OpenGL (measured in M1), and no GPU driver issues on Linux.
 slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "system-tray"] }

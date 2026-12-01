@@ -1,0 +1,497 @@
+//! Station details / new station, options and about windows.
+
+use std::cell::RefCell;
+
+use radiopyra_stations::model::Station;
+use slint::{ComponentHandle, Weak};
+
+use crate::{
+    AboutDialog, MainWindow, OptionsDialog, STATE, StationDialog, Theme, refresh_lists,
+    set_results, station_at,
+};
+
+thread_local! {
+    static STATION_DLG: RefCell<Option<StationDialog>> = const { RefCell::new(None) };
+    static OPTIONS_DLG: RefCell<Option<OptionsDialog>> = const { RefCell::new(None) };
+    static ABOUT_DLG: RefCell<Option<AboutDialog>> = const { RefCell::new(None) };
+}
+
+pub fn wire(ui: &MainWindow) {
+    ui.on_show_details({
+        let weak = ui.as_weak();
+        move |row| {
+            let st = if row < 0 {
+                STATE.with(|s| s.borrow().current.clone())
+            } else {
+                station_at(row)
+            };
+            if let Some(st) = st {
+                open_station_dialog(weak.clone(), Some(st));
+            }
+        }
+    });
+    ui.on_new_station({
+        let weak = ui.as_weak();
+        move || open_station_dialog(weak.clone(), None)
+    });
+    ui.on_delete_row({
+        let weak = ui.as_weak();
+        move |row| {
+            let Some(ui) = weak.upgrade() else { return };
+            if let Some(st) = station_at(row) {
+                let ok = rfd::MessageDialog::new()
+                    .set_title("RadioPyra")
+                    .set_description(format!(
+                        "Czy na pewno chcesz usunąć radiostację „{}”?",
+                        st.name
+                    ))
+                    .set_buttons(rfd::MessageButtons::YesNo)
+                    .show();
+                if ok == rfd::MessageDialogResult::Yes {
+                    STATE.with(|s| {
+                        if let Some(p) = &s.borrow().piwnica {
+                            let _ = p.delete_own_station(&st.url);
+                        }
+                    });
+                    set_results(&ui, &ui.get_search_text());
+                }
+            }
+        }
+    });
+    ui.on_open_options({
+        let weak = ui.as_weak();
+        move || open_options(weak.clone())
+    });
+    ui.on_open_about({
+        let weak = ui.as_weak();
+        move || open_about(weak.clone())
+    });
+}
+
+// ------------------------------------------------------------------ station
+
+fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
+    let Ok(dlg) = StationDialog::new() else {
+        return;
+    };
+    let is_new = station.is_none();
+    let st = station.clone().unwrap_or_default();
+    let own = is_new
+        || STATE.with(|s| {
+            s.borrow()
+                .piwnica
+                .as_ref()
+                .is_some_and(|p| p.is_own(&st.url))
+        });
+    let (description, extra) = if own && !is_new {
+        STATE.with(|s| {
+            s.borrow()
+                .piwnica
+                .as_ref()
+                .map(|p| p.own_extra(&st.url))
+                .unwrap_or_default()
+        })
+    } else {
+        (String::new(), Vec::new())
+    };
+    dlg.set_dialog_title(
+        if is_new {
+            "Dodawanie nowej radiostacji"
+        } else {
+            "Szczegóły radiostacji"
+        }
+        .into(),
+    );
+    dlg.set_read_only(!own);
+    dlg.set_can_delete(own && !is_new);
+    dlg.set_name(st.name.as_str().into());
+    dlg.set_description(
+        if own {
+            description
+        } else {
+            st.homepage.clone().unwrap_or_default()
+        }
+        .into(),
+    );
+    dlg.set_tags(st.tags.as_str().into());
+    dlg.set_country(st.country.as_str().into());
+    let mut urls: Vec<String> = Vec::new();
+    if !st.url.is_empty() {
+        urls.push(st.url.clone());
+    }
+    urls.extend(st.url_alt.clone());
+    urls.extend(extra);
+    let get = |i: usize| urls.get(i).cloned().unwrap_or_default();
+    dlg.set_url0(get(0).into());
+    dlg.set_url1(get(1).into());
+    dlg.set_url2(get(2).into());
+    dlg.set_url3(get(3).into());
+    dlg.set_url4(get(4).into());
+    dlg.set_url5(get(5).into());
+    dlg.set_codec0(st.codec.clone().unwrap_or_default().into());
+    dlg.set_bitrate0(st.bitrate.map(|b| b.to_string()).unwrap_or_default().into());
+
+    let old_url = (!is_new).then(|| st.url.clone());
+    dlg.on_save({
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        let base = st.clone();
+        move || {
+            let Some(d) = dw.upgrade() else { return };
+            let name = d.get_name().trim().to_string();
+            let urls: Vec<String> = [
+                d.get_url0(),
+                d.get_url1(),
+                d.get_url2(),
+                d.get_url3(),
+                d.get_url4(),
+                d.get_url5(),
+            ]
+            .iter()
+            .map(|u| u.trim().to_string())
+            .filter(|u| !u.is_empty())
+            .collect();
+            if name.is_empty() {
+                d.set_error_text("Podaj tytuł radiostacji.".into());
+                return;
+            }
+            if urls.is_empty()
+                || !urls
+                    .iter()
+                    .all(|u| u.starts_with("http://") || u.starts_with("https://"))
+            {
+                d.set_error_text(
+                    "Podaj co najmniej jeden adres zaczynający się od http:// lub https://".into(),
+                );
+                return;
+            }
+            let station = Station {
+                name,
+                url: urls[0].clone(),
+                url_alt: urls.get(1).cloned(),
+                tags: d.get_tags().trim().to_string(),
+                country: d.get_country().trim().to_string(),
+                codec: Some(d.get_codec0().to_string()).filter(|c| !c.is_empty()),
+                bitrate: d.get_bitrate0().parse().ok(),
+                ..base.clone()
+            };
+            let saved = STATE.with(|s| {
+                let s = s.borrow();
+                let p = s.piwnica.as_ref()?;
+                // the same address may not be used twice
+                if old_url.as_deref() != Some(station.url.as_str()) && p.is_own(&station.url) {
+                    return Some(Err("Masz już stację z tym adresem.".to_string()));
+                }
+                let extra: Vec<String> = urls.iter().skip(2).cloned().collect();
+                Some(
+                    p.save_own_station(
+                        &station,
+                        d.get_description().trim(),
+                        &extra,
+                        old_url.as_deref(),
+                    )
+                    .map_err(|e| e.to_string()),
+                )
+            });
+            match saved {
+                Some(Ok(())) => {
+                    let _ = d.hide();
+                    if let Some(ui) = main.upgrade() {
+                        set_results(&ui, &ui.get_search_text());
+                    }
+                }
+                Some(Err(e)) => d.set_error_text(e.into()),
+                None => d.set_error_text("Brak dostępu do danych użytkownika.".into()),
+            }
+        }
+    });
+    dlg.on_delete({
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        let url = st.url.clone();
+        move || {
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.delete_own_station(&url);
+                }
+            });
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+            if let Some(ui) = main.upgrade() {
+                set_results(&ui, &ui.get_search_text());
+            }
+        }
+    });
+    dlg.on_cancel({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    let _ = dlg.show();
+    STATION_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+// ------------------------------------------------------------------ options
+
+const INFO: &str = "Parametry wiersza poleceń:\n\
+  --play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n\
+  --search \"fraza\"  – wpisz frazę w pole wyszukiwania\n\
+  --compact  – uruchom w widoku zwiniętym\n\
+  --theme auto|light|dark  – motyw\n\n\
+Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n\
+Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)";
+
+fn open_options(main: Weak<MainWindow>) {
+    let Ok(dlg) = OptionsDialog::new() else {
+        return;
+    };
+    let Some(ui) = main.upgrade() else { return };
+    STATE.with(|s| {
+        if let Some(p) = &s.borrow().piwnica {
+            dlg.set_autoplay(p.get_bool("autoplay", true));
+            dlg.set_check_updates(p.get_bool("check_updates", true));
+            dlg.set_sort_favorites(p.get_bool("sort_favorites", true));
+            dlg.set_start_compact(p.get_bool("compact", false));
+        }
+    });
+    dlg.set_theme_mode(ui.global::<Theme>().get_mode());
+    let dir = radiopyra_app::paths::data_dir();
+    dlg.set_info_text(format!("{INFO}\nFolder danych: {}", dir.display()).into());
+
+    let apply = {
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        move || {
+            let (Some(d), Some(ui)) = (dw.upgrade(), main.upgrade()) else {
+                return;
+            };
+            STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                s.autoplay = d.get_autoplay();
+                if let Some(p) = &s.piwnica {
+                    let b = |v: bool| if v { "1" } else { "0" };
+                    let _ = p.set("autoplay", b(d.get_autoplay()));
+                    let _ = p.set("check_updates", b(d.get_check_updates()));
+                    let _ = p.set("sort_favorites", b(d.get_sort_favorites()));
+                }
+            });
+            ui.set_compact(d.get_start_compact());
+            ui.invoke_apply_theme(d.get_theme_mode());
+            refresh_lists(&ui);
+            d.set_message("Zapisano.".into());
+        }
+    };
+    dlg.on_apply(apply.clone());
+    dlg.on_ok({
+        let dw = dlg.as_weak();
+        move || {
+            apply();
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    dlg.on_cancel({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    dlg.on_clear_searches({
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        move || {
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.clear_searches();
+                }
+            });
+            if let Some(ui) = main.upgrade() {
+                refresh_lists(&ui);
+            }
+            if let Some(d) = dw.upgrade() {
+                d.set_message("Historia wyszukiwania została usunięta.".into());
+            }
+        }
+    });
+    dlg.on_export_favorites({
+        let dw = dlg.as_weak();
+        move || {
+            let msg = export_favorites();
+            if let Some(d) = dw.upgrade() {
+                d.set_message(msg.into());
+            }
+        }
+    });
+    dlg.on_import_favorites({
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        move || {
+            let msg = import_favorites();
+            if let Some(ui) = main.upgrade() {
+                refresh_lists(&ui);
+            }
+            if let Some(d) = dw.upgrade() {
+                d.set_message(msg.into());
+            }
+        }
+    });
+    dlg.on_delete_favorites({
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        move || {
+            let ok = rfd::MessageDialog::new()
+                .set_title("RadioPyra")
+                .set_description("Czy na pewno chcesz usunąć wszystkie ulubione stacje?")
+                .set_buttons(rfd::MessageButtons::YesNo)
+                .show();
+            if ok != rfd::MessageDialogResult::Yes {
+                return;
+            }
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.clear_favorites();
+                }
+            });
+            if let Some(ui) = main.upgrade() {
+                refresh_lists(&ui);
+            }
+            if let Some(d) = dw.upgrade() {
+                d.set_message("Usunięto wszystkie ulubione.".into());
+            }
+        }
+    });
+    let _ = dlg.show();
+    OPTIONS_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+fn export_favorites() -> String {
+    let favs = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .map(|p| p.favorites().unwrap_or_default())
+            .unwrap_or_default()
+    });
+    let Some(path) = rfd::FileDialog::new()
+        .set_title("Eksport ulubionych")
+        .add_filter("Ulubione RadioPyra (JSON)", &["json"])
+        .set_file_name("ulubione-radiopyra.json")
+        .save_file()
+    else {
+        return String::new();
+    };
+    let list: Vec<serde_json::Value> = favs
+        .iter()
+        .map(|f| {
+            serde_json::json!({
+                "name": f.name, "url": f.url, "url_alt": f.url_alt, "homepage": f.homepage,
+                "tags": f.tags, "country": f.country, "countrycode": f.countrycode,
+                "language": f.language, "codec": f.codec, "bitrate": f.bitrate, "uuid": f.uuid,
+            })
+        })
+        .collect();
+    let doc =
+        serde_json::json!({ "format": "radiopyra-favorites", "version": 1, "favorites": list });
+    match std::fs::write(&path, serde_json::to_vec_pretty(&doc).unwrap_or_default()) {
+        Ok(()) => format!("Wyeksportowano {} ulubionych.", favs.len()),
+        Err(e) => format!("Błąd eksportu: {e}"),
+    }
+}
+
+fn import_favorites() -> String {
+    let Some(path) = rfd::FileDialog::new()
+        .set_title("Import ulubionych")
+        .add_filter("Ulubione RadioPyra lub RadioSure", &["json", "xml"])
+        .pick_file()
+    else {
+        return String::new();
+    };
+    let Ok(bytes) = std::fs::read(&path) else {
+        return "Nie można odczytać pliku.".into();
+    };
+    let is_xml = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("xml"));
+    STATE.with(|s| {
+        let s = s.borrow();
+        let Some(p) = &s.piwnica else {
+            return "Brak dostępu do danych użytkownika.".into();
+        };
+        if is_xml {
+            let xml = String::from_utf8_lossy(&bytes);
+            return match p.import_radiosure(&xml) {
+                Ok((f, h, _)) => {
+                    format!("Zaimportowano z RadioSure: {f} ulubionych, {h} w historii.")
+                }
+                Err(e) => format!("Błąd importu: {e}"),
+            };
+        }
+        let Ok(doc) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+            return "To nie jest plik ulubionych RadioPyra.".into();
+        };
+        let mut n = 0;
+        for f in doc["favorites"].as_array().cloned().unwrap_or_default() {
+            let txt = |k: &str| f[k].as_str().unwrap_or("").to_string();
+            let url = txt("url");
+            if !url.starts_with("http") {
+                continue;
+            }
+            let st = Station {
+                name: txt("name"),
+                url,
+                url_alt: f["url_alt"].as_str().map(str::to_string),
+                homepage: f["homepage"].as_str().map(str::to_string),
+                tags: txt("tags"),
+                country: txt("country"),
+                countrycode: txt("countrycode"),
+                language: txt("language"),
+                codec: f["codec"].as_str().map(str::to_string),
+                bitrate: f["bitrate"].as_u64().map(|b| b as u32),
+                uuid: txt("uuid"),
+                ..Default::default()
+            };
+            if p.add_favorite(&st).is_ok() {
+                n += 1;
+            }
+        }
+        format!("Zaimportowano {n} ulubionych.")
+    })
+}
+
+// ------------------------------------------------------------------ about
+
+fn open_about(main: Weak<MainWindow>) {
+    let Ok(dlg) = AboutDialog::new() else { return };
+    dlg.set_version(radiopyra_app::APP_VERSION.into());
+    let info = STATE.with(|s| {
+        s.borrow().db.as_ref().map(|db| {
+            format!(
+                "Baza stacji: {} stacji, aktualizacja {}",
+                db.station_count().unwrap_or(0),
+                db.version().unwrap_or_default().get(..10).unwrap_or("")
+            )
+        })
+    });
+    dlg.set_db_info(info.unwrap_or_default().into());
+    dlg.on_open_site(|| {
+        let _ = open::that_detached("https://radiopyra.com");
+    });
+    dlg.on_close_clicked({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    let _ = main;
+    let _ = dlg.show();
+    ABOUT_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}

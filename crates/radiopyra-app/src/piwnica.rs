@@ -1,0 +1,513 @@
+//! `piwnica.pyra` – the user's own data (the cellar where potatoes are kept):
+//! favourites, recently played stations, search history, own stations and
+//! settings. Never touched by station database updates (decision D4).
+
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use radiopyra_stations::model::Station;
+use rusqlite::{Connection, OptionalExtension, Row, params};
+
+pub const FILE: &str = "piwnica.pyra";
+const SCHEMA_VERSION: i32 = 1;
+const MAX_HISTORY: i64 = 50;
+const MAX_SEARCHES: i64 = 20;
+const MAX_BACKUPS: usize = 5;
+
+#[derive(Debug, thiserror::Error)]
+pub enum PiwnicaError {
+    #[error("database: {0}")]
+    Db(#[from] rusqlite::Error),
+    #[error("I/O: {0}")]
+    Io(#[from] std::io::Error),
+}
+
+pub struct Piwnica {
+    conn: Connection,
+}
+
+const STATION_COLS: &str = "uuid, name, url, url_alt, homepage, favicon, tags, country, countrycode, language, codec, bitrate";
+
+fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+fn row_station(r: &Row<'_>) -> rusqlite::Result<Station> {
+    Ok(Station {
+        uuid: r.get::<_, Option<String>>(0)?.unwrap_or_default(),
+        name: r.get(1)?,
+        url: r.get(2)?,
+        url_alt: r.get(3)?,
+        homepage: r.get(4)?,
+        favicon: r.get(5)?,
+        tags: r.get::<_, Option<String>>(6)?.unwrap_or_default(),
+        country: r.get::<_, Option<String>>(7)?.unwrap_or_default(),
+        countrycode: r.get::<_, Option<String>>(8)?.unwrap_or_default(),
+        language: r.get::<_, Option<String>>(9)?.unwrap_or_default(),
+        codec: r.get(10)?,
+        bitrate: r.get(11)?,
+        ..Default::default()
+    })
+}
+
+impl Piwnica {
+    /// Open (or create) the file, back it up and migrate the schema.
+    pub fn open(path: &Path) -> Result<Self, PiwnicaError> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        if path.exists() {
+            backup(path)?;
+        }
+        let conn = Connection::open(path)?;
+        conn.execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;")?;
+        let version: i32 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        if version < 1 {
+            conn.execute_batch(&format!(
+                "CREATE TABLE IF NOT EXISTS favorites (
+                    id INTEGER PRIMARY KEY, {cols_def}, position INTEGER NOT NULL, added INTEGER NOT NULL,
+                    UNIQUE (url));
+                 CREATE TABLE IF NOT EXISTS history (
+                    id INTEGER PRIMARY KEY, {cols_def}, played_at INTEGER NOT NULL, UNIQUE (url));
+                 CREATE TABLE IF NOT EXISTS own_stations (
+                    id INTEGER PRIMARY KEY, {cols_def}, description TEXT, extra_urls TEXT, UNIQUE (url));
+                 CREATE TABLE IF NOT EXISTS searches (text TEXT PRIMARY KEY, used_at INTEGER NOT NULL);
+                 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                 PRAGMA user_version = {SCHEMA_VERSION};",
+                cols_def = "uuid TEXT, name TEXT NOT NULL, url TEXT NOT NULL, url_alt TEXT, homepage TEXT, \
+                            favicon TEXT, tags TEXT, country TEXT, countrycode TEXT, language TEXT, codec TEXT, bitrate INTEGER"
+            ))?;
+        }
+        Ok(Self { conn })
+    }
+
+    fn insert_station(
+        &self,
+        table: &str,
+        s: &Station,
+        extra_cols: &str,
+        extra: &[&dyn rusqlite::ToSql],
+    ) -> rusqlite::Result<()> {
+        let n_extra = extra.len();
+        let placeholders: Vec<String> = (1..=12 + n_extra).map(|i| format!("?{i}")).collect();
+        let sql = format!(
+            "INSERT OR REPLACE INTO {table} ({STATION_COLS}{extra_cols}) VALUES ({})",
+            placeholders.join(",")
+        );
+        let base: [&dyn rusqlite::ToSql; 12] = [
+            &s.uuid,
+            &s.name,
+            &s.url,
+            &s.url_alt,
+            &s.homepage,
+            &s.favicon,
+            &s.tags,
+            &s.country,
+            &s.countrycode,
+            &s.language,
+            &s.codec,
+            &s.bitrate,
+        ];
+        let all: Vec<&dyn rusqlite::ToSql> =
+            base.iter().copied().chain(extra.iter().copied()).collect();
+        self.conn.execute(&sql, all.as_slice())?;
+        Ok(())
+    }
+
+    // ------------------------------------------------------------ favourites
+
+    pub fn favorites(&self) -> Result<Vec<Station>, PiwnicaError> {
+        let alphabetical = self.get_bool("sort_favorites", true);
+        let order = if alphabetical {
+            "name COLLATE NOCASE"
+        } else {
+            "position"
+        };
+        let mut st = self.conn.prepare(&format!(
+            "SELECT {STATION_COLS} FROM favorites ORDER BY {order}"
+        ))?;
+        let rows = st.query_map([], row_station)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn is_favorite(&self, url: &str) -> bool {
+        self.conn
+            .query_row("SELECT 1 FROM favorites WHERE url = ?1", [url], |_| Ok(()))
+            .optional()
+            .ok()
+            .flatten()
+            .is_some()
+    }
+
+    pub fn add_favorite(&self, s: &Station) -> Result<(), PiwnicaError> {
+        if self.is_favorite(&s.url) {
+            return Ok(());
+        }
+        let pos: i64 = self.conn.query_row(
+            "SELECT COALESCE(MAX(position), 0) + 1 FROM favorites",
+            [],
+            |r| r.get(0),
+        )?;
+        self.insert_station("favorites", s, ", position, added", &[&pos, &now()])?;
+        Ok(())
+    }
+
+    pub fn remove_favorite(&self, url: &str) -> Result<(), PiwnicaError> {
+        self.conn
+            .execute("DELETE FROM favorites WHERE url = ?1", [url])?;
+        Ok(())
+    }
+
+    pub fn clear_favorites(&self) -> Result<(), PiwnicaError> {
+        self.conn.execute("DELETE FROM favorites", [])?;
+        Ok(())
+    }
+
+    // ------------------------------------------------------------ history
+
+    pub fn push_history(&self, s: &Station) -> Result<(), PiwnicaError> {
+        self.insert_station("history", s, ", played_at", &[&now()])?;
+        self.conn.execute(
+            "DELETE FROM history WHERE id NOT IN (SELECT id FROM history ORDER BY played_at DESC, id DESC LIMIT ?1)",
+            [MAX_HISTORY],
+        )?;
+        Ok(())
+    }
+
+    pub fn history(&self) -> Result<Vec<Station>, PiwnicaError> {
+        let mut st = self.conn.prepare(&format!(
+            "SELECT {STATION_COLS} FROM history ORDER BY played_at DESC, id DESC"
+        ))?;
+        let rows = st.query_map([], row_station)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    // ------------------------------------------------------------ searches
+
+    pub fn add_search(&self, text: &str) -> Result<(), PiwnicaError> {
+        let t = text.trim();
+        if t.is_empty() {
+            return Ok(());
+        }
+        self.conn.execute(
+            "INSERT OR REPLACE INTO searches (text, used_at) VALUES (?1, ?2)",
+            params![t, now()],
+        )?;
+        self.conn.execute(
+            "DELETE FROM searches WHERE text NOT IN (SELECT text FROM searches ORDER BY used_at DESC LIMIT ?1)",
+            [MAX_SEARCHES],
+        )?;
+        Ok(())
+    }
+
+    pub fn searches(&self) -> Result<Vec<String>, PiwnicaError> {
+        let mut st = self
+            .conn
+            .prepare("SELECT text FROM searches ORDER BY used_at DESC, rowid DESC")?;
+        let rows = st.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn clear_searches(&self) -> Result<(), PiwnicaError> {
+        self.conn.execute("DELETE FROM searches", [])?;
+        Ok(())
+    }
+
+    // ------------------------------------------------------------ own stations
+
+    pub fn own_stations(&self) -> Result<Vec<Station>, PiwnicaError> {
+        let mut st = self.conn.prepare(&format!(
+            "SELECT {STATION_COLS} FROM own_stations ORDER BY name COLLATE NOCASE"
+        ))?;
+        let rows = st.query_map([], row_station)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Save an own station; `extra_urls` are additional sources beyond
+    /// `url` / `url_alt` (the dialog offers six in total).
+    pub fn save_own_station(
+        &self,
+        s: &Station,
+        description: &str,
+        extra_urls: &[String],
+        old_url: Option<&str>,
+    ) -> Result<(), PiwnicaError> {
+        if let Some(old) = old_url {
+            self.conn
+                .execute("DELETE FROM own_stations WHERE url = ?1", [old])?;
+        }
+        let extra = extra_urls.join(
+            "
+",
+        );
+        self.insert_station(
+            "own_stations",
+            s,
+            ", description, extra_urls",
+            &[&description, &extra],
+        )?;
+        Ok(())
+    }
+
+    /// (description, extra source URLs) of an own station.
+    pub fn own_extra(&self, url: &str) -> (String, Vec<String>) {
+        self.conn
+            .query_row(
+                "SELECT description, extra_urls FROM own_stations WHERE url = ?1",
+                [url],
+                |r| {
+                    Ok((
+                        r.get::<_, Option<String>>(0)?,
+                        r.get::<_, Option<String>>(1)?,
+                    ))
+                },
+            )
+            .optional()
+            .ok()
+            .flatten()
+            .map(|(d, e)| {
+                (
+                    d.unwrap_or_default(),
+                    e.unwrap_or_default()
+                        .lines()
+                        .filter(|l| !l.trim().is_empty())
+                        .map(str::to_string)
+                        .collect(),
+                )
+            })
+            .unwrap_or_default()
+    }
+
+    pub fn delete_own_station(&self, url: &str) -> Result<(), PiwnicaError> {
+        self.conn
+            .execute("DELETE FROM own_stations WHERE url = ?1", [url])?;
+        Ok(())
+    }
+
+    pub fn is_own(&self, url: &str) -> bool {
+        self.conn
+            .query_row("SELECT 1 FROM own_stations WHERE url = ?1", [url], |_| {
+                Ok(())
+            })
+            .optional()
+            .ok()
+            .flatten()
+            .is_some()
+    }
+
+    // ------------------------------------------------------------ settings
+
+    pub fn get(&self, key: &str) -> Option<String> {
+        self.conn
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| {
+                r.get(0)
+            })
+            .optional()
+            .ok()
+            .flatten()
+    }
+
+    pub fn set(&self, key: &str, value: &str) -> Result<(), PiwnicaError> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)",
+            params![key, value],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_bool(&self, key: &str, default: bool) -> bool {
+        self.get(key)
+            .map(|v| v == "1" || v == "true")
+            .unwrap_or(default)
+    }
+
+    pub fn get_f32(&self, key: &str, default: f32) -> f32 {
+        self.get(key)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(default)
+    }
+
+    pub fn get_i32(&self, key: &str, default: i32) -> i32 {
+        self.get(key)
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(default)
+    }
+
+    // ------------------------------------------------------------ import
+
+    /// Import favourites, history and search phrases from a local RadioSure
+    /// `RadioSure.xml`. Returns (favourites, history, searches) counts.
+    pub fn import_radiosure(&self, xml: &str) -> Result<(usize, usize, usize), PiwnicaError> {
+        let favs = items(section(xml, "Favorites"));
+        let hist = items(section(xml, "History"));
+        for s in &favs {
+            self.add_favorite(s)?;
+        }
+        // oldest first, so the newest ends up on top
+        for s in hist.iter().rev() {
+            self.push_history(s)?;
+        }
+        let mut n_search = 0;
+        let general = section(xml, "General");
+        for i in (0..20).rev() {
+            if let Some(t) = tag(general, &format!("Filter_{i}")).filter(|t| !t.trim().is_empty()) {
+                self.add_search(&t)?;
+                n_search += 1;
+            }
+        }
+        Ok((favs.len(), hist.len(), n_search))
+    }
+}
+
+fn section<'a>(xml: &'a str, name: &str) -> &'a str {
+    let open = format!("<{name}>");
+    let close = format!("</{name}>");
+    match (xml.find(&open), xml.find(&close)) {
+        (Some(a), Some(b)) if b > a => &xml[a + open.len()..b],
+        _ => "",
+    }
+}
+
+fn tag(s: &str, name: &str) -> Option<String> {
+    let v = section(s, name);
+    (!v.is_empty() || s.contains(&format!("<{name}>"))).then(|| unescape(v.trim()))
+}
+
+fn unescape(s: &str) -> String {
+    s.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&amp;", "&")
+}
+
+/// `<Item-N><Source/><Title/><Genre/><Language/><Country/></Item-N>` entries in order.
+fn items(sec: &str) -> Vec<Station> {
+    let mut out = Vec::new();
+    let mut rest = sec;
+    while let Some(start) = rest.find("<Item-") {
+        let after = &rest[start + 6..];
+        let Some(gt) = after.find('>') else { break };
+        let n = &after[..gt];
+        let close = format!("</Item-{n}>");
+        let body_start = gt + 1;
+        let Some(end) = after.find(&close) else { break };
+        let body = &after[body_start..end];
+        let url = tag(body, "Source").unwrap_or_default();
+        if url.contains("://") {
+            out.push(Station {
+                name: tag(body, "Title")
+                    .filter(|t| !t.is_empty())
+                    .unwrap_or_else(|| url.clone()),
+                url,
+                tags: tag(body, "Genre").unwrap_or_default(),
+                language: tag(body, "Language").unwrap_or_default(),
+                country: tag(body, "Country").unwrap_or_default(),
+                ..Default::default()
+            });
+        }
+        rest = &after[end + close.len()..];
+    }
+    out
+}
+
+/// Copy the file to `backups/piwnica-<unix time>.pyra`, keeping the newest 5.
+fn backup(path: &Path) -> Result<(), PiwnicaError> {
+    let dir = path.parent().unwrap_or(Path::new(".")).join("backups");
+    std::fs::create_dir_all(&dir)?;
+    std::fs::copy(path, dir.join(format!("piwnica-{}.pyra", now())))?;
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("piwnica-"))
+        })
+        .collect();
+    files.sort();
+    while files.len() > MAX_BACKUPS {
+        let _ = std::fs::remove_file(files.remove(0));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn st(name: &str, url: &str) -> Station {
+        Station {
+            name: name.into(),
+            url: url.into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn favorites_history_searches_settings() {
+        let dir = std::env::temp_dir().join(format!("piwnica-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = Piwnica::open(&dir.join(FILE)).unwrap();
+        p.add_favorite(&st("Zeta", "http://z")).unwrap();
+        p.add_favorite(&st("alpha", "http://a")).unwrap();
+        p.add_favorite(&st("alpha dup", "http://a")).unwrap();
+        assert_eq!(
+            p.favorites()
+                .unwrap()
+                .iter()
+                .map(|s| s.name.as_str())
+                .collect::<Vec<_>>(),
+            ["alpha", "Zeta"]
+        );
+        p.set("sort_favorites", "0").unwrap();
+        assert_eq!(p.favorites().unwrap()[0].name, "Zeta");
+        assert!(p.is_favorite("http://z"));
+        p.remove_favorite("http://z").unwrap();
+        assert!(!p.is_favorite("http://z"));
+
+        for i in 0..60 {
+            p.push_history(&st(&format!("s{i}"), &format!("http://h{i}")))
+                .unwrap();
+        }
+        let h = p.history().unwrap();
+        assert_eq!(h.len(), 50);
+        assert_eq!(h[0].name, "s59");
+
+        for t in ["raute", "eldo", "raute", " "] {
+            p.add_search(t).unwrap();
+        }
+        assert_eq!(p.searches().unwrap(), ["raute", "eldo"]);
+        assert_eq!(p.get_f32("volume", 0.5), 0.5);
+        p.set("volume", "0.3").unwrap();
+        assert_eq!(p.get_f32("volume", 0.5), 0.3);
+        drop(p);
+        // reopening makes a backup
+        let _p = Piwnica::open(&dir.join(FILE)).unwrap();
+        assert!(dir.join("backups").read_dir().unwrap().count() >= 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn imports_radiosure_xml() {
+        let xml = r#"<?xml version="1.0"?><XMLConfigSettings><General><Filter_0>raute</Filter_0><Filter_1>eldo</Filter_1><Filter_2></Filter_2></General>
+<History><Item-1><Source>http://h1/</Source><Title>H1</Title><Genre>pop</Genre><Language>German</Language><Country>Germany</Country></Item-1>
+<Item-2><Source>http://h2/</Source><Title>H2 &amp; Co</Title><Genre></Genre><Language></Language><Country>Luxembourg</Country></Item-2></History>
+<Advanced><Favorites><Item-1><Source>https://f1/</Source><Title>F1</Title><Genre>dance</Genre><Language>German</Language><Country>Germany</Country></Item-1></Favorites></Advanced></XMLConfigSettings>"#;
+        let dir = std::env::temp_dir().join(format!("piwnica-import-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = Piwnica::open(&dir.join(FILE)).unwrap();
+        assert_eq!(p.import_radiosure(xml).unwrap(), (1, 2, 2));
+        assert_eq!(p.favorites().unwrap()[0].name, "F1");
+        let h = p.history().unwrap();
+        assert_eq!(
+            h[0].name, "H1",
+            "first item of RadioSure history is the newest"
+        );
+        assert_eq!(h[1].name, "H2 & Co");
+        assert_eq!(p.searches().unwrap(), ["raute", "eldo"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

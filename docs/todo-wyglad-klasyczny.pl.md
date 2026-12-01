@@ -96,3 +96,9 @@ Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Deko
 | Opcje → Sieć | „Użyj proxy” (Serwer, Port), „Zezwól na użycie serwera proxy” (Nazwa, Hasło) – pola nieaktywne do zaznaczenia | ⏳ M2 (hasło w systemowym magazynie haseł) |
 
 Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equalizer, Sleep timer, Save/Cancel) – u nas wszystko po polsku: Historia utworów, Korektor, Wyłącznik czasowy, Zapisz/Anuluj.
+
+## Stan po M2 (2026-12-01)
+
+Zrobione: `piwnica.pyra` (ulubione, historia 50 stacji, historia 20 wyszukiwań, własne stacje z 6 źródłami, ustawienia, 5 kopii zapasowych), import z `RadioSure.xml` przy pierwszym uruchomieniu (ulubione, historia, frazy, autoodtwarzanie), autoodtwarzanie ostatniej stacji, menu ❤ i Ulubione ▸ z listą i dodawaniem/usuwaniem, Poprzednia radiostacja ▸, historia wyszukiwań pod strzałką, wybór źródła pod plakietką kodeka, okna Szczegóły / Dodaj radiostację / Opcje (Ogólne, Wygląd, Zaawansowane z eksportem/importem/usuwaniem ulubionych, Info) / O programie, zapamiętywanie głośności, motywu, widoku i „na wierzchu”.
+
+Pozostało z M2: zmiana szerokości kolumn i sortowanie, podpowiedzi na przyciskach, proxy (strona Sieć), grupy ulubionych, zapamiętywanie pozycji okna.

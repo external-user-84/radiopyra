@@ -6,6 +6,7 @@
 
 pub mod library;
 pub mod paths;
+pub mod piwnica;
 
 /// Where the signed station database is published (see `deploy/hostido`).
 pub const DB_MANIFEST_URL: &str = "https://radiopyra.com/db/manifest.json";

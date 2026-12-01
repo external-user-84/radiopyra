@@ -5,6 +5,9 @@
 // layout, but all graphics (buttons, icons, spectrum) are RadioPyra's own.
 
 import { ListView, Palette } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+export { Theme }
+export { StationDialog, OptionsDialog, AboutDialog } from "dialogs.slint";
 
 export struct StationRow {
     name: string,
@@ -12,39 +15,13 @@ export struct StationRow {
     tags: string,
     language: string,
     has-alt: bool,
+    fav: bool,
+    own: bool,
 }
 
-// ------------------------------------------------------------------ theme
-
-// Light and dark colours. `mode`: 0 = follow the system, 1 = light, 2 = dark.
-// The playback buttons and the spectrum stay dark in both, like the classic look.
-export global Theme {
-    in-out property <int> mode: 0;
-    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
-    out property <color> bg: dark ? #1f1f1f : #ffffff;
-    out property <color> text: dark ? #e6e6e6 : #111111;
-    out property <color> text-dim: dark ? #8a8a8a : #9a9a9a;
-    out property <color> link: dark ? #7cb1ff : #0b57d0;
-    out property <color> list-bg: dark ? #181818 : #ffffff;
-    out property <color> list-border: dark ? #3c3c3c : #a8a8a8;
-    out property <brush> header-bg: dark ? @linear-gradient(180deg, #2d2d2d 0%, #252525 100%) : @linear-gradient(180deg, #ffffff 0%, #f1f1f1 100%);
-    out property <color> header-line: dark ? #3a3a3a : #d5d5d5;
-    out property <color> col-sep: dark ? #3a3a3a : #dedede;
-    out property <color> hover: dark ? #2a3846 : #e5f1fb;
-    out property <color> selected: #0a64d6;
-    out property <color> input-bg: dark ? #2a2a2a : #ffffff;
-    out property <color> input-border: dark ? #5c5c5c : #9a9a9a;
-    out property <color> icon: dark ? #b4b4b4 : #6a6a6a;
-    out property <color> track-bg: dark ? #3a3a3a : #e4e4e4;
-    out property <color> track-border: dark ? #5c5c5c : #8a8a8a;
-    out property <color> track-fill: dark ? #a8a8a8 : #7a7a7a;
-    out property <brush> thumb-bg: dark ? @linear-gradient(90deg, #6a6a6a 0%, #474747 100%) : @linear-gradient(90deg, #fbfbfb 0%, #d2d2d2 100%);
-    out property <color> thumb-border: dark ? #8a8a8a : #6b6b6b;
-    out property <brush> badge-bg: dark ? @linear-gradient(180deg, #3d3d3d 0%, #2b2b2b 100%) : @linear-gradient(180deg, #f2f2f2 0%, #d9d9d9 100%);
-    out property <color> badge-border: dark ? #5a5a5a : #8c8c8c;
-    out property <color> badge-text: dark ? #e2e2e2 : #222222;
-    out property <color> meter-bg: dark ? #2a2a2a : #f4f4f4;
-    out property <color> meter-border: dark ? #5a5a5a : #8f8f8f;
+export struct MenuEntry {
+    title: string,
+    checked: bool,
 }
 
 // ------------------------------------------------------------------ icons
@@ -83,7 +60,7 @@ component Icon inherits Rectangle {
     }
     if kind == "fav": Path {
         viewbox-width: 24; viewbox-height: 24;
-        fill: white;
+        fill: active ? #ff5d73 : white;
         commands: "M12 20 C5.5 15.2 2.5 11.8 2.5 8.3 C2.5 5.6 4.6 3.6 7.1 3.6 C9.2 3.6 10.9 4.9 12 6.9 C13.1 4.9 14.8 3.6 16.9 3.6 C19.4 3.6 21.5 5.6 21.5 8.3 C21.5 11.8 18.5 15.2 12 20 Z";
     }
     if kind == "mute": Path {
@@ -320,6 +297,11 @@ export component MainWindow inherits Window {
     in-out property <string> search-text;
     in-out property <bool> compact: false;
     in-out property <bool> on-top: false;
+    in property <[MenuEntry]> favorites;
+    in property <[MenuEntry]> history;
+    in property <[string]> searches;
+    in property <[MenuEntry]> sources;
+    in property <bool> current-is-fav;
 
     callback search(string);
     callback play-row(int);
@@ -335,6 +317,18 @@ export component MainWindow inherits Window {
     callback copy-title();
     callback play-clipboard();
     callback quit();
+    callback play-favorite(int);
+    callback play-history(int);
+    callback toggle-favorite-current();
+    callback add-favorite-row(int);
+    callback remove-favorite-row(int);
+    callback pick-search(string);
+    callback play-source(int);
+    callback show-details(int);
+    callback new-station();
+    callback delete-row(int);
+    callback open-options();
+    callback open-about();
 
     property <length> dy: root.compact ? -240px : 0px;
     property <length> row-h: 17px;
@@ -380,17 +374,33 @@ export component MainWindow inherits Window {
             }
             MenuItem { title: "Rozpocznij nagrywanie"; enabled: false; }
             MenuItem { title: "Nagraj tylko bieżący utwór"; enabled: false; }
-            MenuItem { title: "Szczegóły"; enabled: false; }
-            MenuItem { title: "Dodaj nową radiostację"; enabled: false; }
+            MenuItem { title: "Szczegóły"; enabled: root.station-name != ""; activated => { root.show-details(-1); } }
+            MenuItem { title: "Dodaj nową radiostację"; activated => { root.new-station(); } }
             MenuItem { title: "Historia utworów"; enabled: false; }
             MenuSeparator { }
             Menu {
                 title: "Ulubione";
-                MenuItem { title: "(wkrótce)"; enabled: false; }
+                for f[i] in root.favorites: MenuItem {
+                    title: f.title;
+                    checkable: true;
+                    checked: f.checked;
+                    activated => { root.play-favorite(i); }
+                }
+                MenuSeparator { }
+                MenuItem {
+                    title: root.current-is-fav ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+                    enabled: root.station-name != "";
+                    activated => { root.toggle-favorite-current(); }
+                }
             }
             Menu {
                 title: "Poprzednia radiostacja";
-                MenuItem { title: "(wkrótce)"; enabled: false; }
+                for h[i] in root.history: MenuItem {
+                    title: h.title;
+                    checkable: true;
+                    checked: h.checked;
+                    activated => { root.play-history(i); }
+                }
             }
             Menu {
                 title: "Korektor";
@@ -458,8 +468,8 @@ export component MainWindow inherits Window {
                 MenuItem { title: "Polski"; checkable: true; checked: true; }
                 MenuItem { title: "English"; enabled: false; }
             }
-            MenuItem { title: "Opcje"; enabled: false; }
-            MenuItem { title: "O programie"; enabled: false; }
+            MenuItem { title: "Opcje"; activated => { root.open-options(); } }
+            MenuItem { title: "O programie"; activated => { root.open-about(); } }
             MenuItem { title: "Zamknij RadioPyra"; activated => { root.quit(); } }
         }
 
@@ -556,7 +566,20 @@ export component MainWindow inherits Window {
                     text: "szukaj…";
                     color: Theme.text-dim;
                 }
-                // drop-down arrow (search history comes with M2)
+                // drop-down arrow: search history
+                search-menu := ContextMenuArea {
+                    x: parent.width - 18px; y: 1px;
+                    width: 17px; height: parent.height - 2px;
+                    Menu {
+                        for t in root.searches: MenuItem {
+                            title: t;
+                            activated => { root.pick-search(t); }
+                        }
+                    }
+                    TouchArea {
+                        clicked => { search-menu.show({ x: 18px - 126px, y: 20px }); }
+                    }
+                }
                 Rectangle {
                     x: parent.width - 18px; y: 1px;
                     width: 17px; height: parent.height - 2px;
@@ -588,10 +611,24 @@ export component MainWindow inherits Window {
                 overflow: elide;
             }
 
-            if !root.compact: Badge {
+            if !root.compact: source-menu := ContextMenuArea {
                 x: 350px; y: 24px;
                 width: 131px; height: 26px;
-                text: root.badge-text;
+                Menu {
+                    for src[i] in root.sources: MenuItem {
+                        title: src.title;
+                        checkable: true;
+                        checked: src.checked;
+                        activated => { root.play-source(i); }
+                    }
+                }
+                Badge {
+                    width: 131px; height: 26px;
+                    text: root.badge-text;
+                }
+                TouchArea {
+                    clicked => { source-menu.show({ x: 0px, y: 27px }); }
+                }
             }
 
             // ---------------------------------------------- station list
@@ -644,13 +681,21 @@ export component MainWindow inherits Window {
                                         activated => { root.play-row-alt(i); }
                                     }
                                 }
-                                MenuItem { title: "Szczegóły"; enabled: false; }
-                                MenuItem { title: "Dodaj nową radiostację"; enabled: false; }
+                                MenuItem { title: "Szczegóły"; activated => { root.show-details(i); } }
+                                MenuItem { title: "Dodaj nową radiostację"; activated => { root.new-station(); } }
                                 MenuSeparator { }
-                                MenuItem { title: "Dodaj do ulubionych"; enabled: false; }
-                                MenuItem { title: "Usuń z ulubionych"; enabled: false; }
+                                MenuItem {
+                                    title: "Dodaj do ulubionych";
+                                    enabled: !row.fav;
+                                    activated => { root.add-favorite-row(i); }
+                                }
+                                MenuItem {
+                                    title: "Usuń z ulubionych";
+                                    enabled: row.fav;
+                                    activated => { root.remove-favorite-row(i); }
+                                }
                                 MenuSeparator { }
-                                MenuItem { title: "Usuń radiostację"; enabled: false; }
+                                MenuItem { title: "Usuń radiostację"; enabled: row.own; activated => { root.delete-row(i); } }
                             }
 
                             HorizontalLayout {
@@ -767,9 +812,28 @@ export component MainWindow inherits Window {
                 kind: "rec";
             }
 
-            PyraButton {
+            fav-menu := ContextMenuArea {
                 x: 352px; y: 303px + root.dy;
-                kind: "fav";
+                width: 33px; height: 34px;
+                Menu {
+                    for f[i] in root.favorites: MenuItem {
+                        title: f.title;
+                        checkable: true;
+                        checked: f.checked;
+                        activated => { root.play-favorite(i); }
+                    }
+                    MenuSeparator { }
+                    MenuItem {
+                        title: root.current-is-fav ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+                        enabled: root.station-name != "";
+                        activated => { root.toggle-favorite-current(); }
+                    }
+                }
+                PyraButton {
+                    kind: "fav";
+                    active: root.current-is-fav;
+                    clicked => { fav-menu.show({ x: 0px, y: 35px }); }
+                }
             }
             PyraButton {
                 x: 385px; y: 303px + root.dy;
@@ -780,6 +844,7 @@ export component MainWindow inherits Window {
             PyraButton {
                 x: 418px; y: 303px + root.dy;
                 kind: "options";
+                clicked => { root.open-options(); }
             }
             PyraButton {
                 x: 451px; y: 303px + root.dy;
