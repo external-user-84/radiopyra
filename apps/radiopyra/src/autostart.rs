@@ -54,9 +54,9 @@ mod imp {
     }
 
     pub fn set(enabled: bool) -> Result<(), String> {
-        let key = open(KEY_SET_VALUE).ok_or("brak dostępu do rejestru")?;
+        let key = open(KEY_SET_VALUE).ok_or_else(|| crate::tr!("brak dostępu do rejestru"))?;
         let rc = if enabled {
-            let exe = super::exe().ok_or("nieznana ścieżka programu")?;
+            let exe = super::exe().ok_or_else(|| crate::tr!("nieznana ścieżka programu"))?;
             let value = wide(&format!("\"{}\"", exe.display()));
             unsafe {
                 RegSetValueExW(
@@ -77,7 +77,7 @@ mod imp {
         if rc == ERROR_SUCCESS {
             Ok(())
         } else {
-            Err(format!("błąd rejestru {rc}"))
+            Err(crate::tr!("błąd rejestru {rc}", rc = rc))
         }
     }
 }
@@ -97,9 +97,9 @@ mod imp {
     }
 
     pub fn set(enabled: bool) -> Result<(), String> {
-        let f = file().ok_or("brak katalogu konfiguracji")?;
+        let f = file().ok_or_else(|| crate::tr!("brak katalogu konfiguracji"))?;
         if enabled {
-            let exe = super::exe().ok_or("nieznana ścieżka programu")?;
+            let exe = super::exe().ok_or_else(|| crate::tr!("nieznana ścieżka programu"))?;
             std::fs::create_dir_all(f.parent().unwrap()).map_err(|e| e.to_string())?;
             let text = format!(
                 "[Desktop Entry]\nType=Application\nName=RadioPyra\nExec=\"{}\"\nIcon=radiopyra\nX-GNOME-Autostart-enabled=true\n",
@@ -125,9 +125,9 @@ mod imp {
     }
 
     pub fn set(enabled: bool) -> Result<(), String> {
-        let f = file().ok_or("brak katalogu domowego")?;
+        let f = file().ok_or_else(|| crate::tr!("brak katalogu domowego"))?;
         if enabled {
-            let exe = super::exe().ok_or("nieznana ścieżka programu")?;
+            let exe = super::exe().ok_or_else(|| crate::tr!("nieznana ścieżka programu"))?;
             std::fs::create_dir_all(f.parent().unwrap()).map_err(|e| e.to_string())?;
             let text = format!(
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>com.radiopyra.app</string>\n<key>ProgramArguments</key><array><string>{}</string></array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\n",

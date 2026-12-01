@@ -1,0 +1,573 @@
+# RadioPyra – English translation (source language: Polish).
+# Regenerate the list of texts with translations/update-po.py.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Źródłowy URL:"
+msgstr "Source URL:"
+
+msgid "Szczegóły radiostacji"
+msgstr "Station details"
+
+msgid "* Tytuł:"
+msgstr "* Title:"
+
+msgid "Opis radiostacji:"
+msgstr "Description:"
+
+msgid "Typ:"
+msgstr "Genre:"
+
+msgid "Kraj:"
+msgstr "Country:"
+
+msgid "Stację z bazy można tylko podejrzeć."
+msgstr "Stations from the database are read-only."
+
+msgid "Usuń"
+msgstr "Delete"
+
+msgid "Zapisz"
+msgstr "Save"
+
+msgid "Zamknij"
+msgstr "Close"
+
+msgid "Anuluj"
+msgstr "Cancel"
+
+msgid "Opcje"
+msgstr "Options"
+
+msgid "Ogólne"
+msgstr "General"
+
+msgid "Wygląd"
+msgstr "Appearance"
+
+msgid "Nagrywanie"
+msgstr "Recording"
+
+msgid "Zaawansowane"
+msgstr "Advanced"
+
+msgid "    Audio"
+msgstr "    Audio"
+
+msgid "    Sieć"
+msgstr "    Network"
+
+msgid "    Klawisze skrótu"
+msgstr "    Hotkeys"
+
+msgid "    Info"
+msgstr "    Info"
+
+msgid "Uruchom wraz z systemem"
+msgstr "Start with the system"
+
+msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
+msgstr "Play the last station when the program starts"
+
+msgid "Płynne przejście między radiostacjami (crossfade)"
+msgstr "Smooth transition between stations (crossfade)"
+
+msgid "Automatycznie aktualizuj bazę stacji"
+msgstr "Update the station database automatically"
+
+msgid "Minimalizuj do zasobnika systemowego"
+msgstr "Minimize to the system tray"
+
+msgid "Pokazuj powiadomienia o utworach (wkrótce)"
+msgstr "Show song notifications (coming soon)"
+
+msgid "Usuń historię wyszukiwania"
+msgstr "Clear search history"
+
+msgid "Motyw:"
+msgstr "Theme:"
+
+msgid "Automatyczny (jak w systemie)"
+msgstr "Automatic (follow the system)"
+
+msgid "Jasny"
+msgstr "Light"
+
+msgid "Ciemny"
+msgstr "Dark"
+
+msgid "Uruchamiaj w widoku zwiniętym"
+msgstr "Start in the collapsed view"
+
+msgid "Folder nagrań:"
+msgstr "Recordings folder:"
+
+msgid "Wybierz…"
+msgstr "Choose…"
+
+msgid "Otwórz"
+msgstr "Open"
+
+msgid "Dziel nagranie na pliki według tytułów utworów"
+msgstr "Split recordings into files by song title"
+
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja). Nagrywanie strumieni HLS nie jest jeszcze obsługiwane."
+msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it). Recording HLS streams is not supported yet."
+
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"
+msgstr "Sleep timer: fade out over the last minute"
+
+msgid "Pokazuj okładki utworów (wkrótce)"
+msgstr "Show album covers (coming soon)"
+
+msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
+msgstr "Mute while the user session is locked"
+
+msgid "Zezwalaj na uruchomienie tylko jednej kopii programu"
+msgstr "Allow only one copy of the program to run"
+
+msgid "Ulubione"
+msgstr "Favorites"
+
+msgid "Sortuj alfabetycznie"
+msgstr "Sort alphabetically"
+
+msgid "Eksport"
+msgstr "Export"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Usuń wszystkie"
+msgstr "Delete all"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Wybór urządzenia wyjściowego i automatyczne dostosowanie głośności – wkrótce. Teraz używane jest domyślne urządzenie systemowe."
+msgstr "Output device selection and automatic volume adjustment – coming soon. The default system device is used for now."
+
+msgid "Sieć"
+msgstr "Network"
+
+msgid "Ustawienia serwera proxy (serwer, port, nazwa i hasło) – wkrótce."
+msgstr "Proxy settings (server, port, user name and password) – coming soon."
+
+msgid "Klawisze skrótu"
+msgstr "Hotkeys"
+
+msgid "Klawisze multimedialne (Odtwórz/Pauza, Stop, Następny, Poprzedni)"
+msgstr "Media keys (Play/Pause, Stop, Next, Previous)"
+
+msgid "Globalne skróty klawiszowe"
+msgstr "Global keyboard shortcuts"
+
+msgid ""
+"Shift+Alt+P – włącz/wyłącz radiostację\n"
+"Shift+Alt+M – wycisz\n"
+"Shift+Alt+R – nagrywanie\n"
+"Shift+Alt+N – następna radiostacja\n"
+"Shift+Alt+B – poprzednia radiostacja\n"
+"Shift+Alt+H – pokaż/ukryj okno\n"
+"Shift+Alt+Num+ / Num− – głośniej / ciszej"
+msgstr ""
+"Shift+Alt+P – play/stop the station\n"
+"Shift+Alt+M – mute\n"
+"Shift+Alt+R – record\n"
+"Shift+Alt+N – next station\n"
+"Shift+Alt+B – previous station\n"
+"Shift+Alt+H – show/hide the window\n"
+"Shift+Alt+Num+ / Num− – volume up / down"
+
+msgid "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."
+msgstr "The shortcuts also work while the window is hidden or another program is active."
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Zastosuj"
+msgstr "Apply"
+
+msgid "O programie RadioPyra"
+msgstr "About RadioPyra"
+
+msgid "RadioPyra, wersja {}"
+msgstr "RadioPyra, version {}"
+
+msgid "© 2026 Jakub Górny i współtwórcy"
+msgstr "© 2026 Jakub Górny and contributors"
+
+msgid "Licencja: GNU GPL 3.0 lub nowsza"
+msgstr "License: GNU GPL 3.0 or later"
+
+msgid "Dekodowanie dźwięku: FFmpeg (LGPL)"
+msgstr "Audio decoding: FFmpeg (LGPL)"
+
+msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
+msgstr "Interface: Slint · Station data: Radio-Browser.info"
+
+msgid "Historia utworów"
+msgstr "Song history"
+
+msgid "Czas"
+msgstr "Time"
+
+msgid "Utwór"
+msgstr "Song"
+
+msgid "Radiostacja"
+msgstr "Station"
+
+msgid "Kopiuj"
+msgstr "Copy"
+
+msgid "Szukaj w sieci"
+msgstr "Search the web"
+
+msgid "Wyczyść"
+msgstr "Clear"
+
+msgid "Zatrzymano"
+msgstr "Stopped"
+
+msgid "Wyłącz radiostację"
+msgstr "Stop the station"
+
+msgid "Włącz radiostację"
+msgstr "Play the station"
+
+msgid "Włącz dźwięk"
+msgstr "Unmute"
+
+msgid "Wycisz"
+msgstr "Mute"
+
+msgid "Zatrzymaj nagrywanie"
+msgstr "Stop recording"
+
+msgid "Rozpocznij nagrywanie"
+msgstr "Start recording"
+
+msgid "Zatrzymaj nagrywanie utworu"
+msgstr "Stop recording the song"
+
+msgid "Nagraj tylko bieżący utwór"
+msgstr "Record the current song only"
+
+msgid "Szczegóły"
+msgstr "Details"
+
+msgid "Dodaj nową radiostację"
+msgstr "Add a new station"
+
+msgid "Usuń z ulubionych"
+msgstr "Remove from favorites"
+
+msgid "Dodaj do ulubionych"
+msgstr "Add to favorites"
+
+msgid "Poprzednia radiostacja"
+msgstr "Previous station"
+
+msgid "Korektor"
+msgstr "Equalizer"
+
+msgid "Wyłączony"
+msgstr "Off"
+
+msgid "Klasyka"
+msgstr "Classical"
+
+msgid "Okno"
+msgstr "Window"
+
+msgid "Rozwiń/Zwiń listę radiostacji"
+msgstr "Expand/collapse the station list"
+
+msgid "Ukryj w zasobniku"
+msgstr "Hide in the tray"
+
+msgid "Zawsze na wierzchu"
+msgstr "Always on top"
+
+msgid "Motyw"
+msgstr "Theme"
+
+msgid "Automatyczny (jak system)"
+msgstr "Automatic (follow the system)"
+
+msgid "Schowek"
+msgstr "Clipboard"
+
+msgid "Skopiuj URL do schowka"
+msgstr "Copy the URL to the clipboard"
+
+msgid "Kopiuj tytuł aktualnie granego utworu do schowka"
+msgstr "Copy the current song title to the clipboard"
+
+msgid "Włącz radiostację z adresu URL w schowku"
+msgstr "Play the stream URL from the clipboard"
+
+msgid "Wyłącznik czasowy"
+msgstr "Sleep timer"
+
+msgid "Wyłącznik czasowy wył."
+msgstr "Sleep timer off"
+
+msgid "Wyłącz po 5 min"
+msgstr "Stop after 5 min"
+
+msgid "Wyłącz po 10 min"
+msgstr "Stop after 10 min"
+
+msgid "Wyłącz po 15 min"
+msgstr "Stop after 15 min"
+
+msgid "Wyłącz po 20 min"
+msgstr "Stop after 20 min"
+
+msgid "Wyłącz po 30 min"
+msgstr "Stop after 30 min"
+
+msgid "Wyłącz po 60 min"
+msgstr "Stop after 60 min"
+
+msgid "Wyłącz po 90 min"
+msgstr "Stop after 90 min"
+
+msgid "Wyłącz po 120 min"
+msgstr "Stop after 120 min"
+
+msgid "Język"
+msgstr "Language"
+
+msgid "O programie"
+msgstr "About"
+
+msgid "Zamknij RadioPyra"
+msgstr "Quit RadioPyra"
+
+msgid "szukaj…"
+msgstr "search…"
+
+msgid "Znaleziono radiostacji: {}"
+msgstr "Stations found: {}"
+
+msgid "Tytuł"
+msgstr "Title"
+
+msgid "  Kraj"
+msgstr "  Country"
+
+msgid "  Typ"
+msgstr "  Genre"
+
+msgid "  Język"
+msgstr "  Language"
+
+msgid "Wybierz źródło"
+msgstr "Choose source"
+
+msgid "Adres główny"
+msgstr "Main address"
+
+msgid "Adres alternatywny"
+msgstr "Alternative address"
+
+msgid "Usuń radiostację"
+msgstr "Delete the station"
+
+msgid "Bufor: {}%"
+msgstr "Buffer: {}%"
+
+msgid "Następna radiostacja"
+msgstr "Next station"
+
+msgid "Ukryj okno"
+msgstr "Hide window"
+
+msgid "Pokaż okno"
+msgstr "Show window"
+
+msgid "brak dostępu do rejestru"
+msgstr "no access to the registry"
+
+msgid "nieznana ścieżka programu"
+msgstr "unknown program path"
+
+msgid "błąd rejestru {rc}"
+msgstr "registry error {rc}"
+
+msgid "brak katalogu konfiguracji"
+msgstr "no configuration folder"
+
+msgid "brak katalogu domowego"
+msgstr "no home folder"
+
+msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
+msgstr "Do you really want to delete the station “{name}”?"
+
+msgid "Dodawanie nowej radiostacji"
+msgstr "Add a new station"
+
+msgid "Podaj tytuł radiostacji."
+msgstr "Enter the station title."
+
+msgid "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+msgstr "Enter at least one address starting with http:// or https://"
+
+msgid "Masz już stację z tym adresem."
+msgstr "You already have a station with this address."
+
+msgid "Brak dostępu do danych użytkownika."
+msgstr "User data is not available."
+
+msgid "Folder nagrań"
+msgstr "Recordings folder"
+
+msgid "Folder danych: {dir}"
+msgstr "Data folder: {dir}"
+
+msgid "{taken} skrótów zajmuje inny program."
+msgstr "{taken} shortcuts are taken by another program."
+
+msgid "Zapisano."
+msgstr "Saved."
+
+msgid "Historia wyszukiwania została usunięta."
+msgstr "The search history has been cleared."
+
+msgid "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+msgstr "Do you really want to delete all favorite stations?"
+
+msgid "Usunięto wszystkie ulubione."
+msgstr "All favorites have been deleted."
+
+msgid "Eksport ulubionych"
+msgstr "Export favorites"
+
+msgid "Ulubione RadioPyra (JSON)"
+msgstr "RadioPyra favorites (JSON)"
+
+msgid "Błąd eksportu: {e}"
+msgstr "Export error: {e}"
+
+msgid "Import ulubionych"
+msgstr "Import favorites"
+
+msgid "Ulubione RadioPyra lub RadioSure"
+msgstr "RadioPyra or RadioSure favorites"
+
+msgid "Nie można odczytać pliku."
+msgstr "The file cannot be read."
+
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii."
+msgstr "Imported from RadioSure: {f} favorites, {h} history entries."
+
+msgid "Błąd importu: {e}"
+msgstr "Import error: {e}"
+
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "This is not a RadioPyra favorites file."
+
+msgid "Zaimportowano {n} ulubionych."
+msgstr "Imported {n} favorites."
+
+msgid "Baza stacji: {count} stacji, aktualizacja {date}"
+msgstr "Station database: {count} stations, updated {date}"
+
+msgid "Błąd: {e}"
+msgstr "Error: {e}"
+
+msgid "Schowek nie zawiera adresu http(s)"
+msgstr "The clipboard does not contain an http(s) address"
+
+msgid "Błąd danych użytkownika: {e}"
+msgstr "User data error: {e}"
+
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
+msgstr "Imported from RadioSure: {f} favorites, {h} history entries"
+
+msgid "Odtwarzanie"
+msgstr "Playing"
+
+msgid "RadioPyra – radio internetowe"
+msgstr "RadioPyra – internet radio"
+
+msgid "Pobieranie bazy stacji…"
+msgstr "Downloading the station database…"
+
+msgid "Baza stacji niedostępna"
+msgstr "Station database not available"
+
+msgid "Brak bazy stacji: {e}"
+msgstr "No station database: {e}"
+
+msgid "Błąd bazy stacji: {e}"
+msgstr "Station database error: {e}"
+
+msgid "Łączenie…"
+msgstr "Connecting…"
+
+msgid "Buforowanie…"
+msgstr "Buffering…"
+
+msgid "Odtwarzanie (00:00)"
+msgstr "Playing (00:00)"
+
+msgid "Błąd"
+msgstr "Error"
+
+msgid "Nic nie jest odtwarzane."
+msgstr "Nothing is playing."
+
+msgid "Nagrywanie: {e}"
+msgstr "Recording: {e}"
+
+msgid "Zapisano: {name}"
+msgstr "Saved: {name}"
+
+msgid "Zatrzymano (wyłącznik czasowy)"
+msgstr "Stopped (sleep timer)"
+
+msgid "Ponowne łączenie ({attempt}/{max})…"
+msgstr "Reconnecting ({attempt}/{max})…"
+
+msgid ""
+"Parametry wiersza poleceń:\n"
+"--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
+"--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--compact  – uruchom w widoku zwiniętym\n"
+"--theme auto|light|dark  – motyw\n"
+"--lang pl|en  – język interfejsu\n"
+"--record  – nagrywaj od razu po włączeniu stacji\n"
+"--record-track  – nagraj tylko bieżący utwór\n"
+"--sleep N  – wyłącznik czasowy po N minutach\n"
+"--url adres  – włącz strumień spoza bazy\n"
+"--hidden  – uruchom ukryty w zasobniku\n"
+"Do działającego programu (sterowanie z innych aplikacji):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – uruchom osobną kopię\n"
+"\n"
+"Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n"
+"Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)"
+msgstr ""
+"Command line parameters:\n"
+"  --play  – play a station (the first search result or the last one)\n"
+"  --search \"phrase\"  – put a phrase in the search box\n"
+"  --compact  – start in the collapsed view\n"
+"  --theme auto|light|dark  – theme\n"
+"  --lang pl|en  – interface language\n"
+"  --record  – record as soon as a station plays\n"
+"  --record-track  – record the current song only\n"
+"  --sleep N  – sleep timer after N minutes\n"
+"  --url address  – play a stream that is not in the database\n"
+"  --hidden  – start hidden in the tray\n"
+"To the running program (control from other applications):\n"
+"  --toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"  --new-instance  – start a separate copy\n"
+"\n"
+"User data (favorites, history, settings): piwnica.pyra\n"
+"Station database: fresh.pyra (updated daily from radiopyra.com)"

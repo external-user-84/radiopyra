@@ -17,7 +17,7 @@ component UrlRow inherits HorizontalLayout {
     in property <bool> read-only;
     spacing: 8px;
     height: 26px;
-    Label { text: "Źródłowy URL:"; }
+    Label { text: @tr("Źródłowy URL:"); }
     LineEdit { text <=> root.url; read-only: root.read-only; horizontal-stretch: 1; }
     ComboBox {
         width: 74px;
@@ -36,7 +36,7 @@ component UrlRow inherits HorizontalLayout {
 // "Szczegóły radiostacji" / "Dodawanie nowej radiostacji": title, description,
 // type (genres), country and up to six source URLs, like the classic dialog.
 export component StationDialog inherits Window {
-    in property <string> dialog-title: "Szczegóły radiostacji";
+    in property <string> dialog-title: @tr("Szczegóły radiostacji");
     in property <bool> read-only;
     in property <bool> can-delete;
     in property <string> error-text;
@@ -74,19 +74,19 @@ export component StationDialog inherits Window {
         spacing: 6px;
 
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: "* Tytuł:"; }
+            Label { text: @tr("* Tytuł:"); }
             LineEdit { text <=> root.name; read-only: root.read-only; }
         }
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: "Opis radiostacji:"; }
+            Label { text: @tr("Opis radiostacji:"); }
             LineEdit { text <=> root.description; read-only: root.read-only; }
         }
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: "Typ:"; }
+            Label { text: @tr("Typ:"); }
             LineEdit { text <=> root.tags; read-only: root.read-only; }
         }
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: "Kraj:"; }
+            Label { text: @tr("Kraj:"); }
             LineEdit { text <=> root.country; read-only: root.read-only; }
         }
         Rectangle { height: 6px; }
@@ -101,15 +101,15 @@ export component StationDialog inherits Window {
             spacing: 8px;
             padding-top: 6px;
             Text {
-                text: root.read-only ? "Stację z bazy można tylko podejrzeć." : root.error-text;
+                text: root.read-only ? @tr("Stację z bazy można tylko podejrzeć.") : root.error-text;
                 color: root.read-only ? Theme.text-dim : #d03030;
                 vertical-alignment: center;
                 horizontal-stretch: 1;
                 overflow: elide;
             }
-            if root.can-delete: Button { text: "Usuń"; clicked => { root.delete(); } }
-            if !root.read-only: Button { text: "Zapisz"; primary: true; clicked => { root.save(); } }
-            Button { text: root.read-only ? "Zamknij" : "Anuluj"; clicked => { root.cancel(); } }
+            if root.can-delete: Button { text: @tr("Usuń"); clicked => { root.delete(); } }
+            if !root.read-only: Button { text: @tr("Zapisz"); primary: true; clicked => { root.save(); } }
+            Button { text: root.read-only ? @tr("Zamknij") : @tr("Anuluj"); clicked => { root.cancel(); } }
         }
     }
 }
@@ -162,7 +162,7 @@ export component OptionsDialog inherits Window {
     callback import-favorites();
     callback delete-favorites();
 
-    title: "Opcje";
+    title: @tr("Opcje");
     icon: @image-url("radiopyra.svg");
     width: 560px;
     height: 470px;
@@ -184,8 +184,8 @@ export component OptionsDialog inherits Window {
                 width: 150px;
                 current-item <=> root.page;
                 model: [
-                    { text: "Ogólne" }, { text: "Wygląd" }, { text: "Nagrywanie" }, { text: "Zaawansowane" },
-                    { text: "    Audio" }, { text: "    Sieć" }, { text: "    Klawisze skrótu" }, { text: "    Info" },
+                    { text: @tr("Ogólne") }, { text: @tr("Wygląd") }, { text: @tr("Nagrywanie") }, { text: @tr("Zaawansowane") },
+                    { text: @tr("    Audio") }, { text: @tr("    Sieć") }, { text: @tr("    Klawisze skrótu") }, { text: @tr("    Info") },
                 ];
             }
             Rectangle {
@@ -195,77 +195,77 @@ export component OptionsDialog inherits Window {
                 VerticalLayout {
                     padding: 10px;
                     if root.page == 0: Page {
-                        heading: "Ogólne";
-                        CheckBox { text: "Uruchom wraz z systemem"; checked <=> root.autostart; }
-                        CheckBox { text: "Włącz ostatnio słuchaną stację po uruchomieniu programu"; checked <=> root.autoplay; }
-                        CheckBox { text: "Płynne przejście między radiostacjami (crossfade)"; checked <=> root.crossfade; }
-                        CheckBox { text: "Automatycznie aktualizuj bazę stacji"; checked <=> root.check-updates; }
-                        CheckBox { text: "Minimalizuj do zasobnika systemowego"; checked <=> root.tray-minimize; }
-                        CheckBox { text: "Pokazuj powiadomienia o utworach (wkrótce)"; enabled: false; }
+                        heading: @tr("Ogólne");
+                        CheckBox { text: @tr("Uruchom wraz z systemem"); checked <=> root.autostart; }
+                        CheckBox { text: @tr("Włącz ostatnio słuchaną stację po uruchomieniu programu"); checked <=> root.autoplay; }
+                        CheckBox { text: @tr("Płynne przejście między radiostacjami (crossfade)"); checked <=> root.crossfade; }
+                        CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
+                        CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
+                        CheckBox { text: @tr("Pokazuj powiadomienia o utworach (wkrótce)"); enabled: false; }
                         Rectangle { height: 12px; }
-                        HorizontalLayout { alignment: start; Button { text: "Usuń historię wyszukiwania"; clicked => { root.clear-searches(); } } }
+                        HorizontalLayout { alignment: start; Button { text: @tr("Usuń historię wyszukiwania"); clicked => { root.clear-searches(); } } }
                     }
                     if root.page == 1: Page {
-                        heading: "Wygląd";
-                        Text { text: "Motyw:"; color: Theme.text; }
-                        CheckBox { text: "Automatyczny (jak w systemie)"; checked: root.theme-mode == 0; toggled => { root.theme-mode = 0; } }
-                        CheckBox { text: "Jasny"; checked: root.theme-mode == 1; toggled => { root.theme-mode = 1; } }
-                        CheckBox { text: "Ciemny"; checked: root.theme-mode == 2; toggled => { root.theme-mode = 2; } }
+                        heading: @tr("Wygląd");
+                        Text { text: @tr("Motyw:"); color: Theme.text; }
+                        CheckBox { text: @tr("Automatyczny (jak w systemie)"); checked: root.theme-mode == 0; toggled => { root.theme-mode = 0; } }
+                        CheckBox { text: @tr("Jasny"); checked: root.theme-mode == 1; toggled => { root.theme-mode = 1; } }
+                        CheckBox { text: @tr("Ciemny"); checked: root.theme-mode == 2; toggled => { root.theme-mode = 2; } }
                         Rectangle { height: 8px; }
-                        CheckBox { text: "Uruchamiaj w widoku zwiniętym"; checked <=> root.start-compact; }
+                        CheckBox { text: @tr("Uruchamiaj w widoku zwiniętym"); checked <=> root.start-compact; }
                     }
                     if root.page == 2: Page {
-                        heading: "Nagrywanie";
-                        Text { text: "Folder nagrań:"; color: Theme.text; }
+                        heading: @tr("Nagrywanie");
+                        Text { text: @tr("Folder nagrań:"); color: Theme.text; }
                         HorizontalLayout {
                             spacing: 6px;
                             LineEdit { text <=> root.record-dir; horizontal-stretch: 1; }
-                            Button { text: "Wybierz…"; clicked => { root.choose-record-dir(); } }
-                            Button { text: "Otwórz"; clicked => { root.open-record-dir(); } }
+                            Button { text: @tr("Wybierz…"); clicked => { root.choose-record-dir(); } }
+                            Button { text: @tr("Otwórz"); clicked => { root.open-record-dir(); } }
                         }
-                        CheckBox { text: "Dziel nagranie na pliki według tytułów utworów"; checked <=> root.record-split; }
-                        Soon { text: "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja). Nagrywanie strumieni HLS nie jest jeszcze obsługiwane."; }
+                        CheckBox { text: @tr("Dziel nagranie na pliki według tytułów utworów"); checked <=> root.record-split; }
+                        Soon { text: @tr("Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja). Nagrywanie strumieni HLS nie jest jeszcze obsługiwane."); }
                         Rectangle { height: 8px; }
-                        CheckBox { text: "Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"; checked <=> root.sleep-fade; }
+                        CheckBox { text: @tr("Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"); checked <=> root.sleep-fade; }
                     }
                     if root.page == 3: Page {
-                        heading: "Zaawansowane";
-                        CheckBox { text: "Pokazuj okładki utworów (wkrótce)"; enabled: false; }
-                        CheckBox { text: "Wycisz, gdy sesja użytkownika jest zablokowana"; checked <=> root.mute-on-lock; }
-                        CheckBox { text: "Zezwalaj na uruchomienie tylko jednej kopii programu"; checked <=> root.single-instance; }
+                        heading: @tr("Zaawansowane");
+                        CheckBox { text: @tr("Pokazuj okładki utworów (wkrótce)"); enabled: false; }
+                        CheckBox { text: @tr("Wycisz, gdy sesja użytkownika jest zablokowana"); checked <=> root.mute-on-lock; }
+                        CheckBox { text: @tr("Zezwalaj na uruchomienie tylko jednej kopii programu"); checked <=> root.single-instance; }
                         GroupBox {
-                            title: "Ulubione";
+                            title: @tr("Ulubione");
                             VerticalLayout {
                                 spacing: 6px;
-                                CheckBox { text: "Sortuj alfabetycznie"; checked <=> root.sort-favorites; }
+                                CheckBox { text: @tr("Sortuj alfabetycznie"); checked <=> root.sort-favorites; }
                                 HorizontalLayout { alignment: start; spacing: 6px;
-                                    Button { text: "Eksport"; clicked => { root.export-favorites(); } }
-                                    Button { text: "Import"; clicked => { root.import-favorites(); } }
-                                    Button { text: "Usuń wszystkie"; clicked => { root.delete-favorites(); } }
+                                    Button { text: @tr("Eksport"); clicked => { root.export-favorites(); } }
+                                    Button { text: @tr("Import"); clicked => { root.import-favorites(); } }
+                                    Button { text: @tr("Usuń wszystkie"); clicked => { root.delete-favorites(); } }
                                 }
                             }
                         }
                     }
                     if root.page == 4: Page {
-                        heading: "Audio";
-                        Soon { text: "Wybór urządzenia wyjściowego i automatyczne dostosowanie głośności – wkrótce. Teraz używane jest domyślne urządzenie systemowe."; }
+                        heading: @tr("Audio");
+                        Soon { text: @tr("Wybór urządzenia wyjściowego i automatyczne dostosowanie głośności – wkrótce. Teraz używane jest domyślne urządzenie systemowe."); }
                     }
                     if root.page == 5: Page {
-                        heading: "Sieć";
-                        Soon { text: "Ustawienia serwera proxy (serwer, port, nazwa i hasło) – wkrótce."; }
+                        heading: @tr("Sieć");
+                        Soon { text: @tr("Ustawienia serwera proxy (serwer, port, nazwa i hasło) – wkrótce."); }
                     }
                     if root.page == 6: Page {
-                        heading: "Klawisze skrótu";
-                        CheckBox { text: "Klawisze multimedialne (Odtwórz/Pauza, Stop, Następny, Poprzedni)"; checked <=> root.media-keys; }
-                        CheckBox { text: "Globalne skróty klawiszowe"; checked <=> root.global-hotkeys; }
+                        heading: @tr("Klawisze skrótu");
+                        CheckBox { text: @tr("Klawisze multimedialne (Odtwórz/Pauza, Stop, Następny, Poprzedni)"); checked <=> root.media-keys; }
+                        CheckBox { text: @tr("Globalne skróty klawiszowe"); checked <=> root.global-hotkeys; }
                         Text {
                             color: Theme.text;
-                            text: "Shift+Alt+P – włącz/wyłącz radiostację\nShift+Alt+M – wycisz\nShift+Alt+R – nagrywanie\nShift+Alt+N – następna radiostacja\nShift+Alt+B – poprzednia radiostacja\nShift+Alt+H – pokaż/ukryj okno\nShift+Alt+Num+ / Num− – głośniej / ciszej";
+                            text: @tr("Shift+Alt+P – włącz/wyłącz radiostację\nShift+Alt+M – wycisz\nShift+Alt+R – nagrywanie\nShift+Alt+N – następna radiostacja\nShift+Alt+B – poprzednia radiostacja\nShift+Alt+H – pokaż/ukryj okno\nShift+Alt+Num+ / Num− – głośniej / ciszej");
                         }
-                        Soon { text: "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."; }
+                        Soon { text: @tr("Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."); }
                     }
                     if root.page == 7: Page {
-                        heading: "Info";
+                        heading: @tr("Info");
                         Text { text: root.info-text; color: Theme.text; wrap: word-wrap; }
                     }
                 }
@@ -275,8 +275,8 @@ export component OptionsDialog inherits Window {
             spacing: 8px;
             Text { text: root.message; color: Theme.text-dim; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
             Button { text: "OK"; primary: true; clicked => { root.ok(); } }
-            Button { text: "Anuluj"; clicked => { root.cancel(); } }
-            Button { text: "Zastosuj"; clicked => { root.apply(); } }
+            Button { text: @tr("Anuluj"); clicked => { root.cancel(); } }
+            Button { text: @tr("Zastosuj"); clicked => { root.apply(); } }
         }
     }
 }
@@ -289,7 +289,7 @@ export component AboutDialog inherits Window {
     callback close-clicked();
     callback open-site();
 
-    title: "O programie RadioPyra";
+    title: @tr("O programie RadioPyra");
     icon: @image-url("radiopyra.svg");
     width: 470px;
     height: 290px;
@@ -309,12 +309,12 @@ export component AboutDialog inherits Window {
         VerticalLayout {
             spacing: 6px;
             alignment: start;
-            Text { text: "RadioPyra, wersja " + root.version; font-size: 15px; font-weight: 700; color: Theme.link;
+            Text { text: @tr("RadioPyra, wersja {}", root.version); font-size: 15px; font-weight: 700; color: Theme.link;
                 TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
-            Text { text: "© 2026 Jakub Górny i współtwórcy"; color: Theme.text; }
-            Text { text: "Licencja: GNU GPL 3.0 lub nowsza"; color: Theme.text; }
-            Text { text: "Dekodowanie dźwięku: FFmpeg (LGPL)"; color: Theme.text; }
-            Text { text: "Interfejs: Slint · Dane stacji: Radio-Browser.info"; color: Theme.text; }
+            Text { text: @tr("© 2026 Jakub Górny i współtwórcy"); color: Theme.text; }
+            Text { text: @tr("Licencja: GNU GPL 3.0 lub nowsza"); color: Theme.text; }
+            Text { text: @tr("Dekodowanie dźwięku: FFmpeg (LGPL)"); color: Theme.text; }
+            Text { text: @tr("Interfejs: Slint · Dane stacji: Radio-Browser.info"); color: Theme.text; }
             Text { text: root.db-info; color: Theme.text; wrap: word-wrap; }
             Text { text: "radiopyra.com"; color: Theme.link;
                 TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
@@ -341,7 +341,7 @@ export component SongsDialog inherits Window {
     callback clear();
     callback close-clicked();
 
-    title: "Historia utworów";
+    title: @tr("Historia utworów");
     icon: @image-url("radiopyra.svg");
     width: 520px;
     height: 360px;
@@ -368,9 +368,9 @@ export component SongsDialog inherits Window {
                     background: Theme.header-bg;
                     HorizontalLayout {
                         padding-left: 6px;
-                        Text { text: "Czas"; width: 60px; color: Theme.text; vertical-alignment: center; }
-                        Text { text: "Utwór"; horizontal-stretch: 1; color: Theme.text; vertical-alignment: center; }
-                        Text { text: "Radiostacja"; width: 140px; color: Theme.text; vertical-alignment: center; }
+                        Text { text: @tr("Czas"); width: 60px; color: Theme.text; vertical-alignment: center; }
+                        Text { text: @tr("Utwór"); horizontal-stretch: 1; color: Theme.text; vertical-alignment: center; }
+                        Text { text: @tr("Radiostacja"); width: 140px; color: Theme.text; vertical-alignment: center; }
                     }
                 }
                 ListView {
@@ -393,11 +393,11 @@ export component SongsDialog inherits Window {
         }
         HorizontalLayout {
             spacing: 8px;
-            Button { text: "Kopiuj"; enabled: root.current >= 0; clicked => { root.copy-selected(); } }
-            Button { text: "Szukaj w sieci"; enabled: root.current >= 0; clicked => { root.search-selected(); } }
-            Button { text: "Wyczyść"; clicked => { root.clear(); } }
+            Button { text: @tr("Kopiuj"); enabled: root.current >= 0; clicked => { root.copy-selected(); } }
+            Button { text: @tr("Szukaj w sieci"); enabled: root.current >= 0; clicked => { root.search-selected(); } }
+            Button { text: @tr("Wyczyść"); clicked => { root.clear(); } }
             Rectangle { horizontal-stretch: 1; }
-            Button { text: "Zamknij"; primary: true; clicked => { root.close-clicked(); } }
+            Button { text: @tr("Zamknij"); primary: true; clicked => { root.close-clicked(); } }
         }
     }
 }

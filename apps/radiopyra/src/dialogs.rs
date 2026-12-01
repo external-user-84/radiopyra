@@ -57,9 +57,9 @@ pub fn wire(ui: &MainWindow) {
             if let Some(st) = station_at(row) {
                 let ok = rfd::MessageDialog::new()
                     .set_title("RadioPyra")
-                    .set_description(format!(
-                        "Czy na pewno chcesz usunąć radiostację „{}”?",
-                        st.name
+                    .set_description(crate::tr!(
+                        "Czy na pewno chcesz usunąć radiostację „{name}”?",
+                        name = st.name
                     ))
                     .set_buttons(rfd::MessageButtons::YesNo)
                     .show();
@@ -196,9 +196,9 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
     };
     dlg.set_dialog_title(
         if is_new {
-            "Dodawanie nowej radiostacji"
+            crate::tr!("Dodawanie nowej radiostacji")
         } else {
-            "Szczegóły radiostacji"
+            crate::tr!("Szczegóły radiostacji")
         }
         .into(),
     );
@@ -252,7 +252,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
             .filter(|u| !u.is_empty())
             .collect();
             if name.is_empty() {
-                d.set_error_text("Podaj tytuł radiostacji.".into());
+                d.set_error_text(crate::tr!("Podaj tytuł radiostacji.").into());
                 return;
             }
             if urls.is_empty()
@@ -261,7 +261,10 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
                     .all(|u| u.starts_with("http://") || u.starts_with("https://"))
             {
                 d.set_error_text(
-                    "Podaj co najmniej jeden adres zaczynający się od http:// lub https://".into(),
+                    crate::tr!(
+                        "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+                    )
+                    .into(),
                 );
                 return;
             }
@@ -280,7 +283,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
                 let p = s.piwnica.as_ref()?;
                 // the same address may not be used twice
                 if old_url.as_deref() != Some(station.url.as_str()) && p.is_own(&station.url) {
-                    return Some(Err("Masz już stację z tym adresem.".to_string()));
+                    return Some(Err(crate::tr!("Masz już stację z tym adresem.").to_string()));
                 }
                 let extra: Vec<String> = urls.iter().skip(2).cloned().collect();
                 Some(
@@ -301,7 +304,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
                     }
                 }
                 Some(Err(e)) => d.set_error_text(e.into()),
-                None => d.set_error_text("Brak dostępu do danych użytkownika.".into()),
+                None => d.set_error_text(crate::tr!("Brak dostępu do danych użytkownika.").into()),
             }
         }
     });
@@ -342,6 +345,7 @@ const INFO: &str = "Parametry wiersza poleceń:\n\
   --search \"fraza\"  – wpisz frazę w pole wyszukiwania\n\
   --compact  – uruchom w widoku zwiniętym\n\
   --theme auto|light|dark  – motyw\n\
+  --lang pl|en  – język interfejsu\n\
   --record  – nagrywaj od razu po włączeniu stacji\n\
   --record-track  – nagraj tylko bieżący utwór\n\
   --sleep N  – wyłącznik czasowy po N minutach\n\
@@ -382,7 +386,7 @@ fn open_options(main: Weak<MainWindow>) {
         move || {
             let Some(d) = dw.upgrade() else { return };
             if let Some(dir) = rfd::FileDialog::new()
-                .set_title("Folder nagrań")
+                .set_title(crate::tr!("Folder nagrań"))
                 .set_directory(d.get_record_dir().as_str())
                 .pick_folder()
             {
@@ -401,7 +405,14 @@ fn open_options(main: Weak<MainWindow>) {
     });
     dlg.set_theme_mode(ui.global::<Theme>().get_mode());
     let dir = radiopyra_app::paths::data_dir();
-    dlg.set_info_text(format!("{INFO}\nFolder danych: {}", dir.display()).into());
+    dlg.set_info_text(
+        format!(
+            "{}\n{}",
+            crate::i18n::tr(INFO),
+            crate::tr!("Folder danych: {dir}", dir = dir.display())
+        )
+        .into(),
+    );
 
     let apply = {
         let dw = dlg.as_weak();
@@ -446,9 +457,16 @@ fn open_options(main: Weak<MainWindow>) {
             }
             let taken = crate::configure_hotkeys();
             if taken > 0 {
-                problems.push(format!("{taken} skrótów zajmuje inny program."));
+                problems.push(crate::tr!(
+                    "{taken} skrótów zajmuje inny program.",
+                    taken = taken
+                ));
             }
-            d.set_message(format!("Zapisano. {}", problems.join(" ")).trim().into());
+            d.set_message(
+                format!("{} {}", crate::tr!("Zapisano."), problems.join(" "))
+                    .trim()
+                    .into(),
+            );
         }
     };
     dlg.on_apply(apply.clone());
@@ -482,7 +500,7 @@ fn open_options(main: Weak<MainWindow>) {
                 refresh_lists(&ui);
             }
             if let Some(d) = dw.upgrade() {
-                d.set_message("Historia wyszukiwania została usunięta.".into());
+                d.set_message(crate::tr!("Historia wyszukiwania została usunięta.").into());
             }
         }
     });
@@ -514,7 +532,9 @@ fn open_options(main: Weak<MainWindow>) {
         move || {
             let ok = rfd::MessageDialog::new()
                 .set_title("RadioPyra")
-                .set_description("Czy na pewno chcesz usunąć wszystkie ulubione stacje?")
+                .set_description(crate::tr!(
+                    "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+                ))
                 .set_buttons(rfd::MessageButtons::YesNo)
                 .show();
             if ok != rfd::MessageDialogResult::Yes {
@@ -529,7 +549,7 @@ fn open_options(main: Weak<MainWindow>) {
                 refresh_lists(&ui);
             }
             if let Some(d) = dw.upgrade() {
-                d.set_message("Usunięto wszystkie ulubione.".into());
+                d.set_message(crate::tr!("Usunięto wszystkie ulubione.").into());
             }
         }
     });
@@ -546,8 +566,8 @@ fn export_favorites() -> String {
             .unwrap_or_default()
     });
     let Some(path) = rfd::FileDialog::new()
-        .set_title("Eksport ulubionych")
-        .add_filter("Ulubione RadioPyra (JSON)", &["json"])
+        .set_title(crate::tr!("Eksport ulubionych"))
+        .add_filter(crate::tr!("Ulubione RadioPyra (JSON)"), &["json"])
         .set_file_name("ulubione-radiopyra.json")
         .save_file()
     else {
@@ -567,20 +587,23 @@ fn export_favorites() -> String {
         serde_json::json!({ "format": "radiopyra-favorites", "version": 1, "favorites": list });
     match std::fs::write(&path, serde_json::to_vec_pretty(&doc).unwrap_or_default()) {
         Ok(()) => format!("Wyeksportowano {} ulubionych.", favs.len()),
-        Err(e) => format!("Błąd eksportu: {e}"),
+        Err(e) => crate::tr!("Błąd eksportu: {e}", e = e),
     }
 }
 
 fn import_favorites() -> String {
     let Some(path) = rfd::FileDialog::new()
-        .set_title("Import ulubionych")
-        .add_filter("Ulubione RadioPyra lub RadioSure", &["json", "xml"])
+        .set_title(crate::tr!("Import ulubionych"))
+        .add_filter(
+            crate::tr!("Ulubione RadioPyra lub RadioSure"),
+            &["json", "xml"],
+        )
         .pick_file()
     else {
         return String::new();
     };
     let Ok(bytes) = std::fs::read(&path) else {
-        return "Nie można odczytać pliku.".into();
+        return crate::tr!("Nie można odczytać pliku.");
     };
     let is_xml = path
         .extension()
@@ -588,19 +611,23 @@ fn import_favorites() -> String {
     STATE.with(|s| {
         let s = s.borrow();
         let Some(p) = &s.piwnica else {
-            return "Brak dostępu do danych użytkownika.".into();
+            return crate::tr!("Brak dostępu do danych użytkownika.");
         };
         if is_xml {
             let xml = String::from_utf8_lossy(&bytes);
             return match p.import_radiosure(&xml) {
                 Ok((f, h, _)) => {
-                    format!("Zaimportowano z RadioSure: {f} ulubionych, {h} w historii.")
+                    crate::tr!(
+                        "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii.",
+                        f = f,
+                        h = h
+                    )
                 }
-                Err(e) => format!("Błąd importu: {e}"),
+                Err(e) => crate::tr!("Błąd importu: {e}", e = e),
             };
         }
         let Ok(doc) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
-            return "To nie jest plik ulubionych RadioPyra.".into();
+            return crate::tr!("To nie jest plik ulubionych RadioPyra.");
         };
         let mut n = 0;
         for f in doc["favorites"].as_array().cloned().unwrap_or_default() {
@@ -627,7 +654,7 @@ fn import_favorites() -> String {
                 n += 1;
             }
         }
-        format!("Zaimportowano {n} ulubionych.")
+        crate::tr!("Zaimportowano {n} ulubionych.", n = n)
     })
 }
 
@@ -639,10 +666,10 @@ fn open_about(main: Weak<MainWindow>) {
     dlg.set_version(radiopyra_app::APP_VERSION.into());
     let info = STATE.with(|s| {
         s.borrow().db.as_ref().map(|db| {
-            format!(
-                "Baza stacji: {} stacji, aktualizacja {}",
-                db.station_count().unwrap_or(0),
-                db.version().unwrap_or_default().get(..10).unwrap_or("")
+            crate::tr!(
+                "Baza stacji: {count} stacji, aktualizacja {date}",
+                count = db.station_count().unwrap_or(0),
+                date = db.version().unwrap_or_default().get(..10).unwrap_or("")
             )
         })
     });

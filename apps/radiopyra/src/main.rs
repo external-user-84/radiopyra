@@ -9,6 +9,7 @@
 mod autostart;
 mod dialogs;
 mod hotkeys;
+mod i18n;
 mod instance;
 mod stations_model;
 mod titlebar;
@@ -443,11 +444,23 @@ fn wire_callbacks(ui: &MainWindow) {
                 };
                 play(&ui, st, url, None);
             } else {
-                ui.set_status_text("Schowek nie zawiera adresu http(s)".into());
+                ui.set_status_text(crate::tr!("Schowek nie zawiera adresu http(s)").into());
             }
         }
     });
 
+    ui.on_set_language({
+        let weak = ui.as_weak();
+        move |lang| {
+            let Some(ui) = weak.upgrade() else { return };
+            set_language(&ui, &lang);
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.set("language", &lang);
+                }
+            });
+        }
+    });
     ui.on_quit({
         let weak = ui.as_weak();
         move || {
@@ -574,7 +587,7 @@ fn open_piwnica(ui: &MainWindow) {
     let p = match Piwnica::open(&path) {
         Ok(p) => p,
         Err(e) => {
-            ui.set_status_text(format!("Błąd danych użytkownika: {e}").into());
+            ui.set_status_text(crate::tr!("Błąd danych użytkownika: {e}", e = e).into());
             return;
         }
     };
@@ -583,7 +596,12 @@ fn open_piwnica(ui: &MainWindow) {
         if let Some(xml) = radiosure_xml() {
             if let Ok((f, h, _)) = p.import_radiosure(&xml) {
                 ui.set_status_text(
-                    format!("Zaimportowano z RadioSure: {f} ulubionych, {h} w historii").into(),
+                    crate::tr!(
+                        "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii",
+                        f = f,
+                        h = h
+                    )
+                    .into(),
                 );
             }
             if let Some(auto) = xml
@@ -595,6 +613,15 @@ fn open_piwnica(ui: &MainWindow) {
             }
         }
     }
+    // language: --lang pl|en, else the saved choice, else the system's
+    let args: Vec<String> = std::env::args().collect();
+    let lang = args
+        .iter()
+        .position(|a| a == "--lang")
+        .and_then(|i| args.get(i + 1).cloned())
+        .or_else(|| p.get("language"))
+        .unwrap_or_else(|| i18n::system_language().to_string());
+    set_language(ui, &lang);
     ui.set_volume(p.get_f32("volume", 0.7));
     ui.set_compact(p.get_bool("compact", false));
     ui.set_on_top(p.get_bool("on_top", false));
@@ -631,6 +658,18 @@ fn radiosure_xml() -> Option<String> {
         .map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
+/// Switch the interface language (Slint windows follow at once; texts set
+/// from Rust are refreshed where possible).
+fn set_language(ui: &MainWindow, lang: &str) {
+    let lang = if lang == "en" { "en" } else { "pl" };
+    i18n::set_language(lang);
+    ui.set_ui_language(lang.into());
+    if !ui.get_playing() {
+        ui.set_status_text(tr!("Zatrzymano").into());
+    }
+    update_info_line(ui);
+}
+
 fn settings_snapshot(ui: &MainWindow) -> String {
     format!(
         "{:.3}|{}|{}|{}|{:?}",
@@ -658,13 +697,15 @@ fn restore_window_position(ui: &MainWindow) {
     let pos = STATE.with(|s| {
         let s = s.borrow();
         let p = s.piwnica.as_ref()?;
-        Some((p.get("win_x")?.parse::<i32>().ok()?, p.get("win_y")?.parse::<i32>().ok()?))
+        Some((
+            p.get("win_x")?.parse::<i32>().ok()?,
+            p.get("win_y")?.parse::<i32>().ok()?,
+        ))
     });
     if let Some((x, y)) = pos
         && titlebar::point_on_screen(x + 60, y + 15)
     {
-        ui.window()
-            .set_position(slint::PhysicalPosition::new(x, y));
+        ui.window().set_position(slint::PhysicalPosition::new(x, y));
     }
 }
 
@@ -878,9 +919,9 @@ fn on_second(ui: &MainWindow) {
             format!("{:02}:{:02}", secs / 60, secs % 60)
         };
         let what = if ui.get_recording() {
-            "Nagrywanie"
+            crate::tr!("Nagrywanie")
         } else {
-            "Odtwarzanie"
+            crate::tr!("Odtwarzanie")
         };
         ui.set_status_text(format!("{what} ({time})").into());
     }
@@ -917,7 +958,7 @@ fn update_info_line(ui: &MainWindow) {
         items.push((track, false));
     }
     if items.is_empty() {
-        items.push(("RadioPyra – radio internetowe".into(), false));
+        items.push((crate::tr!("RadioPyra – radio internetowe"), false));
     }
     let idx = STATE.with(|s| s.borrow().rotate_step / 5) % items.len();
     let (text, link) = items.swap_remove(idx);
@@ -945,7 +986,7 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
             }
         }
         Ok(None) => {
-            ui.set_status_text("Pobieranie bazy stacji…".into());
+            ui.set_status_text(crate::tr!("Pobieranie bazy stacji…").into());
             let weak = ui.as_weak();
             std::thread::spawn(move || {
                 let result = library::download_update(&dir).map_err(|e| e.to_string());
@@ -955,15 +996,19 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
                     {
                         Ok(Some(db)) => {
                             install_db(&ui, db);
-                            ui.set_status_text("Zatrzymano".into());
+                            ui.set_status_text(crate::tr!("Zatrzymano").into());
                         }
-                        Ok(None) => ui.set_status_text("Baza stacji niedostępna".into()),
-                        Err(e) => ui.set_status_text(format!("Brak bazy stacji: {e}").into()),
+                        Ok(None) => {
+                            ui.set_status_text(crate::tr!("Baza stacji niedostępna").into())
+                        }
+                        Err(e) => {
+                            ui.set_status_text(crate::tr!("Brak bazy stacji: {e}", e = e).into())
+                        }
                     }
                 });
             });
         }
-        Err(e) => ui.set_status_text(format!("Błąd bazy stacji: {e}").into()),
+        Err(e) => ui.set_status_text(crate::tr!("Błąd bazy stacji: {e}", e = e).into()),
     }
 }
 
@@ -1076,7 +1121,7 @@ fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>
     ui.set_station_name(SharedString::from(station.name.as_str()));
     ui.set_track_title("".into());
     ui.set_badge_text(badge(&station).into());
-    ui.set_status_text("Łączenie…".into());
+    ui.set_status_text(crate::tr!("Łączenie…").into());
     ui.set_buffer_percent(0);
     ui.set_playing(true);
 
@@ -1134,7 +1179,7 @@ fn stop(ui: &MainWindow) {
     });
     ui.set_playing(false);
     ui.set_buffer_percent(0);
-    ui.set_status_text("Zatrzymano".into());
+    ui.set_status_text(crate::tr!("Zatrzymano").into());
 }
 
 fn forward_events(
@@ -1155,9 +1200,9 @@ fn forward_events(
 
 fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
     match ev {
-        PlayerEvent::Connecting(_) => ui.set_status_text("Łączenie…".into()),
+        PlayerEvent::Connecting(_) => ui.set_status_text(crate::tr!("Łączenie…").into()),
         PlayerEvent::Connected(info) => {
-            ui.set_status_text("Buforowanie…".into());
+            ui.set_status_text(crate::tr!("Buforowanie…").into());
             if ui.get_badge_text().is_empty() {
                 let codec = info
                     .content_type
@@ -1181,7 +1226,7 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                     s.fade_start = Some(Instant::now());
                 }
             });
-            ui.set_status_text("Odtwarzanie (00:00)".into());
+            ui.set_status_text(crate::tr!("Odtwarzanie (00:00)").into());
             if let Some(track) = STATE.with(|s| s.borrow_mut().record_on_start.take()) {
                 start_recording(ui, track);
             }
@@ -1204,7 +1249,7 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                     p.cancel();
                 }
             });
-            ui.set_status_text(format!("Błąd: {e}").into());
+            ui.set_status_text(crate::tr!("Błąd: {e}", e = e).into());
             ui.set_playing(false);
             ui.set_buffer_percent(0);
         }
@@ -1217,8 +1262,8 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
             STATE.with(|s| s.borrow_mut().player = None);
             ui.set_playing(false);
             ui.set_buffer_percent(0);
-            if !ui.get_status_text().starts_with("Błąd") {
-                ui.set_status_text("Zatrzymano".into());
+            if !ui.get_status_text().starts_with(&crate::tr!("Błąd")) {
+                ui.set_status_text(crate::tr!("Zatrzymano").into());
             }
         }
         _ => {}
@@ -1275,7 +1320,7 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
                 only_current,
                 title.as_deref(),
             ),
-            _ => Err("Nic nie jest odtwarzane.".to_string()),
+            _ => Err(crate::tr!("Nic nie jest odtwarzane.").to_string()),
         }
     });
     match result {
@@ -1283,7 +1328,7 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
             ui.set_recording(true);
             ui.set_recording_track(only_current);
         }
-        Err(e) => ui.set_status_text(format!("Nagrywanie: {e}").into()),
+        Err(e) => ui.set_status_text(crate::tr!("Nagrywanie: {e}", e = e).into()),
     }
 }
 
@@ -1306,7 +1351,7 @@ fn finish_recording(ui: &MainWindow) {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        ui.set_rotated_text(format!("Zapisano: {name}").into());
+        ui.set_rotated_text(crate::tr!("Zapisano: {name}", name = name).into());
         ui.set_rotated_is_link(false);
     }
 }
@@ -1396,7 +1441,7 @@ fn check_sleep_timer(ui: &MainWindow) {
     if left.is_zero() {
         stop(ui);
         set_sleep(ui, 0);
-        ui.set_status_text("Zatrzymano (wyłącznik czasowy)".into());
+        ui.set_status_text(crate::tr!("Zatrzymano (wyłącznik czasowy)").into());
         return;
     }
     let fade = STATE.with(|s| {
@@ -1517,7 +1562,14 @@ fn schedule_reconnect(ui: &MainWindow) -> bool {
     };
     finish_recording(ui);
     let delay = [1u64, 2, 4, 8, 15][(attempt as usize - 1).min(4)];
-    ui.set_status_text(format!("Ponowne łączenie ({attempt}/{max})…").into());
+    ui.set_status_text(
+        crate::tr!(
+            "Ponowne łączenie ({attempt}/{max})…",
+            attempt = attempt,
+            max = max
+        )
+        .into(),
+    );
     ui.set_buffer_percent(0);
     let generation = GENERATION.load(Ordering::SeqCst);
     let weak = ui.as_weak();
@@ -1544,6 +1596,7 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     let has = |name: &str| args.iter().any(|a| a == name);
     let control = [
         "--toggle", "--stop", "--mute", "--next", "--prev", "--record", "--sleep", "--quit",
+        "--lang",
     ];
     if has("--quit") {
         ui.invoke_quit();
@@ -1555,6 +1608,9 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     }
     if has("--compact") {
         ui.set_compact(true);
+    }
+    if let Some(lang) = value("--lang") {
+        ui.invoke_set_language(lang.into());
     }
     if let Some(url) =
         value("--url").filter(|u| u.starts_with("http://") || u.starts_with("https://"))

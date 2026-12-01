@@ -26,7 +26,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Podpowiedzi (tooltips) na przyciskach | ✅ (Slint `Tooltip`) |
 | Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywany) |
 | Ciemny pasek tytułu w trybie ciemnym (Windows DWM), także w oknach dialogowych | ✅ |
-| Zapamiętywanie trybu zwiniętego, „na wierzchu”, głośności, motywu | ✅ (`piwnica.pyra`); pozycja okna ⏳ M4 |
+| Zapamiętywanie trybu zwiniętego, „na wierzchu”, głośności, motywu | ✅ (`piwnica.pyra`), także pozycja okna (gdy nadal na ekranie) |
 | Ikona w zasobniku systemowym (menu, podpowiedź z utworem), minimalizacja do zasobnika, `--hidden` | ✅ |
 
 ## Menu główne (prawy przycisk na oknie)
@@ -42,7 +42,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Okno ▸ Zwiń/Rozwiń, Ukryj w zasobniku, Zawsze na wierzchu, Motyw | ✅ |
 | Schowek ▸ Kopiuj adres, Kopiuj tytuł, Odtwórz adres ze schowka | ✅ |
 | Wyłącznik czasowy ▸ | ✅ (5–120 min, ściszanie w ostatniej minucie, `--sleep N`) |
-| Język ▸ (Polski/English) | ⏳ M4 (teraz tylko polski) |
+| Język ▸ (Polski/English) | ✅ przełączanie na żywo, `--lang pl|en`, domyślnie wg języka systemu |
 | Opcje, O programie | ✅ |
 | Zamknij | ✅ |
 
@@ -91,7 +91,7 @@ Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Deko
 | Schowek ▸ | Skopiuj URL do schowka · Kopiuj tytuł aktualnie granego utworu · Włącz radiostację z adresu URL w schowku | ✅ |
 | Equalizer ▸ | Off ✓ · Jazz · Pop · Rock · Classic | menu ✅, działanie ⏳ M4 |
 | Sleep timer ▸ | wył. · 5/10/15/20/30/60/90/120 min | menu ✅, działanie ⏳ M3 |
-| Język ▸ | lista języków z flagami (42 w oryginale) | ⏳ M4 (na start PL + EN, flagi własne lub emoji) |
+| Język ▸ | lista języków z flagami (42 w oryginale) | ✅ PL + EN (bez flag); kolejne języki = nowy plik `translations/<kod>/LC_MESSAGES/radiopyra.po` |
 | Opcje → Skórki | wybór skórki z podglądem, upuszczanie paczki ZIP, link „Więcej skórek” | 💡 u nas „Wygląd” (motyw); skórki później |
 | Opcje → Sieć | „Użyj proxy” (Serwer, Port), „Zezwól na użycie serwera proxy” (Nazwa, Hasło) – pola nieaktywne do zaznaczenia | ⏳ M2 (hasło w systemowym magazynie haseł) |
 
@@ -101,7 +101,7 @@ Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equal
 
 Zrobione: `piwnica.pyra` (ulubione, historia 50 stacji, historia 20 wyszukiwań, własne stacje z 6 źródłami, ustawienia, 5 kopii zapasowych), import z `RadioSure.xml` przy pierwszym uruchomieniu (ulubione, historia, frazy, autoodtwarzanie), autoodtwarzanie ostatniej stacji, menu ❤ i Ulubione ▸ z listą i dodawaniem/usuwaniem, Poprzednia radiostacja ▸, historia wyszukiwań pod strzałką, wybór źródła pod plakietką kodeka, okna Szczegóły / Dodaj radiostację / Opcje (Ogólne, Wygląd, Zaawansowane z eksportem/importem/usuwaniem ulubionych, Info) / O programie, zapamiętywanie głośności, motywu, widoku i „na wierzchu”.
 
-Pozostało z M2: zmiana szerokości kolumn i sortowanie, podpowiedzi na przyciskach, proxy (strona Sieć), grupy ulubionych, zapamiętywanie pozycji okna.
+Pozostało z M2: zmiana szerokości kolumn i sortowanie, proxy (strona Sieć), grupy ulubionych.
 
 ## M4 – integracja z systemem (2026-12-01)
 

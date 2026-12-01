@@ -287,7 +287,9 @@ export component MainWindow inherits Window {
     in property <string> track-title;
     in property <string> rotated-text;
     in property <bool> rotated-is-link;
-    in property <string> status-text: "Zatrzymano";
+    in property <string> ui-language: "pl";
+    callback set-language(string);
+    in property <string> status-text: @tr("Zatrzymano");
     in property <string> badge-text;
     in property <int> buffer-percent;
     in property <[float]> spectrum;
@@ -379,29 +381,29 @@ export component MainWindow inherits Window {
     ContextMenuArea {
         Menu {
             MenuItem {
-                title: root.playing ? "Wyłącz radiostację" : "Włącz radiostację";
+                title: root.playing ? @tr("Wyłącz radiostację") : @tr("Włącz radiostację");
                 activated => { root.toggle-play(); }
             }
             MenuItem {
-                title: root.muted ? "Włącz dźwięk" : "Wycisz";
+                title: root.muted ? @tr("Włącz dźwięk") : @tr("Wycisz");
                 activated => { root.toggle-mute(); }
             }
             MenuItem {
-                title: root.recording && !root.recording-track ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
+                title: root.recording && !root.recording-track ? @tr("Zatrzymaj nagrywanie") : @tr("Rozpocznij nagrywanie");
                 enabled: root.playing || root.recording;
                 activated => { root.toggle-record(); }
             }
             MenuItem {
-                title: root.recording-track ? "Zatrzymaj nagrywanie utworu" : "Nagraj tylko bieżący utwór";
+                title: root.recording-track ? @tr("Zatrzymaj nagrywanie utworu") : @tr("Nagraj tylko bieżący utwór");
                 enabled: (root.playing && !root.recording) || root.recording-track;
                 activated => { root.record-track(); }
             }
-            MenuItem { title: "Szczegóły"; enabled: root.station-name != ""; activated => { root.show-details(-1); } }
-            MenuItem { title: "Dodaj nową radiostację"; activated => { root.new-station(); } }
-            MenuItem { title: "Historia utworów"; activated => { root.show-songs(); } }
+            MenuItem { title: @tr("Szczegóły"); enabled: root.station-name != ""; activated => { root.show-details(-1); } }
+            MenuItem { title: @tr("Dodaj nową radiostację"); activated => { root.new-station(); } }
+            MenuItem { title: @tr("Historia utworów"); activated => { root.show-songs(); } }
             MenuSeparator { }
             Menu {
-                title: "Ulubione";
+                title: @tr("Ulubione");
                 for f[i] in root.favorites: MenuItem {
                     title: f.title;
                     checkable: true;
@@ -410,13 +412,13 @@ export component MainWindow inherits Window {
                 }
                 MenuSeparator { }
                 MenuItem {
-                    title: root.current-is-fav ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+                    title: root.current-is-fav ? @tr("Usuń z ulubionych") : @tr("Dodaj do ulubionych");
                     enabled: root.station-name != "";
                     activated => { root.toggle-favorite-current(); }
                 }
             }
             Menu {
-                title: "Poprzednia radiostacja";
+                title: @tr("Poprzednia radiostacja");
                 for h[i] in root.history: MenuItem {
                     title: h.title;
                     checkable: true;
@@ -425,41 +427,41 @@ export component MainWindow inherits Window {
                 }
             }
             Menu {
-                title: "Korektor";
-                MenuItem { title: "Wyłączony"; checkable: true; checked: true; }
+                title: @tr("Korektor");
+                MenuItem { title: @tr("Wyłączony"); checkable: true; checked: true; }
                 MenuItem { title: "Jazz"; enabled: false; }
                 MenuItem { title: "Pop"; enabled: false; }
                 MenuItem { title: "Rock"; enabled: false; }
-                MenuItem { title: "Klasyka"; enabled: false; }
+                MenuItem { title: @tr("Klasyka"); enabled: false; }
             }
             Menu {
-                title: "Okno";
+                title: @tr("Okno");
                 MenuItem {
-                    title: "Rozwiń/Zwiń listę radiostacji";
+                    title: @tr("Rozwiń/Zwiń listę radiostacji");
                     activated => { root.compact = !root.compact; }
                 }
-                MenuItem { title: "Ukryj w zasobniku"; activated => { root.hide-to-tray(); } }
+                MenuItem { title: @tr("Ukryj w zasobniku"); activated => { root.hide-to-tray(); } }
                 MenuItem {
-                    title: "Zawsze na wierzchu";
+                    title: @tr("Zawsze na wierzchu");
                     checkable: true;
                     checked <=> root.on-top;
                 }
                 Menu {
-                    title: "Motyw";
+                    title: @tr("Motyw");
                     MenuItem {
-                        title: "Automatyczny (jak system)";
+                        title: @tr("Automatyczny (jak system)");
                         checkable: true;
                         checked: Theme.mode == 0;
                         activated => { root.apply-theme(0); }
                     }
                     MenuItem {
-                        title: "Jasny";
+                        title: @tr("Jasny");
                         checkable: true;
                         checked: Theme.mode == 1;
                         activated => { root.apply-theme(1); }
                     }
                     MenuItem {
-                        title: "Ciemny";
+                        title: @tr("Ciemny");
                         checkable: true;
                         checked: Theme.mode == 2;
                         activated => { root.apply-theme(2); }
@@ -467,32 +469,32 @@ export component MainWindow inherits Window {
                 }
             }
             Menu {
-                title: "Schowek";
-                MenuItem { title: "Skopiuj URL do schowka"; activated => { root.copy-url(); } }
-                MenuItem { title: "Kopiuj tytuł aktualnie granego utworu do schowka"; activated => { root.copy-title(); } }
-                MenuItem { title: "Włącz radiostację z adresu URL w schowku"; activated => { root.play-clipboard(); } }
+                title: @tr("Schowek");
+                MenuItem { title: @tr("Skopiuj URL do schowka"); activated => { root.copy-url(); } }
+                MenuItem { title: @tr("Kopiuj tytuł aktualnie granego utworu do schowka"); activated => { root.copy-title(); } }
+                MenuItem { title: @tr("Włącz radiostację z adresu URL w schowku"); activated => { root.play-clipboard(); } }
             }
             Menu {
-                title: "Wyłącznik czasowy";
-                MenuItem { title: "Wyłącznik czasowy wył."; checkable: true; checked: root.sleep-minutes == 0; activated => { root.set-sleep(0); } }
-                MenuItem { title: "Wyłącz po 5 min"; checkable: true; checked: root.sleep-minutes == 5; activated => { root.set-sleep(5); } }
-                MenuItem { title: "Wyłącz po 10 min"; checkable: true; checked: root.sleep-minutes == 10; activated => { root.set-sleep(10); } }
-                MenuItem { title: "Wyłącz po 15 min"; checkable: true; checked: root.sleep-minutes == 15; activated => { root.set-sleep(15); } }
-                MenuItem { title: "Wyłącz po 20 min"; checkable: true; checked: root.sleep-minutes == 20; activated => { root.set-sleep(20); } }
-                MenuItem { title: "Wyłącz po 30 min"; checkable: true; checked: root.sleep-minutes == 30; activated => { root.set-sleep(30); } }
-                MenuItem { title: "Wyłącz po 60 min"; checkable: true; checked: root.sleep-minutes == 60; activated => { root.set-sleep(60); } }
-                MenuItem { title: "Wyłącz po 90 min"; checkable: true; checked: root.sleep-minutes == 90; activated => { root.set-sleep(90); } }
-                MenuItem { title: "Wyłącz po 120 min"; checkable: true; checked: root.sleep-minutes == 120; activated => { root.set-sleep(120); } }
+                title: @tr("Wyłącznik czasowy");
+                MenuItem { title: @tr("Wyłącznik czasowy wył."); checkable: true; checked: root.sleep-minutes == 0; activated => { root.set-sleep(0); } }
+                MenuItem { title: @tr("Wyłącz po 5 min"); checkable: true; checked: root.sleep-minutes == 5; activated => { root.set-sleep(5); } }
+                MenuItem { title: @tr("Wyłącz po 10 min"); checkable: true; checked: root.sleep-minutes == 10; activated => { root.set-sleep(10); } }
+                MenuItem { title: @tr("Wyłącz po 15 min"); checkable: true; checked: root.sleep-minutes == 15; activated => { root.set-sleep(15); } }
+                MenuItem { title: @tr("Wyłącz po 20 min"); checkable: true; checked: root.sleep-minutes == 20; activated => { root.set-sleep(20); } }
+                MenuItem { title: @tr("Wyłącz po 30 min"); checkable: true; checked: root.sleep-minutes == 30; activated => { root.set-sleep(30); } }
+                MenuItem { title: @tr("Wyłącz po 60 min"); checkable: true; checked: root.sleep-minutes == 60; activated => { root.set-sleep(60); } }
+                MenuItem { title: @tr("Wyłącz po 90 min"); checkable: true; checked: root.sleep-minutes == 90; activated => { root.set-sleep(90); } }
+                MenuItem { title: @tr("Wyłącz po 120 min"); checkable: true; checked: root.sleep-minutes == 120; activated => { root.set-sleep(120); } }
             }
             MenuSeparator { }
             Menu {
-                title: "Język";
-                MenuItem { title: "Polski"; checkable: true; checked: true; }
-                MenuItem { title: "English"; enabled: false; }
+                title: @tr("Język");
+                MenuItem { title: "Polski"; checkable: true; checked: root.ui-language == "pl"; activated => { root.set-language("pl"); } }
+                MenuItem { title: "English"; checkable: true; checked: root.ui-language == "en"; activated => { root.set-language("en"); } }
             }
-            MenuItem { title: "Opcje"; activated => { root.open-options(); } }
-            MenuItem { title: "O programie"; activated => { root.open-about(); } }
-            MenuItem { title: "Zamknij RadioPyra"; activated => { root.quit(); } }
+            MenuItem { title: @tr("Opcje"); activated => { root.open-options(); } }
+            MenuItem { title: @tr("O programie"); activated => { root.open-about(); } }
+            MenuItem { title: @tr("Zamknij RadioPyra"); activated => { root.quit(); } }
         }
 
         Rectangle {
@@ -585,7 +587,7 @@ export component MainWindow inherits Window {
                     x: 4px;
                     height: parent.height;
                     vertical-alignment: center;
-                    text: "szukaj…";
+                    text: @tr("szukaj…");
                     color: Theme.text-dim;
                 }
                 // drop-down arrow: search history
@@ -627,7 +629,7 @@ export component MainWindow inherits Window {
             if !root.compact: Text {
                 x: 168px; y: 30px;
                 width: 175px; height: 15px;
-                text: "Znaleziono radiostacji: " + root.found-count;
+                text: @tr("Znaleziono radiostacji: {}", root.found-count);
                 color: Theme.text;
                 vertical-alignment: center;
                 overflow: elide;
@@ -671,13 +673,13 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         padding-left: 6px;
                         alignment: start;
-                        Text { text: "Tytuł"; width: 256px; vertical-alignment: center; color: Theme.text; }
+                        Text { text: @tr("Tytuł"); width: 256px; vertical-alignment: center; color: Theme.text; }
                         Rectangle { width: 1px; background: Theme.col-sep; }
-                        Text { text: "  Kraj"; width: 62px; vertical-alignment: center; color: Theme.text; }
+                        Text { text: @tr("  Kraj"); width: 62px; vertical-alignment: center; color: Theme.text; }
                         Rectangle { width: 1px; background: Theme.col-sep; }
-                        Text { text: "  Typ"; width: 62px; vertical-alignment: center; color: Theme.text; }
+                        Text { text: @tr("  Typ"); width: 62px; vertical-alignment: center; color: Theme.text; }
                         Rectangle { width: 1px; background: Theme.col-sep; }
-                        Text { text: "  Język"; width: 62px; vertical-alignment: center; color: Theme.text; }
+                        Text { text: @tr("  Język"); width: 62px; vertical-alignment: center; color: Theme.text; }
                         Rectangle { width: 1px; background: Theme.col-sep; }
                     }
                 }
@@ -693,31 +695,31 @@ export component MainWindow inherits Window {
 
                         ContextMenuArea {
                             Menu {
-                                MenuItem { title: "Włącz radiostację"; activated => { root.play-row(i); } }
+                                MenuItem { title: @tr("Włącz radiostację"); activated => { root.play-row(i); } }
                                 Menu {
-                                    title: "Wybierz źródło";
-                                    MenuItem { title: "Adres główny"; activated => { root.play-row(i); } }
+                                    title: @tr("Wybierz źródło");
+                                    MenuItem { title: @tr("Adres główny"); activated => { root.play-row(i); } }
                                     MenuItem {
-                                        title: "Adres alternatywny";
+                                        title: @tr("Adres alternatywny");
                                         enabled: row.has-alt;
                                         activated => { root.play-row-alt(i); }
                                     }
                                 }
-                                MenuItem { title: "Szczegóły"; activated => { root.show-details(i); } }
-                                MenuItem { title: "Dodaj nową radiostację"; activated => { root.new-station(); } }
+                                MenuItem { title: @tr("Szczegóły"); activated => { root.show-details(i); } }
+                                MenuItem { title: @tr("Dodaj nową radiostację"); activated => { root.new-station(); } }
                                 MenuSeparator { }
                                 MenuItem {
-                                    title: "Dodaj do ulubionych";
+                                    title: @tr("Dodaj do ulubionych");
                                     enabled: !row.fav;
                                     activated => { root.add-favorite-row(i); }
                                 }
                                 MenuItem {
-                                    title: "Usuń z ulubionych";
+                                    title: @tr("Usuń z ulubionych");
                                     enabled: row.fav;
                                     activated => { root.remove-favorite-row(i); }
                                 }
                                 MenuSeparator { }
-                                MenuItem { title: "Usuń radiostację"; enabled: row.own; activated => { root.delete-row(i); } }
+                                MenuItem { title: @tr("Usuń radiostację"); enabled: row.own; activated => { root.delete-row(i); } }
                             }
 
                             HorizontalLayout {
@@ -771,7 +773,7 @@ export component MainWindow inherits Window {
             Text {
                 x: 11px; y: 261px + root.dy;
                 width: 128px; height: 15px;
-                text: "Bufor: " + root.buffer-percent + "%";
+                text: @tr("Bufor: {}%", root.buffer-percent);
                 color: Theme.text;
                 vertical-alignment: center;
             }
@@ -817,25 +819,25 @@ export component MainWindow inherits Window {
             PyraButton {
                 x: 9px; y: 303px + root.dy;
                 kind: root.playing ? "stop" : "play";
-                tip: root.playing ? "Wyłącz radiostację" : "Włącz radiostację";
+                tip: root.playing ? @tr("Wyłącz radiostację") : @tr("Włącz radiostację");
                 clicked => { root.toggle-play(); }
             }
             PyraButton {
                 x: 42px; y: 303px + root.dy;
                 kind: "prev";
-                tip: "Poprzednia radiostacja";
+                tip: @tr("Poprzednia radiostacja");
                 clicked => { root.prev(); }
             }
             PyraButton {
                 x: 75px; y: 303px + root.dy;
                 kind: "next";
-                tip: "Następna radiostacja";
+                tip: @tr("Następna radiostacja");
                 clicked => { root.next(); }
             }
             PyraButton {
                 x: 108px; y: 303px + root.dy;
                 kind: "rec";
-                tip: root.recording ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
+                tip: root.recording ? @tr("Zatrzymaj nagrywanie") : @tr("Rozpocznij nagrywanie");
                 active: root.recording;
                 clicked => { root.toggle-record(); }
             }
@@ -852,14 +854,14 @@ export component MainWindow inherits Window {
                     }
                     MenuSeparator { }
                     MenuItem {
-                        title: root.current-is-fav ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+                        title: root.current-is-fav ? @tr("Usuń z ulubionych") : @tr("Dodaj do ulubionych");
                         enabled: root.station-name != "";
                         activated => { root.toggle-favorite-current(); }
                     }
                 }
                 PyraButton {
                     kind: "fav";
-                    tip: "Ulubione";
+                    tip: @tr("Ulubione");
                     active: root.current-is-fav;
                     clicked => { fav-menu.show({ x: 0px, y: 35px }); }
                 }
@@ -867,20 +869,20 @@ export component MainWindow inherits Window {
             PyraButton {
                 x: 385px; y: 303px + root.dy;
                 kind: "mute";
-                tip: root.muted ? "Włącz dźwięk" : "Wycisz";
+                tip: root.muted ? @tr("Włącz dźwięk") : @tr("Wycisz");
                 active: root.muted;
                 clicked => { root.toggle-mute(); }
             }
             PyraButton {
                 x: 418px; y: 303px + root.dy;
                 kind: "options";
-                tip: "Opcje";
+                tip: @tr("Opcje");
                 clicked => { root.open-options(); }
             }
             PyraButton {
                 x: 451px; y: 303px + root.dy;
                 kind: "power";
-                tip: "Zamknij RadioPyra";
+                tip: @tr("Zamknij RadioPyra");
                 clicked => { root.quit(); }
             }
         }
@@ -913,19 +915,19 @@ export component PyraTray inherits SystemTrayIcon {
     clicked => { root.toggle-window(); }
 
     Menu {
-        MenuItem { title: root.window-shown ? "Ukryj okno" : "Pokaż okno"; activated => { root.toggle-window(); } }
+        MenuItem { title: root.window-shown ? @tr("Ukryj okno") : @tr("Pokaż okno"); activated => { root.toggle-window(); } }
         MenuSeparator { }
-        MenuItem { title: root.playing ? "Wyłącz radiostację" : "Włącz radiostację"; activated => { root.toggle-play(); } }
-        MenuItem { title: "Następna radiostacja"; activated => { root.next(); } }
-        MenuItem { title: "Poprzednia radiostacja"; activated => { root.prev(); } }
-        MenuItem { title: root.muted ? "Włącz dźwięk" : "Wycisz"; activated => { root.toggle-mute(); } }
+        MenuItem { title: root.playing ? @tr("Wyłącz radiostację") : @tr("Włącz radiostację"); activated => { root.toggle-play(); } }
+        MenuItem { title: @tr("Następna radiostacja"); activated => { root.next(); } }
+        MenuItem { title: @tr("Poprzednia radiostacja"); activated => { root.prev(); } }
+        MenuItem { title: root.muted ? @tr("Włącz dźwięk") : @tr("Wycisz"); activated => { root.toggle-mute(); } }
         MenuItem {
-            title: root.recording ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
+            title: root.recording ? @tr("Zatrzymaj nagrywanie") : @tr("Rozpocznij nagrywanie");
             enabled: root.playing || root.recording;
             activated => { root.toggle-record(); }
         }
         Menu {
-            title: "Ulubione";
+            title: @tr("Ulubione");
             for f[i] in root.favorites: MenuItem {
                 title: f.title;
                 checkable: true;
@@ -934,6 +936,6 @@ export component PyraTray inherits SystemTrayIcon {
             }
         }
         MenuSeparator { }
-        MenuItem { title: "Zamknij RadioPyra"; activated => { root.quit(); } }
+        MenuItem { title: @tr("Zamknij RadioPyra"); activated => { root.quit(); } }
     }
 }

@@ -1,5 +1,12 @@
 fn main() {
-    slint_build::compile("ui/main.slint").expect("Slint UI must compile");
+    // English text for the windows lives in translations/en/LC_MESSAGES/radiopyra.po
+    // (Polish is the source language). No per-component context, so the same
+    // file also serves the Rust messages (src/i18n.rs).
+    let config = slint_build::CompilerConfiguration::new()
+        .with_bundled_translations("translations")
+        .with_default_translation_context(slint_build::DefaultTranslationContext::None);
+    slint_build::compile_with_config("ui/main.slint", config).expect("Slint UI must compile");
+    println!("cargo:rerun-if-changed=translations");
     copy_ffmpeg_dlls();
 }
 
