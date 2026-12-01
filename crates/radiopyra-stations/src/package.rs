@@ -25,6 +25,9 @@ use crate::FORMAT_VERSION;
 /// Prefix mixed into every signed message, so a signature made for a
 /// RadioPyra manifest can never be valid for anything else.
 const SIGNING_CONTEXT: &[u8] = b"radiopyra-db-manifest-v1\n";
+/// Program release manifests (`https://radiopyra.com/app/latest.json`) use
+/// their own context, so a signed database manifest can never pass as one.
+const APP_SIGNING_CONTEXT: &[u8] = b"radiopyra-app-manifest-v1\n";
 
 #[derive(Debug, thiserror::Error)]
 pub enum PackageError {
@@ -93,9 +96,44 @@ pub fn parse_public(hex_str: &str) -> Result<VerifyingKey, PackageError> {
 }
 
 pub fn sign_manifest(manifest_bytes: &[u8], key: &SigningKey) -> String {
-    let mut msg = SIGNING_CONTEXT.to_vec();
-    msg.extend_from_slice(manifest_bytes);
+    sign_with(SIGNING_CONTEXT, manifest_bytes, key)
+}
+
+/// Sign a program release manifest (see [`APP_SIGNING_CONTEXT`]).
+pub fn sign_app_manifest(manifest_bytes: &[u8], key: &SigningKey) -> String {
+    sign_with(APP_SIGNING_CONTEXT, manifest_bytes, key)
+}
+
+/// Check a program release manifest's signature with any trusted key.
+pub fn verify_app_manifest(
+    manifest_bytes: &[u8],
+    sig_hex: &str,
+    trusted: &[VerifyingKey],
+) -> Result<(), PackageError> {
+    verify_with(APP_SIGNING_CONTEXT, manifest_bytes, sig_hex, trusted)
+}
+
+fn sign_with(context: &[u8], bytes: &[u8], key: &SigningKey) -> String {
+    let mut msg = context.to_vec();
+    msg.extend_from_slice(bytes);
     hex::encode(key.sign(&msg).to_bytes())
+}
+
+fn verify_with(
+    context: &[u8],
+    bytes: &[u8],
+    sig_hex: &str,
+    trusted: &[VerifyingKey],
+) -> Result<(), PackageError> {
+    let sig_bytes = hex::decode(sig_hex.trim()).map_err(|_| PackageError::BadSignature)?;
+    let sig = Signature::from_slice(&sig_bytes).map_err(|_| PackageError::BadSignature)?;
+    let mut msg = context.to_vec();
+    msg.extend_from_slice(bytes);
+    if trusted.iter().any(|k| k.verify_strict(&msg, &sig).is_ok()) {
+        Ok(())
+    } else {
+        Err(PackageError::BadSignature)
+    }
 }
 
 /// Verify `manifest.json` against its signature with any of the trusted keys
@@ -105,13 +143,7 @@ pub fn verify_manifest(
     sig_hex: &str,
     trusted: &[VerifyingKey],
 ) -> Result<Manifest, PackageError> {
-    let sig_bytes = hex::decode(sig_hex.trim()).map_err(|_| PackageError::BadSignature)?;
-    let sig = Signature::from_slice(&sig_bytes).map_err(|_| PackageError::BadSignature)?;
-    let mut msg = SIGNING_CONTEXT.to_vec();
-    msg.extend_from_slice(manifest_bytes);
-    if !trusted.iter().any(|k| k.verify_strict(&msg, &sig).is_ok()) {
-        return Err(PackageError::BadSignature);
-    }
+    verify_with(SIGNING_CONTEXT, manifest_bytes, sig_hex, trusted)?;
     Ok(serde_json::from_slice(manifest_bytes)?)
 }
 
@@ -231,6 +263,20 @@ fn prune(dir: &Path, keep: usize) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn app_manifest_context() {
+        let kp = generate_keypair().unwrap();
+        let sk = parse_secret(&kp.secret_hex).unwrap();
+        let pk = parse_public(&kp.public_hex).unwrap();
+        let m = br#"{"version":"1.0.0"}"#;
+        let sig = sign_app_manifest(m, &sk);
+        assert!(verify_app_manifest(m, &sig, &[pk]).is_ok());
+        assert!(verify_app_manifest(br#"{"version":"9.0.0"}"#, &sig, &[pk]).is_err());
+        // a database signature is not valid for a program manifest
+        let db_sig = sign_manifest(m, &sk);
+        assert!(verify_app_manifest(m, &db_sig, &[pk]).is_err());
+    }
 
     #[test]
     fn sign_and_verify() {

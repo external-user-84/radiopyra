@@ -4,6 +4,7 @@
 //! logic lives here and in the engine/stations crates so it can be tested
 //! without a window (spec, chapter 5).
 
+pub mod app_update;
 pub mod library;
 pub mod paths;
 pub mod piwnica;

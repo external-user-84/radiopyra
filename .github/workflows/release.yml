@@ -1,0 +1,70 @@
+# Release build: push a tag like v1.0.0 and a draft GitHub release appears
+# with the Windows installer, the portable ZIP and their checksums.
+# (Linux Flatpak/AppImage and the macOS DMG will be added here.)
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: make diffutils tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-pkgconf
+
+      - name: Cache minimal FFmpeg
+        id: ffmpeg-cache
+        uses: actions/cache@v4
+        with:
+          path: tools/ffmpeg-min/out
+          key: ffmpeg-min-${{ runner.os }}-${{ hashFiles('tools/ffmpeg-min/build.sh') }}
+      - name: Build minimal FFmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: bash tools/ffmpeg-min/build.sh
+
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build installer and portable ZIP
+        env:
+          LIBCLANG_PATH: C:\Program Files\LLVM\bin
+        run: packaging\windows\build-release.ps1
+
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            target/dist/*.exe
+            target/dist/*.zip
+            target/dist/SHA256SUMS-win64.txt
+
+      - name: Keep the files (manual runs)
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: radiopyra-windows
+          path: |
+            target/dist/*.exe
+            target/dist/*.zip
+            target/dist/SHA256SUMS-win64.txt

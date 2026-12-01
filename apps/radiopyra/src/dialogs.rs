@@ -411,6 +411,7 @@ fn open_options(main: Weak<MainWindow>) {
         if let Some(p) = &s.borrow().piwnica {
             dlg.set_autoplay(p.get_bool("autoplay", true));
             dlg.set_check_updates(p.get_bool("check_updates", true));
+            dlg.set_check_app_updates(p.get_bool("check_app_updates", true));
             dlg.set_sort_favorites(p.get_bool("sort_favorites", true));
             dlg.set_start_compact(p.get_bool("compact", false));
             dlg.set_record_split(p.get_bool("record_split", true));
@@ -501,6 +502,7 @@ fn open_options(main: Weak<MainWindow>) {
                     let b = |v: bool| if v { "1" } else { "0" };
                     let _ = p.set("autoplay", b(d.get_autoplay()));
                     let _ = p.set("check_updates", b(d.get_check_updates()));
+                    let _ = p.set("check_app_updates", b(d.get_check_app_updates()));
                     let _ = p.set("sort_favorites", b(d.get_sort_favorites()));
                     let _ = p.set("record_split", b(d.get_record_split()));
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));

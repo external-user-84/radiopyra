@@ -1,0 +1,28 @@
+RadioPyra – składniki innych autorów / third-party components
+================================================================
+
+RadioPyra jest wolnym oprogramowaniem na licencji GNU GPL 3.0 lub
+późniejszej (LICENSE.txt). Zawiera lub używa m.in.:
+
+RadioPyra is free software under the GNU GPL 3.0 or later (LICENSE.txt).
+It contains or uses, among others:
+
+* FFmpeg (libavcodec, libavformat, libavutil, libswresample)
+  https://ffmpeg.org – LGPL 2.1 or later (licenses/FFmpeg-LGPL-2.1.txt).
+  Built from the unmodified FFmpeg source with only audio decoders and
+  stream formats enabled; build script: tools/ffmpeg-min/build.sh in the
+  RadioPyra source code.
+* Slint – https://slint.dev – used under GPL-3.0-only.
+* SQLite – https://sqlite.org – public domain.
+* Symphonia – https://github.com/pdeljanov/Symphonia – MPL-2.0.
+* rustls, ring, webpki-roots – Apache-2.0 / MIT / ISC.
+* winit, cpal, muda, tray-icon, rfd, serde, chrono and many other Rust
+  libraries – MIT and/or Apache-2.0 (the full list with versions is in
+  Cargo.lock in the source code).
+
+Dane stacji: Radio Browser (https://www.radio-browser.info), domena
+publiczna / station data: Radio Browser, public domain.
+Okładki: MusicBrainz i Cover Art Archive / covers: MusicBrainz and the
+Cover Art Archive.
+
+Kod źródłowy / source code: https://radiopyra.com

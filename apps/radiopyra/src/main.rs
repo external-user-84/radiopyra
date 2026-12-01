@@ -79,6 +79,10 @@ pub(crate) struct AppState {
     /// starts, then fades out over `CROSSFADE`.
     fading_out: Option<PlayerHandle>,
     fade_start: Option<Instant>,
+    /// A newer RadioPyra release, once radiopyra.com has announced one.
+    new_release: Option<radiopyra_app::app_update::Release>,
+    /// Link of the rotating top line while it shows one.
+    rotated_link: Option<String>,
 }
 
 impl Default for AppState {
@@ -93,6 +97,8 @@ impl Default for AppState {
             muted: false,
             playing_since: None,
             rotate_step: 0,
+            new_release: None,
+            rotated_link: None,
             analyzer: Analyzer::new(BANDS),
             last_frame: Instant::now(),
             startup: None,
@@ -129,6 +135,10 @@ fn main() -> Result<(), slint::PlatformError> {
     // a copy is running already: hand it our command line and quit
     let cli: Vec<String> = std::env::args().skip(1).collect();
     if !cli.iter().any(|a| a == "--new-instance") && instance::forward(&cli) {
+        return Ok(());
+    }
+    // nothing to close (e.g. the uninstaller asks a copy to quit)
+    if cli.iter().any(|a| a == "--quit") {
         return Ok(());
     }
     let ui = MainWindow::new()?;
@@ -226,6 +236,7 @@ fn main() -> Result<(), slint::PlatformError> {
         STATE.with(|s| s.borrow_mut().autoplay = false);
     }
     load_database(&ui, dir);
+    watch_app_updates(&ui);
     if let Some(url) = start_url {
         let st = Station {
             name: url.clone(),
@@ -459,8 +470,8 @@ fn wire_callbacks(ui: &MainWindow) {
     });
 
     ui.on_open_link(|| {
-        let home = STATE.with(|s| s.borrow().current.as_ref().and_then(|c| c.homepage.clone()));
-        if let Some(url) = home
+        let link = STATE.with(|s| s.borrow().rotated_link.clone());
+        if let Some(url) = link
             && (url.starts_with("http://") || url.starts_with("https://"))
         {
             let _ = open::that_detached(url);
@@ -526,9 +537,9 @@ fn wire_callbacks(ui: &MainWindow) {
             // Clicking the button of an open menu closes the menu, and Windows
             // then passes the click on to the button: don't reopen it, so the
             // button toggles its menu.
-            let just_closed = MENU_CLOSED.with(|c| c.take()).is_some_and(|(w, at)| {
-                w == which && at.elapsed() < Duration::from_millis(500)
-            });
+            let just_closed = MENU_CLOSED
+                .with(|c| c.take())
+                .is_some_and(|(w, at)| w == which && at.elapsed() < Duration::from_millis(500));
             if just_closed {
                 return;
             }
@@ -1210,23 +1221,35 @@ fn update_info_line(ui: &MainWindow) {
         )
     });
     let track = ui.get_track_title().to_string();
-    let mut items: Vec<(String, bool)> = Vec::new();
+    let release = STATE.with(|s| s.borrow().new_release.clone());
+    // (text, link)
+    let mut items: Vec<(String, Option<String>)> = Vec::new();
+    if let Some(r) = release {
+        items.push((
+            crate::tr!(
+                "Dostępna nowa wersja RadioPyra {v} – kliknij, aby pobrać",
+                v = r.version
+            ),
+            Some(r.page),
+        ));
+    }
     if let Some(h) = home {
-        items.push((h, true));
+        items.push((h.clone(), Some(h)));
     }
     if let Some(n) = name {
-        items.push((n, false));
+        items.push((n, None));
     }
     if !track.is_empty() {
-        items.push((track, false));
+        items.push((track, None));
     }
     if items.is_empty() {
-        items.push((crate::tr!("RadioPyra – radio internetowe"), false));
+        items.push((crate::tr!("RadioPyra – radio internetowe"), None));
     }
     let idx = STATE.with(|s| s.borrow().rotate_step / 5) % items.len();
     let (text, link) = items.swap_remove(idx);
     ui.set_rotated_text(text.into());
-    ui.set_rotated_is_link(link);
+    ui.set_rotated_is_link(link.is_some());
+    STATE.with(|s| s.borrow_mut().rotated_link = link);
 }
 
 fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
@@ -1251,6 +1274,77 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
         Ok(None) => fetch_first_database(ui, dir),
         Err(e) => ui.set_status_text(crate::tr!("Błąd bazy stacji: {e}", e = e).into()),
     }
+}
+
+/// Ask radiopyra.com for a newer RadioPyra now and every 12 hours
+/// (spec F9.2; can be switched off in the options, F9.4).
+fn watch_app_updates(ui: &MainWindow) {
+    fn check(ui: &MainWindow) {
+        let enabled = STATE.with(|s| {
+            s.borrow()
+                .piwnica
+                .as_ref()
+                .is_none_or(|p| p.get_bool("check_app_updates", true))
+        });
+        if !enabled {
+            return;
+        }
+        let weak = ui.as_weak();
+        std::thread::spawn(move || {
+            let found = match radiopyra_app::app_update::check() {
+                Ok(found) => found,
+                Err(e) => {
+                    eprintln!("program update check: {e}");
+                    return;
+                }
+            };
+            let Some(release) = found else { return };
+            let _ = weak.upgrade_in_event_loop(move |ui| announce_release(&ui, release));
+        });
+    }
+    check(ui);
+    let weak = ui.as_weak();
+    let timer = Timer::default();
+    timer.start(
+        TimerMode::Repeated,
+        Duration::from_secs(12 * 3600),
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                check(&ui);
+            }
+        },
+    );
+    // the timer lives as long as the program
+    std::mem::forget(timer);
+}
+
+/// Show a newer release in the top line, and once per version as a
+/// notification with what is new.
+fn announce_release(ui: &MainWindow, release: radiopyra_app::app_update::Release) {
+    let first_time = STATE.with(|s| {
+        let s = s.borrow();
+        let Some(p) = &s.piwnica else { return false };
+        let seen = p.get("announced_version").unwrap_or_default() == release.version;
+        if !seen {
+            let _ = p.set("announced_version", &release.version);
+        }
+        !seen
+    });
+    if first_time {
+        let notes = release.notes_for(i18n::current()).unwrap_or_default();
+        let notes: String = notes.chars().take(200).collect();
+        titlebar::tray_notify(
+            &crate::tr!("Dostępna nowa wersja RadioPyra {v}", v = release.version),
+            &notes,
+        );
+    }
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.new_release = Some(release);
+        // show it right away
+        s.rotate_step = 0;
+    });
+    update_info_line(ui);
 }
 
 /// First start: there is no station database yet, so download it. Without

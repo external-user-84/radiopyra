@@ -71,7 +71,9 @@ fn copy_ffmpeg_dlls() {
         let p = e.path();
         if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("dll")) {
             let dest = profile_dir.join(e.file_name());
-            if !dest.exists() {
+            // copy again when FFMPEG_DIR points at another build
+            let same = |a: &std::path::Path, b: &std::path::Path| matches!((a.metadata(), b.metadata()), (Ok(x), Ok(y)) if x.len() == y.len());
+            if !same(&p, &dest) {
                 let _ = std::fs::copy(&p, &dest);
             }
         }

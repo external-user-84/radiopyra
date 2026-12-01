@@ -77,6 +77,9 @@ msgstr "Smooth transition between stations (crossfade)"
 msgid "Automatycznie aktualizuj bazę stacji"
 msgstr "Update the station database automatically"
 
+msgid "Sprawdzaj, czy jest nowa wersja programu"
+msgstr "Check for new versions of the program"
+
 msgid "Minimalizuj do zasobnika systemowego"
 msgstr "Minimize to the system tray"
 
@@ -541,11 +544,17 @@ msgstr "Proxy: enter the server and port."
 msgid "Odtwarzanie"
 msgstr "Playing"
 
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby pobrać"
+msgstr "RadioPyra {v} is available – click to download"
+
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – internet radio"
 
 msgid "Błąd bazy stacji: {e}"
 msgstr "Station database error: {e}"
+
+msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr "RadioPyra {v} is available"
 
 msgid "Pobieranie bazy stacji…"
 msgstr "Downloading the station database…"

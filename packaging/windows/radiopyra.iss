@@ -1,0 +1,79 @@
+﻿; RadioPyra installer for Windows (Inno Setup 6).
+; Built by packaging\windows\build-release.ps1, which fills in the version
+; and the folder with the files to install:
+;   ISCC /DAppVersion=1.0.0 /DSourceDir=...\target\dist\RadioPyra radiopyra.iss
+
+#ifndef AppVersion
+  #define AppVersion "0.0.0"
+#endif
+#ifndef SourceDir
+  #define SourceDir "..\..\target\dist\RadioPyra"
+#endif
+#ifndef OutputDir
+  #define OutputDir "..\..\target\dist"
+#endif
+
+[Setup]
+; never change AppId: it ties updates and the uninstaller together
+AppId={{B4B9796C-98CF-4E16-8E51-2C0171FFCD58}
+AppName=RadioPyra
+AppVersion={#AppVersion}
+AppVerName=RadioPyra {#AppVersion}
+AppPublisher=Jakub Górny i współtwórcy
+AppPublisherURL=https://radiopyra.com
+AppSupportURL=https://radiopyra.com
+AppUpdatesURL=https://radiopyra.com
+AppCopyright=© 2026 Jakub Górny i współtwórcy
+VersionInfoVersion={#AppVersion}
+VersionInfoDescription=RadioPyra – instalator
+DefaultDirName={autopf}\RadioPyra
+DefaultGroupName=RadioPyra
+DisableProgramGroupPage=yes
+; per-user install without admin rights by default; "for all users" on request
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+LicenseFile={#SourceDir}\LICENSE.txt
+SetupIconFile=..\..\apps\radiopyra\radiopyra.ico
+UninstallDisplayIcon={app}\radiopyra.exe
+UninstallDisplayName=RadioPyra
+WizardStyle=modern
+Compression=lzma2/ultra64
+SolidCompression=yes
+LZMAUseSeparateProcess=yes
+OutputDir={#OutputDir}
+OutputBaseFilename=RadioPyra-{#AppVersion}-setup
+; a running RadioPyra is closed for the update and started again afterwards
+CloseApplications=yes
+RestartApplications=no
+ShowLanguageDialog=auto
+
+[Languages]
+Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+[Files]
+Source: "{#SourceDir}\radiopyra.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
+
+[Icons]
+Name: "{autoprograms}\RadioPyra"; Filename: "{app}\radiopyra.exe"
+Name: "{autodesktop}\RadioPyra"; Filename: "{app}\radiopyra.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\radiopyra.exe"; Description: "{cm:LaunchProgram,RadioPyra}"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+; close the program before its files are removed
+Filename: "{app}\radiopyra.exe"; Parameters: "--quit"; Flags: runhidden skipifdoesntexist; RunOnceId: "QuitRadioPyra"
+
+[UninstallDelete]
+; settings, favourites and the station database stay in %APPDATA%\RadioPyra
+Type: files; Name: "{app}\portable.txt"

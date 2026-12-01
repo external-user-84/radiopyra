@@ -197,9 +197,8 @@ pub fn decode_ffmpeg_lib(
             // resampler, so ~8 % less audio came out than the station sent
             // and the buffer slowly ran dry.)
             // SAFETY: `swr` is a live, initialised resampler context.
-            let room = unsafe {
-                ff::ffi::swr_get_out_samples(swr.as_mut_ptr(), frame.samples() as i32)
-            };
+            let room =
+                unsafe { ff::ffi::swr_get_out_samples(swr.as_mut_ptr(), frame.samples() as i32) };
             let room = usize::try_from(room).unwrap_or(0).max(frame.samples()) + 32;
             let mut out = ff::frame::Audio::new(out_format, room, ff::ChannelLayout::STEREO);
             if swr.run(&frame, &mut out).is_err() {

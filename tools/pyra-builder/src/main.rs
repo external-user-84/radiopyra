@@ -80,6 +80,14 @@ enum Cmd {
         #[arg(long)]
         db: PathBuf,
     },
+    /// Sign a program release manifest (latest.json -> latest.json.sig).
+    /// Use the home key: the apps trust only it for program releases.
+    SignApp {
+        #[arg(long)]
+        manifest: PathBuf,
+        #[arg(long)]
+        secret_key: PathBuf,
+    },
     /// Run the app's update flow: check, download, verify, install.
     Update {
         #[arg(long)]
@@ -110,6 +118,26 @@ fn main() -> Result<()> {
             Ok(())
         }
         Cmd::Build { input, fetch, out } => cmd_build(input.as_deref(), fetch, &out),
+        Cmd::SignApp {
+            manifest,
+            secret_key,
+        } => {
+            let sk = package::parse_secret(
+                &fs::read_to_string(&secret_key).context("reading secret key")?,
+            )?;
+            let bytes = fs::read(&manifest).context("reading manifest")?;
+            // must be valid JSON with a version, or apps would reject it
+            let json: serde_json::Value =
+                serde_json::from_slice(&bytes).context("manifest is not JSON")?;
+            let Some(version) = json["version"].as_str() else {
+                bail!("manifest has no \"version\"");
+            };
+            let mut sig_path = manifest.clone().into_os_string();
+            sig_path.push(".sig");
+            fs::write(&sig_path, package::sign_app_manifest(&bytes, &sk))?;
+            println!("signed {version}: {}", PathBuf::from(sig_path).display());
+            Ok(())
+        }
         Cmd::Pack {
             db,
             secret_key,

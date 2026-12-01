@@ -137,6 +137,7 @@ export component OptionsDialog inherits Window {
     in-out property <int> page: 0;
     in-out property <bool> autoplay;
     in-out property <bool> check-updates;
+    in-out property <bool> check-app-updates;
     in-out property <bool> sort-favorites;
     in-out property <int> theme-mode;
     in-out property <bool> start-compact;
@@ -209,6 +210,7 @@ export component OptionsDialog inherits Window {
                         CheckBox { text: @tr("Włącz ostatnio słuchaną stację po uruchomieniu programu"); checked <=> root.autoplay; }
                         CheckBox { text: @tr("Płynne przejście między radiostacjami (crossfade)"); checked <=> root.crossfade; }
                         CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
+                        CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
                         CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
                         CheckBox { text: @tr("Pokazuj powiadomienie przy zmianie utworu"); checked <=> root.notify-songs; }
                         CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"); checked <=> root.covers; }

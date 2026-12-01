@@ -19,6 +19,15 @@ pub fn set_language(lang: &str) {
     let _ = slint::select_bundled_translation(if english { "en" } else { "" });
 }
 
+/// The current language code, "pl" or "en".
+pub fn current() -> &'static str {
+    if ENGLISH.load(Ordering::Relaxed) {
+        "en"
+    } else {
+        "pl"
+    }
+}
+
 /// Language for a first start: Polish on a Polish system, English otherwise.
 pub fn system_language() -> &'static str {
     match sys_locale::get_locale() {

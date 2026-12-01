@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Minimal FFmpeg for RadioPyra: shared libavcodec, libavformat, libavutil and
+# libswresample with only what internet radio needs (audio decoders, stream
+# formats, HTTP(S)/HLS). A full FFmpeg build is ~150 MB, this one a few MB.
+#
+#   tools/ffmpeg-min/build.sh [output-dir]
+#
+# Windows: run in an MSYS2 UCRT64 shell (gcc, nasm, make, pkgconf); the
+# result has import libraries (.lib) for the MSVC Rust toolchain.
+# Linux/macOS: needs a C compiler, nasm, make; TLS via GnuTLS/OpenSSL
+# (Linux) or Secure Transport (macOS).
+# Point FFMPEG_DIR at the output directory when building RadioPyra.
+set -euo pipefail
+
+VERSION=9.1
+# SHA-256 of the release tarball from https://ffmpeg.org/releases (HTTPS)
+SHA256="1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+OUT="$(mkdir -p "${1:-$HERE/out}" && cd "${1:-$HERE/out}" && pwd)"
+WORK="${WORK:-$HERE/work}"
+mkdir -p "$WORK"
+cd "$WORK"
+
+TARBALL="ffmpeg-$VERSION.tar.xz"
+if [ ! -f "$TARBALL" ]; then
+    curl -fL --retry 3 -o "$TARBALL.part" "https://ffmpeg.org/releases/$TARBALL"
+    mv "$TARBALL.part" "$TARBALL"
+fi
+if [ -n "$SHA256" ]; then
+    echo "$SHA256  $TARBALL" | sha256sum -c -
+fi
+rm -rf "ffmpeg-$VERSION"
+tar xf "$TARBALL"
+cd "ffmpeg-$VERSION"
+
+# What a radio stream can be: MP3, AAC/HE-AAC (ADTS, LATM, MP4 segments),
+# Ogg Vorbis/Opus, FLAC, WMA (ASF/MMS-over-HTTP), AC-3, PCM, and HLS
+# playlists with MPEG-TS or fragmented MP4 segments.
+DECODERS="mp1,mp1float,mp2,mp2float,mp3,mp3float,mp3adu,mp3adufloat,aac,aac_fixed,aac_latm,vorbis,opus,flac,wmav1,wmav2,wmapro,wmalossless,ac3,ac3_fixed,eac3,alac,pcm_s16le,pcm_s16be,pcm_u8,pcm_s24le,pcm_f32le,pcm_alaw,pcm_mulaw,adpcm_ima_wav"
+DEMUXERS="mp3,aac,loas,ogg,flac,asf,asf_o,hls,mpegts,mov,wav,matroska,ac3,eac3,w64,pcm_s16le,data"
+PARSERS="mpegaudio,aac,aac_latm,vorbis,opus,flac,ac3"
+PROTOCOLS="file,pipe,http,https,httpproxy,tcp,tls,hls,crypto,data"
+
+FLAGS=(
+    --disable-everything --disable-autodetect
+    --enable-shared --disable-static
+    --disable-programs --disable-doc --disable-debug
+    --disable-avdevice --disable-avfilter --disable-swscale
+    --enable-avcodec --enable-avformat --enable-swresample
+    --enable-small --enable-network
+    --enable-decoder="$DECODERS"
+    --enable-demuxer="$DEMUXERS"
+    --enable-parser="$PARSERS"
+    --enable-protocol="$PROTOCOLS"
+    --prefix="$OUT"
+)
+
+case "$(uname -s)" in
+    MINGW*|MSYS*)
+        # Windows TLS (schannel) and threads; no MinGW runtime DLLs needed.
+        FLAGS+=(--enable-schannel --enable-w32threads
+                --extra-ldflags="-static-libgcc -static")
+        ;;
+    Darwin)
+        FLAGS+=(--enable-securetransport --enable-pthreads)
+        ;;
+    *)
+        FLAGS+=(--enable-pthreads)
+        if pkg-config --exists gnutls; then FLAGS+=(--enable-gnutls)
+        elif pkg-config --exists openssl; then FLAGS+=(--enable-openssl)
+        else echo "warning: no TLS library, HLS over https will not work" >&2
+        fi
+        ;;
+esac
+
+./configure "${FLAGS[@]}"
+make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
+make install
+
+# Licence texts next to the libraries (LGPL-2.1+, see README).
+cp COPYING.LGPLv2.1 LICENSE.md "$OUT/" 2>/dev/null || true
+echo "done: $OUT"

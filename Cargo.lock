@@ -4003,6 +4003,7 @@ dependencies = [
  "anyhow",
  "clap",
  "radiopyra-stations",
+ "serde_json",
 ]
 
 [[package]]
@@ -4064,8 +4065,11 @@ name = "radiopyra-app"
 version = "0.1.0"
 dependencies = [
  "dirs",
+ "radiopyra-net",
  "radiopyra-stations",
  "rusqlite",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 
