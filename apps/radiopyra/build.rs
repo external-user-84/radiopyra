@@ -59,8 +59,14 @@ fn copy_ffmpeg_dlls() {
     let Ok(out) = std::env::var("OUT_DIR") else {
         return;
     };
-    // OUT_DIR = target/<profile>/build/<pkg>-<hash>/out
-    let Some(profile_dir) = std::path::Path::new(&out).ancestors().nth(3) else {
+    // OUT_DIR = target/<profile>/build/<pkg>-<hash>/out, or since Cargo
+    // 1.100 target/<profile>/build/<pkg>/<hash>/out: the profile folder is
+    // the one holding "build"
+    let Some(profile_dir) = std::path::Path::new(&out)
+        .ancestors()
+        .find(|p| p.file_name().is_some_and(|n| n == "build"))
+        .and_then(|p| p.parent())
+    else {
         return;
     };
     let bin = std::path::Path::new(&ffmpeg).join("bin");
@@ -76,6 +82,8 @@ fn copy_ffmpeg_dlls() {
             if !same(&p, &dest) {
                 let _ = std::fs::copy(&p, &dest);
             }
+            // copy again if someone deletes it from the target folder
+            println!("cargo:rerun-if-changed={}", dest.display());
         }
     }
 }

@@ -12,6 +12,7 @@ mod dialogs;
 mod hotkeys;
 mod i18n;
 mod instance;
+mod media;
 mod stations_model;
 mod titlebar;
 
@@ -125,6 +126,9 @@ impl Default for AppState {
 thread_local! {
     static TRAY: RefCell<Option<PyraTray>> = const { RefCell::new(None) };
     static HOTKEYS: RefCell<Option<hotkeys::Hotkeys>> = const { RefCell::new(None) };
+    /// The cover found for a track title (shown in the window and in the
+    /// system's media panel).
+    static COVER: RefCell<Option<(String, std::path::PathBuf)>> = const { RefCell::new(None) };
     pub(crate) static STATE: RefCell<AppState> = RefCell::new(AppState::default());
 }
 
@@ -272,6 +276,14 @@ fn main() -> Result<(), slint::PlatformError> {
                 for a in actions {
                     hotkey_action(&ui, a);
                 }
+                if media::tick(ui.window()) {
+                    // the panel takes the media keys now
+                    configure_hotkeys();
+                }
+                for c in media::poll() {
+                    media_command(&ui, c);
+                }
+                sync_media(&ui);
             }
         });
     }
@@ -1894,7 +1906,8 @@ fn request_cover(ui: &MainWindow, title: &str) {
             .as_ref()
             .is_some_and(|p| p.get_bool("covers", true))
     });
-    if !enabled || !ui.get_cover_view() || title.trim().is_empty() {
+    // looked up for the cover view in the window and for the media panel
+    if !enabled || !(ui.get_cover_view() || media::active()) || title.trim().is_empty() {
         return;
     }
     let weak = ui.as_weak();
@@ -1904,6 +1917,10 @@ fn request_cover(ui: &MainWindow, title: &str) {
         let _ = weak.upgrade_in_event_loop(move |ui| {
             // the song may have changed meanwhile
             if ui.get_track_title() != title.as_str() {
+                return;
+            }
+            COVER.with(|c| *c.borrow_mut() = Some((title.clone(), file.clone())));
+            if !ui.get_cover_view() {
                 return;
             }
             if let Ok(img) = slint::Image::load_from_path(&file) {
@@ -2254,12 +2271,50 @@ pub(crate) fn configure_hotkeys() -> usize {
             })
             .unwrap_or((true, false))
     });
+    // with the system's media panel up, the system delivers the media keys
+    media::set_wanted(media);
+    let media_keys = media && !media::active();
     HOTKEYS.with(|h| {
         h.borrow_mut()
             .as_mut()
-            .map(|h| h.configure(media, global))
+            .map(|h| h.configure(media_keys, global))
             .unwrap_or(0)
     })
+}
+
+/// A button pressed in the system's media panel (or a media key it got).
+fn media_command(ui: &MainWindow, command: media::Command) {
+    use media::Command::*;
+    match command {
+        Play if !ui.get_playing() => ui.invoke_toggle_play(),
+        Pause | Stop if ui.get_playing() => ui.invoke_toggle_play(),
+        Toggle => ui.invoke_toggle_play(),
+        Next => ui.invoke_next(),
+        Prev => ui.invoke_prev(),
+        Raise => show_window(ui),
+        _ => {}
+    }
+    sync_tray(ui);
+}
+
+/// Show the station, song and cover in the system's media panel.
+fn sync_media(ui: &MainWindow) {
+    if !media::active() {
+        return;
+    }
+    let track = ui.get_track_title().to_string();
+    let cover = COVER.with(|c| {
+        c.borrow()
+            .as_ref()
+            .filter(|(title, _)| *title == track)
+            .map(|(_, file)| file.clone())
+    });
+    media::update(&media::NowPlaying {
+        playing: ui.get_playing(),
+        station: ui.get_station_name().to_string(),
+        track,
+        cover,
+    });
 }
 
 fn hotkey_action(ui: &MainWindow, action: hotkeys::Action) {

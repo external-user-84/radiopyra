@@ -117,3 +117,4 @@ Pozostałości M2 zrobione później: zmiana szerokości kolumn i sortowanie, pr
 | Powiadomienie przy zmianie utworu (Windows: dymek/toast z ikony w zasobniku; Linux/macOS później) | ✅ |
 | Okładki (MusicBrainz + Cover Art Archive, pamięć podręczna `covers/`): kliknięcie wizualizera przełącza na widok „teraz gra” | ✅ |
 | Pikselowa pyra w wizualizerze, gdy otwarte jest dowolne menu okna | ✅ |
+| Systemowy panel „Teraz odtwarzane” (F6.2): Windows SMTC, Linux MPRIS, macOS Now Playing – stacja, wykonawca, tytuł, okładka (pyra, gdy jej brak), przyciski odtwórz/pauza/następna/poprzednia. Gdy panel działa, klawisze multimedialne dostarcza system (bez przechwytywania ich innym odtwarzaczom). Sprawdzone na Windows; Linux/macOS tylko kompilacja w CI | ✅ |

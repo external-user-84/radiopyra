@@ -26,3 +26,11 @@ for f in frames:
     x += f.width + 10
 preview.save("target/ico-preview.png")
 print("ok", OUT)
+
+# Picture for the system media panel ("now playing") when a song has no
+# cover: the pyra on the cream of the brand, 300x300 PNG.
+cover = Image.new("RGBA", (300, 300), (255, 246, 228, 255))
+logo = canvas.resize((240, 240), Image.LANCZOS)
+cover.paste(logo, (30, 34), logo)
+cover.convert("RGB").save("apps/radiopyra/ui/now-playing.png", optimize=True)
+print("ok apps/radiopyra/ui/now-playing.png")

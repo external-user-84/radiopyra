@@ -293,7 +293,7 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 6: Page {
                         heading: @tr("Klawisze skrótu");
-                        CheckBox { text: @tr("Klawisze multimedialne (Odtwórz/Pauza, Stop, Następny, Poprzedni)"); checked <=> root.media-keys; }
+                        CheckBox { text: @tr("Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"); checked <=> root.media-keys; }
                         CheckBox { text: @tr("Globalne skróty klawiszowe"); checked <=> root.global-hotkeys; }
                         Text {
                             color: Theme.text;

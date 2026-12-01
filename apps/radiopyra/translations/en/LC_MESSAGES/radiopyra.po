@@ -182,8 +182,8 @@ msgstr "User name and password are needed only if the proxy requires them. HTTPS
 msgid "Klawisze skrótu"
 msgstr "Hotkeys"
 
-msgid "Klawisze multimedialne (Odtwórz/Pauza, Stop, Następny, Poprzedni)"
-msgstr "Media keys (Play/Pause, Stop, Next, Previous)"
+msgid "Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"
+msgstr "Media keys and the system's “Now playing” panel"
 
 msgid "Globalne skróty klawiszowe"
 msgstr "Global keyboard shortcuts"
