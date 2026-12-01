@@ -122,3 +122,59 @@ pub fn point_on_screen(x: i32, y: i32) -> bool {
 pub fn point_on_screen(x: i32, y: i32) -> bool {
     (-50..8000).contains(&x) && (0..5000).contains(&y)
 }
+
+/// Keep Slint timers (spectrum, play time) running while a native popup menu
+/// is open. Windows shows such menus in its own modal message loop, which
+/// does not run the event loop's timers, but it does dispatch WM_TIMER – so a
+/// thread timer drives Slint's timers from there.
+#[cfg(windows)]
+pub fn start_modal_timer_pump() {
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SetTimer;
+
+    unsafe extern "system" fn tick(_: HWND, _: u32, _: usize, _: u32) {
+        slint::platform::update_timers_and_animations();
+    }
+    unsafe {
+        SetTimer(std::ptr::null_mut(), 0, 40, Some(tick));
+    }
+}
+
+#[cfg(not(windows))]
+pub fn start_modal_timer_pump() {}
+
+/// Run `f` from the Windows message loop instead of inside the current UI
+/// event. Native popup menus shown this way run their modal loop outside
+/// winit's event handler, so the window keeps repainting (spectrum, time)
+/// while the menu is open.
+#[cfg(windows)]
+pub fn run_outside_event(f: impl FnOnce() + 'static) {
+    use std::cell::RefCell;
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{KillTimer, SetTimer};
+
+    thread_local! {
+        static PENDING: RefCell<Vec<(usize, Box<dyn FnOnce()>)>> = const { RefCell::new(Vec::new()) };
+    }
+    unsafe extern "system" fn fire(_: HWND, _: u32, id: usize, _: u32) {
+        unsafe { KillTimer(std::ptr::null_mut(), id) };
+        let job = PENDING.with(|p| {
+            let mut p = p.borrow_mut();
+            p.iter().position(|(i, _)| *i == id).map(|at| p.remove(at).1)
+        });
+        if let Some(job) = job {
+            job();
+        }
+    }
+    let id = unsafe { SetTimer(std::ptr::null_mut(), 0, 0, Some(fire)) };
+    if id == 0 {
+        f();
+    } else {
+        PENDING.with(|p| p.borrow_mut().push((id, Box::new(f))));
+    }
+}
+
+#[cfg(not(windows))]
+pub fn run_outside_event(f: impl FnOnce() + 'static) {
+    f();
+}

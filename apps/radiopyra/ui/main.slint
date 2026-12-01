@@ -102,7 +102,9 @@ component PyraButton inherits Rectangle {
 
     if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 
-    width: 33px;
+    // 31 px on a 33 px pitch: a thin gap of window background between buttons,
+    // like the classic player
+    width: 31px;
     height: 34px;
     border-radius: 4px;
     border-width: 1px;
@@ -129,6 +131,39 @@ component PyraButton inherits Rectangle {
 
     touch := TouchArea {
         clicked => { root.clicked(); }
+    }
+}
+
+// List header cell: click sorts, the right edge can be dragged to resize.
+component HeaderCell inherits Rectangle {
+    in property <string> label;
+    in property <bool> sorted;
+    in property <bool> descending;
+    in property <bool> resizable: true;
+    callback clicked();
+    callback resized(length);
+    TouchArea { clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-right: 5px;
+        spacing: 2px;
+        Text { text: root.label; vertical-alignment: center; color: Theme.text; overflow: elide; horizontal-stretch: 1; }
+        if root.sorted: Text {
+            text: root.descending ? "▼" : "▲";
+            font-size: 8px;
+            vertical-alignment: center;
+            color: Theme.text;
+        }
+    }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.col-sep; }
+    if root.resizable: TouchArea {
+        x: parent.width - 4px;
+        width: 8px;
+        mouse-cursor: col-resize;
+        moved => {
+            if self.pressed {
+                root.resized(self.mouse-x - self.pressed-x);
+            }
+        }
     }
 }
 
@@ -289,6 +324,21 @@ export component MainWindow inherits Window {
     in property <bool> rotated-is-link;
     in property <string> ui-language: "pl";
     in property <int> eq-preset: 0;
+    // station list: sort column (-1 = best match) and column widths (sum 445px)
+    in-out property <int> sort-column: -1;
+    in-out property <bool> sort-descending: false;
+    in-out property <length> col-name-w: 256px;
+    in-out property <length> col-country-w: 63px;
+    in-out property <length> col-tags-w: 63px;
+    in-out property <length> col-lang-w: 63px;
+    callback sort-by(int);
+    // Button menus are opened by the app outside the click event (see
+    // titlebar.rs), so the spectrum keeps moving while a menu is open.
+    // 0 = favourites (the others live in nested elements and open directly)
+    callback request-menu(int);
+    public function show-menu(which: int) {
+        if which == 0 { fav-menu.show({ x: 0px, y: 35px }); }
+    }
     callback set-eq(int);
     callback set-language(string);
     in property <string> status-text: @tr("Zatrzymano");
@@ -677,14 +727,50 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         padding-left: 6px;
                         alignment: start;
-                        Text { text: @tr("Tytuł"); width: 256px; vertical-alignment: center; color: Theme.text; }
-                        Rectangle { width: 1px; background: Theme.col-sep; }
-                        Text { text: @tr("  Kraj"); width: 62px; vertical-alignment: center; color: Theme.text; }
-                        Rectangle { width: 1px; background: Theme.col-sep; }
-                        Text { text: @tr("  Typ"); width: 62px; vertical-alignment: center; color: Theme.text; }
-                        Rectangle { width: 1px; background: Theme.col-sep; }
-                        Text { text: @tr("  Język"); width: 62px; vertical-alignment: center; color: Theme.text; }
-                        Rectangle { width: 1px; background: Theme.col-sep; }
+                        HeaderCell {
+                            label: @tr("Tytuł");
+                            width: root.col-name-w;
+                            sorted: root.sort-column == 0;
+                            descending: root.sort-descending;
+                            clicked => { root.sort-by(0); }
+                            resized(d) => {
+                                let nd = max(30px - root.col-name-w, min(d, root.col-country-w - 30px));
+                                root.col-name-w += nd;
+                                root.col-country-w -= nd;
+                            }
+                        }
+                        HeaderCell {
+                            label: @tr("  Kraj");
+                            width: root.col-country-w;
+                            sorted: root.sort-column == 1;
+                            descending: root.sort-descending;
+                            clicked => { root.sort-by(1); }
+                            resized(d) => {
+                                let nd = max(30px - root.col-country-w, min(d, root.col-tags-w - 30px));
+                                root.col-country-w += nd;
+                                root.col-tags-w -= nd;
+                            }
+                        }
+                        HeaderCell {
+                            label: @tr("  Typ");
+                            width: root.col-tags-w;
+                            sorted: root.sort-column == 2;
+                            descending: root.sort-descending;
+                            clicked => { root.sort-by(2); }
+                            resized(d) => {
+                                let nd = max(30px - root.col-tags-w, min(d, root.col-lang-w - 30px));
+                                root.col-tags-w += nd;
+                                root.col-lang-w -= nd;
+                            }
+                        }
+                        HeaderCell {
+                            label: @tr("  Język");
+                            width: root.col-lang-w;
+                            resizable: false;
+                            sorted: root.sort-column == 3;
+                            descending: root.sort-descending;
+                            clicked => { root.sort-by(3); }
+                        }
                     }
                 }
 
@@ -731,28 +817,28 @@ export component MainWindow inherits Window {
                                 alignment: start;
                                 Text {
                                     text: row.name;
-                                    width: 256px;
+                                    width: root.col-name-w;
                                     vertical-alignment: center;
                                     overflow: elide;
                                     color: i == root.selected ? white : Theme.text;
                                 }
                                 Text {
                                     text: "  " + row.country;
-                                    width: 63px;
+                                    width: root.col-country-w;
                                     vertical-alignment: center;
                                     overflow: elide;
                                     color: i == root.selected ? white : Theme.text;
                                 }
                                 Text {
                                     text: "  " + row.tags;
-                                    width: 63px;
+                                    width: root.col-tags-w;
                                     vertical-alignment: center;
                                     overflow: elide;
                                     color: i == root.selected ? white : Theme.text;
                                 }
                                 Text {
                                     text: "  " + row.language;
-                                    width: 63px;
+                                    width: root.col-lang-w;
                                     vertical-alignment: center;
                                     overflow: elide;
                                     color: i == root.selected ? white : Theme.text;
@@ -821,25 +907,25 @@ export component MainWindow inherits Window {
 
             // ---------------------------------------------- buttons
             PyraButton {
-                x: 9px; y: 303px + root.dy;
+                x: 10px; y: 303px + root.dy;
                 kind: root.playing ? "stop" : "play";
                 tip: root.playing ? @tr("Wyłącz radiostację") : @tr("Włącz radiostację");
                 clicked => { root.toggle-play(); }
             }
             PyraButton {
-                x: 42px; y: 303px + root.dy;
+                x: 43px; y: 303px + root.dy;
                 kind: "prev";
                 tip: @tr("Poprzednia radiostacja");
                 clicked => { root.prev(); }
             }
             PyraButton {
-                x: 75px; y: 303px + root.dy;
+                x: 76px; y: 303px + root.dy;
                 kind: "next";
                 tip: @tr("Następna radiostacja");
                 clicked => { root.next(); }
             }
             PyraButton {
-                x: 108px; y: 303px + root.dy;
+                x: 109px; y: 303px + root.dy;
                 kind: "rec";
                 tip: root.recording ? @tr("Zatrzymaj nagrywanie") : @tr("Rozpocznij nagrywanie");
                 active: root.recording;
@@ -864,27 +950,28 @@ export component MainWindow inherits Window {
                     }
                 }
                 PyraButton {
+                    x: 1px;
                     kind: "fav";
                     tip: @tr("Ulubione");
                     active: root.current-is-fav;
-                    clicked => { fav-menu.show({ x: 0px, y: 35px }); }
+                    clicked => { root.request-menu(0); }
                 }
             }
             PyraButton {
-                x: 385px; y: 303px + root.dy;
+                x: 386px; y: 303px + root.dy;
                 kind: "mute";
                 tip: root.muted ? @tr("Włącz dźwięk") : @tr("Wycisz");
                 active: root.muted;
                 clicked => { root.toggle-mute(); }
             }
             PyraButton {
-                x: 418px; y: 303px + root.dy;
+                x: 419px; y: 303px + root.dy;
                 kind: "options";
                 tip: @tr("Opcje");
                 clicked => { root.open-options(); }
             }
             PyraButton {
-                x: 451px; y: 303px + root.dy;
+                x: 452px; y: 303px + root.dy;
                 kind: "power";
                 tip: @tr("Zamknij RadioPyra");
                 clicked => { root.quit(); }

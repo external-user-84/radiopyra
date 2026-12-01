@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use radiopyra_stations::db::{SearchQuery, StationDb};
+use radiopyra_stations::db::{SearchQuery, Sort, StationDb};
 use radiopyra_stations::model::Station;
 use slint::{Model, ModelNotify, ModelTracker, SharedString};
 
@@ -33,6 +33,8 @@ impl StationsModel {
         text: &str,
         favs: Rc<RefCell<HashSet<String>>>,
         own_all: &[Station],
+        sort: Sort,
+        descending: bool,
     ) -> Self {
         let words: Vec<String> = text.split_whitespace().map(|w| w.to_lowercase()).collect();
         let own: Vec<Station> = own_all
@@ -44,8 +46,26 @@ impl StationsModel {
             })
             .cloned()
             .collect();
+        let mut own = own;
+        let key = |s: &Station| -> String {
+            match sort {
+                Sort::Relevance => String::new(),
+                Sort::Name => s.name.to_lowercase(),
+                Sort::Country => s.country.to_lowercase(),
+                Sort::Tags => s.tags.to_lowercase(),
+                Sort::Language => s.language.to_lowercase(),
+            }
+        };
+        if sort != Sort::Relevance {
+            own.sort_by_key(|s| key(s));
+            if descending {
+                own.reverse();
+            }
+        }
         let query = SearchQuery {
             text: text.to_string(),
+            sort,
+            descending,
             ..Default::default()
         };
         let count = db.count(&query).map(|c| c.max(0) as usize).unwrap_or(0) + own.len();

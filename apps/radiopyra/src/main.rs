@@ -242,10 +242,12 @@ fn main() -> Result<(), slint::PlatformError> {
             Some("details") => ui.invoke_show_details(0),
             Some("new") => ui.invoke_new_station(),
             Some("songs") => ui.invoke_show_songs(),
+            Some("favmenu") => ui.invoke_request_menu(0),
             _ => {}
         }
     }
     create_tray(&ui);
+    titlebar::start_modal_timer_pump();
     HOTKEYS.with(|h| *h.borrow_mut() = hotkeys::Hotkeys::new());
     configure_hotkeys();
     let hotkey_timer = Timer::default();
@@ -449,6 +451,34 @@ fn wire_callbacks(ui: &MainWindow) {
         }
     });
 
+    // header click: sort by that column, again = reverse, third time = off
+    ui.on_request_menu({
+        let weak = ui.as_weak();
+        move |which| {
+            let weak = weak.clone();
+            titlebar::run_outside_event(move || {
+                if let Some(ui) = weak.upgrade() {
+                    ui.invoke_show_menu(which);
+                }
+            });
+        }
+    });
+    ui.on_sort_by({
+        let weak = ui.as_weak();
+        move |col| {
+            let Some(ui) = weak.upgrade() else { return };
+            if ui.get_sort_column() != col {
+                ui.set_sort_column(col);
+                ui.set_sort_descending(false);
+            } else if !ui.get_sort_descending() {
+                ui.set_sort_descending(true);
+            } else {
+                ui.set_sort_column(-1);
+                ui.set_sort_descending(false);
+            }
+            set_results(&ui, &ui.get_search_text());
+        }
+    });
     ui.on_set_eq({
         let weak = ui.as_weak();
         move |preset| {
@@ -635,6 +665,7 @@ fn open_piwnica(ui: &MainWindow) {
         .unwrap_or_else(|| i18n::system_language().to_string());
     set_language(ui, &lang);
     set_eq(ui, p.get_i32("eq", 0));
+    restore_columns(ui, &p);
     ui.set_volume(p.get_f32("volume", 0.7));
     ui.set_compact(p.get_bool("compact", false));
     ui.set_on_top(p.get_bool("on_top", false));
@@ -726,13 +757,55 @@ fn set_language(ui: &MainWindow, lang: &str) {
 
 fn settings_snapshot(ui: &MainWindow) -> String {
     format!(
-        "{:.3}|{}|{}|{}|{:?}",
+        "{:.3}|{}|{}|{}|{:?}|{}|{}",
         ui.get_volume(),
         ui.get_compact(),
         ui.get_on_top(),
         ui.global::<Theme>().get_mode(),
-        window_position(ui)
+        window_position(ui),
+        column_widths(ui),
+        sort_setting(ui),
     )
+}
+
+fn column_widths(ui: &MainWindow) -> String {
+    format!(
+        "{:.0},{:.0},{:.0},{:.0}",
+        ui.get_col_name_w(),
+        ui.get_col_country_w(),
+        ui.get_col_tags_w(),
+        ui.get_col_lang_w()
+    )
+}
+
+fn sort_setting(ui: &MainWindow) -> String {
+    format!(
+        "{}{}",
+        ui.get_sort_column(),
+        if ui.get_sort_descending() { "d" } else { "" }
+    )
+}
+
+/// Restore column widths and sort from the settings.
+fn restore_columns(ui: &MainWindow, p: &Piwnica) {
+    let w: Vec<f32> = p
+        .get("columns")
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    // only a complete set with the fixed total width is valid
+    if w.len() == 4 && w.iter().all(|v| *v >= 30.0) && (w.iter().sum::<f32>() - 445.0).abs() < 2.0 {
+        ui.set_col_name_w(w[0]);
+        ui.set_col_country_w(w[1]);
+        ui.set_col_tags_w(w[2]);
+        ui.set_col_lang_w(w[3]);
+    }
+    let sort = p.get("sort").unwrap_or_default();
+    let desc = sort.ends_with('d');
+    let col = sort.trim_end_matches('d').parse::<i32>().unwrap_or(-1);
+    ui.set_sort_column(if (0..4).contains(&col) { col } else { -1 });
+    ui.set_sort_descending(desc && (0..4).contains(&col));
 }
 
 /// The window's screen position, while it is shown normally (a minimised
@@ -775,6 +848,8 @@ fn save_settings_if_changed(ui: &MainWindow) {
             let _ = p.set("compact", if ui.get_compact() { "1" } else { "0" });
             let _ = p.set("on_top", if ui.get_on_top() { "1" } else { "0" });
             let _ = p.set("theme", &ui.global::<Theme>().get_mode().to_string());
+            let _ = p.set("columns", &column_widths(ui));
+            let _ = p.set("sort", &sort_setting(ui));
             if let Some((x, y)) = window_position(ui) {
                 let _ = p.set("win_x", &x.to_string());
                 let _ = p.set("win_y", &y.to_string());
@@ -1111,6 +1186,18 @@ fn parse_args() -> Option<(String, bool)> {
     (search.is_some() || play).then(|| (search.unwrap_or_default(), play))
 }
 
+/// List column number (0 title, 1 country, 2 genre, 3 language; -1 none).
+fn sort_of(column: i32) -> radiopyra_stations::db::Sort {
+    use radiopyra_stations::db::Sort;
+    match column {
+        0 => Sort::Name,
+        1 => Sort::Country,
+        2 => Sort::Tags,
+        3 => Sort::Language,
+        _ => Sort::Relevance,
+    }
+}
+
 pub(crate) fn set_results(ui: &MainWindow, text: &str) {
     let model = STATE.with(|s| {
         let s = s.borrow();
@@ -1123,6 +1210,8 @@ pub(crate) fn set_results(ui: &MainWindow, text: &str) {
                     .as_ref()
                     .map(|p| p.own_stations().unwrap_or_default())
                     .unwrap_or_default(),
+                sort_of(ui.get_sort_column()),
+                ui.get_sort_descending(),
             ))
         })
     });
@@ -1658,7 +1747,7 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     let has = |name: &str| args.iter().any(|a| a == name);
     let control = [
         "--toggle", "--stop", "--mute", "--next", "--prev", "--record", "--sleep", "--quit",
-        "--lang", "--eq",
+        "--lang", "--eq", "--open", "--sort",
     ];
     if has("--quit") {
         ui.invoke_quit();
@@ -1670,6 +1759,14 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     }
     if has("--compact") {
         ui.set_compact(true);
+    }
+    // developer aid: open the favourites menu (tests the menu timer pump)
+    if value("--open").as_deref() == Some("favmenu") {
+        ui.invoke_request_menu(0);
+    }
+    // like clicking a list header (0 title, 1 country, 2 genre, 3 language)
+    if let Some(col) = value("--sort").and_then(|v| v.parse::<i32>().ok()) {
+        ui.invoke_sort_by(col);
     }
     if let Some(eq) = value("--eq").and_then(|v| v.parse::<i32>().ok()) {
         ui.invoke_set_eq(eq);

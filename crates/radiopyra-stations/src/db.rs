@@ -31,6 +31,37 @@ pub struct SearchQuery {
     pub codec: Option<String>,
     pub limit: usize,
     pub offset: usize,
+    /// Order of the results (best match first by default).
+    pub sort: Sort,
+    pub descending: bool,
+}
+
+/// Column the results are ordered by.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Sort {
+    #[default]
+    Relevance,
+    Name,
+    Country,
+    Tags,
+    Language,
+}
+
+impl Sort {
+    /// ORDER BY clause for a column sort; empty values always go last.
+    fn order_by(self, descending: bool) -> Option<String> {
+        let col = match self {
+            Sort::Relevance => return None,
+            Sort::Name => "s.name",
+            Sort::Country => "s.country",
+            Sort::Tags => "s.tags",
+            Sort::Language => "s.language",
+        };
+        let dir = if descending { "DESC" } else { "ASC" };
+        Some(format!(
+            "({col} = '') ASC, {col} COLLATE NOCASE {dir}, s.popularity DESC"
+        ))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -169,7 +200,17 @@ impl StationDb {
         let mut args = Vec::new();
         let (has_text, w) = Self::where_clause(q, &mut args);
         let limit = if q.limit == 0 { 100 } else { q.limit.min(5000) };
-        let sql = if has_text {
+        let sql = if let Some(order) = q.sort.order_by(q.descending) {
+            let from = if has_text {
+                "stations_fts JOIN stations s ON s.id = stations_fts.rowid"
+            } else {
+                "stations s"
+            };
+            format!(
+                "SELECT {COLUMNS} FROM {from} {w} ORDER BY {order} LIMIT {limit} OFFSET {}",
+                q.offset
+            )
+        } else if has_text {
             // bm25 is negative (lower = better); popular stations get a boost.
             format!(
                 "SELECT {COLUMNS} FROM stations_fts JOIN stations s ON s.id = stations_fts.rowid {w}
