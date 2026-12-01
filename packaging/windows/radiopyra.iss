@@ -40,6 +40,12 @@ SetupIconFile=..\..\apps\radiopyra\radiopyra.ico
 UninstallDisplayIcon={app}\radiopyra.exe
 UninstallDisplayName=RadioPyra
 WizardStyle=modern
+; pyra pictures (assets/brand/make-installer-images.py), one per display scale
+WizardImageFile=wizard-100.png,wizard-125.png,wizard-150.png,wizard-200.png
+WizardSmallImageFile=wizard-small-100.png,wizard-small-125.png,wizard-small-150.png,wizard-small-200.png
+WizardImageStretch=no
+WizardImageBackColor=$040E34
+DisableWelcomePage=no
 Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
@@ -77,3 +83,23 @@ Filename: "{app}\radiopyra.exe"; Parameters: "--quit"; Flags: runhidden skipifdo
 [UninstallDelete]
 ; settings, favourites and the station database stay in %APPDATA%\RadioPyra
 Type: files; Name: "{app}\portable.txt"
+
+[Code]
+// Pyra colours: cream background, brown text (Inno colours are $BBGGRR).
+const
+  Cream = $E4F6FF;
+  Brown = $05154F;
+  Rust = $1850A0;
+
+procedure InitializeWizard;
+begin
+  WizardForm.MainPanel.Color := Cream;
+  WizardForm.PageNameLabel.Font.Color := Brown;
+  WizardForm.PageDescriptionLabel.Font.Color := Rust;
+  WizardForm.WelcomePage.Color := Cream;
+  WizardForm.FinishedPage.Color := Cream;
+  WizardForm.WelcomeLabel1.Font.Color := Brown;
+  WizardForm.WelcomeLabel2.Font.Color := Brown;
+  WizardForm.FinishedHeadingLabel.Font.Color := Brown;
+  WizardForm.FinishedLabel.Font.Color := Brown;
+end;
