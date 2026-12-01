@@ -9,7 +9,7 @@ RadioPyra: a lightweight internet radio player (Rust + Slint) for Windows, Linux
 - **Never use RB2RS / radiosure.fr resources** (servers, files, scripts, mirrors). Station data comes only from Radio-Browser.info, through our own server (decision D4). Importing from an old RadioSure install is allowed only from the user's local files (`RadioSure.xml`, `.rsd`).
 - Signing keys never enter the repo (`*.secret`/`*.key` are gitignored). The home key lives in `../radiopyra-secrets/`; the server key never leaves the Hostido server.
 - The User-Agent (`radiopyra_net::USER_AGENT`) carries only the project URL, no user data.
-- Git: commit and push to the `hostido` remote (private bare repo on Hostido) after each piece of work. `repository` in Cargo.toml points to the future GitHub repo, where CI runs.
+- Git: after each piece of work commit and push to both remotes: `hostido` (private bare repo on Hostido, backup) and `github` (github.com/external-user-84/radiopyra, private, runs CI). Commits use the GitHub noreply address (repo-local `user.email`), never a personal e-mail.
 
 ## Build, lint, test
 
