@@ -25,7 +25,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Przyciski: Stop/Play, Poprzednia, Następna, Nagrywanie · Ulubione, Wycisz, Opcje, Wyłącz | ✅ (Nagrywanie: czerwona ramka w trakcie) |
 | Podpowiedzi (tooltips) na przyciskach | ⏳ M2 |
 | Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywany) |
-| Ciemny pasek tytułu w trybie ciemnym (Windows DWM) | ⏳ M4 |
+| Ciemny pasek tytułu w trybie ciemnym (Windows DWM), także w oknach dialogowych | ✅ |
 | Zapamiętywanie trybu zwiniętego, „na wierzchu”, głośności, motywu | ✅ (`piwnica.pyra`); pozycja okna ⏳ M4 |
 | Ikona w zasobniku systemowym, minimalizacja do zasobnika | ⏳ M4 |
 

@@ -21,3 +21,6 @@ slint = { version = "1.19", default-features = false, features = ["std", "backen
 
 [build-dependencies]
 slint-build = "1.19"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading"] }

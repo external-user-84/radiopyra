@@ -8,6 +8,7 @@
 
 mod dialogs;
 mod stations_model;
+mod titlebar;
 
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -762,6 +763,7 @@ fn on_frame(ui: &MainWindow, levels: &VecModel<f32>, peaks: &VecModel<f32>) {
 
 fn on_second(ui: &MainWindow) {
     save_settings_if_changed(ui);
+    titlebar::apply(ui.global::<Theme>().get_dark());
     check_recording(ui);
     check_sleep_timer(ui);
     let since = STATE.with(|s| s.borrow().playing_since);
@@ -1222,6 +1224,21 @@ fn check_recording(ui: &MainWindow) {
 }
 
 fn wire_m3(ui: &MainWindow) {
+    // dark title bar: right after start and whenever the theme changes
+    let refresh_title_bar = {
+        let weak = ui.as_weak();
+        move || {
+            let weak = weak.clone();
+            Timer::single_shot(Duration::from_millis(30), move || {
+                if let Some(ui) = weak.upgrade() {
+                    dialogs::sync_theme(ui.global::<Theme>().get_mode());
+                    titlebar::apply(ui.global::<Theme>().get_dark());
+                }
+            });
+        }
+    };
+    ui.on_theme_changed(refresh_title_bar.clone());
+    refresh_title_bar();
     ui.on_toggle_record({
         let weak = ui.as_weak();
         move || {

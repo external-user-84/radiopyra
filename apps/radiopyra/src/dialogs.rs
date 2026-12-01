@@ -17,6 +17,21 @@ thread_local! {
     static SONGS_DLG: RefCell<Option<SongsDialog>> = const { RefCell::new(None) };
 }
 
+static THEME_MODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn theme_mode() -> i32 {
+    THEME_MODE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The main window's theme changed: remember it and pass it to open dialogs.
+pub fn sync_theme(mode: i32) {
+    THEME_MODE.store(mode, std::sync::atomic::Ordering::Relaxed);
+    STATION_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    OPTIONS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    ABOUT_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    SONGS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+}
+
 pub fn wire(ui: &MainWindow) {
     ui.on_show_details({
         let weak = ui.as_weak();
@@ -104,6 +119,7 @@ fn open_songs() {
         return;
     }
     let Ok(dlg) = SongsDialog::new() else { return };
+    dlg.invoke_apply_theme(theme_mode());
     let selected = |d: &SongsDialog| -> Option<String> {
         let i = d.get_current();
         let rows = song_rows();
@@ -157,6 +173,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
     let Ok(dlg) = StationDialog::new() else {
         return;
     };
+    dlg.invoke_apply_theme(theme_mode());
     let is_new = station.is_none();
     let st = station.clone().unwrap_or_default();
     let own = is_new
@@ -335,6 +352,7 @@ fn open_options(main: Weak<MainWindow>) {
     let Ok(dlg) = OptionsDialog::new() else {
         return;
     };
+    dlg.invoke_apply_theme(theme_mode());
     let Some(ui) = main.upgrade() else { return };
     STATE.with(|s| {
         if let Some(p) = &s.borrow().piwnica {
@@ -591,6 +609,7 @@ fn import_favorites() -> String {
 
 fn open_about(main: Weak<MainWindow>) {
     let Ok(dlg) = AboutDialog::new() else { return };
+    dlg.invoke_apply_theme(theme_mode());
     dlg.set_version(radiopyra_app::APP_VERSION.into());
     let info = STATE.with(|s| {
         s.borrow().db.as_ref().map(|db| {

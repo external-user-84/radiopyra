@@ -334,6 +334,7 @@ export component MainWindow inherits Window {
     callback open-options();
     callback open-about();
     callback toggle-record();
+    callback theme-changed();
     callback record-track();
     callback show-songs();
     callback set-sleep(int);
@@ -349,6 +350,7 @@ export component MainWindow inherits Window {
     public function apply-theme(mode: int) {
         Theme.mode = mode;
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+        root.theme-changed();
     }
 
     function scroll-to-selected() {

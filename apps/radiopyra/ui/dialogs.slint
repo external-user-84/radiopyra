@@ -63,6 +63,12 @@ export component StationDialog inherits Window {
     background: Theme.bg;
     default-font-size: 12px;
 
+    // Globals are per window in Slint: the main window passes its theme on.
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
     VerticalLayout {
         padding: 14px;
         spacing: 6px;
@@ -156,6 +162,12 @@ export component OptionsDialog inherits Window {
     height: 470px;
     background: Theme.bg;
     default-font-size: 12px;
+
+    // Globals are per window in Slint: the main window passes its theme on.
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
 
     VerticalLayout {
         padding: 10px;
@@ -272,6 +284,12 @@ export component AboutDialog inherits Window {
     background: Theme.bg;
     default-font-size: 12px;
 
+    // Globals are per window in Slint: the main window passes its theme on.
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
     HorizontalLayout {
         padding: 16px;
         spacing: 16px;
@@ -317,6 +335,12 @@ export component SongsDialog inherits Window {
     height: 360px;
     background: Theme.bg;
     default-font-size: 12px;
+
+    // Globals are per window in Slint: the main window passes its theme on.
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
 
     VerticalLayout {
         padding: 10px;
