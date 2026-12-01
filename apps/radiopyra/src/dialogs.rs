@@ -369,6 +369,7 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
             dlg.set_crossfade(p.get_bool("crossfade", false));
             dlg.set_tray_minimize(p.get_bool("tray_minimize", false));
+            dlg.set_mute_on_lock(p.get_bool("mute_on_lock", false));
             dlg.set_single_instance(p.get_bool("single_instance", true));
             dlg.set_media_keys(p.get_bool("media_keys", true));
             dlg.set_global_hotkeys(p.get_bool("global_hotkeys", false));
@@ -421,6 +422,7 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
                     let _ = p.set("crossfade", b(d.get_crossfade()));
                     let _ = p.set("tray_minimize", b(d.get_tray_minimize()));
+                    let _ = p.set("mute_on_lock", b(d.get_mute_on_lock()));
                     let _ = p.set("single_instance", b(d.get_single_instance()));
                     let _ = p.set("media_keys", b(d.get_media_keys()));
                     let _ = p.set("global_hotkeys", b(d.get_global_hotkeys()));

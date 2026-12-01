@@ -71,6 +71,8 @@ pub(crate) struct AppState {
     played_ok: bool,
     /// `--record` / `--record-track`: start recording once playback starts.
     record_on_start: Option<bool>,
+    /// Muted automatically because the session was locked.
+    lock_muted: bool,
     /// Crossfade: the previous station keeps playing until the new one
     /// starts, then fades out over `CROSSFADE`.
     fading_out: Option<PlayerHandle>,
@@ -105,6 +107,7 @@ impl Default for AppState {
             reconnect_pending: false,
             played_ok: false,
             record_on_start: None,
+            lock_muted: false,
             fading_out: None,
             fade_start: None,
         }
@@ -831,6 +834,7 @@ fn on_second(ui: &MainWindow) {
     check_recording(ui);
     check_sleep_timer(ui);
     sync_tray(ui);
+    check_session_lock(ui);
     let since = STATE.with(|s| s.borrow().playing_since);
     if let Some(t) = since
         && ui.get_playing()
@@ -1732,4 +1736,29 @@ fn hotkey_action(ui: &MainWindow, action: hotkeys::Action) {
         }
     }
     sync_tray(ui);
+}
+
+/// "Wycisz, gdy sesja użytkownika jest zablokowana".
+fn check_session_lock(ui: &MainWindow) {
+    let (enabled, lock_muted) = STATE.with(|s| {
+        let s = s.borrow();
+        let on = s
+            .piwnica
+            .as_ref()
+            .is_some_and(|p| p.get_bool("mute_on_lock", false));
+        (on, s.lock_muted)
+    });
+    if !enabled && !lock_muted {
+        return;
+    }
+    let locked = enabled && titlebar::session_locked();
+    if locked && !lock_muted && !ui.get_muted() {
+        ui.invoke_toggle_mute();
+        STATE.with(|s| s.borrow_mut().lock_muted = true);
+    } else if !locked && lock_muted {
+        if ui.get_muted() {
+            ui.invoke_toggle_mute();
+        }
+        STATE.with(|s| s.borrow_mut().lock_muted = false);
+    }
 }

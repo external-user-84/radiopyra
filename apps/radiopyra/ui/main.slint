@@ -97,7 +97,10 @@ component Icon inherits Rectangle {
 component PyraButton inherits Rectangle {
     in property <string> kind;
     in property <bool> active;
+    in property <string> tip;
     callback clicked;
+
+    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 
     width: 33px;
     height: 34px;
@@ -814,21 +817,25 @@ export component MainWindow inherits Window {
             PyraButton {
                 x: 9px; y: 303px + root.dy;
                 kind: root.playing ? "stop" : "play";
+                tip: root.playing ? "Wyłącz radiostację" : "Włącz radiostację";
                 clicked => { root.toggle-play(); }
             }
             PyraButton {
                 x: 42px; y: 303px + root.dy;
                 kind: "prev";
+                tip: "Poprzednia radiostacja";
                 clicked => { root.prev(); }
             }
             PyraButton {
                 x: 75px; y: 303px + root.dy;
                 kind: "next";
+                tip: "Następna radiostacja";
                 clicked => { root.next(); }
             }
             PyraButton {
                 x: 108px; y: 303px + root.dy;
                 kind: "rec";
+                tip: root.recording ? "Zatrzymaj nagrywanie" : "Rozpocznij nagrywanie";
                 active: root.recording;
                 clicked => { root.toggle-record(); }
             }
@@ -852,6 +859,7 @@ export component MainWindow inherits Window {
                 }
                 PyraButton {
                     kind: "fav";
+                    tip: "Ulubione";
                     active: root.current-is-fav;
                     clicked => { fav-menu.show({ x: 0px, y: 35px }); }
                 }
@@ -859,17 +867,20 @@ export component MainWindow inherits Window {
             PyraButton {
                 x: 385px; y: 303px + root.dy;
                 kind: "mute";
+                tip: root.muted ? "Włącz dźwięk" : "Wycisz";
                 active: root.muted;
                 clicked => { root.toggle-mute(); }
             }
             PyraButton {
                 x: 418px; y: 303px + root.dy;
                 kind: "options";
+                tip: "Opcje";
                 clicked => { root.open-options(); }
             }
             PyraButton {
                 x: 451px; y: 303px + root.dy;
                 kind: "power";
+                tip: "Zamknij RadioPyra";
                 clicked => { root.quit(); }
             }
         }

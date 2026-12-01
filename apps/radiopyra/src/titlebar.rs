@@ -87,3 +87,23 @@ pub fn apply(_dark: bool) {}
 
 #[cfg(not(windows))]
 pub fn bring_to_front(_title: &str) {}
+
+/// `true` while the Windows session is locked (the input desktop is then
+/// the secure desktop, which a normal program cannot open).
+#[cfg(windows)]
+pub fn session_locked() -> bool {
+    use windows_sys::Win32::System::StationsAndDesktops::{
+        CloseDesktop, DESKTOP_SWITCHDESKTOP, OpenInputDesktop,
+    };
+    let desk = unsafe { OpenInputDesktop(0, 0, DESKTOP_SWITCHDESKTOP) };
+    if desk.is_null() {
+        return true;
+    }
+    unsafe { CloseDesktop(desk) };
+    false
+}
+
+#[cfg(not(windows))]
+pub fn session_locked() -> bool {
+    false
+}

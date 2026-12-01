@@ -23,7 +23,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Spektrum 200×56 (24 pasma, opadające szczyty, szklany efekt) | ✅ |
 | Suwak głośności z pionowym uchwytem, kółko myszy | ✅ |
 | Przyciski: Stop/Play, Poprzednia, Następna, Nagrywanie · Ulubione, Wycisz, Opcje, Wyłącz | ✅ (Nagrywanie: czerwona ramka w trakcie) |
-| Podpowiedzi (tooltips) na przyciskach | ⏳ M2 |
+| Podpowiedzi (tooltips) na przyciskach | ✅ (Slint `Tooltip`) |
 | Motyw jasny / ciemny / automatyczny (menu Okno → Motyw, `--theme`) | ✅ (zapamiętywany) |
 | Ciemny pasek tytułu w trybie ciemnym (Windows DWM), także w oknach dialogowych | ✅ |
 | Zapamiętywanie trybu zwiniętego, „na wierzchu”, głośności, motywu | ✅ (`piwnica.pyra`); pozycja okna ⏳ M4 |
@@ -111,4 +111,5 @@ Pozostało z M2: zmiana szerokości kolumn i sortowanie, podpowiedzi na przycisk
 | Klawisze multimedialne (domyślnie wł.) i globalne skróty Shift+Alt+… (domyślnie wył.) | ✅ |
 | Uruchom wraz z systemem (Windows: HKCU\…\Run, Linux: XDG autostart, macOS: LaunchAgent) | ✅ |
 | Ciemny pasek tytułu | ✅ |
-| Wyciszanie przy blokadzie sesji, wersja angielska, korektor | ⏳ |
+| Wyciszanie przy zablokowanej sesji (Windows) | ✅ |
+| Wersja angielska, korektor | ⏳ |

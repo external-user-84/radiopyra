@@ -146,6 +146,7 @@ export component OptionsDialog inherits Window {
     in-out property <bool> crossfade;
     in-out property <bool> tray-minimize;
     in-out property <bool> autostart;
+    in-out property <bool> mute-on-lock;
     in-out property <bool> single-instance;
     in-out property <bool> media-keys;
     in-out property <bool> global-hotkeys;
@@ -230,7 +231,7 @@ export component OptionsDialog inherits Window {
                     if root.page == 3: Page {
                         heading: "Zaawansowane";
                         CheckBox { text: "Pokazuj okładki utworów (wkrótce)"; enabled: false; }
-                        CheckBox { text: "Wycisz, gdy sesja użytkownika jest zablokowana (wkrótce)"; enabled: false; }
+                        CheckBox { text: "Wycisz, gdy sesja użytkownika jest zablokowana"; checked <=> root.mute-on-lock; }
                         CheckBox { text: "Zezwalaj na uruchomienie tylko jednej kopii programu"; checked <=> root.single-instance; }
                         GroupBox {
                             title: "Ulubione";
