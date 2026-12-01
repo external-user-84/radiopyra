@@ -6,8 +6,9 @@ use radiopyra_stations::model::Station;
 use slint::{ComponentHandle, Model, Weak};
 
 use crate::{
-    AboutDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog, StationDialog, Theme,
-    record_dir, refresh_lists, set_clipboard, set_results, station_at,
+    AboutDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog,
+    StationDialog, Theme, record_dir, refresh_lists, set_clipboard, set_current_fav_group,
+    set_results, station_at,
 };
 
 thread_local! {
@@ -15,6 +16,7 @@ thread_local! {
     static OPTIONS_DLG: RefCell<Option<OptionsDialog>> = const { RefCell::new(None) };
     static ABOUT_DLG: RefCell<Option<AboutDialog>> = const { RefCell::new(None) };
     static SONGS_DLG: RefCell<Option<SongsDialog>> = const { RefCell::new(None) };
+    static GROUP_DLG: RefCell<Option<GroupDialog>> = const { RefCell::new(None) };
 }
 
 static THEME_MODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
@@ -30,6 +32,7 @@ pub fn sync_theme(mode: i32) {
     OPTIONS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     ABOUT_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     SONGS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    GROUP_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
 }
 
 pub fn wire(ui: &MainWindow) {
@@ -83,6 +86,39 @@ pub fn wire(ui: &MainWindow) {
         move || open_about(weak.clone())
     });
     ui.on_show_songs(open_songs);
+}
+
+// ------------------------------------------------------------------ group
+
+/// Ask for a new group name and move the current station into it.
+pub fn open_group_dialog(main: Weak<MainWindow>) {
+    let Ok(dlg) = GroupDialog::new() else { return };
+    dlg.invoke_apply_theme(theme_mode());
+    dlg.on_ok({
+        let dw = dlg.as_weak();
+        move |name| {
+            let name = name.trim().to_string();
+            if name.is_empty() {
+                return;
+            }
+            if let Some(ui) = main.upgrade() {
+                set_current_fav_group(&ui, &name);
+            }
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    dlg.on_cancel({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    let _ = dlg.show();
+    GROUP_DLG.with(|d| *d.borrow_mut() = Some(dlg));
 }
 
 // ------------------------------------------------------------------ songs

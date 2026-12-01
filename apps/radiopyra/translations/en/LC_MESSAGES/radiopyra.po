@@ -226,6 +226,12 @@ msgstr "Audio decoding: FFmpeg (LGPL)"
 msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
 msgstr "Interface: Slint · Station data: Radio-Browser.info"
 
+msgid "Nowa grupa ulubionych"
+msgstr "New favorites group"
+
+msgid "Nazwa grupy:"
+msgstr "Group name:"
+
 msgid "Historia utworów"
 msgstr "Song history"
 
@@ -285,6 +291,15 @@ msgstr "Remove from favorites"
 
 msgid "Dodaj do ulubionych"
 msgstr "Add to favorites"
+
+msgid "Przenieś do grupy"
+msgstr "Move to group"
+
+msgid "Bez grupy"
+msgstr "No group"
+
+msgid "Nowa grupa…"
+msgstr "New group…"
 
 msgid "Poprzednia radiostacja"
 msgstr "Previous station"

@@ -356,6 +356,44 @@ export component AboutDialog inherits Window {
     }
 }
 
+// ------------------------------------------------------------------ group
+
+// Name for a new favourites group.
+export component GroupDialog inherits Window {
+    in-out property <string> name;
+    callback ok(string);
+    callback cancel();
+
+    title: @tr("Nowa grupa ulubionych");
+    icon: @image-url("radiopyra.svg");
+    width: 320px;
+    height: 120px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 8px;
+        Text { text: @tr("Nazwa grupy:"); color: Theme.text; }
+        edit := LineEdit {
+            text <=> root.name;
+            init => { self.focus(); }
+            accepted => { root.ok(root.name); }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button { text: "OK"; primary: true; enabled: root.name != ""; clicked => { root.ok(root.name); } }
+            Button { text: @tr("Anuluj"); clicked => { root.cancel(); } }
+        }
+    }
+}
+
 // ------------------------------------------------------------------ songs
 
 export struct SongRow {

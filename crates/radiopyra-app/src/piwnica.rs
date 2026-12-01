@@ -9,7 +9,7 @@ use radiopyra_stations::model::Station;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 pub const FILE: &str = "piwnica.pyra";
-const SCHEMA_VERSION: i32 = 1;
+const SCHEMA_VERSION: i32 = 2;
 const MAX_HISTORY: i64 = 50;
 const MAX_SEARCHES: i64 = 20;
 const MAX_BACKUPS: usize = 5;
@@ -76,9 +76,16 @@ impl Piwnica {
                     id INTEGER PRIMARY KEY, {cols_def}, description TEXT, extra_urls TEXT, UNIQUE (url));
                  CREATE TABLE IF NOT EXISTS searches (text TEXT PRIMARY KEY, used_at INTEGER NOT NULL);
                  CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-                 PRAGMA user_version = {SCHEMA_VERSION};",
+                 PRAGMA user_version = 1;",
                 cols_def = "uuid TEXT, name TEXT NOT NULL, url TEXT NOT NULL, url_alt TEXT, homepage TEXT, \
                             favicon TEXT, tags TEXT, country TEXT, countrycode TEXT, language TEXT, codec TEXT, bitrate INTEGER"
+            ))?;
+        }
+        if version < 2 {
+            // v2: favourite groups ('' = no group)
+            conn.execute_batch(&format!(
+                "ALTER TABLE favorites ADD COLUMN grp TEXT NOT NULL DEFAULT '';
+                 PRAGMA user_version = {SCHEMA_VERSION};"
             ))?;
         }
         Ok(Self { conn })
@@ -119,7 +126,17 @@ impl Piwnica {
 
     // ------------------------------------------------------------ favourites
 
+    /// Favourites without a group first, then the groups alphabetically.
     pub fn favorites(&self) -> Result<Vec<Station>, PiwnicaError> {
+        Ok(self
+            .favorites_grouped()?
+            .into_iter()
+            .map(|(_, s)| s)
+            .collect())
+    }
+
+    /// Favourites with their group name ('' = none), in menu order.
+    pub fn favorites_grouped(&self) -> Result<Vec<(String, Station)>, PiwnicaError> {
         let alphabetical = self.get_bool("sort_favorites", true);
         let order = if alphabetical {
             "name COLLATE NOCASE"
@@ -127,10 +144,19 @@ impl Piwnica {
             "position"
         };
         let mut st = self.conn.prepare(&format!(
-            "SELECT {STATION_COLS} FROM favorites ORDER BY {order}"
+            "SELECT {STATION_COLS}, grp FROM favorites ORDER BY grp <> '', grp COLLATE NOCASE, {order}"
         ))?;
-        let rows = st.query_map([], row_station)?;
+        let rows = st.query_map([], |r| Ok((r.get::<_, String>(12)?, row_station(r)?)))?;
         Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Move a favourite into a group ('' = out of any group).
+    pub fn set_favorite_group(&self, url: &str, group: &str) -> Result<(), PiwnicaError> {
+        self.conn.execute(
+            "UPDATE favorites SET grp = ?2 WHERE url = ?1",
+            params![url, group.trim()],
+        )?;
+        Ok(())
     }
 
     pub fn is_favorite(&self, url: &str) -> bool {
@@ -464,6 +490,12 @@ mod tests {
         );
         p.set("sort_favorites", "0").unwrap();
         assert_eq!(p.favorites().unwrap()[0].name, "Zeta");
+        // grouped favourites come after the ungrouped ones
+        p.set_favorite_group("http://z", " Rock ").unwrap();
+        let g = p.favorites_grouped().unwrap();
+        assert_eq!((g[0].0.as_str(), g[0].1.name.as_str()), ("", "alpha"));
+        assert_eq!((g[1].0.as_str(), g[1].1.name.as_str()), ("Rock", "Zeta"));
+        p.set_favorite_group("http://z", "").unwrap();
         assert!(p.is_favorite("http://z"));
         p.remove_favorite("http://z").unwrap();
         assert!(!p.is_favorite("http://z"));

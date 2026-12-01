@@ -611,6 +611,18 @@ fn wire_callbacks(ui: &MainWindow) {
             refresh_lists(&ui);
         }
     });
+    ui.on_set_fav_group({
+        let weak = ui.as_weak();
+        move |group| {
+            if let Some(ui) = weak.upgrade() {
+                set_current_fav_group(&ui, &group);
+            }
+        }
+    });
+    ui.on_new_fav_group({
+        let weak = ui.as_weak();
+        move || dialogs::open_group_dialog(weak.clone())
+    });
     ui.on_add_favorite_row({
         let weak = ui.as_weak();
         move |row| {
@@ -908,20 +920,31 @@ fn save_settings_if_changed(ui: &MainWindow) {
     });
 }
 
+/// Put the current station (a favourite) into a group ('' = no group).
+pub(crate) fn set_current_fav_group(ui: &MainWindow, group: &str) {
+    STATE.with(|s| {
+        let s = s.borrow();
+        if let (Some(p), Some(c)) = (&s.piwnica, &s.current) {
+            let _ = p.set_favorite_group(&c.url, group);
+        }
+    });
+    refresh_lists(ui);
+}
+
 /// Reload favourites, history and searches into the menus.
 pub(crate) fn refresh_lists(ui: &MainWindow) {
     let (favs, hist, searches, current, playing_url, model) = STATE.with(|s| {
         let mut s = s.borrow_mut();
         let (favs, hist, searches) = match &s.piwnica {
             Some(p) => (
-                p.favorites().unwrap_or_default(),
+                p.favorites_grouped().unwrap_or_default(),
                 p.history().unwrap_or_default(),
                 p.searches().unwrap_or_default(),
             ),
             None => Default::default(),
         };
-        *s.favs.borrow_mut() = favs.iter().map(|f| f.url.clone()).collect();
-        s.favorites = favs.clone();
+        *s.favs.borrow_mut() = favs.iter().map(|(_, f)| f.url.clone()).collect();
+        s.favorites = favs.iter().map(|(_, f)| f.clone()).collect();
         s.history = hist.clone();
         (
             favs,
@@ -943,10 +966,44 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
                 .collect::<Vec<_>>(),
         ))
     };
-    ui.set_favorites(entries(&favs));
+    // ungrouped favourites at the top, each group as a submenu
+    let loose: Vec<Station> = favs
+        .iter()
+        .take_while(|(g, _)| g.is_empty())
+        .map(|(_, s)| s.clone())
+        .collect();
+    let mut groups: Vec<FavGroup> = Vec::new();
+    let mut names: Vec<SharedString> = Vec::new();
+    let mut i = loose.len();
+    while i < favs.len() {
+        let name = favs[i].0.clone();
+        let members: Vec<Station> = favs[i..]
+            .iter()
+            .take_while(|(g, _)| *g == name)
+            .map(|(_, s)| s.clone())
+            .collect();
+        groups.push(FavGroup {
+            title: name.as_str().into(),
+            first: i as i32,
+            items: entries(&members),
+        });
+        names.push(name.as_str().into());
+        i += members.len();
+    }
+    let current_group = favs
+        .iter()
+        .find(|(_, f)| !cur_url.is_empty() && f.url == cur_url)
+        .map(|(g, _)| g.clone())
+        .unwrap_or_default();
+    let groups = ModelRc::new(VecModel::from(groups));
+    ui.set_favorites(entries(&loose));
+    ui.set_fav_groups(groups.clone());
+    ui.set_group_names(ModelRc::new(VecModel::from(names)));
+    ui.set_current_fav_group(current_group.into());
     TRAY.with(|t| {
         if let Some(t) = t.borrow().as_ref() {
             t.set_favorites(ui.get_favorites());
+            t.set_fav_groups(groups);
         }
     });
     ui.set_history(entries(&hist.iter().take(20).cloned().collect::<Vec<_>>()));
@@ -956,7 +1013,7 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
             .map(SharedString::from)
             .collect::<Vec<_>>(),
     )));
-    ui.set_current_is_fav(!cur_url.is_empty() && favs.iter().any(|f| f.url == cur_url));
+    ui.set_current_is_fav(!cur_url.is_empty() && favs.iter().any(|(_, f)| f.url == cur_url));
     let mut sources = Vec::new();
     if let Some(c) = &current {
         sources.push(MenuEntry {
@@ -1795,8 +1852,19 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     };
     let has = |name: &str| args.iter().any(|a| a == name);
     let control = [
-        "--toggle", "--stop", "--mute", "--next", "--prev", "--record", "--sleep", "--quit",
-        "--lang", "--eq", "--open", "--sort",
+        "--toggle",
+        "--stop",
+        "--mute",
+        "--next",
+        "--prev",
+        "--record",
+        "--sleep",
+        "--quit",
+        "--lang",
+        "--eq",
+        "--open",
+        "--sort",
+        "--fav-group",
     ];
     if has("--quit") {
         ui.invoke_quit();
@@ -1810,8 +1878,14 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
         ui.set_compact(true);
     }
     // developer aid: open the favourites menu (tests the menu timer pump)
-    if value("--open").as_deref() == Some("favmenu") {
-        ui.invoke_request_menu(0);
+    match value("--open").as_deref() {
+        Some("favmenu") => ui.invoke_request_menu(0),
+        Some("group") => ui.invoke_new_fav_group(),
+        _ => {}
+    }
+    // put the current station (a favourite) into a group, "" = none
+    if let Some(group) = value("--fav-group") {
+        ui.invoke_set_fav_group(group.into());
     }
     // like clicking a list header (0 title, 1 country, 2 genre, 3 language)
     if let Some(col) = value("--sort").and_then(|v| v.parse::<i32>().ok()) {
@@ -1933,6 +2007,7 @@ fn create_tray(ui: &MainWindow) {
         }
     });
     tray.set_favorites(ui.get_favorites());
+    tray.set_fav_groups(ui.get_fav_groups());
     TRAY.with(|t| *t.borrow_mut() = Some(tray));
     sync_tray(ui);
 }

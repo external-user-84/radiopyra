@@ -7,7 +7,7 @@
 import { ListView, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 export { Theme }
-export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow } from "dialogs.slint";
+export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow, GroupDialog } from "dialogs.slint";
 
 export struct StationRow {
     name: string,
@@ -22,6 +22,14 @@ export struct StationRow {
 export struct MenuEntry {
     title: string,
     checked: bool,
+}
+
+// A favourites group: a submenu; `first` is the index of its first station
+// in the flat favourites list (ungrouped ones first, then the groups).
+export struct FavGroup {
+    title: string,
+    first: int,
+    items: [MenuEntry],
 }
 
 // ------------------------------------------------------------------ icons
@@ -368,6 +376,11 @@ export component MainWindow inherits Window {
     in-out property <bool> compact: false;
     in-out property <bool> on-top: false;
     in property <[MenuEntry]> favorites;
+    in property <[FavGroup]> fav-groups;
+    in property <[string]> group-names;
+    in property <string> current-fav-group;
+    callback set-fav-group(string);
+    callback new-fav-group();
     in property <[MenuEntry]> history;
     in property <[string]> searches;
     in property <[MenuEntry]> sources;
@@ -475,11 +488,43 @@ export component MainWindow inherits Window {
                     checked: f.checked;
                     activated => { root.play-favorite(i); }
                 }
+                for g in root.fav-groups: Menu {
+                    title: g.title;
+                    for f[j] in g.items: MenuItem {
+                        title: f.title;
+                        checkable: true;
+                        checked: f.checked;
+                        activated => { root.play-favorite(g.first + j); }
+                    }
+                }
                 MenuSeparator { }
                 MenuItem {
                     title: root.current-is-fav ? @tr("Usuń z ulubionych") : @tr("Dodaj do ulubionych");
                     enabled: root.station-name != "";
                     activated => { root.toggle-favorite-current(); }
+                }
+                Menu {
+                    title: @tr("Przenieś do grupy");
+                    MenuItem {
+                        title: @tr("Bez grupy");
+                        enabled: root.current-is-fav;
+                        checkable: true;
+                        checked: root.current-is-fav && root.current-fav-group == "";
+                        activated => { root.set-fav-group(""); }
+                    }
+                    for name in root.group-names: MenuItem {
+                        title: name;
+                        enabled: root.current-is-fav;
+                        checkable: true;
+                        checked: root.current-is-fav && root.current-fav-group == name;
+                        activated => { root.set-fav-group(name); }
+                    }
+                    MenuSeparator { }
+                    MenuItem {
+                        title: @tr("Nowa grupa…");
+                        enabled: root.current-is-fav;
+                        activated => { root.new-fav-group(); }
+                    }
                 }
             }
             Menu {
@@ -963,11 +1008,43 @@ export component MainWindow inherits Window {
                         checked: f.checked;
                         activated => { root.play-favorite(i); }
                     }
+                    for g in root.fav-groups: Menu {
+                        title: g.title;
+                        for f[j] in g.items: MenuItem {
+                            title: f.title;
+                            checkable: true;
+                            checked: f.checked;
+                            activated => { root.play-favorite(g.first + j); }
+                        }
+                    }
                     MenuSeparator { }
                     MenuItem {
                         title: root.current-is-fav ? @tr("Usuń z ulubionych") : @tr("Dodaj do ulubionych");
                         enabled: root.station-name != "";
                         activated => { root.toggle-favorite-current(); }
+                    }
+                    Menu {
+                        title: @tr("Przenieś do grupy");
+                        MenuItem {
+                            title: @tr("Bez grupy");
+                            enabled: root.current-is-fav;
+                            checkable: true;
+                            checked: root.current-is-fav && root.current-fav-group == "";
+                            activated => { root.set-fav-group(""); }
+                        }
+                        for name in root.group-names: MenuItem {
+                            title: name;
+                            enabled: root.current-is-fav;
+                            checkable: true;
+                            checked: root.current-is-fav && root.current-fav-group == name;
+                            activated => { root.set-fav-group(name); }
+                        }
+                        MenuSeparator { }
+                        MenuItem {
+                            title: @tr("Nowa grupa…");
+                            enabled: root.current-is-fav;
+                            activated => { root.new-fav-group(); }
+                        }
                     }
                 }
                 PyraButton {
@@ -1010,6 +1087,7 @@ export component PyraTray inherits SystemTrayIcon {
     in property <bool> recording;
     in property <bool> window-shown: true;
     in property <[MenuEntry]> favorites;
+    in property <[FavGroup]> fav-groups;
     callback toggle-window();
     callback toggle-play();
     callback toggle-mute();
@@ -1045,6 +1123,15 @@ export component PyraTray inherits SystemTrayIcon {
                 checkable: true;
                 checked: f.checked;
                 activated => { root.play-favorite(i); }
+            }
+            for g in root.fav-groups: Menu {
+                title: g.title;
+                for f[j] in g.items: MenuItem {
+                    title: f.title;
+                    checkable: true;
+                    checked: f.checked;
+                    activated => { root.play-favorite(g.first + j); }
+                }
             }
         }
         MenuSeparator { }
