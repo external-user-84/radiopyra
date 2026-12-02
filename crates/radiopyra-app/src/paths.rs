@@ -25,6 +25,11 @@ pub fn data_dir() -> PathBuf {
     }
 }
 
+/// Portable mode: `portable.txt` next to the executable.
+pub fn is_portable() -> bool {
+    portable_dir().is_some()
+}
+
 fn portable_dir() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;

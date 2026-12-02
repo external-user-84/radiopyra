@@ -6,6 +6,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod appid;
 mod autostart;
 mod covers;
 mod dialogs;
@@ -145,6 +146,8 @@ fn main() -> Result<(), slint::PlatformError> {
     if cli.iter().any(|a| a == "--quit") {
         return Ok(());
     }
+    // before the first window: the system's media panel names the app by it
+    appid::register();
     let ui = MainWindow::new()?;
     let dir = paths::db_dir();
     STATE.with(|s| s.borrow_mut().startup = parse_args());

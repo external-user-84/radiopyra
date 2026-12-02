@@ -70,7 +70,8 @@ Source: "{#SourceDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{autoprograms}\RadioPyra"; Filename: "{app}\radiopyra.exe"
+; AppUserModelID: the ID the program gives itself (apps/radiopyra/src/appid.rs)
+Name: "{autoprograms}\RadioPyra"; Filename: "{app}\radiopyra.exe"; AppUserModelID: "RadioPyra"
 Name: "{autodesktop}\RadioPyra"; Filename: "{app}\radiopyra.exe"; Tasks: desktopicon
 
 [Run]
@@ -79,6 +80,11 @@ Filename: "{app}\radiopyra.exe"; Description: "{cm:LaunchProgram,RadioPyra}"; Fl
 [UninstallRun]
 ; close the program before its files are removed
 Filename: "{app}\radiopyra.exe"; Parameters: "--quit"; Flags: runhidden skipifdoesntexist; RunOnceId: "QuitRadioPyra"
+
+[Registry]
+; name and icon of the program for the system's media panel, written by the
+; program itself (appid.rs); removed together with the program
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\RadioPyra"; Flags: uninsdeletekey dontcreatekey
 
 [UninstallDelete]
 ; settings, favourites and the station database stay in %APPDATA%\RadioPyra
