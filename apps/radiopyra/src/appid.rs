@@ -1,11 +1,13 @@
 //! The program's identity on Windows (AppUserModelID): without it the
 //! system's media panel calls RadioPyra "Unknown application".
 //!
-//! Programs without an MSIX package name the ID for their process and
-//! describe it under `HKCU\Software\Classes\AppUserModelId\<ID>` (name and
-//! icon). The installer gives its Start menu shortcut the same ID and
-//! removes the key on uninstall. The portable version leaves no trace in
-//! the registry, so there the panel may still show no name.
+//! Programs without an MSIX package name the ID for their process. The
+//! media panel takes name and icon from the Start menu shortcut with the
+//! same ID, which the installer creates; system notifications read them
+//! from `HKCU\Software\Classes\AppUserModelId\<ID>`, written here (the
+//! installer removes the key on uninstall). The portable version has no
+//! shortcut and leaves no trace in the registry, so there the panel shows
+//! "Unknown application".
 
 /// Keep in sync with `AppUserModelID` in `packaging/windows/radiopyra.iss`.
 #[cfg_attr(not(windows), allow(dead_code))]
