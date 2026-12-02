@@ -84,13 +84,25 @@ jobs:
         run: |
           curl -fL --retry 3 -o appimagetool \
             https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
-          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
+          # the AppImage runtime, pinned too (appimagetool would fetch "continuous")
+          curl -fL --retry 3 -o runtime-x86_64             https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+          sha256sum -c - <<'EOF'
+          ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool
+          2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime-x86_64
+          EOF
           chmod +x appimagetool
       - name: Build AppImage
         env:
           APPIMAGETOOL: ${{ github.workspace }}/appimagetool
+          APPIMAGE_RUNTIME: ${{ github.workspace }}/runtime-x86_64
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: bash packaging/linux/build-appimage.sh
+      - name: Starts (all libraries found)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        # --quit returns at once when no copy is running, after the system
+        # has loaded every library
+        run: target/dist/RadioPyra-*.AppImage --quit
       - uses: actions/upload-artifact@v7
         with:
           name: radiopyra-appimage
@@ -136,6 +148,8 @@ jobs:
         run: bash tools/ffmpeg-min/build.sh
       - name: Build disk image
         run: bash packaging/macos/build-dmg.sh
+      - name: Starts (all libraries found)
+        run: target/dmg/RadioPyra.app/Contents/MacOS/radiopyra --quit
       - uses: actions/upload-artifact@v7
         with:
           name: radiopyra-macos

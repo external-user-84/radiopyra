@@ -29,12 +29,32 @@ Podpisywanie: zmienna `RADIOPYRA_SIGN` z poleceniem podpisu (np. `signtool
 sign /fd sha256 /a /tr <serwer znacznika czasu> /td sha256`); skrypt dopisuje
 ścieżkę pliku na końcu.
 
+## Linux i macOS
+
+Budują się w GitHub Actions (`release.yml`), ale skrypty działają też lokalnie:
+
+* `packaging/linux/build-appimage.sh` – AppImage (FFmpeg w `usr/lib`,
+  znajdowany przez RPATH). Budować na najstarszym wspieranym systemie
+  (w CI Ubuntu 22.04), bo glibc nie jest dołączany. Potrzebny `appimagetool`.
+* `packaging/linux/com.radiopyra.RadioPyra.yml` – Flatpak (freedesktop 25.08):
+  `flatpak-builder --user --install-deps-from=flathub --force-clean build packaging/linux/com.radiopyra.RadioPyra.yml`.
+  Cargo pobiera skrzynki w trakcie budowy; Flathub wymagałby źródeł offline.
+* `packaging/macos/build-dmg.sh` – `RadioPyra.app` w obrazie DMG, podpis ad hoc
+  (bez konta Apple Developer macOS przy pierwszym uruchomieniu pyta o zgodę:
+  prawy klik → Otwórz). Z kontem: `RADIOPYRA_SIGN_ID="Developer ID Application: …"`,
+  potem notaryzacja (`xcrun notarytool`). Na razie tylko Apple Silicon (arm64).
+
+Ograniczenia: we Flatpaku „Uruchom wraz z systemem” nie działa (wymaga portalu
+Background); w wersji przenośnej Windows panel multimediów pokazuje „Nieznana
+aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
+
 ## GitHub Actions
 
 * `.github/workflows/ci.yml` – formatowanie, clippy i testy na Windows,
   Linuksie i macOS przy każdym pushu/PR.
-* `.github/workflows/release.yml` – po tagu `v*` szkic wydania z instalatorem,
-  ZIP-em i sumami kontrolnymi.
+* `.github/workflows/release.yml` – po tagu `v*` szkic wydania z instalatorem
+  i ZIP-em dla Windows, AppImage i Flatpakiem, DMG oraz `SHA256SUMS.txt`.
+  Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu.
 
 ## Ogłoszenie nowej wersji w programie
 

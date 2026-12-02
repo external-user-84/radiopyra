@@ -55,5 +55,8 @@ readelf -d "$APPDIR/usr/bin/radiopyra" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/  \1/p
 
 mkdir -p target/dist
 OUT="target/dist/RadioPyra-$VERSION-$ARCH.AppImage"
-ARCH="$ARCH" "$APPIMAGETOOL" --no-appstream "$APPDIR" "$OUT"
+# APPIMAGE_RUNTIME: a pinned runtime file instead of the latest download
+RUNTIME=()
+[ -n "${APPIMAGE_RUNTIME:-}" ] && RUNTIME=(--runtime-file "$APPIMAGE_RUNTIME")
+ARCH="$ARCH" "$APPIMAGETOOL" --no-appstream "${RUNTIME[@]}" "$APPDIR" "$OUT"
 echo "done: $OUT"

@@ -30,7 +30,8 @@ if [ -n "$SHA256" ]; then
     echo "$SHA256  $TARBALL" | sha256sum -c -
 fi
 rm -rf "ffmpeg-$VERSION"
-tar xf "$TARBALL"
+# no-same-owner: sandboxes (Flatpak) cannot restore the archive's owner
+tar --no-same-owner -xf "$TARBALL"
 cd "ffmpeg-$VERSION"
 
 # What a radio stream can be: MP3, AAC/HE-AAC (ADTS, LATM, MP4 segments),
