@@ -1,0 +1,74 @@
+# Flatpak of RadioPyra, built by the release workflow into a .flatpak
+# bundle (flatpak install RadioPyra-<version>.flatpak).
+#
+#   flatpak-builder --user --install-deps-from=flathub --force-clean \
+#       build packaging/linux/com.radiopyra.RadioPyra.yml
+#
+# Cargo downloads the crates during the build (network allowed below); a
+# Flathub submission would need offline sources (flatpak-cargo-generator).
+id: com.radiopyra.RadioPyra
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.llvm20
+command: radiopyra
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  # recordings go to ~/Music/RadioPyra by default
+  - --filesystem=xdg-music
+  # system media panel (MPRIS), tray icon, notifications
+  - --own-name=org.mpris.MediaPlayer2.radiopyra
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.freedesktop.Notifications
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm20/bin
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/ffmpeg
+modules:
+  # the same minimal FFmpeg as the other releases (tools/ffmpeg-min)
+  - name: ffmpeg-min
+    buildsystem: simple
+    build-commands:
+      - WORK="$PWD" bash build.sh /app
+    sources:
+      - type: file
+        path: ../../tools/ffmpeg-min/build.sh
+      - type: file
+        url: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+        sha256: 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+
+  - name: radiopyra
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+      env:
+        FFMPEG_DIR: /app
+        LIBCLANG_PATH: /usr/lib/sdk/llvm20/lib
+        CARGO_HOME: /run/build/radiopyra/cargo-home
+    build-commands:
+      - cargo build --release --locked -p radiopyra
+      - install -Dm755 target/release/radiopyra /app/bin/radiopyra
+      - install -Dm644 packaging/linux/com.radiopyra.RadioPyra.desktop -t /app/share/applications
+      - install -Dm644 packaging/linux/com.radiopyra.RadioPyra.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 packaging/linux/com.radiopyra.RadioPyra.png -t /app/share/icons/hicolor/512x512/apps
+      - install -Dm644 LICENSE /app/share/licenses/com.radiopyra.RadioPyra/LICENSE
+      - install -Dm644 packaging/windows/THIRD-PARTY.txt -t /app/share/licenses/com.radiopyra.RadioPyra
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - target
+          - spike-data
+          - tools/ffmpeg-min/work
+          - tools/ffmpeg-min/out
+          - .flatpak-builder
+          - flatpak-build

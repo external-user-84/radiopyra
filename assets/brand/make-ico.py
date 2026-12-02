@@ -34,3 +34,11 @@ logo = canvas.resize((240, 240), Image.LANCZOS)
 cover.paste(logo, (30, 34), logo)
 cover.convert("RGB").save("apps/radiopyra/ui/now-playing.png", optimize=True)
 print("ok apps/radiopyra/ui/now-playing.png")
+
+# Linux (desktop file, AppImage, Flatpak) and macOS (.icns via iconutil)
+# icons: the logo on a transparent square.
+canvas.resize((512, 512), Image.LANCZOS).save(
+    "packaging/linux/com.radiopyra.RadioPyra.png", optimize=True)
+canvas.resize((1024, 1024), Image.LANCZOS).save(
+    "packaging/macos/icon-1024.png", optimize=True)
+print("ok packaging/linux, packaging/macos icons")

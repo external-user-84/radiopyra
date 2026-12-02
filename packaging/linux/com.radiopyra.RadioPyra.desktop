@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=RadioPyra
+GenericName=Internet Radio
+GenericName[pl]=Radio internetowe
+Comment=Lightweight internet radio player
+Comment[pl]=Lekki odtwarzacz radia internetowego
+Exec=radiopyra
+Icon=com.radiopyra.RadioPyra
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=radio;internet radio;stream;shoutcast;icecast;
+Keywords[pl]=radio;radio internetowe;stacje;strumień;
+StartupWMClass=radiopyra

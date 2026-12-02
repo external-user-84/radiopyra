@@ -1,6 +1,7 @@
 # Release build: push a tag like v1.0.0 and a draft GitHub release appears
-# with the Windows installer, the portable ZIP and their checksums.
-# (Linux Flatpak/AppImage and the macOS DMG will be added here.)
+# with the Windows installer and portable ZIP, the Linux AppImage and
+# Flatpak, the macOS disk image and checksums. A manual run (Actions →
+# Release → Run workflow) builds the same files as run artifacts only.
 name: Release
 
 on:
@@ -50,22 +51,112 @@ jobs:
           LIBCLANG_PATH: C:\Program Files\LLVM\bin
         run: packaging\windows\build-release.ps1
 
-      - name: Draft release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          draft: true
-          files: |
-            target/dist/*.exe
-            target/dist/*.zip
-            target/dist/SHA256SUMS-win64.txt
-
-      - name: Keep the files (manual runs)
-        if: "!startsWith(github.ref, 'refs/tags/')"
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
           name: radiopyra-windows
           path: |
             target/dist/*.exe
             target/dist/*.zip
-            target/dist/SHA256SUMS-win64.txt
+
+  appimage:
+    # the oldest supported base: an AppImage runs on newer systems, not older
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm pkg-config libgnutls28-dev libclang-dev \
+            libasound2-dev libfontconfig-dev libxkbcommon-dev
+      - name: Cache minimal FFmpeg
+        id: ffmpeg-cache
+        uses: actions/cache@v6
+        with:
+          path: tools/ffmpeg-min/out
+          key: ffmpeg-min-ubuntu-22.04-${{ hashFiles('tools/ffmpeg-min/build.sh') }}
+      - name: Build minimal FFmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: bash tools/ffmpeg-min/build.sh
+      - name: appimagetool
+        run: |
+          curl -fL --retry 3 -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
+          chmod +x appimagetool
+      - name: Build AppImage
+        env:
+          APPIMAGETOOL: ${{ github.workspace }}/appimagetool
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: bash packaging/linux/build-appimage.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: radiopyra-appimage
+          path: target/dist/*.AppImage
+
+  flatpak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version
+        id: version
+        run: echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: packaging/linux/com.radiopyra.RadioPyra.yml
+          bundle: RadioPyra-${{ steps.version.outputs.version }}-x86_64.flatpak
+          cache-key: flatpak-builder-${{ hashFiles('packaging/linux/com.radiopyra.RadioPyra.yml', 'tools/ffmpeg-min/build.sh') }}
+          upload-artifact: true
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: brew install nasm pkg-config
+      - name: Cache minimal FFmpeg
+        id: ffmpeg-cache
+        uses: actions/cache@v6
+        with:
+          path: tools/ffmpeg-min/out
+          # built for macOS 11 and newer, unlike the one the tests use
+          key: ffmpeg-min-macos-11.0-${{ runner.arch }}-${{ hashFiles('tools/ffmpeg-min/build.sh') }}
+      - name: Build minimal FFmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: bash tools/ffmpeg-min/build.sh
+      - name: Build disk image
+        run: bash packaging/macos/build-dmg.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: radiopyra-macos
+          path: target/dist/*.dmg
+
+  release:
+    # one draft release with every file, only for tags
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, appimage, flatpak, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: dist/*

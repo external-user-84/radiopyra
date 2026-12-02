@@ -73,6 +73,10 @@ case "$(uname -s)" in
         ;;
 esac
 
+# without nasm (e.g. in the Flatpak SDK) build plain C: the audio decoders
+# barely use the x86 assembly
+command -v nasm >/dev/null || FLAGS+=(--disable-x86asm)
+
 ./configure "${FLAGS[@]}"
 make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
 make install

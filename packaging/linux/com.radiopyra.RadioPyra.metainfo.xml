@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Software centre entry (AppStream) for the Flatpak and the AppImage. -->
+<component type="desktop-application">
+  <id>com.radiopyra.RadioPyra</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>RadioPyra</name>
+  <summary>Lightweight internet radio player</summary>
+  <summary xml:lang="pl">Lekki odtwarzacz radia internetowego</summary>
+  <description>
+    <p>
+      Search and play over 50,000 internet radio stations from the
+      Radio-Browser.info directory. A small, fast window in the spirit of
+      the classic RadioSure.
+    </p>
+    <p xml:lang="pl">
+      Wyszukuj i słuchaj ponad 50 000 stacji radia internetowego z katalogu
+      Radio-Browser.info. Małe, szybkie okno w duchu klasycznego RadioSure.
+    </p>
+    <ul>
+      <li>Favourites, history and your own stations</li>
+      <li>Recording to the stream's original format</li>
+      <li>Song titles, cover art and the system's media controls</li>
+      <li>Equaliser, sleep timer, tray icon and global hotkeys</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.radiopyra.RadioPyra.desktop</launchable>
+  <icon type="stock">com.radiopyra.RadioPyra</icon>
+  <url type="homepage">https://radiopyra.com</url>
+  <developer id="com.radiopyra">
+    <name>Jakub Górny i współtwórcy</name>
+  </developer>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Player</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <internet>always</internet>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-02"/>
+  </releases>
+</component>
