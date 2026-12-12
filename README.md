@@ -39,6 +39,10 @@ Useful for development: `RADIOPYRA_DATA=<folder>` keeps all data in that folder;
 cargo run --release -p engine-spike --features engine-spike/ffmpeg-inproc -- probe --list stations.tsv --out-dir results --decoders ffmpeg-lib
 ```
 
+## Code signing
+
+Windows releases will be signed for free by SignPath Foundation: see the [code signing policy](CODE_SIGNING_POLICY.md).
+
 ## License
 
 RadioPyra is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 or (at your option) any later version** (`GPL-3.0-or-later`). See [LICENSE](LICENSE).

@@ -1,7 +1,15 @@
 # Release build: push a tag like v1.0.0 and a draft GitHub release appears
-# with the Windows installer and portable ZIP, the Linux AppImage and
-# Flatpak, the macOS disk image and checksums. A manual run (Actions →
-# Release → Run workflow) builds the same files as run artifacts only.
+# with the Windows installer and portable ZIP, the Linux AppImage, the
+# macOS disk image and checksums. A manual run (Actions → Release → Run
+# workflow) builds the same files as run artifacts only.
+#
+# Windows signing (decision D13) through SignPath Foundation, on as soon
+# as the repository variable SIGNPATH_ORGANIZATION_ID and the secret
+# SIGNPATH_API_TOKEN exist (Settings → Secrets and variables → Actions).
+# Optional variables: SIGNPATH_PROJECT_SLUG (default "radiopyra"),
+# SIGNPATH_POLICY_SLUG (default "release-signing"). The SignPath project
+# needs two artifact configurations, "app" and "installer" (see
+# docs/podpisywanie.pl.md). Without them the files stay unsigned.
 name: Release
 
 on:
@@ -17,6 +25,8 @@ on:
 
 permissions:
   contents: write
+  # SignPath downloads the unsigned artifacts of the run
+  actions: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -25,7 +35,10 @@ jobs:
   windows:
     if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows'
     runs-on: windows-latest
-    timeout-minutes: 60
+    # signing with "release-signing" waits for a manual approval in SignPath
+    timeout-minutes: 120
+    env:
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -53,10 +66,62 @@ jobs:
             choco install innosetup -y --no-progress
           }
 
-      - name: Build installer and portable ZIP
+      - name: Build the program
         env:
           LIBCLANG_PATH: C:\Program Files\LLVM\bin
-        run: packaging\windows\build-release.ps1
+        run: packaging\windows\build-release.ps1 -Stage app
+
+      - name: Upload the program for signing
+        if: env.SIGN == 'true'
+        id: unsigned-app
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-app
+          path: target/dist/RadioPyra
+      - name: Sign the program (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'radiopyra' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: target/dist/signed-app
+      - name: Use the signed program
+        if: env.SIGN == 'true'
+        run: Copy-Item target\dist\signed-app\* target\dist\RadioPyra -Recurse -Force
+
+      - name: Build installer and portable ZIP
+        run: packaging\windows\build-release.ps1 -Stage package
+
+      - name: Upload the installer for signing
+        if: env.SIGN == 'true'
+        id: unsigned-setup
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-setup
+          path: target/dist/*-setup.exe
+      - name: Sign the installer (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'radiopyra' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: target/dist/signed-setup
+      - name: Use the signed installer
+        if: env.SIGN == 'true'
+        run: Copy-Item target\dist\signed-setup\*-setup.exe target\dist -Force
+
+      - name: Checksums
+        run: packaging\windows\build-release.ps1 -Stage sums
 
       - uses: actions/upload-artifact@v7
         with:

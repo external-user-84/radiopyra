@@ -53,6 +53,8 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 
 * `.github/workflows/ci.yml` – formatowanie, clippy i testy na Windows,
   Linuksie i macOS przy każdym pushu/PR.
+* Podpis Windows: SignPath Foundation, kroki w `release.yml` włączane zmiennymi
+  repozytorium – zob. `docs/podpisywanie.pl.md`.
 * `.github/workflows/release.yml` – po tagu `v*` szkic wydania z instalatorem
   i ZIP-em dla Windows, AppImage, DMG oraz `SHA256SUMS.txt`.
   Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu (wybór
