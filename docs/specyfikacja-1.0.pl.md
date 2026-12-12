@@ -101,7 +101,7 @@ Zasady, które rozstrzygają spory przy projektowaniu:
 | ID | Wymaganie | Prio |
 |---|---|---|
 | F5.1 | Nagrywanie bieżącej stacji jednym przyciskiem / skrótem; wskaźnik czasu i rozmiaru. | M |
-| F5.2 | **Zapis bezpośredni** (bez przekodowania, oryginalna jakość, zerowe CPU) dla MP3, AAC, Ogg, Opus; HLS przez remux FFmpeg. | M |
+| F5.2 | **Zapis bezpośredni** (bez przekodowania, oryginalna jakość, zerowe CPU) dla MP3, AAC, Ogg, Opus; HLS przez remux FFmpeg. Opcjonalnie **przekodowanie do MP3** (LAME, 128–320 kb/s, z tagami ID3; działa też dla HLS) – D13. | M |
 | F5.3 | **Podział na utwory** według zmiany tytułu, z cięciem na granicy ramek; nazwa pliku z szablonu (domyślnie `{artist} - {title}`), bezpieczna dla wszystkich systemów. | M |
 | F5.4 | „Nagraj tylko bieżący utwór” (kończy przy zmianie tytułu). | M |
 | F5.5 | **Bufor wsteczny**: nagrywanie od początku bieżącego utworu (bufor ostatnich 5 minut w pamięci, do wyłączenia). | S |
@@ -162,7 +162,7 @@ Ustawienia w pliku `settings.toml` (czytelnym dla człowieka); błędny plik nie
 | ID | Wymaganie | Prio |
 |---|---|---|
 | F11.1 | Brak telemetrii, statystyk i identyfikatorów instalacji. | M |
-| F11.2 | Zgłaszanie kliknięć i głosów do Radio-Browser (pomaga społeczności w rankingu stacji): **domyślnie wyłączone**, włączane w kreatorze pierwszego uruchomienia z opisem, co jest wysyłane. | M |
+| F11.2 | ~~Zgłaszanie kliknięć i głosów do Radio-Browser~~ – **usunięte** (D13): program nie wysyła do Radio-Browser niczego; bazę pobiera nasz serwer. | – |
 | F11.3 | Logo stacji i okładki pobierane tylko przy wyświetlaniu, z cache; opcja „nie pobieraj obrazów”. | S |
 | F11.4 | Dziennik błędów lokalnie (rotowany, ≤ 5 MB), bez wysyłania. | M |
 
@@ -283,8 +283,8 @@ Strona projektu (PHP + Markdown + ładne adresy URL) – po 1.0, według wzoru, 
 ## 9. Pytania otwarte (do Twojej decyzji)
 
 1. ~~D8 – technologia interfejsu~~ → **Slint** (rozstrzygnięte 2026-11-30).
-2. **macOS w 1.0:** wymaga konta Apple Developer (99 USD/rok) do podpisu i notaryzacji. W 1.0 (S) czy później?
-3. **Podpis kodu na Windows:** bez niego SmartScreen ostrzega przy instalacji. Koszt ~10 USD/mies. (Azure Trusted Signing) – od 1.0 czy później?
-4. **Zgłaszanie kliknięć do Radio-Browser** (F11.2): zgoda na „domyślnie wyłączone, propozycja w kreatorze”?
-5. **Przekodowanie nagrań do MP3** (jak w RadioSure z LAME): potrzebne, czy wystarcza zapis w oryginalnym formacie (lepsza jakość, zero CPU)?
-6. **Pierwszy widok:** kompaktowy (jak RadioSure po instalacji) czy rozszerzony?
+2. ~~macOS w 1.0~~ → **podpis i notaryzacja Apple później**; 1.0 dla macOS z podpisem ad hoc (D13).
+3. ~~Podpis kodu na Windows~~ → **od 1.0**; sposób do wyboru, bo Azure nie obsługuje osób prywatnych z Polski (D13).
+4. ~~Zgłaszanie kliknięć do Radio-Browser~~ → **wcale**; F11.2 usunięte (D13).
+5. ~~Przekodowanie nagrań do MP3~~ → **opcjonalnie** (Opcje → Nagrywanie, LAME), domyślnie zapis bezpośredni (D13).
+6. ~~Pierwszy widok~~ → **rozszerzony** (D13).

@@ -59,6 +59,7 @@ foreach ($lib in "avcodec", "avformat", "avutil", "swresample") {
 Copy-Item LICENSE "$app\LICENSE.txt"
 Copy-Item "$FfmpegDir\COPYING.LGPLv2.1" "$app\licenses\FFmpeg-LGPL-2.1.txt"
 Copy-Item "packaging\windows\THIRD-PARTY.txt" "$app\licenses\THIRD-PARTY.txt"
+Copy-Item "packaging\licenses\LAME-LGPL-2.txt" "$app\licenses\LAME-LGPL-2.txt"
 Get-ChildItem "$app\*.exe", "$app\*.dll" | ForEach-Object { Sign $_.FullName }
 
 # 3. portable ZIP: portable.txt keeps settings in a "data" folder beside it

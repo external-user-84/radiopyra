@@ -1717,12 +1717,17 @@ pub(crate) fn record_dir() -> std::path::PathBuf {
 
 fn start_recording(ui: &MainWindow, only_current: bool) {
     let dir = record_dir();
-    let split = STATE.with(|s| {
-        s.borrow()
-            .piwnica
-            .as_ref()
-            .map(|p| p.get_bool("record_split", true))
-            .unwrap_or(true)
+    let (split, mp3) = STATE.with(|s| {
+        let s = s.borrow();
+        let p = s.piwnica.as_ref();
+        let split = p.map(|p| p.get_bool("record_split", true)).unwrap_or(true);
+        // optional re-encoding to MP3 (decision D13), 192 kb/s by default
+        let mp3 = p.filter(|p| p.get_bool("record_mp3", false)).map(|p| {
+            p.get("record_mp3_kbps")
+                .and_then(|k| k.parse().ok())
+                .unwrap_or(192)
+        });
+        (split, mp3)
     });
     let title = ui.get_track_title().to_string();
     let title = (!title.is_empty()).then_some(title);
@@ -1735,6 +1740,7 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
                 split || only_current,
                 only_current,
                 title.as_deref(),
+                mp3,
             ),
             _ => Err(crate::tr!("Nic nie jest odtwarzane.").to_string()),
         }

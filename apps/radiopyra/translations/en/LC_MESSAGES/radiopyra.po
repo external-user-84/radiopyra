@@ -119,8 +119,14 @@ msgstr "Open"
 msgid "Dziel nagranie na pliki według tytułów utworów"
 msgstr "Split recordings into files by song title"
 
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja). Nagrywanie strumieni HLS nie jest jeszcze obsługiwane."
-msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it). Recording HLS streams is not supported yet."
+msgid "Przekoduj do MP3, jakość (kb/s):"
+msgstr "Re-encode to MP3, quality (kb/s):"
+
+msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
+msgstr "The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality."
+
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
+msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3."
 
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"
 msgstr "Sleep timer: fade out over the last minute"

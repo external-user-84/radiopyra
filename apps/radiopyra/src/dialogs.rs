@@ -415,6 +415,13 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_sort_favorites(p.get_bool("sort_favorites", true));
             dlg.set_start_compact(p.get_bool("compact", false));
             dlg.set_record_split(p.get_bool("record_split", true));
+            dlg.set_record_mp3(p.get_bool("record_mp3", false));
+            dlg.set_record_mp3_kbps(
+                p.get("record_mp3_kbps")
+                    .filter(|k| !k.is_empty())
+                    .unwrap_or_else(|| "192".into())
+                    .into(),
+            );
             dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
             dlg.set_crossfade(p.get_bool("crossfade", false));
             dlg.set_notify_songs(p.get_bool("notify_songs", false));
@@ -505,6 +512,8 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("check_app_updates", b(d.get_check_app_updates()));
                     let _ = p.set("sort_favorites", b(d.get_sort_favorites()));
                     let _ = p.set("record_split", b(d.get_record_split()));
+                    let _ = p.set("record_mp3", b(d.get_record_mp3()));
+                    let _ = p.set("record_mp3_kbps", d.get_record_mp3_kbps().as_str());
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
                     let _ = p.set("crossfade", b(d.get_crossfade()));
                     let _ = p.set("notify_songs", b(d.get_notify_songs()));

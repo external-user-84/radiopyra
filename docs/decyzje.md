@@ -73,3 +73,11 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * Oficjalną paczką linuksową jest **AppImage** (jeden plik, budowany na Ubuntu 22.04, działa na systemach z glibc ≥ 2.35). Sprawdzone na Linux Mint: gra.
 * **Flatpak wyłączony z wydań.** W piaskownicy połączenie z PipeWire się udaje (po poprawce pustego „ciasteczka” PulseAudio), ale odtwarzanie staje na „Buforowanie” bez błędu; przyczyna nieznana. Manifest zostaje w `packaging/linux/`, a ręczne uruchomienie `release.yml` z opcją `flatpak` buduje go do dalszych prób.
 * Wracamy do Flatpaka przed zgłoszeniem na Flathub (po upublicznieniu, D6). Zastępuje „Linux Flatpak + AppImage” w M5 specyfikacji.
+
+## D13. Odpowiedzi na pytania otwarte specyfikacji (2026-12-12)
+
+* **macOS: podpis i notaryzacja Apple później.** 1.0 dla macOS ma podpis ad hoc; przy pierwszym uruchomieniu użytkownik wybiera „Otwórz mimo to” (Ustawienia systemowe → Prywatność i ochrona). Konto Apple Developer (99 USD/rok), gdy będzie więcej użytkowników Maca.
+* **Windows: podpis od 1.0.** Azure Artifact Signing (dawniej Trusted Signing) przyjmuje osoby prywatne tylko z USA i Kanady, więc odpada. Do wyboru: SignPath Foundation (bezpłatnie dla projektów open source, wymaga publicznego repozytorium i budowania w CI; jako wydawca widnieje „SignPath Foundation”) albo certyfikat Certum „Open Source Code Signing” (płatny, wydawca: imię i nazwisko autora). Decyzja w toku.
+* **Zgłaszanie kliknięć do Radio-Browser: wcale.** F11.2 usunięte; program nie wysyła do Radio-Browser niczego (bazę pobiera nasz serwer, D4).
+* **Nagrania: opcjonalne przekodowanie do MP3.** Domyślnie zapis bezpośredni (F5.2). W Opcjach → Nagrywanie można włączyć MP3 128–320 kb/s: dźwięk po zdekodowaniu (przed korektorem i głośnością) trafia do kodera LAME (`mp3lame-encoder`, LGPL, kompilowany ze źródeł i linkowany statycznie; pełne źródła RadioPyra są dostępne, więc wymogi LGPL są spełnione). Pliki dostają tagi ID3 (wykonawca, tytuł, stacja jako album, rok, komentarz). Tak da się nagrywać też stacje HLS.
+* **Pierwszy widok: rozszerzony** (lista stacji widoczna od razu); tak już działa domyślnie.

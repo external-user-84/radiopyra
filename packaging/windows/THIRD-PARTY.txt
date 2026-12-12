@@ -12,6 +12,11 @@ It contains or uses, among others:
   Built from the unmodified FFmpeg source with only audio decoders and
   stream formats enabled; build script: tools/ffmpeg-min/build.sh in the
   RadioPyra source code.
+* LAME (libmp3lame), for the optional re-encoding of recordings to MP3
+  https://lame.sourceforge.io – LGPL 2 or later (licenses/LAME-LGPL-2.txt).
+  Compiled from the unmodified source bundled with the Rust crate
+  mp3lame-sys and linked into the program; the complete RadioPyra source
+  code is available, so it can be rebuilt with a modified LAME.
 * Slint – https://slint.dev – used under GPL-3.0-only.
 * SQLite – https://sqlite.org – public domain.
 * Symphonia – https://github.com/pdeljanov/Symphonia – MPL-2.0.

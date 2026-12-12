@@ -86,7 +86,7 @@ EOF
 
 mkdir -p "$APP/Contents/Resources/licenses"
 cp LICENSE "$APP/Contents/Resources/licenses/LICENSE.txt"
-cp packaging/windows/THIRD-PARTY.txt "$APP/Contents/Resources/licenses/"
+cp packaging/windows/THIRD-PARTY.txt packaging/licenses/LAME-LGPL-2.txt "$APP/Contents/Resources/licenses/"
 cp "$FFMPEG_DIR"/COPYING.LGPLv2.1 "$APP/Contents/Resources/licenses/FFmpeg-COPYING.LGPLv2.1" 2>/dev/null || true
 
 # ad hoc signature (Apple Silicon refuses to run unsigned code); with a

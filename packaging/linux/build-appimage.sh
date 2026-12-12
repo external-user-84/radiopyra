@@ -39,6 +39,7 @@ install -m644 packaging/linux/$ID.png "$APPDIR/usr/share/icons/hicolor/512x512/a
 install -m644 LICENSE "$APPDIR/usr/share/doc/radiopyra/LICENSE.txt"
 install -m644 packaging/windows/THIRD-PARTY.txt "$APPDIR/usr/share/doc/radiopyra/"
 cp "$FFMPEG_DIR"/COPYING.LGPLv2.1 "$APPDIR/usr/share/doc/radiopyra/FFmpeg-COPYING.LGPLv2.1" 2>/dev/null || true
+cp packaging/licenses/LAME-LGPL-2.txt "$APPDIR/usr/share/doc/radiopyra/"
 
 # AppImage root: desktop file, icon and the start script
 cp packaging/linux/$ID.desktop packaging/linux/$ID.png "$APPDIR/"

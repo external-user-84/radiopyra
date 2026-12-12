@@ -59,6 +59,9 @@ enum Cmd {
         /// Start a new file whenever the stream title changes.
         #[arg(long)]
         split: bool,
+        /// Re-encode the recording to MP3 at this bitrate (kb/s).
+        #[arg(long)]
+        mp3: Option<u32>,
     },
     /// Build a test list: random stations from our database, plus history and
     /// favourites from a user's own RadioSure.xml.
@@ -109,7 +112,17 @@ fn main() -> Result<()> {
             volume,
             record,
             split,
-        } => play(&url, decoder.into(), ffmpeg, seconds, volume, record, split),
+            mp3,
+        } => play(
+            &url,
+            decoder.into(),
+            ffmpeg,
+            seconds,
+            volume,
+            record,
+            split,
+            mp3,
+        ),
         Cmd::MakeList {
             rsxml,
             db,
@@ -137,6 +150,7 @@ fn main() -> Result<()> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn play(
     url: &str,
     decoder: DecoderKind,
@@ -145,6 +159,7 @@ fn play(
     volume: f32,
     record: Option<PathBuf>,
     split: bool,
+    mp3: Option<u32>,
 ) -> Result<()> {
     let (tx, rx) = crossbeam_channel::unbounded();
     let opts = PlayerOptions {
@@ -154,6 +169,7 @@ fn play(
         record: record.map(|dir| RecordOptions {
             dir,
             split_by_track: split,
+            mp3_kbps: mp3,
         }),
         ..Default::default()
     };

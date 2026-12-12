@@ -28,6 +28,8 @@ use crate::spectrum::SpectrumTap;
 pub struct RecordOptions {
     pub dir: PathBuf,
     pub split_by_track: bool,
+    /// Re-encode to MP3 at this bitrate (kb/s) instead of a direct copy.
+    pub mp3_kbps: Option<u32>,
 }
 
 #[derive(Debug, Clone)]
@@ -107,7 +109,8 @@ impl PlayerHandle {
         self.tap.clone()
     }
 
-    /// Start recording the stream as received (no re-encoding).
+    /// Start recording: the stream as received, or re-encoded to MP3 at
+    /// `mp3_kbps` (which also works for HLS streams).
     pub fn start_recording(
         &self,
         dir: &std::path::Path,
@@ -115,23 +118,30 @@ impl PlayerHandle {
         split_by_track: bool,
         only_current: bool,
         current_title: Option<&str>,
+        mp3_kbps: Option<u32>,
     ) -> Result<(), String> {
         let info = self.stream.lock().ok().and_then(|s| s.clone());
         let Some((icy_name, content_type, hls)) = info else {
             return Err("stacja jeszcze się łączy".into());
         };
-        if hls {
-            return Err("nagrywanie strumieni HLS będzie dostępne później".into());
+        if hls && mp3_kbps.is_none() {
+            return Err(
+                "stacje HLS można nagrywać tylko z przekodowaniem do MP3 (Opcje → Nagrywanie)"
+                    .into(),
+            );
         }
         let name = if station.is_empty() {
             icy_name
         } else {
             station.to_string()
         };
-        let rec = Recorder::new(dir, &name, content_type.as_deref(), split_by_track)
+        let mut rec = Recorder::new(dir, &name, content_type.as_deref(), split_by_track)
             .map_err(|e| e.to_string())?
             .only_current_track(only_current)
             .with_title(current_title);
+        if let Some(kbps) = mp3_kbps {
+            rec = rec.transcode_mp3(kbps);
+        }
         if let Ok(mut slot) = self.record.lock() {
             *slot = Some(rec);
         }
@@ -256,7 +266,10 @@ fn run(
             info.content_type.as_deref(),
             rec.split_by_track,
         ) {
-            Ok(r) => {
+            Ok(mut r) => {
+                if let Some(kbps) = rec.mp3_kbps {
+                    r = r.transcode_mp3(kbps);
+                }
                 if let Ok(mut slot) = record.lock() {
                     *slot = Some(r);
                 }
@@ -301,6 +314,7 @@ fn run(
     let mut resampler: Option<LinearResampler> = None;
     let mut equalizer = crate::eq::Equalizer::new(out_fmt.rate, usize::from(out_fmt.channels));
     let mut announced = false;
+    let pcm_record = record.clone();
     let mut sink = |out: DecodeOut<'_>| -> bool {
         match out {
             DecodeOut::Codec(c) => {
@@ -323,6 +337,17 @@ fn run(
                     &mut mapped,
                 );
                 rs.process(&mapped, &mut resampled);
+                // MP3 recording takes the sound before the equalizer and volume
+                if let Ok(mut slot) = pcm_record.lock()
+                    && let Some(r) = slot.as_mut()
+                    && r.is_transcoding()
+                    && r.write_pcm(&resampled, out_fmt.rate, out_fmt.channels)
+                        .is_err()
+                {
+                    // as with direct recording: a write error never stops playback
+                    let _ = r.finish();
+                    *slot = None;
+                }
                 equalizer.process(&mut resampled);
                 if !output.push(&resampled, Some(cancel)) {
                     return false;

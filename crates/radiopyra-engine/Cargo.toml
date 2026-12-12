@@ -9,6 +9,8 @@ repository.workspace = true
 chrono = "0.4.45"
 cpal = "0.18"
 crossbeam-channel = "0.5"
+# optional MP3 re-encoding of recordings (LAME, LGPL; built from source)
+mp3lame-encoder = "0.3"
 ffmpeg-next = { version = "9.1", default-features = false, features = ["format", "codec", "software-resampling"], optional = true }
 radiopyra-net = { version = "0.1.0", path = "../radiopyra-net" }
 rustfft = "6"

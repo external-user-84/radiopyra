@@ -1,8 +1,10 @@
-//! Raw stream recording ("direct recording" in the old RadioSure).
+//! Stream recording.
 //!
-//! The compressed bytes are written exactly as received, so recordings keep the
-//! station's original quality and cost no CPU. Splitting by track happens when
-//! the ICY title changes.
+//! By default the compressed bytes are written exactly as received ("direct
+//! recording" in the old RadioSure), so recordings keep the station's
+//! original quality and cost no CPU. Optionally the decoded sound is
+//! re-encoded to MP3 (LAME) instead, which also works for HLS streams and
+//! gets ID3 tags. Splitting by track happens when the ICY title changes.
 //!
 //! SPIKE: splits happen at the next read boundary, not at a codec frame
 //! boundary. MP3 and ADTS decoders resynchronise, so files still play; frame
@@ -12,6 +14,8 @@ use std::fs::{self, File};
 use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+
+use mp3lame_encoder::{Builder, FlushNoGap, Id3Tag, InterleavedPcm};
 
 pub struct Recorder {
     dir: PathBuf,
@@ -25,6 +29,21 @@ pub struct Recorder {
     /// Stop at the next title change ("record only the current track").
     only_current: bool,
     done: bool,
+    /// Re-encode to MP3 instead of writing the stream as received.
+    mp3: Option<Mp3>,
+    /// Title of the track in the current file (for the MP3 tags).
+    file_title: Option<String>,
+    /// Station name as given (unsanitised), for the MP3 tags.
+    station_label: String,
+}
+
+/// MP3 encoder state; one encoder per file, so each file gets its own tags.
+struct Mp3 {
+    kbps: u32,
+    /// The encoder and the input format it was built for.
+    enc: Option<(u32, mp3lame_encoder::Encoder)>,
+    stereo: Vec<f32>,
+    out: Vec<u8>,
 }
 
 pub type SharedRecorder = Arc<Mutex<Recorder>>;
@@ -51,7 +70,27 @@ impl Recorder {
             files: Vec::new(),
             only_current: false,
             done: false,
+            mp3: None,
+            file_title: None,
+            station_label: station.to_string(),
         })
+    }
+
+    /// Re-encode to MP3 at `kbps` (feed it with [`Recorder::write_pcm`]).
+    pub fn transcode_mp3(mut self, kbps: u32) -> Self {
+        self.mp3 = Some(Mp3 {
+            kbps,
+            enc: None,
+            stereo: Vec::new(),
+            out: Vec::new(),
+        });
+        self.extension = "mp3";
+        self
+    }
+
+    /// `true` when the recorder wants decoded sound rather than stream bytes.
+    pub fn is_transcoding(&self) -> bool {
+        self.mp3.is_some()
     }
 
     /// Stop after the current track (at the next title change).
@@ -79,9 +118,7 @@ impl Recorder {
     pub fn on_title(&mut self, title: &str) {
         if self.only_current && self.started {
             self.done = true;
-            if let Some((_, mut w)) = self.current.take() {
-                let _ = w.flush();
-            }
+            let _ = self.close_file();
             return;
         }
         if self.split_by_track || !self.started {
@@ -89,26 +126,106 @@ impl Recorder {
         }
     }
 
+    /// Stream bytes as received (ignored when re-encoding to MP3).
     pub fn write(&mut self, data: &[u8]) -> io::Result<()> {
-        if self.done {
+        if self.done || self.mp3.is_some() {
             return Ok(());
         }
-        if self.current.is_none()
-            || (self.split_by_track && self.pending_title.is_some() && self.started)
-        {
-            self.rotate()?;
-        }
+        self.rotate_if_due()?;
         if let Some((_, w)) = &mut self.current {
             w.write_all(data)?;
         }
         Ok(())
     }
 
-    fn rotate(&mut self) -> io::Result<()> {
+    /// Decoded sound, interleaved `channels` at `rate` Hz, samples in -1..1
+    /// (only used when re-encoding to MP3).
+    pub fn write_pcm(&mut self, samples: &[f32], rate: u32, channels: u16) -> io::Result<()> {
+        if self.done || self.mp3.is_none() || samples.is_empty() || channels == 0 {
+            return Ok(());
+        }
+        self.rotate_if_due()?;
+        // the format changed mid-file (rare): finish the frames of the old one
+        if self
+            .mp3
+            .as_ref()
+            .and_then(|m| m.enc.as_ref())
+            .is_some_and(|(r, _)| *r != rate)
+        {
+            self.flush_mp3()?;
+        }
+        let tag_title = self.file_title.clone();
+        let station = self.station_label.clone();
+        let Some(mp3) = self.mp3.as_mut() else {
+            return Ok(());
+        };
+        if mp3.enc.is_none() {
+            mp3.enc = Some((
+                rate,
+                build_encoder(rate, mp3.kbps, tag_title.as_deref(), &station)?,
+            ));
+        }
+        // LAME takes stereo: mono is doubled, extra channels are dropped
+        let ch = usize::from(channels);
+        mp3.stereo.clear();
+        for frame in samples.chunks_exact(ch) {
+            let l = frame[0];
+            let r = if ch > 1 { frame[1] } else { l };
+            mp3.stereo.push(l.clamp(-1.0, 1.0));
+            mp3.stereo.push(r.clamp(-1.0, 1.0));
+        }
+        let frames = mp3.stereo.len() / 2;
+        mp3.out.clear();
+        mp3.out
+            .reserve(mp3lame_encoder::max_required_buffer_size(frames));
+        let (_, enc) = mp3.enc.as_mut().expect("encoder built above");
+        enc.encode_to_vec(InterleavedPcm(&mp3.stereo), &mut mp3.out)
+            .map_err(|e| io::Error::other(format!("MP3 encoder: {e:?}")))?;
+        if let Some((_, w)) = &mut self.current {
+            w.write_all(&mp3.out)?;
+        }
+        Ok(())
+    }
+
+    fn rotate_if_due(&mut self) -> io::Result<()> {
+        if self.current.is_none()
+            || (self.split_by_track && self.pending_title.is_some() && self.started)
+        {
+            self.rotate()?;
+        }
+        Ok(())
+    }
+
+    /// Write out what the MP3 encoder still holds and drop it.
+    fn flush_mp3(&mut self) -> io::Result<()> {
+        let Some(mp3) = self.mp3.as_mut() else {
+            return Ok(());
+        };
+        let Some((_, mut enc)) = mp3.enc.take() else {
+            return Ok(());
+        };
+        mp3.out.clear();
+        mp3.out.reserve(7200);
+        enc.flush_to_vec::<FlushNoGap>(&mut mp3.out)
+            .map_err(|e| io::Error::other(format!("MP3 encoder: {e:?}")))?;
+        if let Some((_, w)) = &mut self.current {
+            w.write_all(&mp3.out)?;
+        }
+        Ok(())
+    }
+
+    fn close_file(&mut self) -> io::Result<()> {
+        self.flush_mp3()?;
         if let Some((_, mut w)) = self.current.take() {
             w.flush()?;
         }
+        Ok(())
+    }
+
+    fn rotate(&mut self) -> io::Result<()> {
+        self.close_file()?;
         let title = self.pending_title.take();
+        self.file_title = title.clone();
         // "Artist - Title.mp3" for tracks, "Station 2026-12-01 21.05.33.mp3"
         // when the station sends no titles; duplicates get " (2)", " (3)"…
         let base = match title.as_deref().map(sanitize).filter(|t| !t.is_empty()) {
@@ -129,9 +246,7 @@ impl Recorder {
     }
 
     pub fn finish(&mut self) -> io::Result<Vec<PathBuf>> {
-        if let Some((_, mut w)) = self.current.take() {
-            w.flush()?;
-        }
+        self.close_file()?;
         Ok(self.files.clone())
     }
 }
@@ -164,6 +279,49 @@ impl<R: Read> Read for TeeReader<R> {
         }
         Ok(n)
     }
+}
+
+/// An MP3 encoder for one file, tagged with the track ("Artist - Title")
+/// and the station.
+fn build_encoder(
+    rate: u32,
+    kbps: u32,
+    title: Option<&str>,
+    station: &str,
+) -> io::Result<mp3lame_encoder::Encoder> {
+    use mp3lame_encoder::{Bitrate, Mode, Quality};
+    let err = |e: &dyn std::fmt::Debug| io::Error::other(format!("MP3 encoder: {e:?}"));
+    let brate = match kbps {
+        0..=96 => Bitrate::Kbps96,
+        97..=128 => Bitrate::Kbps128,
+        129..=160 => Bitrate::Kbps160,
+        161..=192 => Bitrate::Kbps192,
+        193..=256 => Bitrate::Kbps256,
+        _ => Bitrate::Kbps320,
+    };
+    let mut b = Builder::new().ok_or_else(|| io::Error::other("MP3 encoder: out of memory"))?;
+    b.set_num_channels(2).map_err(|e| err(&e))?;
+    b.set_sample_rate(rate).map_err(|e| err(&e))?;
+    b.set_brate(brate).map_err(|e| err(&e))?;
+    b.set_mode(Mode::JointStereo).map_err(|e| err(&e))?;
+    b.set_quality(Quality::Good).map_err(|e| err(&e))?;
+    let (artist, song) = match title.map(str::trim).filter(|t| !t.is_empty()) {
+        Some(t) => match t.split_once(" - ") {
+            Some((a, s)) => (a.trim(), s.trim()),
+            None => ("", t),
+        },
+        None => ("", ""),
+    };
+    let year = chrono::Local::now().format("%Y").to_string();
+    let _ = b.set_id3_tag(Id3Tag {
+        title: song.as_bytes(),
+        artist: artist.as_bytes(),
+        album: station.as_bytes(),
+        album_art: &[],
+        year: year.as_bytes(),
+        comment: b"Recorded by RadioPyra",
+    });
+    b.build().map_err(|e| err(&e))
 }
 
 fn extension_for(ct: Option<&str>) -> &'static str {
@@ -213,6 +371,46 @@ fn timestamp() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mp3_split_by_track() {
+        let dir = std::env::temp_dir().join(format!("radiopyra-mp3-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let mut r = Recorder::new(&dir, "Test FM", Some("audio/aac"), true)
+            .unwrap()
+            .transcode_mp3(128)
+            .with_title(Some("Artist - One"));
+        // 1 s of a 440 Hz tone, stereo 48 kHz, in 10 blocks
+        let block: Vec<f32> = (0..4800)
+            .flat_map(|i| {
+                let v = (i as f32 * 440.0 * std::f32::consts::TAU / 48000.0).sin() * 0.3;
+                [v, v]
+            })
+            .collect();
+        for _ in 0..10 {
+            r.write_pcm(&block, 48000, 2).unwrap();
+        }
+        r.write(b"ignored when re-encoding").unwrap();
+        r.on_title("Artist - Two");
+        for _ in 0..10 {
+            r.write_pcm(&block, 48000, 2).unwrap();
+        }
+        let files = r.finish().unwrap();
+        assert_eq!(files.len(), 2);
+        assert!(files[0].ends_with("Artist - One.mp3"));
+        for f in &files {
+            let data = fs::read(f).unwrap();
+            // ID3v2 tag first, then ~1 s at 128 kb/s (~16 kB)
+            assert!(data.starts_with(b"ID3"), "{}", f.display());
+            assert!(
+                data.len() > 12_000,
+                "{} is {} bytes",
+                f.display(),
+                data.len()
+            );
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn sanitizes_names() {
