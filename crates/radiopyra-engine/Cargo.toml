@@ -16,5 +16,11 @@ symphonia = { version = "0.6", features = ["all"] }
 thiserror = "2"
 url = "2"
 
+# Linux: talk to PulseAudio/PipeWire directly (pure-Rust protocol client)
+# before falling back to ALSA. Through ALSA's pulse plugin, as inside the
+# Flatpak sandbox, the stream never starts ("snd_pcm_avail_delay: I/O error").
+[target.'cfg(target_os = "linux")'.dependencies]
+cpal = { version = "0.18", features = ["pulseaudio"] }
+
 [features]
 ffmpeg-inproc = ["dep:ffmpeg-next"]
