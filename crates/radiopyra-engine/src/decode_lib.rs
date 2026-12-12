@@ -140,12 +140,15 @@ pub fn decode_ffmpeg_lib(
         (ff::format::Sample, u16, u32),
         ff::software::resampling::Context,
     )> = None;
-    let mut packet = ff::Packet::empty();
     let mut frame = ff::frame::Audio::empty();
     let mut samples: Vec<f32> = Vec::new();
     let mut consecutive = 0u32;
 
     'outer: loop {
+        // A fresh packet each time: `av_read_frame` does not release what a
+        // reused packet still holds, so reusing one leaked every packet
+        // (~4 MB a minute on a 256 kb/s stream). Dropping it frees it.
+        let mut packet = ff::Packet::empty();
         match packet.read(&mut ictx) {
             Ok(()) => {}
             Err(ff::Error::Eof) | Err(ff::Error::Exit) => break,
