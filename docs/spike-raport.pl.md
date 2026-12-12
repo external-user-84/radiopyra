@@ -22,7 +22,7 @@ Repozytorium `radiopyra` (workspace Cargo):
 | `player` | Wątek stacji: źródło → ICY → nagrywanie → dekoder → wyjście, z komunikatami zdarzeń dla UI |
 | `cancel` | Natychmiastowe zatrzymanie (zamyka gniazda, zabija podproces) |
 
-`tools/engine-spike`: narzędzie CLI z poleceniami `play`, `make-list` (lista testowa z `RadioSure.xml` i bazy `.rsd`) oraz `probe` (test zbiorczy z raportem CSV i Markdown).
+`tools/engine-spike`: narzędzie CLI z poleceniami `play`, `make-list` (lista testowa z `RadioSure.xml` i bazy stacji; w spike'u była to lokalna baza `.rsd`, od 2026-12-12 nasza baza `fresh.pyra` z Radio-Browser) oraz `probe` (test zbiorczy z raportem CSV i Markdown).
 
 14 testów jednostkowych przechodzi, clippy nie zgłasza uwag.
 
@@ -121,7 +121,7 @@ Wariant z podprocesem zostaje w kodzie jako zapasowy. Minimalna kompilacja FFmpe
 ```powershell
 cargo build --release
 .\target\release\engine-spike.exe play "https://stream.laut.fm/clubradio24" --ffmpeg C:\narzedzia\ffmpeg\bin\ffmpeg.exe --seconds 20 --volume 0.3
-.\target\release\engine-spike.exe make-list --rsd "<ścieżka do stations-*.rsd>" --sample 300 --out spike-data\lista.tsv
+.\target\release\engine-spike.exe make-list --db "%APPDATA%\RadioPyra\fresh.pyra" --sample 300 --out spike-data\lista.tsv
 .\target\release\engine-spike.exe probe --list spike-data\lista.tsv --out-dir spike-data\wyniki --ffmpeg <ffmpeg.exe> --jobs 16
 ```
 

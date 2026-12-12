@@ -60,14 +60,15 @@ enum Cmd {
         #[arg(long)]
         split: bool,
     },
-    /// Build a test list from an old RadioSure installation.
+    /// Build a test list: random stations from our database, plus history and
+    /// favourites from a user's own RadioSure.xml.
     MakeList {
         /// RadioSure.xml (history and favourites are always included).
         #[arg(long)]
         rsxml: Option<PathBuf>,
-        /// stations-*.rsd database to sample from.
+        /// Station database (`fresh.pyra`) to sample from.
         #[arg(long)]
-        rsd: Option<PathBuf>,
+        db: Option<PathBuf>,
         /// Number of stations to sample from the database.
         #[arg(long, default_value_t = 70)]
         sample: usize,
@@ -111,11 +112,11 @@ fn main() -> Result<()> {
         } => play(&url, decoder.into(), ffmpeg, seconds, volume, record, split),
         Cmd::MakeList {
             rsxml,
-            rsd,
+            db,
             sample,
             seed,
             out,
-        } => stations::make_list(rsxml.as_deref(), rsd.as_deref(), sample, seed, &out),
+        } => stations::make_list(rsxml.as_deref(), db.as_deref(), sample, seed, &out),
         Cmd::Probe {
             list,
             out_dir,

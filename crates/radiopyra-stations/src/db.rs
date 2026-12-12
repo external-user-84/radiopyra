@@ -273,6 +273,20 @@ impl StationDb {
         Ok(r == "ok")
     }
 
+    /// `n` stations in a fixed pseudo-random order (the same `seed` gives
+    /// the same stations), for batch tests.
+    pub fn sample(&self, n: usize, seed: u64) -> Result<Vec<Station>, DbError> {
+        let mut st = self.conn.prepare(&format!(
+            "SELECT {COLUMNS} FROM stations s
+             ORDER BY ((s.id + ?1) * 2654435761) % 4294967291 LIMIT ?2"
+        ))?;
+        let rows = st.query_map(
+            rusqlite::params![(seed % 1_000_003) as i64, n as i64],
+            row_to_station,
+        )?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     pub fn station_count(&self) -> Result<i64, DbError> {
         Ok(self
             .conn

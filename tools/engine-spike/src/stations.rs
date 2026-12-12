@@ -1,4 +1,6 @@
-//! Building a station test list from an old RadioSure installation.
+//! Building a station test list: random stations from our Radio-Browser
+//! database (`fresh.pyra`), optionally plus history and favourites from a
+//! user's own `RadioSure.xml`.
 
 use std::collections::HashSet;
 use std::fs;
@@ -11,11 +13,13 @@ pub struct Station {
     pub title: String,
     pub url: String,
     pub origin: String,
+    /// Fallback URL, tried when `url` fails (as the app does).
+    pub alt: Option<String>,
 }
 
 pub fn make_list(
     rsxml: Option<&Path>,
-    rsd: Option<&Path>,
+    db: Option<&Path>,
     sample: usize,
     seed: u64,
     out: &Path,
@@ -36,30 +40,36 @@ pub fn make_list(
         println!("{} stations from history/favourites", list.len());
     }
 
-    if let Some(p) = rsd {
-        let text = String::from_utf8_lossy(
-            &fs::read(p).with_context(|| format!("reading {}", p.display()))?,
-        )
-        .into_owned();
-        let all: Vec<Station> = text.lines().skip(1).filter_map(parse_rsd_line).collect();
-        let picked = sample_indices(all.len(), sample, seed);
+    if let Some(p) = db {
+        let db = radiopyra_stations::db::StationDb::open(p)
+            .with_context(|| format!("opening {}", p.display()))?;
+        let total = db.station_count()?;
         let before = list.len();
-        for i in picked {
-            let st = all[i].clone();
+        for st in db.sample(sample, seed)? {
             if seen.insert(st.url.clone()) {
-                list.push(st);
+                list.push(Station {
+                    title: st.name,
+                    url: st.url,
+                    origin: format!("db:{}", st.countrycode),
+                    alt: st.url_alt,
+                });
             }
         }
         println!(
-            "{} stations sampled from {} in the database",
-            list.len() - before,
-            all.len()
+            "{} stations sampled from {total} in the database",
+            list.len() - before
         );
     }
 
     let mut tsv = String::new();
     for s in &list {
-        tsv.push_str(&format!("{}\t{}\t{}\n", clean(&s.title), s.url, s.origin));
+        tsv.push_str(&format!(
+            "{}\t{}\t{}\t{}\n",
+            clean(&s.title),
+            s.url,
+            s.origin,
+            s.alt.as_deref().unwrap_or("")
+        ));
     }
     fs::write(out, tsv)?;
     println!("wrote {} stations to {}", list.len(), out.display());
@@ -76,7 +86,16 @@ pub fn read_list(path: &Path) -> Result<Vec<Station>> {
             let title = f.next()?.to_string();
             let url = f.next()?.trim().to_string();
             let origin = f.next().unwrap_or("list").to_string();
-            (!url.is_empty()).then_some(Station { title, url, origin })
+            let alt = f
+                .next()
+                .map(|a| a.trim().to_string())
+                .filter(|a| !a.is_empty());
+            (!url.is_empty()).then_some(Station {
+                title,
+                url,
+                origin,
+                alt,
+            })
         })
         .collect())
 }
@@ -114,44 +133,10 @@ fn from_radiosure_xml(text: &str) -> Vec<Station> {
                 title,
                 url,
                 origin: origin.into(),
+                alt: None,
             });
         }
         pos = after;
-    }
-    out
-}
-
-/// `.rsd` line: title, web page, genre, country, language, source[, source...]
-fn parse_rsd_line(line: &str) -> Option<Station> {
-    let f: Vec<&str> = line.split('\t').collect();
-    if f.len() < 6 {
-        return None;
-    }
-    let url = f[5..]
-        .iter()
-        .map(|s| s.trim())
-        .find(|s| s.contains("://"))?;
-    Some(Station {
-        title: f[0].trim().to_string(),
-        url: url.to_string(),
-        origin: format!("db:{}", f[3].trim()),
-    })
-}
-
-/// Deterministic sample of `n` distinct indices (xorshift; no rand crate).
-fn sample_indices(len: usize, n: usize, seed: u64) -> Vec<usize> {
-    let mut state = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
-    let mut chosen = HashSet::new();
-    let mut out = Vec::new();
-    let target = n.min(len);
-    while out.len() < target {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        let i = (state % len as u64) as usize;
-        if chosen.insert(i) {
-            out.push(i);
-        }
     }
     out
 }

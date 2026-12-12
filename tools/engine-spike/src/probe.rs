@@ -90,7 +90,23 @@ pub fn run(cfg: &ProbeConfig) -> Result<()> {
                 let Some((idx, (st, dec))) = queue.lock().unwrap().pop() else {
                     break;
                 };
-                let r = probe_one(&st, dec, &ffmpeg, seconds);
+                let mut r = probe_one(&st, dec, &ffmpeg, seconds);
+                // like the app: when the address fails, try the fallback one
+                if !r.ok
+                    && let Some(alt) = &st.alt
+                {
+                    let alt_st = Station {
+                        url: alt.clone(),
+                        ..st.clone()
+                    };
+                    let r2 = probe_one(&alt_st, dec, &ffmpeg, seconds);
+                    if r2.ok {
+                        r = ProbeResult {
+                            origin: format!("{} (alt)", r2.origin),
+                            ..r2
+                        };
+                    }
+                }
                 let done = {
                     let mut res = results.lock().unwrap();
                     res.push((idx, r.clone()));
