@@ -137,6 +137,8 @@ thread_local! {
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 
 fn main() -> Result<(), slint::PlatformError> {
+    // before any thread: may set an environment variable
+    radiopyra_engine::output::prepare_environment();
     // a copy is running already: hand it our command line and quit
     let cli: Vec<String> = std::env::args().skip(1).collect();
     if !cli.iter().any(|a| a == "--new-instance") && instance::forward(&cli) {

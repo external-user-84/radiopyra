@@ -98,6 +98,7 @@ enum Cmd {
 }
 
 fn main() -> Result<()> {
+    radiopyra_engine::output::prepare_environment();
     match Cli::parse().cmd {
         Cmd::Play {
             url,

@@ -31,6 +31,37 @@ struct Shared {
     started: AtomicU32,
 }
 
+/// Prepares the process environment for audio; call first thing in `main`,
+/// before any other thread exists (it may set an environment variable).
+///
+/// Linux: PipeWire's PulseAudio server rejects a handshake without a
+/// 256-byte cookie ("Invalid argument"). libpulse then sends zeros, but
+/// the pure-Rust client cpal uses sends an empty one when it finds no
+/// cookie file, which is always the case inside a Flatpak (no access to
+/// ~/.config/pulse). So when none is found, point PULSE_COOKIE at a file
+/// of zeros, as libpulse would send.
+pub fn prepare_environment() {
+    #[cfg(target_os = "linux")]
+    {
+        use std::path::PathBuf;
+        let env_path = |name: &str| std::env::var_os(name).map(PathBuf::from);
+        let home = env_path("HOME");
+        let found = env_path("PULSE_COOKIE")
+            .into_iter()
+            .chain(home.iter().map(|h| h.join(".config/pulse/cookie")))
+            .chain(home.iter().map(|h| h.join(".pulse-cookie")))
+            .any(|p| p.exists());
+        if found {
+            return;
+        }
+        let path = std::env::temp_dir().join("radiopyra-pulse-cookie");
+        if std::fs::write(&path, [0u8; 256]).is_ok() {
+            // SAFETY: called at the start of main, before other threads run
+            unsafe { std::env::set_var("PULSE_COOKIE", &path) };
+        }
+    }
+}
+
 /// The sound system to play through. Linux: PulseAudio/PipeWire directly
 /// when a sound server answers, otherwise ALSA; the choice (and why
 /// PulseAudio was not used) is printed once. `RADIOPYRA_AUDIO=alsa` or
