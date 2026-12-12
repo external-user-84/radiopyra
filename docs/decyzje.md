@@ -67,3 +67,9 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * Commity podpisane adresem noreply GitHuba; historia została przepisana, by nie zawierała prywatnego adresu e-mail.
 * CI w prywatnym repozytorium ma limit 2000 minut/mies. (Windows ×2, macOS ×10): każdy push sprawdza tylko Linuksa, a Windows i macOS – pull requesty, cotygodniowy przebieg i uruchomienie ręczne. Pełny przebieg na 3 systemach kosztuje ok. 85 minut z limitu.
 * Przed upublicznieniem: usunąć z dokumentacji szczegóły konta Hostido (login, port SSH, ścieżki kluczy).
+
+## D12. Linux: na razie tylko AppImage (2026-12-12)
+
+* Oficjalną paczką linuksową jest **AppImage** (jeden plik, budowany na Ubuntu 22.04, działa na systemach z glibc ≥ 2.35). Sprawdzone na Linux Mint: gra.
+* **Flatpak wyłączony z wydań.** W piaskownicy połączenie z PipeWire się udaje (po poprawce pustego „ciasteczka” PulseAudio), ale odtwarzanie staje na „Buforowanie” bez błędu; przyczyna nieznana. Manifest zostaje w `packaging/linux/`, a ręczne uruchomienie `release.yml` z opcją `flatpak` buduje go do dalszych prób.
+* Wracamy do Flatpaka przed zgłoszeniem na Flathub (po upublicznieniu, D6). Zastępuje „Linux Flatpak + AppImage” w M5 specyfikacji.

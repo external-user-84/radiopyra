@@ -36,7 +36,8 @@ Budują się w GitHub Actions (`release.yml`), ale skrypty działają też lokal
 * `packaging/linux/build-appimage.sh` – AppImage (FFmpeg w `usr/lib`,
   znajdowany przez RPATH). Budować na najstarszym wspieranym systemie
   (w CI Ubuntu 22.04), bo glibc nie jest dołączany. Potrzebny `appimagetool`.
-* `packaging/linux/com.radiopyra.RadioPyra.yml` – Flatpak (freedesktop 25.08):
+* `packaging/linux/com.radiopyra.RadioPyra.yml` – Flatpak (freedesktop 25.08),
+  **na razie poza wydaniami** (D12: w piaskownicy odtwarzanie staje na „Buforowanie”):
   `flatpak-builder --user --install-deps-from=flathub --force-clean build packaging/linux/com.radiopyra.RadioPyra.yml`.
   Cargo pobiera skrzynki w trakcie budowy; Flathub wymagałby źródeł offline.
 * `packaging/macos/build-dmg.sh` – `RadioPyra.app` w obrazie DMG, podpis ad hoc
@@ -53,8 +54,9 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 * `.github/workflows/ci.yml` – formatowanie, clippy i testy na Windows,
   Linuksie i macOS przy każdym pushu/PR.
 * `.github/workflows/release.yml` – po tagu `v*` szkic wydania z instalatorem
-  i ZIP-em dla Windows, AppImage i Flatpakiem, DMG oraz `SHA256SUMS.txt`.
-  Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu.
+  i ZIP-em dla Windows, AppImage, DMG oraz `SHA256SUMS.txt`.
+  Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu (wybór
+  platformy); opcja `flatpak` buduje tylko Flatpaka, do dalszych prób.
 
 ## Ogłoszenie nowej wersji w programie
 
