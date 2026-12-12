@@ -31,13 +31,50 @@ struct Shared {
     started: AtomicU32,
 }
 
+/// The sound system to play through. Linux: PulseAudio/PipeWire directly
+/// when a sound server answers, otherwise ALSA; the choice (and why
+/// PulseAudio was not used) is printed once. `RADIOPYRA_AUDIO=alsa` or
+/// `=pulse` forces one for testing.
+fn audio_host() -> cpal::Host {
+    #[cfg(target_os = "linux")]
+    {
+        use std::sync::atomic::AtomicBool;
+        static TOLD: AtomicBool = AtomicBool::new(false);
+        let tell = |msg: String| {
+            if !TOLD.swap(true, Ordering::Relaxed) {
+                eprintln!("audio: {msg}");
+            }
+        };
+        let want = std::env::var("RADIOPYRA_AUDIO").unwrap_or_default();
+        if want != "alsa" {
+            match cpal::host_from_id(cpal::HostId::PulseAudio) {
+                Ok(host) => {
+                    tell("PulseAudio/PipeWire".into());
+                    return host;
+                }
+                Err(e) => tell(format!(
+                    "PulseAudio/PipeWire unavailable ({e}; PULSE_SERVER={:?}, XDG_RUNTIME_DIR={:?}), using ALSA",
+                    std::env::var("PULSE_SERVER").ok(),
+                    std::env::var("XDG_RUNTIME_DIR").ok(),
+                )),
+            }
+        } else {
+            tell("ALSA (RADIOPYRA_AUDIO=alsa)".into());
+        }
+        if let Ok(host) = cpal::host_from_id(cpal::HostId::Alsa) {
+            return host;
+        }
+    }
+    cpal::default_host()
+}
+
 fn device_label(d: &cpal::Device) -> Option<String> {
     d.description().ok().map(|d| d.name().to_string())
 }
 
 /// Names of the output devices, for a device choice in the settings.
 pub fn output_devices() -> Vec<String> {
-    let host = cpal::default_host();
+    let host = audio_host();
     let mut names: Vec<String> = host
         .output_devices()
         .map(|it| it.filter_map(|d| device_label(&d)).collect())
@@ -80,7 +117,7 @@ impl AudioOutput {
         buffer_secs: f32,
         tap: Option<Arc<SpectrumTap>>,
     ) -> Result<Self, OutputError> {
-        let host = cpal::default_host();
+        let host = audio_host();
         let chosen = device.and_then(|want| {
             host.output_devices()
                 .ok()?

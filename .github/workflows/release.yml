@@ -8,6 +8,12 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      platforms:
+        description: Which packages to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
 
 permissions:
   contents: write
@@ -17,6 +23,7 @@ env:
 
 jobs:
   windows:
+    if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows'
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -59,6 +66,7 @@ jobs:
             target/dist/*.zip
 
   appimage:
+    if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux'
     # the oldest supported base: an AppImage runs on newer systems, not older
     runs-on: ubuntu-22.04
     timeout-minutes: 60
@@ -109,6 +117,7 @@ jobs:
           path: target/dist/*.AppImage
 
   flatpak:
+    if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     container:
@@ -127,6 +136,7 @@ jobs:
           upload-artifact: true
 
   macos:
+    if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos'
     runs-on: macos-latest
     timeout-minutes: 60
     env:
