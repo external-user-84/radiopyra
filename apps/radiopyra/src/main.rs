@@ -753,16 +753,13 @@ fn open_piwnica(ui: &MainWindow) {
     };
     if p.get("initialized").is_none() {
         let _ = p.set("initialized", "1");
-        if let Some(xml) = radiosure_xml() {
+        if let Some(path) = radiosure_xml_path()
+            && let Ok(bytes) = std::fs::read(&path)
+        {
+            let xml = String::from_utf8_lossy(&bytes).into_owned();
             if let Ok((f, h, _)) = p.import_radiosure(&xml) {
-                ui.set_status_text(
-                    crate::tr!(
-                        "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii",
-                        f = f,
-                        h = h
-                    )
-                    .into(),
-                );
+                let o = import_radiosure_own(&p, &path);
+                ui.set_status_text(radiosure_import_message(f, h, o).into());
             }
             if let Some(auto) = xml
                 .split("<Autoplay>")
@@ -801,9 +798,43 @@ fn open_piwnica(ui: &MainWindow) {
     STATE.with(|s| s.borrow_mut().saved_settings = snapshot);
 }
 
+/// "Imported from RadioSure: ..." for the status line and the dialog.
+pub(crate) fn radiosure_import_message(f: usize, h: usize, o: usize) -> String {
+    if o == 0 {
+        crate::tr!(
+            "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii",
+            f = f,
+            h = h
+        )
+    } else {
+        crate::tr!(
+            "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji",
+            f = f,
+            h = h,
+            o = o
+        )
+    }
+}
+
+/// RadioSure's own stations (`mystations.rsd`) next to its `RadioSure.xml`
+/// or in its `Stations` folder. Returns how many were imported.
+pub(crate) fn import_radiosure_own(p: &Piwnica, xml_path: &std::path::Path) -> usize {
+    let Some(dir) = xml_path.parent() else {
+        return 0;
+    };
+    [
+        dir.join("mystations.rsd"),
+        dir.join("Stations").join("mystations.rsd"),
+    ]
+    .iter()
+    .find_map(|f| std::fs::read(f).ok())
+    .and_then(|b| p.import_radiosure_own(&String::from_utf8_lossy(&b)).ok())
+    .unwrap_or(0)
+}
+
 /// The old RadioSure keeps its settings next to the program, usually in
 /// `%LOCALAPPDATA%\RadioSure`. Only the user's own local file is read.
-fn radiosure_xml() -> Option<String> {
+fn radiosure_xml_path() -> Option<std::path::PathBuf> {
     let mut candidates = Vec::new();
     if let Some(d) = std::env::var_os("LOCALAPPDATA") {
         candidates.push(
@@ -815,11 +846,7 @@ fn radiosure_xml() -> Option<String> {
     candidates.push(std::path::PathBuf::from(
         r"C:\Program Files (x86)\RadioSure\RadioSure.xml",
     ));
-    candidates
-        .into_iter()
-        .find(|p| p.exists())
-        .and_then(|p| std::fs::read(p).ok())
-        .map(|b| String::from_utf8_lossy(&b).into_owned())
+    candidates.into_iter().find(|p| p.exists())
 }
 
 /// Route network traffic through the proxy from the settings (or directly).
@@ -1405,7 +1432,25 @@ fn fetch_first_database(ui: &MainWindow, dir: std::path::PathBuf) {
 }
 
 fn install_db(ui: &MainWindow, db: StationDb) {
+    // favourites and history imported without database details get them
+    // (once per database version: a stations-wide pass takes ~30 ms)
+    let filled = STATE
+        .with(|s| {
+            let s = s.borrow();
+            let p = s.piwnica.as_ref()?;
+            let version = db.version().ok()?;
+            if p.get("db_filled").as_deref() == Some(version.as_str()) {
+                return None;
+            }
+            let n = p.fill_from_db(&db).ok()?;
+            let _ = p.set("db_filled", &version);
+            Some(n)
+        })
+        .unwrap_or(0);
     STATE.with(|s| s.borrow_mut().db = Some(Rc::new(db)));
+    if filled > 0 {
+        refresh_lists(ui);
+    }
     let startup = STATE.with(|s| s.borrow_mut().startup.take());
     if let Some((text, play_first)) = startup {
         ui.set_search_text(text.as_str().into());

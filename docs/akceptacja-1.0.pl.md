@@ -57,3 +57,20 @@ Test znalazł dwa wycieki, poprawione przed zaliczeniem:
 2. **Wyszukiwanie okładek** (`baf0256`): obrazki z Cover Art Archive pochodzą z coraz innych serwerów archive.org, każdy z osobnym certyfikatem Let's Encrypt i inną listą unieważnień (CRL, ok. 150 kB). Systemowa weryfikacja Windows pobierała i trzymała każdą z nich w pamięci: ok. 190 kB na utwór, 16,5 → 38,4 MB w 8 h. Okładki (publiczne obrazki) sprawdzamy teraz wbudowaną listą urzędów certyfikacji; stacje i aktualizacje dalej weryfikuje system.
 
 Pomiary: [`akceptacja/test-8h-2026-12-13.csv`](akceptacja/test-8h-2026-12-13.csv) (zaliczony), wcześniejsze przebiegi: [`…-przed-poprawka-ffmpeg.csv`](akceptacja/test-8h-2026-12-12-przed-poprawka-ffmpeg.csv), [`…-przed-poprawka-okladek.csv`](akceptacja/test-8h-2026-12-12-przed-poprawka-okladek.csv).
+
+## Kryterium 4: import Twojego `RadioSure.xml`
+
+**Spełnione** (2026-12-13, Windows 11, `%LOCALAPPDATA%\RadioSure\RadioSure.xml` z 30.11.2026).
+
+Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa, gatunek, język, kraj, kolejność):
+
+| | W `RadioSure.xml` | Po imporcie | Uzupełnione z bazy stacji |
+|---|---|---|---|
+| Ulubione | 8 | **8**, identyczne | 8 |
+| Historia | 30 | **30**, identyczna, najnowsza na górze | 26 |
+| Frazy wyszukiwania | 7 | 7, w tej samej kolejności | – |
+
+* Po wczytaniu bazy stacji zaimportowane pozycje dostają z niej identyfikator, logo, kodek, bitrate, kod kraju i adres zapasowy; nazwa z RadioSure zostaje. Adresy porównujemy też z pominięciem `http`/`https`, końcowego `/` i dopisku `?ref=…`. Cztery stacje z historii nie istnieją w Radio-Browser, więc zostają z danymi z RadioSure (grają tak jak w RadioSure).
+* Własne stacje z `mystations.rsd` (obok `RadioSure.xml` lub w `Stations\`) trafiają do „Moich stacji”, z adresem zapasowym i dodatkowymi źródłami. Twoja instalacja nie ma tego pliku, więc ten przypadek sprawdza test jednostkowy.
+* Import działa sam przy pierwszym uruchomieniu i ręcznie (Ulubione → Importuj, plik `.xml`). Czyta wyłącznie Twój lokalny plik.
+* Brakuje jeszcze kreatora pierwszego uruchomienia z F4.7 (import dzieje się bez pytania, z komunikatem na pasku stanu).

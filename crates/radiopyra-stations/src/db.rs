@@ -250,6 +250,40 @@ impl StationDb {
         Ok(rows.next().transpose()?)
     }
 
+    /// Stations whose address (`url` or `url_alt`) is one of `urls`.
+    pub fn by_urls(&self, urls: &[String]) -> Result<Vec<Station>, DbError> {
+        let mut out = Vec::new();
+        for chunk in urls.chunks(400) {
+            let marks = vec!["?"; chunk.len()].join(",");
+            let mut st = self.conn.prepare(&format!(
+                "SELECT {COLUMNS} FROM stations s WHERE s.url IN ({marks}) OR s.url_alt IN ({marks})"
+            ))?;
+            let args = chunk.iter().chain(chunk.iter());
+            let rows = st.query_map(params_from_iter(args), row_to_station)?;
+            for r in rows {
+                out.push(r?);
+            }
+        }
+        Ok(out)
+    }
+
+    /// Stations whose address (`url` or `url_alt`) contains one of
+    /// `parts` (e.g. host names). One pass over the table, at most `limit`.
+    pub fn by_url_parts(&self, parts: &[String], limit: usize) -> Result<Vec<Station>, DbError> {
+        if parts.is_empty() {
+            return Ok(Vec::new());
+        }
+        let cond = (1..=parts.len())
+            .map(|i| format!("instr(s.url, ?{i}) > 0 OR instr(s.url_alt, ?{i}) > 0"))
+            .collect::<Vec<_>>()
+            .join(" OR ");
+        let mut st = self.conn.prepare(&format!(
+            "SELECT {COLUMNS} FROM stations s WHERE {cond} LIMIT {limit}"
+        ))?;
+        let rows = st.query_map(params_from_iter(parts.iter()), row_to_station)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     /// Values for browsing (countries, tags, ...), most common first.
     pub fn facets(&self, kind: FacetKind, limit: usize) -> Result<Vec<Facet>, DbError> {
         let mut st = self.conn.prepare_cached(

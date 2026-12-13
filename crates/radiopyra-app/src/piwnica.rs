@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use radiopyra_stations::db::StationDb;
 use radiopyra_stations::model::Station;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
@@ -386,6 +387,152 @@ impl Piwnica {
         }
         Ok((favs.len(), hist.len(), n_search))
     }
+
+    /// Import RadioSure's own stations (`mystations.rsd`: a time stamp line,
+    /// then tab-separated title, homepage, genre, country, language and one
+    /// or more addresses). Returns how many were imported.
+    pub fn import_radiosure_own(&self, rsd: &str) -> Result<usize, PiwnicaError> {
+        let mut n = 0;
+        for line in rsd.lines() {
+            let f: Vec<&str> = line.split('\t').map(str::trim).collect();
+            let urls: Vec<&str> = f
+                .iter()
+                .skip(5)
+                .copied()
+                .filter(|u| u.contains("://"))
+                .collect();
+            let Some(&url) = urls.first() else { continue };
+            let opt = |v: &str| (!v.is_empty() && v != "-").then(|| v.to_string());
+            let station = Station {
+                name: opt(f[0]).unwrap_or_else(|| url.to_string()),
+                url: url.to_string(),
+                url_alt: urls.get(1).map(|u| u.to_string()),
+                homepage: opt(f[1]),
+                tags: f[2].to_string(),
+                country: f[3].to_string(),
+                language: f[4].to_string(),
+                ..Default::default()
+            };
+            let extra: Vec<String> = urls.iter().skip(2).map(|u| u.to_string()).collect();
+            self.save_own_station(&station, "", &extra, None)?;
+            n += 1;
+        }
+        Ok(n)
+    }
+
+    /// Complete favourites and history entries that came without database
+    /// details (imported from RadioSure, M3U, ...): stations found in the
+    /// database by address get its id, logo, codec, bitrate, backup address
+    /// and missing descriptions. The name the user knows stays. Returns how
+    /// many entries were completed.
+    pub fn fill_from_db(&self, db: &StationDb) -> Result<usize, PiwnicaError> {
+        let mut n = 0;
+        for table in ["favorites", "history"] {
+            let urls: Vec<String> = {
+                let mut st = self.conn.prepare(&format!(
+                    "SELECT url FROM {table} WHERE uuid IS NULL OR uuid = ''"
+                ))?;
+                st.query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?
+            };
+            if urls.is_empty() {
+                continue;
+            }
+            let Ok(mut found) = db.by_urls(&urls) else {
+                return Ok(n);
+            };
+            // not found as is: the same stream under http/https, with or
+            // without a trailing slash or a "?ref=..." tracking tag
+            let missing: Vec<String> = urls
+                .iter()
+                .filter(|u| {
+                    !found
+                        .iter()
+                        .any(|d| d.url == **u || d.url_alt.as_deref() == Some(u))
+                })
+                .filter_map(|u| url_host(u))
+                .collect();
+            if let Ok(more) = db.by_url_parts(&missing, 500) {
+                found.extend(more);
+            }
+            for url in &urls {
+                let key = url_key(url);
+                let Some(d) = found
+                    .iter()
+                    .find(|d| d.url == *url)
+                    .or_else(|| found.iter().find(|d| d.url_alt.as_deref() == Some(url)))
+                    .or_else(|| found.iter().find(|d| url_key(&d.url) == key))
+                    .or_else(|| {
+                        found
+                            .iter()
+                            .find(|d| d.url_alt.as_deref().map(url_key) == Some(key.clone()))
+                    })
+                else {
+                    continue;
+                };
+                // the database's other address becomes the backup
+                let alt = if d.url == *url {
+                    d.url_alt.clone()
+                } else {
+                    Some(d.url.clone())
+                };
+                n += self.conn.execute(
+                    &format!(
+                        "UPDATE {table} SET uuid = ?2,
+                            url_alt = COALESCE(NULLIF(url_alt, ''), ?3),
+                            homepage = COALESCE(NULLIF(homepage, ''), ?4),
+                            favicon = COALESCE(NULLIF(favicon, ''), ?5),
+                            tags = COALESCE(NULLIF(tags, ''), ?6),
+                            country = COALESCE(NULLIF(country, ''), ?7),
+                            countrycode = COALESCE(NULLIF(countrycode, ''), ?8),
+                            language = COALESCE(NULLIF(language, ''), ?9),
+                            codec = COALESCE(NULLIF(codec, ''), ?10),
+                            bitrate = COALESCE(NULLIF(bitrate, 0), ?11)
+                         WHERE url = ?1"
+                    ),
+                    params![
+                        url,
+                        d.uuid,
+                        alt,
+                        d.homepage,
+                        d.favicon,
+                        d.tags,
+                        d.country,
+                        d.countrycode,
+                        d.language,
+                        d.codec,
+                        d.bitrate
+                    ],
+                )?;
+            }
+        }
+        Ok(n)
+    }
+}
+
+/// Host name of an address (without port), lower case.
+fn url_host(url: &str) -> Option<String> {
+    let rest = url.split_once("://")?.1;
+    let host = rest.split(['/', '?', '#', ':']).next()?;
+    (!host.is_empty()).then(|| host.to_ascii_lowercase())
+}
+
+/// An address for comparing streams: no scheme, lower-case host, no
+/// trailing slash, and no query that only carries a "ref=" tracking tag.
+fn url_key(url: &str) -> String {
+    let rest = url.split_once("://").map_or(url, |(_, r)| r);
+    let (main, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let (host, path) = main.split_once('/').unwrap_or((main, ""));
+    let mut key = format!(
+        "{}/{}",
+        host.to_ascii_lowercase(),
+        path.trim_end_matches('/')
+    );
+    let tracking = query.is_empty() || query.split('&').all(|p| p.starts_with("ref="));
+    if !tracking {
+        key.push('?');
+        key.push_str(query);
+    }
+    key
 }
 
 fn section<'a>(xml: &'a str, name: &str) -> &'a str {
@@ -403,11 +550,38 @@ fn tag(s: &str, name: &str) -> Option<String> {
 }
 
 fn unescape(s: &str) -> String {
-    s.replace("&lt;", "<")
+    let s = s
+        .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
-        .replace("&apos;", "'")
-        .replace("&amp;", "&")
+        .replace("&apos;", "'");
+    // numeric references (&#233; &#xE9;), then &amp; last
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s.as_str();
+    while let Some(i) = rest.find("&#") {
+        out.push_str(&rest[..i]);
+        let tail = &rest[i + 2..];
+        let decoded = tail.find(';').and_then(|end| {
+            let num = &tail[..end];
+            let code = match num.strip_prefix(['x', 'X']) {
+                Some(hex) => u32::from_str_radix(hex, 16).ok(),
+                None => num.parse().ok(),
+            };
+            code.and_then(char::from_u32).map(|c| (c, end))
+        });
+        match decoded {
+            Some((c, end)) => {
+                out.push(c);
+                rest = &tail[end + 1..];
+            }
+            None => {
+                out.push_str("&#");
+                rest = tail;
+            }
+        }
+    }
+    out.push_str(rest);
+    out.replace("&amp;", "&")
 }
 
 /// `<Item-N><Source/><Title/><Genre/><Language/><Country/></Item-N>` entries in order.
@@ -540,6 +714,45 @@ mod tests {
         );
         assert_eq!(h[1].name, "H2 & Co");
         assert_eq!(p.searches().unwrap(), ["raute", "eldo"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn compares_stream_addresses() {
+        let k = url_key;
+        assert_eq!(
+            k("https://Club-High.rautemusik.fm/?ref=radiobrowser"),
+            k("http://club-high.rautemusik.fm/")
+        );
+        assert_eq!(k("http://a.pl/live/"), k("https://a.pl/live"));
+        assert_ne!(k("http://a.pl/live?sid=1"), k("http://a.pl/live?sid=2"));
+        assert_eq!(
+            url_host("https://Stream.zeno.fm:443/x?y").as_deref(),
+            Some("stream.zeno.fm")
+        );
+    }
+
+    #[test]
+    fn unescapes_entities() {
+        assert_eq!(
+            unescape("Z&#252;rich &#x141;&#xf3;d&#378; &amp;#65; &#bad; &lt;b&gt;"),
+            "Zürich Łódź &#65; &#bad; <b>"
+        );
+    }
+
+    #[test]
+    fn imports_radiosure_own_stations() {
+        let rsd = "2026-11-29 12:50:03\nMoje Radio\thttps://moje.pl\tpop\tPoland\tPolish\thttp://a/1\thttp://a/2\thttp://a/3\nBez adresu\t-\t\t\t \t\n";
+        let dir = std::env::temp_dir().join(format!("piwnica-own-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = Piwnica::open(&dir.join(FILE)).unwrap();
+        assert_eq!(p.import_radiosure_own(rsd).unwrap(), 1);
+        let own = p.own_stations().unwrap();
+        assert_eq!(own[0].name, "Moje Radio");
+        assert_eq!(own[0].url, "http://a/1");
+        assert_eq!(own[0].url_alt.as_deref(), Some("http://a/2"));
+        assert_eq!(own[0].homepage.as_deref(), Some("https://moje.pl"));
+        assert_eq!(p.own_extra("http://a/1").1, ["http://a/3"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

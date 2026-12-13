@@ -517,9 +517,6 @@ msgstr "RadioPyra or RadioSure favorites"
 msgid "Nie można odczytać pliku."
 msgstr "The file cannot be read."
 
-msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii."
-msgstr "Imported from RadioSure: {f} favorites, {h} history entries."
-
 msgid "Błąd importu: {e}"
 msgstr "Import error: {e}"
 
@@ -543,6 +540,9 @@ msgstr "User data error: {e}"
 
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
 msgstr "Imported from RadioSure: {f} favorites, {h} history entries"
+
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
+msgstr "Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations"
 
 msgid "Proxy: podaj serwer i port."
 msgstr "Proxy: enter the server and port."

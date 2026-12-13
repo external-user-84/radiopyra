@@ -714,11 +714,11 @@ fn import_favorites() -> String {
             let xml = String::from_utf8_lossy(&bytes);
             return match p.import_radiosure(&xml) {
                 Ok((f, h, _)) => {
-                    crate::tr!(
-                        "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii.",
-                        f = f,
-                        h = h
-                    )
+                    let o = crate::import_radiosure_own(p, &path);
+                    if let Some(db) = &s.db {
+                        let _ = p.fill_from_db(db);
+                    }
+                    format!("{}.", crate::radiosure_import_message(f, h, o))
                 }
                 Err(e) => crate::tr!("Błąd importu: {e}", e = e),
             };
