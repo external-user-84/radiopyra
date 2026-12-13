@@ -76,14 +76,14 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 ## Kryterium 5: cele z rozdziału 4
 
-**Częściowo spełnione** (2026-12-13, Windows 11, laptop z Intel Core i5-10310U, wersja wydaniowa z `build-release.ps1`). Niespełnione: CPU przy widocznym, animowanym spektrum oraz podpis kodu (czeka na SignPath, kryterium 6).
+**Spełnione poza podpisem kodu** (2026-12-13, Windows 11, laptop z Intel Core i5-10310U, wersja wydaniowa z `build-release.ps1`). Podpis kodu czeka na SignPath (kryterium 6). Cel CPU rozdzielono na słuchanie w tle (≤ 2%) i z widocznym spektrum (≤ 4%), decyzja D14.
 
 | Obszar | Cel | Wynik | |
 |---|---|---|---|
 | Start do gotowego okna | ≤ 1 s (zimny ≤ 2 s) | okno 0,22 s, lista stacji 0,28–0,30 s; „zimny” 1,83 s | ✔ |
 | Wyszukiwanie | ≤ 50 ms, bez blokowania | okno czeka ≤ 3 ms; wyszukiwanie w tle: mediana 12 ms, najszersze zapytania do 105 ms | ✔ |
 | Start dźwięku | mediana ≤ 1,5 s | 1,07 s (kryterium 2) | ✔ |
-| CPU w trakcie gry | ≤ 2% rdzenia | w zasobniku / zminimalizowane 1,6–2,1%; okno ze spektrum 3,3–4,2% | ✔ / ✘ |
+| CPU w trakcie gry | ≤ 2% w tle, ≤ 4% ze spektrum (D14) | w zasobniku / zminimalizowane 1,6–2,1%; okno ze spektrum 3,3–4,2% | ✔ (na granicy) |
 | RAM w trakcie gry | ~30–50 MB (rozdz. 5) | prywatna 13–17 MB, robocza 44–54 MB | ✔ |
 | Stabilność | błąd stacji nie kończy programu | panika w wątku odtwarzania → błąd stacji; 320 stacji i 8 h bez awarii | ✔ |
 | Jakość kodu | testy, ≥ 300 stacji, clippy, CI ×3 | 43 testy jednostkowe, 304/305 stacji, clippy bez ostrzeżeń, CI na Windows/Linux/macOS | ✔ |

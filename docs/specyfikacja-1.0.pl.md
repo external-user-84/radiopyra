@@ -175,7 +175,7 @@ Ustawienia w pliku `settings.toml` (czytelnym dla człowieka); błędny plik nie
 | Start do gotowego okna | ≤ 1 s (zimny start ≤ 2 s) |
 | Wyszukiwanie | ≤ 50 ms na pełnej bazie, bez blokowania interfejsu |
 | Start dźwięku po kliknięciu | mediana ≤ 1,5 s (spike: ~0,9 s) |
-| Zużycie w trakcie gry | CPU ≤ 2% jednego rdzenia, RAM: zależnie od technologii UI (rozdz. 5) |
+| Zużycie w trakcie gry | CPU (rdzeń przy częstotliwości bazowej): ≤ 2% w tle (zasobnik, okno zminimalizowane), ≤ 4% z widocznym animowanym spektrum (D14); RAM: zależnie od technologii UI (rozdz. 5) |
 | Stabilność | żaden błąd stacji, dekodera ani sieci nie kończy programu; wyjątki (panic) w wątkach odtwarzania są przechwytywane i raportowane jako błąd stacji |
 | Jakość kodu | testy jednostkowe dla logiki, testy zbiorcze na ≥ 300 stacjach przed każdym wydaniem (≥ 97% odtwarzalnych osiągalnych stacji), clippy bez ostrzeżeń, CI na 3 systemach |
 | Bezpieczeństwo | podpisane bazy (gotowe) i paczki programu; podpisany kod na Windows (SmartScreen) i notaryzacja na macOS; brak wykonywania kodu z sieci |

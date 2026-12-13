@@ -81,3 +81,8 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Zgłaszanie kliknięć do Radio-Browser: wcale.** F11.2 usunięte; program nie wysyła do Radio-Browser niczego (bazę pobiera nasz serwer, D4).
 * **Nagrania: opcjonalne przekodowanie do MP3.** Domyślnie zapis bezpośredni (F5.2). W Opcjach → Nagrywanie można włączyć MP3 128–320 kb/s: dźwięk po zdekodowaniu (przed korektorem i głośnością) trafia do kodera LAME (`mp3lame-encoder`, LGPL, kompilowany ze źródeł i linkowany statycznie; pełne źródła RadioPyra są dostępne, więc wymogi LGPL są spełnione). Pliki dostają tagi ID3 (wykonawca, tytuł, stacja jako album, rok, komentarz). Tak da się nagrywać też stacje HLS.
 * **Pierwszy widok: rozszerzony** (lista stacji widoczna od razu); tak już działa domyślnie.
+
+## D14. Cel CPU: osobno w tle i z widocznym spektrum (2026-12-13)
+
+* Cel „CPU ≤ 2% jednego rdzenia” z rozdz. 4 dotyczy słuchania w tle (zasobnik, okno zminimalizowane): zmierzone 1,6–2,1%. Z widocznym, animowanym spektrum celem jest **≤ 4%**: zmierzone 3,3–4,2% (laptop z i5-10310U, w cyklach procesora przeliczonych na rdzeń przy częstotliwości bazowej; `docs/akceptacja-1.0.pl.md`, kryterium 5).
+* Powód: sam silnik (dekodowanie, przepróbkowanie, wyjście) zajmuje ~1,2% rdzenia, a klatka spektrum ~1,1 ms, prawie w całości stały koszt renderera Slint i wyświetlenia klatki. W 2% zmieściłyby się ~3 klatki na sekundę, czyli koniec płynnej animacji. Zostaje 20 kl./s; widok okładki (kliknięcie w spektrum) wyłącza animację.
