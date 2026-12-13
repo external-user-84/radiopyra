@@ -86,3 +86,9 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 
 * Cel „CPU ≤ 2% jednego rdzenia” z rozdz. 4 dotyczy słuchania w tle (zasobnik, okno zminimalizowane): zmierzone 1,6–2,1%. Z widocznym, animowanym spektrum celem jest **≤ 4%**: zmierzone 3,3–4,2% (laptop z i5-10310U, w cyklach procesora przeliczonych na rdzeń przy częstotliwości bazowej; `docs/akceptacja-1.0.pl.md`, kryterium 5).
 * Powód: sam silnik (dekodowanie, przepróbkowanie, wyjście) zajmuje ~1,2% rdzenia, a klatka spektrum ~1,1 ms, prawie w całości stały koszt renderera Slint i wyświetlenia klatki. W 2% zmieściłyby się ~3 klatki na sekundę, czyli koniec płynnej animacji. Zostaje 20 kl./s; widok okładki (kliknięcie w spektrum) wyłącza animację.
+
+## D15. Filtry, kolejność ulubionych, bez koloru akcentu (2026-12-13)
+
+* **Filtry (F1.3, F1.6): przycisk obok pola szukania** otwiera menu Kraj ▸, Gatunek ▸, Język ▸, Kodek ▸ (najczęstsze wartości z licznikami) oraz „Tylko ulubione” i „Tylko moje stacje”. Aktywny filtr widać przy liczniku wyników. Klasyczne okno (D9) nie ma miejsca na listy filtrów.
+* **Ręczna kolejność ulubionych (F4.1): „Przenieś wyżej” / „Przenieś niżej”** w menu ulubionych zamiast przeciągania (działa z klawiatury i czytnikiem ekranu).
+* **Kolor akcentu (F7.2) usunięty:** klasyczny wygląd ma stałe kolory; zostają motywy jasny, ciemny i systemowy.

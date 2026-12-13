@@ -6,6 +6,7 @@
 
 pub mod app_update;
 pub mod library;
+pub mod log;
 pub mod paths;
 pub mod piwnica;
 

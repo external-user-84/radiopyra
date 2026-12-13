@@ -634,6 +634,9 @@ msgstr "Stopped (sleep timer)"
 msgid "Ponowne łączenie ({attempt}/{max})…"
 msgstr "Reconnecting ({attempt}/{max})…"
 
+msgid "Nie znaleziono stacji „{name}”"
+msgstr "Station “{name}” not found"
+
 msgid ""
 "Parametry wiersza poleceń:\n"
 "--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"

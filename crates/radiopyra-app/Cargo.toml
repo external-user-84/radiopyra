@@ -6,6 +6,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+chrono = "0.4.45"
 dirs = "7"
 radiopyra-net = { version = "0.1.0", path = "../radiopyra-net" }
 radiopyra-stations = { version = "0.1.0", path = "../radiopyra-stations" }

@@ -87,7 +87,7 @@ Zasady, które rozstrzygają spory przy projektowaniu:
 
 | ID | Wymaganie | Prio |
 |---|---|---|
-| F4.1 | Dodaj/usuń z ulubionych (gwiazdka, klawisz F, menu kontekstowe); kolejność ręczna (przeciąganie) lub alfabetyczna. | M |
+| F4.1 | Dodaj/usuń z ulubionych (gwiazdka, klawisz F, menu kontekstowe); kolejność ręczna („Przenieś wyżej/niżej”, D15) lub alfabetyczna. | M |
 | F4.2 | Ulubione powiązane ze stacją przez UUID z bazy; gdy stacja zniknie z bazy, zostaje w ulubionych z ostatnimi znanymi danymi (oznaczona „poza bazą”). | M |
 | F4.3 | Historia stacji: ostatnie 50, z datą; czyszczenie. | M |
 | F4.4 | Własne stacje: nazwa*, adresy źródła* (do 5), strona WWW, gatunki, kraj, język, opis. Edycja i usuwanie. Własne stacje są wyszukiwane razem z bazą. | M |
@@ -130,7 +130,7 @@ Zasady, które rozstrzygają spory przy projektowaniu:
 | ID | Wymaganie | Prio |
 |---|---|---|
 | F7.1 | **Klasyczne okno jak w RadioSure** (D9): stały rozmiar 490×346 z listą stacji i zwinięty 490×100; przełączanie przyciskiem; zapamiętana pozycja. Szczegóły: `todo-wyglad-klasyczny.pl.md`. | M |
-| F7.2 | Motyw jasny, ciemny i „jak system”; kolor akcentu. | M |
+| F7.2 | Motyw jasny, ciemny i „jak system” (kolor akcentu usunięty, D15). | M |
 | F7.3 | Skalowanie HiDPI, poprawne na wielu monitorach o różnej skali. | M |
 | F7.4 | Motywy użytkownika (pliki motywu instalowane przeciągnięciem). | C |
 | F7.5 | Dostępność: pełna obsługa klawiaturą, czytniki ekranu (nazwy kontrolek), kontrast WCAG AA w obu motywach. | M |

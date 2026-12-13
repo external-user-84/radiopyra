@@ -122,6 +122,18 @@ pub fn check_and_download(
             return Ok(UpdateOutcome::UpToDate { version: current });
         }
     }
+    // already downloaded and waiting for the next start: nothing to fetch
+    let new_db = cfg.dir.join(format!("{DB_FILE}.new"));
+    if StationDb::open(&new_db)
+        .and_then(|db| db.version())
+        .is_ok_and(|v| v >= m.version)
+    {
+        return Ok(UpdateOutcome::Downloaded {
+            version: m.version,
+            stations: m.stations,
+            path: new_db,
+        });
+    }
     if m.size > MAX_DB_FILE || m.db_size > MAX_DB_FILE {
         return Err(UpdateError::Mismatch("file too large"));
     }
@@ -135,7 +147,6 @@ pub fn check_and_download(
 
     fs::create_dir_all(&cfg.dir)?;
     let part = cfg.dir.join(format!("{DB_FILE}.zst.part"));
-    let new_db = cfg.dir.join(format!("{DB_FILE}.new"));
     let result = download_and_verify(&m, file_url.as_str(), &part, &new_db, cancel);
     let _ = fs::remove_file(&part);
     if result.is_err() {

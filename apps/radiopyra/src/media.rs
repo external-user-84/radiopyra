@@ -124,7 +124,7 @@ pub fn tick(window: &slint::Window) -> bool {
                 true
             }
             Err(e) => {
-                eprintln!("media panel unavailable: {e:?}");
+                radiopyra_app::log::error(&format!("media panel unavailable: {e:?}"));
                 s.failed = true;
                 false
             }

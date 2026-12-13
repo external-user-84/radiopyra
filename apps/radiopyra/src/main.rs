@@ -59,6 +59,8 @@ pub(crate) struct AppState {
     last_frame: Instant,
     /// From the command line: search text and whether to play the first hit.
     startup: Option<(String, bool)>,
+    /// `--station <name|uuid>` given at start, played once the database is in.
+    startup_station: Option<String>,
     piwnica: Option<Piwnica>,
     favs: Rc<RefCell<HashSet<String>>>,
     favorites: Vec<Station>,
@@ -107,6 +109,7 @@ impl Default for AppState {
             analyzer: Analyzer::new(BANDS),
             last_frame: Instant::now(),
             startup: None,
+            startup_station: None,
             piwnica: None,
             favs: Rc::new(RefCell::new(HashSet::new())),
             favorites: Vec::new(),
@@ -154,6 +157,7 @@ fn main() -> Result<(), slint::PlatformError> {
     startup_mark("main");
     // before any thread: may set an environment variable
     radiopyra_engine::output::prepare_environment();
+    radiopyra_app::log::init(&paths::data_dir());
     // a copy is running already: hand it our command line and quit
     let cli: Vec<String> = std::env::args().skip(1).collect();
     if !cli.iter().any(|a| a == "--new-instance") && instance::forward(&cli) {
@@ -168,6 +172,14 @@ fn main() -> Result<(), slint::PlatformError> {
     let ui = MainWindow::new()?;
     let dir = paths::db_dir();
     STATE.with(|s| s.borrow_mut().startup = parse_args());
+    // --station <name|uuid>: played instead of the last station
+    if let Some(name) = cli
+        .iter()
+        .position(|a| a == "--station")
+        .and_then(|i| cli.get(i + 1))
+    {
+        STATE.with(|s| s.borrow_mut().startup_station = Some(name.clone()));
+    }
     open_piwnica(&ui);
     dialogs::wire(&ui);
     let single = STATE.with(|s| {
@@ -214,7 +226,9 @@ fn main() -> Result<(), slint::PlatformError> {
             None
         }
     });
-    if let Some(i) = args.iter().position(|a| a == "--sleep")
+    if let Some(i) = args
+        .iter()
+        .position(|a| a == "--sleep" || a == "--duration")
         && let Some(m) = args.get(i + 1).and_then(|m| m.parse::<i32>().ok())
     {
         set_sleep(&ui, m);
@@ -802,7 +816,8 @@ fn open_piwnica(ui: &MainWindow) {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         s.volume = p.get_f32("volume", 0.7);
-        s.autoplay = p.get_bool("autoplay", true);
+        // --station picks the station instead
+        s.autoplay = p.get_bool("autoplay", true) && s.startup_station.is_none();
         s.piwnica = Some(p);
     });
     refresh_lists(ui);
@@ -1326,24 +1341,42 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
     match library::open_installed(&dir) {
         Ok(Some(db)) => {
             install_db(ui, db);
-            // Check for a newer database in the background; it is activated
-            // on the next start (an open database cannot be replaced on Windows).
-            let enabled = STATE.with(|s| {
-                s.borrow()
-                    .piwnica
-                    .as_ref()
-                    .map(|p| p.get_bool("check_updates", true))
-                    .unwrap_or(true)
-            });
-            if enabled {
-                std::thread::spawn(move || {
-                    let _ = library::download_update(&dir);
-                });
-            }
+            watch_database_updates(dir);
         }
         Ok(None) => fetch_first_database(ui, dir),
         Err(e) => ui.set_status_text(crate::tr!("Błąd bazy stacji: {e}", e = e).into()),
     }
+}
+
+/// Look for a newer station database now and every 6 hours (spec F9.1),
+/// in the background. A downloaded one is activated on the next start (an
+/// open database cannot be replaced on Windows).
+fn watch_database_updates(dir: std::path::PathBuf) {
+    fn check(dir: &std::path::Path) {
+        let enabled = STATE.with(|s| {
+            s.borrow().piwnica.as_ref().is_none_or(|p| {
+                // not before the first-start wizard has asked (F11)
+                p.get_bool("check_updates", true) && p.get("initialized").is_some()
+            })
+        });
+        if enabled {
+            let dir = dir.to_path_buf();
+            std::thread::spawn(move || {
+                if let Err(e) = library::download_update(&dir) {
+                    radiopyra_app::log::error(&format!("station database update: {e}"));
+                }
+            });
+        }
+    }
+    check(&dir);
+    let timer = Timer::default();
+    timer.start(
+        TimerMode::Repeated,
+        Duration::from_secs(6 * 3600),
+        move || check(&dir),
+    );
+    // the timer lives as long as the program
+    std::mem::forget(timer);
 }
 
 /// Ask radiopyra.com for a newer RadioPyra now and every 12 hours
@@ -1367,7 +1400,7 @@ fn watch_app_updates(ui: &MainWindow) {
             let found = match radiopyra_app::app_update::check() {
                 Ok(found) => found,
                 Err(e) => {
-                    eprintln!("program update check: {e}");
+                    radiopyra_app::log::error(&format!("program update check: {e}"));
                     return;
                 }
             };
@@ -1439,7 +1472,9 @@ fn fetch_first_database(ui: &MainWindow, dir: std::path::PathBuf) {
                 }
                 other => {
                     if let Err(e) = &other {
-                        eprintln!("station database download failed: {e}");
+                        radiopyra_app::log::error(&format!(
+                            "station database download failed: {e}"
+                        ));
                     }
                     ui.set_status_text(crate::tr!("Brak bazy stacji").into());
                     ui.set_list_message(
@@ -1479,6 +1514,9 @@ fn install_db(ui: &MainWindow, db: StationDb) {
     STATE.with(|s| s.borrow_mut().db = Some(Rc::new(db)));
     if filled > 0 {
         refresh_lists(ui);
+    }
+    if let Some(name) = STATE.with(|s| s.borrow_mut().startup_station.take()) {
+        play_station_named(ui, &name);
     }
     let startup = STATE.with(|s| s.borrow_mut().startup.take());
     if let Some((text, play_first)) = startup {
@@ -1813,6 +1851,14 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
             update_info_line(ui);
         }
         PlayerEvent::Error(e) => {
+            let station = STATE.with(|s| {
+                s.borrow()
+                    .current
+                    .as_ref()
+                    .map(|c| format!("{} <{}>", c.name, c.url))
+                    .unwrap_or_default()
+            });
+            radiopyra_app::log::error(&format!("station {station}: {e}"));
             if schedule_reconnect(ui) {
                 return;
             }
@@ -2235,6 +2281,7 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
         "--prev",
         "--record",
         "--sleep",
+        "--duration",
         "--quit",
         "--lang",
         "--eq",
@@ -2282,6 +2329,8 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
             ..Default::default()
         };
         play(ui, st, url, None);
+    } else if let Some(name) = value("--station") {
+        play_station_named(ui, &name);
     } else if let Some(text) = value("--search") {
         ui.set_search_text(text.as_str().into());
         let then_play = has("--play");
@@ -2310,8 +2359,39 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     if has("--record") {
         ui.invoke_toggle_record();
     }
-    if let Some(m) = value("--sleep").and_then(|m| m.parse::<i32>().ok()) {
+    if let Some(m) = value("--sleep")
+        .or_else(|| value("--duration"))
+        .and_then(|m| m.parse::<i32>().ok())
+    {
         set_sleep(ui, m);
+    }
+}
+
+/// `--station <name|uuid>`: play the station with this database id, else
+/// the one with exactly this name (any letter case), else the best match.
+fn play_station_named(ui: &MainWindow, name: &str) {
+    let Some(db) = STATE.with(|s| s.borrow().db.clone()) else {
+        return;
+    };
+    let found = db.by_uuid(name.trim()).ok().flatten().or_else(|| {
+        let q = radiopyra_stations::db::SearchQuery {
+            text: name.to_string(),
+            limit: 50,
+            ..Default::default()
+        };
+        let hits = db.search(&q).unwrap_or_default();
+        let wanted = name.trim().to_lowercase();
+        hits.iter()
+            .find(|s| s.name.trim().to_lowercase() == wanted)
+            .cloned()
+            .or_else(|| hits.into_iter().next())
+    });
+    match found {
+        Some(st) => {
+            let url = st.url.clone();
+            play(ui, st, url, None);
+        }
+        None => ui.set_status_text(tr!("Nie znaleziono stacji „{name}”", name = name).into()),
     }
 }
 
