@@ -337,6 +337,12 @@ msgstr "Remove from favorites"
 msgid "Dodaj do ulubionych"
 msgstr "Add to favorites"
 
+msgid "Przenieś wyżej"
+msgstr "Move up"
+
+msgid "Przenieś niżej"
+msgstr "Move down"
+
 msgid "Przenieś do grupy"
 msgstr "Move to group"
 
@@ -541,14 +547,23 @@ msgstr "Export favorites"
 msgid "Ulubione RadioPyra (JSON)"
 msgstr "RadioPyra favorites (JSON)"
 
+msgid "Lista odtwarzania M3U"
+msgstr "M3U playlist"
+
+msgid "Lista odtwarzania PLS"
+msgstr "PLS playlist"
+
+msgid "Wyeksportowano {n} ulubionych."
+msgstr "Exported {n} favorites."
+
 msgid "Błąd eksportu: {e}"
 msgstr "Export error: {e}"
 
 msgid "Import ulubionych"
 msgstr "Import favorites"
 
-msgid "Ulubione RadioPyra lub RadioSure"
-msgstr "RadioPyra or RadioSure favorites"
+msgid "Ulubione RadioPyra, RadioSure lub lista odtwarzania"
+msgstr "RadioPyra or RadioSure favorites, or a playlist"
 
 msgid "Nie można odczytać pliku."
 msgstr "The file cannot be read."
@@ -556,11 +571,11 @@ msgstr "The file cannot be read."
 msgid "Błąd importu: {e}"
 msgstr "Import error: {e}"
 
-msgid "To nie jest plik ulubionych RadioPyra."
-msgstr "This is not a RadioPyra favorites file."
-
 msgid "Zaimportowano {n} ulubionych."
 msgstr "Imported {n} favorites."
+
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "This is not a RadioPyra favorites file."
 
 msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
 msgstr "Favorites ({f}), station history ({h}) and search phrases ({q})"
@@ -585,6 +600,9 @@ msgstr "Imported from RadioSure: {f} favorites, {h} history entries, {o} own sta
 
 msgid "Proxy: podaj serwer i port."
 msgstr "Proxy: enter the server and port."
+
+msgid "poza bazą"
+msgstr "not in the database"
 
 msgid "Odtwarzanie"
 msgstr "Playing"

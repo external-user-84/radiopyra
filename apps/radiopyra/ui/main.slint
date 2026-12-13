@@ -446,6 +446,7 @@ export component MainWindow inherits Window {
     callback play-history(int);
     callback clear-history();
     callback toggle-favorite-current();
+    callback move-favorite(bool);
     callback add-favorite-row(int);
     callback remove-favorite-row(int);
     callback pick-search(string);
@@ -541,6 +542,16 @@ export component MainWindow inherits Window {
                     title: root.current-is-fav ? @tr("Usuń z ulubionych") : @tr("Dodaj do ulubionych");
                     enabled: root.station-name != "";
                     activated => { root.toggle-favorite-current(); }
+                }
+                MenuItem {
+                    title: @tr("Przenieś wyżej");
+                    enabled: root.current-is-fav;
+                    activated => { root.move-favorite(true); }
+                }
+                MenuItem {
+                    title: @tr("Przenieś niżej");
+                    enabled: root.current-is-fav;
+                    activated => { root.move-favorite(false); }
                 }
                 Menu {
                     title: @tr("Przenieś do grupy");
@@ -1127,6 +1138,16 @@ export component MainWindow inherits Window {
                         title: root.current-is-fav ? @tr("Usuń z ulubionych") : @tr("Dodaj do ulubionych");
                         enabled: root.station-name != "";
                         activated => { root.toggle-favorite-current(); }
+                    }
+                    MenuItem {
+                        title: @tr("Przenieś wyżej");
+                        enabled: root.current-is-fav;
+                        activated => { root.move-favorite(true); }
+                    }
+                    MenuItem {
+                        title: @tr("Przenieś niżej");
+                        enabled: root.current-is-fav;
+                        activated => { root.move-favorite(false); }
                     }
                     Menu {
                         title: @tr("Przenieś do grupy");

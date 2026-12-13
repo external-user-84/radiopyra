@@ -693,6 +693,19 @@ fn wire_callbacks(ui: &MainWindow) {
             }
         }
     });
+    ui.on_move_favorite({
+        let weak = ui.as_weak();
+        move |up| {
+            let Some(ui) = weak.upgrade() else { return };
+            STATE.with(|s| {
+                let s = s.borrow();
+                if let (Some(p), Some(c)) = (&s.piwnica, &s.current) {
+                    let _ = p.move_favorite(&c.url, up);
+                }
+            });
+            refresh_lists(&ui);
+        }
+    });
     ui.on_clear_history({
         let weak = ui.as_weak();
         move || {
@@ -1086,11 +1099,28 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
         )
     });
     let cur_url = current.as_ref().map(|c| c.url.clone()).unwrap_or_default();
+    // favourites the station database does not (or no longer) have (F4.2)
+    let outside: HashSet<String> = STATE.with(|s| {
+        let s = s.borrow();
+        let Some(db) = &s.db else {
+            return HashSet::new();
+        };
+        favs.iter()
+            .map(|(_, f)| f)
+            .filter(|f| f.uuid.is_empty() || db.by_uuid(&f.uuid).ok().flatten().is_none())
+            .map(|f| f.url.clone())
+            .collect()
+    });
+    let outside_mark = tr!("poza bazą");
     let entries = |list: &[Station]| -> ModelRc<MenuEntry> {
         ModelRc::new(VecModel::from(
             list.iter()
                 .map(|st| MenuEntry {
-                    title: st.name.as_str().into(),
+                    title: if outside.contains(&st.url) {
+                        format!("{}  ({outside_mark})", st.name).into()
+                    } else {
+                        st.name.as_str().into()
+                    },
                     checked: !cur_url.is_empty() && st.url == cur_url,
                 })
                 .collect::<Vec<_>>(),
@@ -1555,23 +1585,19 @@ fn fetch_first_database(ui: &MainWindow, dir: std::path::PathBuf) {
 fn install_db(ui: &MainWindow, db: StationDb) {
     // favourites and history imported without database details get them
     // (once per database version: a stations-wide pass takes ~30 ms)
-    let filled = STATE
-        .with(|s| {
-            let s = s.borrow();
-            let p = s.piwnica.as_ref()?;
-            let version = db.version().ok()?;
-            if p.get("db_filled").as_deref() == Some(version.as_str()) {
-                return None;
-            }
-            let n = p.fill_from_db(&db).ok()?;
-            let _ = p.set("db_filled", &version);
-            Some(n)
-        })
-        .unwrap_or(0);
+    STATE.with(|s| {
+        let s = s.borrow();
+        let p = s.piwnica.as_ref()?;
+        let version = db.version().ok()?;
+        if p.get("db_filled").as_deref() == Some(version.as_str()) {
+            return None;
+        }
+        p.fill_from_db(&db).ok()?;
+        p.set("db_filled", &version).ok()
+    });
     STATE.with(|s| s.borrow_mut().db = Some(Rc::new(db)));
-    if filled > 0 {
-        refresh_lists(ui);
-    }
+    // favourites outside the database get their mark now (and new details)
+    refresh_lists(ui);
     if let Some(name) = STATE.with(|s| s.borrow_mut().startup_station.take()) {
         play_station_named(ui, &name);
     }

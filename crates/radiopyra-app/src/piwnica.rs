@@ -151,6 +151,46 @@ impl Piwnica {
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
+    /// Move a favourite one place up (`up`) or down within its group. With
+    /// alphabetical sorting on, the order shown so far becomes the manual
+    /// order and sorting is switched off. Returns whether it moved.
+    pub fn move_favorite(&self, url: &str, up: bool) -> Result<bool, PiwnicaError> {
+        let list = self.favorites_grouped()?;
+        if self.get_bool("sort_favorites", true) {
+            for (i, (_, f)) in list.iter().enumerate() {
+                self.conn.execute(
+                    "UPDATE favorites SET position = ?2 WHERE url = ?1",
+                    params![f.url, i as i64 + 1],
+                )?;
+            }
+            self.set("sort_favorites", "0")?;
+        }
+        let list = self.favorites_grouped()?;
+        let Some(i) = list.iter().position(|(_, f)| f.url == url) else {
+            return Ok(false);
+        };
+        let j = if up { i.checked_sub(1) } else { Some(i + 1) };
+        let Some(j) = j.filter(|j| list.get(*j).is_some_and(|(g, _)| *g == list[i].0)) else {
+            return Ok(false);
+        };
+        let pos = |u: &str| -> rusqlite::Result<i64> {
+            self.conn
+                .query_row("SELECT position FROM favorites WHERE url = ?1", [u], |r| {
+                    r.get(0)
+                })
+        };
+        let (a, b) = (pos(&list[i].1.url)?, pos(&list[j].1.url)?);
+        self.conn.execute(
+            "UPDATE favorites SET position = ?2 WHERE url = ?1",
+            params![list[i].1.url, b],
+        )?;
+        self.conn.execute(
+            "UPDATE favorites SET position = ?2 WHERE url = ?1",
+            params![list[j].1.url, a],
+        )?;
+        Ok(true)
+    }
+
     /// Move a favourite into a group ('' = out of any group).
     pub fn set_favorite_group(&self, url: &str, group: &str) -> Result<(), PiwnicaError> {
         self.conn.execute(
@@ -722,6 +762,28 @@ mod tests {
         assert_eq!((g[1].0.as_str(), g[1].1.name.as_str()), ("Rock", "Zeta"));
         p.set_favorite_group("http://z", "").unwrap();
         assert!(p.is_favorite("http://z"));
+        // manual order: sorting by name becomes the starting order
+        p.add_favorite(&st("B", "http://b")).unwrap();
+        p.add_favorite(&st("C", "http://c")).unwrap();
+        let names = |p: &Piwnica| {
+            p.favorites()
+                .unwrap()
+                .into_iter()
+                .map(|f| f.name)
+                .collect::<Vec<_>>()
+        };
+        let before = names(&p);
+        assert!(p.move_favorite("http://c", true).unwrap());
+        assert!(!p.get_bool("sort_favorites", true));
+        let after = names(&p);
+        let ci = before.iter().position(|n| n == "C").unwrap();
+        assert_eq!(after[ci - 1], "C");
+        assert!(
+            !p.move_favorite(&p.favorites().unwrap()[0].url, true)
+                .unwrap()
+        );
+        p.remove_favorite("http://b").unwrap();
+        p.remove_favorite("http://c").unwrap();
         p.remove_favorite("http://z").unwrap();
         assert!(!p.is_favorite("http://z"));
 

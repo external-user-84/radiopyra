@@ -656,46 +656,97 @@ fn open_options(main: Weak<MainWindow>) {
     OPTIONS_DLG.with(|d| *d.borrow_mut() = Some(dlg));
 }
 
+fn station_json(f: &Station) -> serde_json::Value {
+    serde_json::json!({
+        "name": f.name, "url": f.url, "url_alt": f.url_alt, "homepage": f.homepage,
+        "tags": f.tags, "country": f.country, "countrycode": f.countrycode,
+        "language": f.language, "codec": f.codec, "bitrate": f.bitrate, "uuid": f.uuid,
+    })
+}
+
+fn station_from_json(f: &serde_json::Value) -> Option<Station> {
+    let txt = |k: &str| f[k].as_str().unwrap_or("").to_string();
+    let url = txt("url");
+    url.starts_with("http").then(|| Station {
+        name: txt("name"),
+        url,
+        url_alt: f["url_alt"].as_str().map(str::to_string),
+        homepage: f["homepage"].as_str().map(str::to_string),
+        tags: txt("tags"),
+        country: txt("country"),
+        countrycode: txt("countrycode"),
+        language: txt("language"),
+        codec: f["codec"].as_str().map(str::to_string),
+        bitrate: f["bitrate"].as_u64().map(|b| b as u32),
+        uuid: txt("uuid"),
+        ..Default::default()
+    })
+}
+
+/// Favourites (and own stations, in JSON) to a file: RadioPyra JSON (all
+/// details) or an M3U / PLS playlist for other players (spec F4.6).
 fn export_favorites() -> String {
-    let favs = STATE.with(|s| {
+    let (favs, own) = STATE.with(|s| {
         s.borrow()
             .piwnica
             .as_ref()
-            .map(|p| p.favorites().unwrap_or_default())
+            .map(|p| {
+                (
+                    p.favorites().unwrap_or_default(),
+                    p.own_stations().unwrap_or_default(),
+                )
+            })
             .unwrap_or_default()
     });
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::tr!("Eksport ulubionych"))
         .add_filter(crate::tr!("Ulubione RadioPyra (JSON)"), &["json"])
+        .add_filter(crate::tr!("Lista odtwarzania M3U"), &["m3u", "m3u8"])
+        .add_filter(crate::tr!("Lista odtwarzania PLS"), &["pls"])
         .set_file_name("ulubione-radiopyra.json")
         .save_file()
     else {
         return String::new();
     };
-    let list: Vec<serde_json::Value> = favs
-        .iter()
-        .map(|f| {
-            serde_json::json!({
-                "name": f.name, "url": f.url, "url_alt": f.url_alt, "homepage": f.homepage,
-                "tags": f.tags, "country": f.country, "countrycode": f.countrycode,
-                "language": f.language, "codec": f.codec, "bitrate": f.bitrate, "uuid": f.uuid,
-            })
-        })
-        .collect();
-    let doc =
-        serde_json::json!({ "format": "radiopyra-favorites", "version": 1, "favorites": list });
-    match std::fs::write(&path, serde_json::to_vec_pretty(&doc).unwrap_or_default()) {
-        Ok(()) => format!("Wyeksportowano {} ulubionych.", favs.len()),
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let bytes = match ext.as_str() {
+        "m3u" | "m3u8" => radiopyra_app::playlist_files::to_m3u(&favs).into_bytes(),
+        "pls" => radiopyra_app::playlist_files::to_pls(&favs).into_bytes(),
+        _ => {
+            let doc = serde_json::json!({
+                "format": "radiopyra-favorites", "version": 2,
+                "favorites": favs.iter().map(station_json).collect::<Vec<_>>(),
+                "own_stations": own.iter().map(|o| {
+                    let mut v = station_json(o);
+                    let (description, extra) = STATE.with(|s| {
+                        s.borrow().piwnica.as_ref().map(|p| p.own_extra(&o.url)).unwrap_or_default()
+                    });
+                    v["description"] = description.into();
+                    v["extra_urls"] = extra.into();
+                    v
+                }).collect::<Vec<_>>(),
+            });
+            serde_json::to_vec_pretty(&doc).unwrap_or_default()
+        }
+    };
+    match std::fs::write(&path, bytes) {
+        Ok(()) => crate::tr!("Wyeksportowano {n} ulubionych.", n = favs.len()),
         Err(e) => crate::tr!("Błąd eksportu: {e}", e = e),
     }
 }
 
+/// Favourites from RadioPyra JSON (also own stations), a RadioSure XML or
+/// an M3U / PLS playlist.
 fn import_favorites() -> String {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::tr!("Import ulubionych"))
         .add_filter(
-            crate::tr!("Ulubione RadioPyra lub RadioSure"),
-            &["json", "xml"],
+            crate::tr!("Ulubione RadioPyra, RadioSure lub lista odtwarzania"),
+            &["json", "xml", "m3u", "m3u8", "pls"],
         )
         .pick_file()
     else {
@@ -704,56 +755,78 @@ fn import_favorites() -> String {
     let Ok(bytes) = std::fs::read(&path) else {
         return crate::tr!("Nie można odczytać pliku.");
     };
-    let is_xml = path
+    let ext = path
         .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("xml"));
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
     STATE.with(|s| {
         let s = s.borrow();
         let Some(p) = &s.piwnica else {
             return crate::tr!("Brak dostępu do danych użytkownika.");
         };
-        if is_xml {
-            let xml = String::from_utf8_lossy(&bytes);
-            return match p.import_radiosure(&xml) {
-                Ok((f, h, _)) => {
-                    let o = crate::import_radiosure_own(p, &path);
-                    if let Some(db) = &s.db {
-                        let _ = p.fill_from_db(db);
+        match ext.as_str() {
+            "xml" => {
+                let xml = String::from_utf8_lossy(&bytes);
+                match p.import_radiosure(&xml) {
+                    Ok((f, h, _)) => {
+                        let o = crate::import_radiosure_own(p, &path);
+                        if let Some(db) = &s.db {
+                            let _ = p.fill_from_db(db);
+                        }
+                        format!("{}.", crate::radiosure_import_message(f, h, o))
                     }
-                    format!("{}.", crate::radiosure_import_message(f, h, o))
+                    Err(e) => crate::tr!("Błąd importu: {e}", e = e),
                 }
-                Err(e) => crate::tr!("Błąd importu: {e}", e = e),
-            };
-        }
-        let Ok(doc) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
-            return crate::tr!("To nie jest plik ulubionych RadioPyra.");
-        };
-        let mut n = 0;
-        for f in doc["favorites"].as_array().cloned().unwrap_or_default() {
-            let txt = |k: &str| f[k].as_str().unwrap_or("").to_string();
-            let url = txt("url");
-            if !url.starts_with("http") {
-                continue;
             }
-            let st = Station {
-                name: txt("name"),
-                url,
-                url_alt: f["url_alt"].as_str().map(str::to_string),
-                homepage: f["homepage"].as_str().map(str::to_string),
-                tags: txt("tags"),
-                country: txt("country"),
-                countrycode: txt("countrycode"),
-                language: txt("language"),
-                codec: f["codec"].as_str().map(str::to_string),
-                bitrate: f["bitrate"].as_u64().map(|b| b as u32),
-                uuid: txt("uuid"),
-                ..Default::default()
-            };
-            if p.add_favorite(&st).is_ok() {
-                n += 1;
+            "m3u" | "m3u8" | "pls" => {
+                let text = String::from_utf8_lossy(&bytes);
+                let mut n = 0;
+                for (name, url) in radiopyra_app::playlist_files::parse(&text) {
+                    let st = Station {
+                        name,
+                        url,
+                        ..Default::default()
+                    };
+                    if p.add_favorite(&st).is_ok() {
+                        n += 1;
+                    }
+                }
+                // logos, codecs and so on from the station database
+                if let Some(db) = &s.db {
+                    let _ = p.fill_from_db(db);
+                }
+                crate::tr!("Zaimportowano {n} ulubionych.", n = n)
+            }
+            _ => {
+                let Ok(doc) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+                    return crate::tr!("To nie jest plik ulubionych RadioPyra.");
+                };
+                let mut n = 0;
+                for f in doc["favorites"].as_array().cloned().unwrap_or_default() {
+                    if let Some(st) = station_from_json(&f)
+                        && p.add_favorite(&st).is_ok()
+                    {
+                        n += 1;
+                    }
+                }
+                for o in doc["own_stations"].as_array().cloned().unwrap_or_default() {
+                    if let Some(st) = station_from_json(&o) {
+                        let extra: Vec<String> = o["extra_urls"]
+                            .as_array()
+                            .map(|a| {
+                                a.iter()
+                                    .filter_map(|u| u.as_str().map(str::to_string))
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        let description = o["description"].as_str().unwrap_or("");
+                        let _ = p.save_own_station(&st, description, &extra, None);
+                    }
+                }
+                crate::tr!("Zaimportowano {n} ulubionych.", n = n)
             }
         }
-        crate::tr!("Zaimportowano {n} ulubionych.", n = n)
     })
 }
 
