@@ -7,8 +7,8 @@ use slint::{ComponentHandle, Model, Weak};
 
 use crate::{
     AboutDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog,
-    StationDialog, Theme, record_dir, refresh_lists, set_clipboard, set_current_fav_group,
-    set_results, station_at,
+    StationDialog, Theme, WelcomeDialog, record_dir, refresh_lists, set_clipboard,
+    set_current_fav_group, set_results, station_at,
 };
 
 thread_local! {
@@ -17,6 +17,7 @@ thread_local! {
     static ABOUT_DLG: RefCell<Option<AboutDialog>> = const { RefCell::new(None) };
     static SONGS_DLG: RefCell<Option<SongsDialog>> = const { RefCell::new(None) };
     static GROUP_DLG: RefCell<Option<GroupDialog>> = const { RefCell::new(None) };
+    static WELCOME_DLG: RefCell<Option<WelcomeDialog>> = const { RefCell::new(None) };
 }
 
 static THEME_MODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
@@ -33,6 +34,7 @@ pub fn sync_theme(mode: i32) {
     ABOUT_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     SONGS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     GROUP_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    WELCOME_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
 }
 
 pub fn wire(ui: &MainWindow) {
@@ -753,6 +755,132 @@ fn import_favorites() -> String {
         }
         crate::tr!("Zaimportowano {n} ulubionych.", n = n)
     })
+}
+
+// ------------------------------------------------------------------ welcome
+
+/// First-start wizard: language, moving over from RadioSure, recordings
+/// folder and privacy. "Zaczynamy" or closing the window saves the choices.
+pub fn open_welcome(main: Weak<MainWindow>) {
+    let Ok(dlg) = WelcomeDialog::new() else {
+        return;
+    };
+    dlg.invoke_apply_theme(theme_mode());
+    dlg.set_language(crate::i18n::current().into());
+    dlg.set_record_dir(record_dir().display().to_string().into());
+    // only the user's own local RadioSure.xml is read
+    let radiosure = crate::radiosure_xml_path().and_then(|path| {
+        let bytes = std::fs::read(&path).ok()?;
+        Some((path, String::from_utf8_lossy(&bytes).into_owned()))
+    });
+    let summary = {
+        let counts = radiosure
+            .as_ref()
+            .map(|(_, xml)| radiopyra_app::piwnica::radiosure_preview(xml));
+        move || {
+            let (f, h, q) = counts.unwrap_or_default();
+            crate::tr!(
+                "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})",
+                f = f,
+                h = h,
+                q = q
+            )
+        }
+    };
+    if let Some((path, _)) = &radiosure {
+        dlg.set_has_radiosure(true);
+        dlg.set_radiosure_summary(summary().into());
+        dlg.set_radiosure_path(path.display().to_string().into());
+    }
+    dlg.on_language_chosen({
+        let dw = dlg.as_weak();
+        let main = main.clone();
+        move |lang| {
+            if let Some(ui) = main.upgrade() {
+                ui.invoke_set_language(lang);
+            }
+            if let Some(d) = dw.upgrade() {
+                // texts made in Rust follow the new language too
+                d.set_radiosure_summary(summary().into());
+            }
+        }
+    });
+    dlg.on_choose_record_dir({
+        let dw = dlg.as_weak();
+        move || {
+            let Some(d) = dw.upgrade() else { return };
+            if let Some(dir) = rfd::FileDialog::new()
+                .set_title(crate::tr!("Folder nagrań"))
+                .set_directory(d.get_record_dir().as_str())
+                .pick_folder()
+            {
+                d.set_record_dir(dir.display().to_string().into());
+            }
+        }
+    });
+    dlg.on_begin({
+        let dw = dlg.as_weak();
+        move || {
+            let (Some(d), Some(ui)) = (dw.upgrade(), main.upgrade()) else {
+                return;
+            };
+            let message = STATE.with(|s| {
+                let s = s.borrow();
+                let p = s.piwnica.as_ref()?;
+                let mut message = None;
+                if d.get_import_radiosure()
+                    && let Some((path, xml)) = &radiosure
+                {
+                    if let Ok((f, h, _)) = p.import_radiosure(xml) {
+                        let o = crate::import_radiosure_own(p, path);
+                        message = Some(crate::radiosure_import_message(f, h, o));
+                    }
+                    if d.get_import_settings() {
+                        for (key, value) in radiopyra_app::piwnica::radiosure_settings(xml) {
+                            let _ = p.set(key, value);
+                        }
+                    }
+                    if let Some(db) = &s.db {
+                        let _ = p.fill_from_db(db);
+                    }
+                }
+                let dir = d.get_record_dir().trim().to_string();
+                let default = radiopyra_app::paths::default_recordings_dir();
+                let custom = !dir.is_empty() && std::path::Path::new(&dir) != default;
+                let _ = p.set("record_dir", if custom { &dir } else { "" });
+                let flag = |on: bool| if on { "1" } else { "0" };
+                let _ = p.set("covers", flag(d.get_covers()));
+                let _ = p.set("check_updates", flag(d.get_check_updates()));
+                let _ = p.set("check_app_updates", flag(d.get_check_app_updates()));
+                let _ = p.set("language", d.get_language().as_str());
+                let _ = p.set("initialized", "1");
+                message
+            });
+            STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                let autoplay = s.piwnica.as_ref().map(|p| p.get_bool("autoplay", true));
+                if let Some(a) = autoplay {
+                    s.autoplay = a;
+                }
+            });
+            refresh_lists(&ui);
+            if let Some(m) = message {
+                ui.set_status_text(m.into());
+            }
+            let _ = d.hide();
+        }
+    });
+    dlg.window().on_close_requested({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                d.invoke_begin();
+            }
+            slint::CloseRequestResponse::HideWindow
+        }
+    });
+    let _ = dlg.show();
+    WELCOME_DLG.with(|d| *d.borrow_mut() = Some(dlg));
 }
 
 // ------------------------------------------------------------------ about

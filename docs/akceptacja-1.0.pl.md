@@ -72,5 +72,4 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 * Po wczytaniu bazy stacji zaimportowane pozycje dostają z niej identyfikator, logo, kodek, bitrate, kod kraju i adres zapasowy; nazwa z RadioSure zostaje. Adresy porównujemy też z pominięciem `http`/`https`, końcowego `/` i dopisku `?ref=…`. Cztery stacje z historii nie istnieją w Radio-Browser, więc zostają z danymi z RadioSure (grają tak jak w RadioSure).
 * Własne stacje z `mystations.rsd` (obok `RadioSure.xml` lub w `Stations\`) trafiają do „Moich stacji”, z adresem zapasowym i dodatkowymi źródłami. Twoja instalacja nie ma tego pliku, więc ten przypadek sprawdza test jednostkowy.
-* Import działa sam przy pierwszym uruchomieniu i ręcznie (Ulubione → Importuj, plik `.xml`). Czyta wyłącznie Twój lokalny plik.
-* Brakuje jeszcze kreatora pierwszego uruchomienia z F4.7 (import dzieje się bez pytania, z komunikatem na pasku stanu).
+* Przy pierwszym uruchomieniu kreator „Witaj w RadioPyra” pokazuje, co przeniesie z RadioSure (ulubione, historia, frazy wyszukiwania i opcjonalnie ustawienia: autoodtwarzanie, crossfade, zasobnik, powiadomienia, sortowanie ulubionych, wyciszanie przy blokadzie, jedna kopia, podział nagrań), i pyta też o język, folder nagrań oraz okładki i aktualizacje. Ręcznie: Ulubione → Importuj, plik `.xml`. Czytany jest wyłącznie Twój lokalny plik.

@@ -265,6 +265,33 @@ msgstr "Search the web"
 msgid "Wyczyść"
 msgstr "Clear"
 
+msgid "Witaj w RadioPyra"
+msgstr "Welcome to RadioPyra"
+
+msgid "Kilka ustawień na początek. Każde zmienisz później w Opcjach."
+msgstr "A few settings to start with. You can change any of them later in Options."
+
+msgid "Język"
+msgstr "Language"
+
+msgid "Przenieś z RadioSure"
+msgstr "Move over from RadioSure"
+
+msgid "Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)"
+msgstr "Settings too (autoplay, tray, notifications, splitting recordings…)"
+
+msgid "Folder nagrań"
+msgstr "Recordings folder"
+
+msgid "Prywatność"
+msgstr "Privacy"
+
+msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
+msgstr "RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:"
+
+msgid "Zaczynamy"
+msgstr "Let's go"
+
 msgid "Zatrzymano"
 msgstr "Stopped"
 
@@ -391,9 +418,6 @@ msgstr "Stop after 90 min"
 msgid "Wyłącz po 120 min"
 msgstr "Stop after 120 min"
 
-msgid "Język"
-msgstr "Language"
-
 msgid "O programie"
 msgstr "About"
 
@@ -478,9 +502,6 @@ msgstr "User data is not available."
 msgid "Domyślne urządzenie systemowe"
 msgstr "Default system device"
 
-msgid "Folder nagrań"
-msgstr "Recordings folder"
-
 msgid "Folder danych: {dir}"
 msgstr "Data folder: {dir}"
 
@@ -525,6 +546,9 @@ msgstr "This is not a RadioPyra favorites file."
 
 msgid "Zaimportowano {n} ulubionych."
 msgstr "Imported {n} favorites."
+
+msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
+msgstr "Favorites ({f}), station history ({h}) and search phrases ({q})"
 
 msgid "Baza stacji: {count} stacji, aktualizacja {date}"
 msgstr "Station database: {count} stations, updated {date}"

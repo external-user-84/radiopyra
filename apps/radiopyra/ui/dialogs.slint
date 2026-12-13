@@ -492,3 +492,109 @@ export component SongsDialog inherits Window {
         }
     }
 }
+
+// ------------------------------------------------------------------ welcome
+
+component WelcomeSection inherits VerticalLayout {
+    in property <string> heading;
+    spacing: 6px;
+    Text { text: root.heading; font-weight: 700; font-size: 13px; color: Theme.text; }
+}
+
+// First start: language, moving over from RadioSure, recordings folder and
+// what the program may fetch from the internet (spec F4.7, F11).
+export component WelcomeDialog inherits Window {
+    in-out property <string> language: "pl";
+    in property <bool> has-radiosure;
+    in property <string> radiosure-summary;
+    in property <string> radiosure-path;
+    in-out property <bool> import-radiosure: true;
+    in-out property <bool> import-settings: true;
+    in-out property <string> record-dir;
+    in-out property <bool> covers: true;
+    in-out property <bool> check-updates: true;
+    in-out property <bool> check-app-updates: true;
+    callback language-chosen(string);
+    callback choose-record-dir();
+    callback begin();
+
+    title: @tr("Witaj w RadioPyra");
+    icon: @image-url("radiopyra.svg");
+    width: 520px;
+    preferred-height: 10px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 14px;
+            Image { source: @image-url("radiopyra.svg"); width: 56px; height: 56px; }
+            VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                Text { text: @tr("Witaj w RadioPyra"); font-size: 17px; font-weight: 700; color: Theme.text; }
+                Text {
+                    text: @tr("Kilka ustawień na początek. Każde zmienisz później w Opcjach.");
+                    color: Theme.text-dim;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        WelcomeSection {
+            heading: @tr("Język");
+            HorizontalLayout {
+                alignment: start;
+                ComboBox {
+                    width: 160px;
+                    accessible-label: @tr("Język");
+                    model: ["Polski", "English"];
+                    current-index: root.language == "en" ? 1 : 0;
+                    selected(value) => {
+                        root.language = value == "English" ? "en" : "pl";
+                        root.language-chosen(root.language);
+                    }
+                }
+            }
+        }
+        if root.has-radiosure: WelcomeSection {
+            heading: @tr("Przenieś z RadioSure");
+            CheckBox { text: root.radiosure-summary; checked <=> root.import-radiosure; }
+            CheckBox {
+                text: @tr("Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)");
+                checked <=> root.import-settings;
+                enabled: root.import-radiosure;
+            }
+            Text { text: root.radiosure-path; color: Theme.text-dim; overflow: elide; }
+        }
+        WelcomeSection {
+            heading: @tr("Folder nagrań");
+            HorizontalLayout {
+                spacing: 6px;
+                LineEdit { text <=> root.record-dir; horizontal-stretch: 1; accessible-label: @tr("Folder nagrań"); }
+                Button { text: @tr("Wybierz…"); clicked => { root.choose-record-dir(); } }
+            }
+        }
+        WelcomeSection {
+            heading: @tr("Prywatność");
+            Text {
+                text: @tr("RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:");
+                color: Theme.text;
+                wrap: word-wrap;
+            }
+            CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"); checked <=> root.covers; }
+            CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
+            CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
+        }
+        HorizontalLayout {
+            alignment: end;
+            Button { text: @tr("Zaczynamy"); primary: true; clicked => { root.begin(); } }
+        }
+    }
+}

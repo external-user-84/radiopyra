@@ -509,6 +509,42 @@ impl Piwnica {
     }
 }
 
+/// What an import of this `RadioSure.xml` would bring:
+/// (favourites, history, search phrases).
+pub fn radiosure_preview(xml: &str) -> (usize, usize, usize) {
+    let general = section(xml, "General");
+    let searches = (0..20)
+        .filter(|i| tag(general, &format!("Filter_{i}")).is_some_and(|t| !t.trim().is_empty()))
+        .count();
+    (
+        items(section(xml, "Favorites")).len(),
+        items(section(xml, "History")).len(),
+        searches,
+    )
+}
+
+/// RadioSure options that have a RadioPyra counterpart, as
+/// (setting key, "0"/"1").
+pub fn radiosure_settings(xml: &str) -> Vec<(&'static str, &'static str)> {
+    const MAP: [(&str, &str, &str); 8] = [
+        ("General", "Autoplay", "autoplay"),
+        ("General", "Crossfade", "crossfade"),
+        ("General", "MinimizeToTray", "tray_minimize"),
+        ("General", "ShowNotifications", "notify_songs"),
+        ("Advanced", "Sort_favorites", "sort_favorites"),
+        ("Advanced", "Mute_on_session_lock", "mute_on_lock"),
+        ("Advanced", "One_instance", "single_instance"),
+        ("Recordings", "SplitByTracks", "record_split"),
+    ];
+    MAP.iter()
+        .filter_map(|(sec, name, key)| {
+            let v = tag(section(xml, sec), name)?;
+            let on = v.trim().parse::<i64>().ok()? != 0;
+            Some((*key, if on { "1" } else { "0" }))
+        })
+        .collect()
+}
+
 /// Host name of an address (without port), lower case.
 fn url_host(url: &str) -> Option<String> {
     let rest = url.split_once("://")?.1;
@@ -715,6 +751,24 @@ mod tests {
         assert_eq!(h[1].name, "H2 & Co");
         assert_eq!(p.searches().unwrap(), ["raute", "eldo"]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn previews_radiosure_xml() {
+        let xml = "<XMLConfigSettings><General><Autoplay>0</Autoplay><Crossfade>1</Crossfade><Filter_0>a</Filter_0><Filter_1></Filter_1></General>\
+            <History><Item-1><Source>http://h/</Source><Title>H</Title></Item-1></History>\
+            <Advanced><One_instance>1</One_instance></Advanced><Recordings><SplitByTracks>0</SplitByTracks></Recordings>\
+            <Favorites><Item-1><Source>http://f/</Source></Item-1><Item-2><Source>http://g/</Source></Item-2></Favorites></XMLConfigSettings>";
+        assert_eq!(radiosure_preview(xml), (2, 1, 1));
+        assert_eq!(
+            radiosure_settings(xml),
+            [
+                ("autoplay", "0"),
+                ("crossfade", "1"),
+                ("single_instance", "1"),
+                ("record_split", "0")
+            ]
+        );
     }
 
     #[test]

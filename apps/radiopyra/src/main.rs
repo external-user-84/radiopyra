@@ -304,6 +304,15 @@ fn main() -> Result<(), slint::PlatformError> {
     restore_window_position(&ui);
     ui.show()?;
     hook_context_menus(&ui);
+    // first start: language, RadioSure import, recordings, privacy
+    if STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .is_some_and(|p| p.get("initialized").is_none())
+    }) {
+        dialogs::open_welcome(ui.as_weak());
+    }
     if args.iter().any(|a| a == "--hidden") {
         hide_to_tray(&ui);
     }
@@ -751,25 +760,6 @@ fn open_piwnica(ui: &MainWindow) {
             return;
         }
     };
-    if p.get("initialized").is_none() {
-        let _ = p.set("initialized", "1");
-        if let Some(path) = radiosure_xml_path()
-            && let Ok(bytes) = std::fs::read(&path)
-        {
-            let xml = String::from_utf8_lossy(&bytes).into_owned();
-            if let Ok((f, h, _)) = p.import_radiosure(&xml) {
-                let o = import_radiosure_own(&p, &path);
-                ui.set_status_text(radiosure_import_message(f, h, o).into());
-            }
-            if let Some(auto) = xml
-                .split("<Autoplay>")
-                .nth(1)
-                .and_then(|r| r.split('<').next())
-            {
-                let _ = p.set("autoplay", if auto.trim() == "0" { "0" } else { "1" });
-            }
-        }
-    }
     // language: --lang pl|en, else the saved choice, else the system's
     let args: Vec<String> = std::env::args().collect();
     let lang = args
@@ -834,7 +824,7 @@ pub(crate) fn import_radiosure_own(p: &Piwnica, xml_path: &std::path::Path) -> u
 
 /// The old RadioSure keeps its settings next to the program, usually in
 /// `%LOCALAPPDATA%\RadioSure`. Only the user's own local file is read.
-fn radiosure_xml_path() -> Option<std::path::PathBuf> {
+pub(crate) fn radiosure_xml_path() -> Option<std::path::PathBuf> {
     let mut candidates = Vec::new();
     if let Some(d) = std::env::var_os("LOCALAPPDATA") {
         candidates.push(
@@ -1328,7 +1318,10 @@ fn watch_app_updates(ui: &MainWindow) {
             s.borrow()
                 .piwnica
                 .as_ref()
-                .is_none_or(|p| p.get_bool("check_app_updates", true))
+                // not before the first-start wizard has asked
+                .is_none_or(|p| {
+                    p.get_bool("check_app_updates", true) && p.get("initialized").is_some()
+                })
         });
         if !enabled {
             return;
