@@ -38,4 +38,22 @@ cargo build --release -p engine-spike --features ffmpeg-inproc
 
 ## Kryterium 3: 8 godzin słuchania z nagrywaniem
 
-W toku.
+**Spełnione** (2026-12-13, Windows 11, wersja wydaniowa z `build-release.ps1`, commit `baf0256`).
+
+* Stacja Italo4you (MP3 320 kb/s, HTTPS, tytuły utworów w strumieniu), nagrywanie z podziałem na utwory, okładki włączone, głośność wyciszona.
+* Osobny katalog danych (`RADIOPYRA_DATA`), pomiar co minutę: pamięć prywatna i robocza, uchwyty, wątki, czy okno odpowiada, rozmiar nagrań.
+
+| | Wynik | Wymóg |
+|---|---|---|
+| Pamięć prywatna: start → koniec (8 h) | 16,5 → 18,2 MB (**+1,7 MB**), najwyżej 19,2 MB | wzrost ≤ 10 MB |
+| Okno nie odpowiadało | **0** z 481 pomiarów | bez zawieszenia |
+| Uchwyty / wątki | 439 / 11 na końcu (bez wzrostu) | – |
+| Nagrania | 104 pliki, 1,06 GB, **8,00 h** dźwięku, wszystkie poprawne MP3 | – |
+| Pobrane okładki | 80 | – |
+
+Test znalazł dwa wycieki, poprawione przed zaliczeniem:
+
+1. **Dekoder FFmpeg w procesie** (`d3dc1ba`): ponowne użycie jednego pakietu w `av_read_frame` gubiło poprzednią zawartość, ok. 1 MB na 15 s. Wcześniejsza wersja: 18,9 → 91,6 MB w 21 minut.
+2. **Wyszukiwanie okładek** (`baf0256`): obrazki z Cover Art Archive pochodzą z coraz innych serwerów archive.org, każdy z osobnym certyfikatem Let's Encrypt i inną listą unieważnień (CRL, ok. 150 kB). Systemowa weryfikacja Windows pobierała i trzymała każdą z nich w pamięci: ok. 190 kB na utwór, 16,5 → 38,4 MB w 8 h. Okładki (publiczne obrazki) sprawdzamy teraz wbudowaną listą urzędów certyfikacji; stacje i aktualizacje dalej weryfikuje system.
+
+Pomiary: [`akceptacja/test-8h-2026-12-13.csv`](akceptacja/test-8h-2026-12-13.csv) (zaliczony), wcześniejsze przebiegi: [`…-przed-poprawka-ffmpeg.csv`](akceptacja/test-8h-2026-12-12-przed-poprawka-ffmpeg.csv), [`…-przed-poprawka-okladek.csv`](akceptacja/test-8h-2026-12-12-przed-poprawka-okladek.csv).
