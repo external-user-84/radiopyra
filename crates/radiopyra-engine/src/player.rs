@@ -154,6 +154,14 @@ impl PlayerHandle {
         rec.and_then(|mut r| r.finish().ok()).unwrap_or_default()
     }
 
+    /// Bytes recorded so far, while a recorder is attached.
+    pub fn recorded_bytes(&self) -> Option<u64> {
+        self.record
+            .lock()
+            .ok()
+            .and_then(|s| s.as_ref().map(|r| r.bytes_written()))
+    }
+
     /// `Some(done)` while a recorder is attached.
     pub fn recording_state(&self) -> Option<bool> {
         self.record

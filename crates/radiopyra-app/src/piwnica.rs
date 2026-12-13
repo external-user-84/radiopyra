@@ -204,6 +204,21 @@ impl Piwnica {
         Ok(())
     }
 
+    /// When each history entry was played last (Unix seconds), in the
+    /// order of [`history`](Self::history).
+    pub fn history_times(&self) -> Result<Vec<i64>, PiwnicaError> {
+        let mut st = self
+            .conn
+            .prepare("SELECT played_at FROM history ORDER BY played_at DESC, id DESC")?;
+        let rows = st.query_map([], |r| r.get(0))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn clear_history(&self) -> Result<(), PiwnicaError> {
+        self.conn.execute("DELETE FROM history", [])?;
+        Ok(())
+    }
+
     pub fn history(&self) -> Result<Vec<Station>, PiwnicaError> {
         let mut st = self.conn.prepare(&format!(
             "SELECT {STATION_COLS} FROM history ORDER BY played_at DESC, id DESC"
@@ -717,6 +732,7 @@ mod tests {
         let h = p.history().unwrap();
         assert_eq!(h.len(), 50);
         assert_eq!(h[0].name, "s59");
+        assert_eq!(p.history_times().unwrap().len(), 50);
 
         for t in ["raute", "eldo", "raute", " "] {
             p.add_search(t).unwrap();

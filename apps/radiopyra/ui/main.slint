@@ -366,6 +366,8 @@ export component MainWindow inherits Window {
     height: root.compact ? 100px : 346px;
 
     in property <[StationRow]> stations;
+    // bumped to move the keyboard focus to the search box (Ctrl+F)
+    in-out property <int> search-focus-tick: 0;
     in property <int> found-count;
     in property <string> list-message;
     in property <string> station-name;
@@ -442,6 +444,7 @@ export component MainWindow inherits Window {
     callback quit();
     callback play-favorite(int);
     callback play-history(int);
+    callback clear-history();
     callback toggle-favorite-current();
     callback add-favorite-row(int);
     callback remove-favorite-row(int);
@@ -571,6 +574,12 @@ export component MainWindow inherits Window {
                     checked: h.checked;
                     activated => { root.play-history(i); }
                 }
+                MenuSeparator {}
+                MenuItem {
+                    title: @tr("Wyczyść historię");
+                    enabled: root.history.length > 0;
+                    activated => { root.clear-history(); }
+                }
             }
             Menu {
                 title: @tr("Korektor");
@@ -630,9 +639,11 @@ export component MainWindow inherits Window {
                 MenuItem { title: @tr("Wyłącz po 15 min"); checkable: true; checked: root.sleep-minutes == 15; activated => { root.set-sleep(15); } }
                 MenuItem { title: @tr("Wyłącz po 20 min"); checkable: true; checked: root.sleep-minutes == 20; activated => { root.set-sleep(20); } }
                 MenuItem { title: @tr("Wyłącz po 30 min"); checkable: true; checked: root.sleep-minutes == 30; activated => { root.set-sleep(30); } }
+                MenuItem { title: @tr("Wyłącz po 45 min"); checkable: true; checked: root.sleep-minutes == 45; activated => { root.set-sleep(45); } }
                 MenuItem { title: @tr("Wyłącz po 60 min"); checkable: true; checked: root.sleep-minutes == 60; activated => { root.set-sleep(60); } }
                 MenuItem { title: @tr("Wyłącz po 90 min"); checkable: true; checked: root.sleep-minutes == 90; activated => { root.set-sleep(90); } }
                 MenuItem { title: @tr("Wyłącz po 120 min"); checkable: true; checked: root.sleep-minutes == 120; activated => { root.set-sleep(120); } }
+                MenuItem { title: @tr("Wyłącz po bieżącym utworze"); checkable: true; checked: root.sleep-minutes == -1; activated => { root.set-sleep(-1); } }
             }
             MenuSeparator { }
             Menu {
@@ -690,7 +701,16 @@ export component MainWindow inherits Window {
                 background: Theme.input-bg;
 
                 FocusScope {
+                    property <int> focus-tick: root.search-focus-tick;
+                    changed focus-tick => {
+                        search-input.focus();
+                        search-input.select-all();
+                    }
                     key-pressed(event) => {
+                        if event.modifiers.control && (event.text == "f" || event.text == "F") {
+                            search-input.select-all();
+                            return accept;
+                        }
                         if event.text == Key.DownArrow {
                             root.move-selection(1);
                             return accept;
@@ -710,7 +730,7 @@ export component MainWindow inherits Window {
                         reject
                     }
 
-                    TextInput {
+                    search-input := TextInput {
                         x: 4px;
                         width: parent.width - 22px;
                         height: parent.height;
@@ -875,6 +895,35 @@ export component MainWindow inherits Window {
                     }
                 }
 
+                // keys while the list has the focus (after a click on a row):
+                // arrows, Enter = play, F = favourite, Ctrl+F = search box
+                list-keys := FocusScope {
+                    width: 0; height: 0;
+                    key-pressed(event) => {
+                        if event.modifiers.control && (event.text == "f" || event.text == "F") {
+                            root.search-focus-tick += 1;
+                            return accept;
+                        }
+                        if event.text == Key.DownArrow { root.move-selection(1); return accept; }
+                        if event.text == Key.UpArrow { root.move-selection(-1); return accept; }
+                        if event.text == Key.PageDown { root.move-selection(10); return accept; }
+                        if event.text == Key.PageUp { root.move-selection(-10); return accept; }
+                        if event.text == Key.Return && root.selected >= 0 {
+                            root.play-row(root.selected);
+                            return accept;
+                        }
+                        if (event.text == "f" || event.text == "F") && root.selected >= 0 {
+                            if root.stations[root.selected].fav {
+                                root.remove-favorite-row(root.selected);
+                            } else {
+                                root.add-favorite-row(root.selected);
+                            }
+                            return accept;
+                        }
+                        reject
+                    }
+                }
+
                 list := ListView {
                     x: 1px; y: 22px;
                     width: parent.width - 2px;
@@ -951,6 +1000,7 @@ export component MainWindow inherits Window {
                                     if e.kind == PointerEventKind.down {
                                         root.selected = i;
                                         root.select-row(i);
+                                        list-keys.focus();
                                     }
                                 }
                                 double-clicked => { root.play-row(i); }

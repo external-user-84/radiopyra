@@ -35,6 +35,8 @@ pub struct Recorder {
     file_title: Option<String>,
     /// Station name as given (unsanitised), for the MP3 tags.
     station_label: String,
+    /// Bytes written so far into all files of this recording.
+    bytes: u64,
 }
 
 /// MP3 encoder state; one encoder per file, so each file gets its own tags.
@@ -73,6 +75,7 @@ impl Recorder {
             mp3: None,
             file_title: None,
             station_label: station.to_string(),
+            bytes: 0,
         })
     }
 
@@ -110,6 +113,11 @@ impl Recorder {
         self.done
     }
 
+    /// Bytes written so far (all files of this recording).
+    pub fn bytes_written(&self) -> u64 {
+        self.bytes
+    }
+
     pub fn shared(self) -> SharedRecorder {
         Arc::new(Mutex::new(self))
     }
@@ -134,6 +142,7 @@ impl Recorder {
         self.rotate_if_due()?;
         if let Some((_, w)) = &mut self.current {
             w.write_all(data)?;
+            self.bytes += data.len() as u64;
         }
         Ok(())
     }
@@ -183,6 +192,7 @@ impl Recorder {
             .map_err(|e| io::Error::other(format!("MP3 encoder: {e:?}")))?;
         if let Some((_, w)) = &mut self.current {
             w.write_all(&mp3.out)?;
+            self.bytes += mp3.out.len() as u64;
         }
         Ok(())
     }
@@ -210,6 +220,7 @@ impl Recorder {
             .map_err(|e| io::Error::other(format!("MP3 encoder: {e:?}")))?;
         if let Some((_, w)) = &mut self.current {
             w.write_all(&mp3.out)?;
+            self.bytes += mp3.out.len() as u64;
         }
         Ok(())
     }

@@ -349,6 +349,9 @@ msgstr "New group…"
 msgid "Poprzednia radiostacja"
 msgstr "Previous station"
 
+msgid "Wyczyść historię"
+msgstr "Clear history"
+
 msgid "Korektor"
 msgstr "Equalizer"
 
@@ -415,6 +418,9 @@ msgstr "Stop after 20 min"
 msgid "Wyłącz po 30 min"
 msgstr "Stop after 30 min"
 
+msgid "Wyłącz po 45 min"
+msgstr "Turn off after 45 min"
+
 msgid "Wyłącz po 60 min"
 msgstr "Stop after 60 min"
 
@@ -423,6 +429,9 @@ msgstr "Stop after 90 min"
 
 msgid "Wyłącz po 120 min"
 msgstr "Stop after 120 min"
+
+msgid "Wyłącz po bieżącym utworze"
+msgstr "Turn off after the current song"
 
 msgid "O programie"
 msgstr "About"
@@ -615,6 +624,9 @@ msgstr "Buffering…"
 
 msgid "Odtwarzanie (00:00)"
 msgstr "Playing (00:00)"
+
+msgid "Zatrzymano po utworze (wyłącznik czasowy)"
+msgstr "Stopped after the song (sleep timer)"
 
 msgid "Błąd"
 msgstr "Error"

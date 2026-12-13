@@ -53,6 +53,8 @@ pub(crate) struct AppState {
     volume: f32,
     muted: bool,
     playing_since: Option<Instant>,
+    /// When the current recording began (for its time on the status line).
+    recording_since: Option<Instant>,
     /// Rotating top line: index into [home page, station, track].
     rotate_step: usize,
     analyzer: Analyzer,
@@ -73,6 +75,8 @@ pub(crate) struct AppState {
     pub(crate) songs: Vec<(String, String, String)>,
     /// Sleep timer: when to stop, and the chosen length in minutes.
     sleep_deadline: Option<Instant>,
+    /// Sleep timer "after the current song": stop at the next title change.
+    sleep_after_track: bool,
     /// Auto-reconnect: attempts so far, and whether one is scheduled.
     retry: u32,
     reconnect_pending: bool,
@@ -103,6 +107,7 @@ impl Default for AppState {
             volume: 0.7,
             muted: false,
             playing_since: None,
+            recording_since: None,
             rotate_step: 0,
             new_release: None,
             rotated_link: None,
@@ -119,6 +124,7 @@ impl Default for AppState {
             autoplay: true,
             songs: Vec::new(),
             sleep_deadline: None,
+            sleep_after_track: false,
             retry: 0,
             reconnect_pending: false,
             played_ok: false,
@@ -687,6 +693,18 @@ fn wire_callbacks(ui: &MainWindow) {
             }
         }
     });
+    ui.on_clear_history({
+        let weak = ui.as_weak();
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.clear_history();
+                }
+            });
+            refresh_lists(&ui);
+        }
+    });
     ui.on_play_history({
         let weak = ui.as_weak();
         move |i| {
@@ -1046,11 +1064,12 @@ pub(crate) fn set_current_fav_group(ui: &MainWindow, group: &str) {
 pub(crate) fn refresh_lists(ui: &MainWindow) {
     let (favs, hist, searches, current, playing_url, model) = STATE.with(|s| {
         let mut s = s.borrow_mut();
-        let (favs, hist, searches) = match &s.piwnica {
+        let (favs, hist, searches, times) = match &s.piwnica {
             Some(p) => (
                 p.favorites_grouped().unwrap_or_default(),
                 p.history().unwrap_or_default(),
                 p.searches().unwrap_or_default(),
+                p.history_times().unwrap_or_default(),
             ),
             None => Default::default(),
         };
@@ -1059,7 +1078,7 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
         s.history = hist.clone();
         (
             favs,
-            hist,
+            (hist, times),
             searches,
             s.current.clone(),
             s.current_url.clone().unwrap_or_default(),
@@ -1117,7 +1136,32 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
             t.set_fav_groups(groups);
         }
     });
-    ui.set_history(entries(&hist.iter().take(20).cloned().collect::<Vec<_>>()));
+    // all 50 stations of the history, each with when it was played
+    let (hist, times) = hist;
+    let today = chrono::Local::now().date_naive();
+    ui.set_history(ModelRc::new(VecModel::from(
+        hist.iter()
+            .enumerate()
+            .map(|(i, st)| {
+                let when = times
+                    .get(i)
+                    .and_then(|t| chrono::DateTime::from_timestamp(*t, 0))
+                    .map(|t| t.with_timezone(&chrono::Local))
+                    .map(|t| {
+                        if t.date_naive() == today {
+                            t.format("%H:%M").to_string()
+                        } else {
+                            t.format("%d.%m %H:%M").to_string()
+                        }
+                    })
+                    .unwrap_or_default();
+                MenuEntry {
+                    title: format!("{}  ({when})", st.name).into(),
+                    checked: !cur_url.is_empty() && st.url == cur_url,
+                }
+            })
+            .collect::<Vec<_>>(),
+    )));
     ui.set_searches(ModelRc::new(VecModel::from(
         searches
             .into_iter()
@@ -1271,18 +1315,31 @@ fn on_second(ui: &MainWindow) {
     if let Some(t) = since
         && ui.get_playing()
     {
-        let secs = t.elapsed().as_secs();
-        let time = if secs >= 3600 {
-            format!("{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
-        } else {
-            format!("{:02}:{:02}", secs / 60, secs % 60)
+        let clock = |d: Duration| {
+            let secs = d.as_secs();
+            if secs >= 3600 {
+                format!("{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
+            } else {
+                format!("{:02}:{:02}", secs / 60, secs % 60)
+            }
         };
-        let what = if ui.get_recording() {
-            crate::tr!("Nagrywanie")
-        } else {
-            crate::tr!("Odtwarzanie")
+        // recording: its own time and size (spec F5.1)
+        let recording = STATE.with(|s| {
+            let s = s.borrow();
+            let bytes = s.player.as_ref().and_then(|p| p.recorded_bytes())?;
+            Some((s.recording_since?.elapsed(), bytes))
+        });
+        let text = match recording {
+            Some((d, bytes)) if ui.get_recording() => {
+                let mut mb = format!("{:.1}", bytes as f64 / 1_048_576.0);
+                if i18n::current() == "pl" {
+                    mb = mb.replace('.', ",");
+                }
+                format!("{} ({}, {mb} MB)", crate::tr!("Nagrywanie"), clock(d))
+            }
+            _ => format!("{} ({})", crate::tr!("Odtwarzanie"), clock(t.elapsed())),
         };
-        ui.set_status_text(format!("{what} ({time})").into());
+        ui.set_status_text(text.into());
     }
     // advance the rotating line every 5 s
     let step = STATE.with(|s| {
@@ -1845,6 +1902,14 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
             }
         }
         PlayerEvent::Title(t) => {
+            // sleep timer "after the current song": the next one has begun
+            let had_title = !ui.get_track_title().is_empty();
+            if had_title && STATE.with(|s| s.borrow().sleep_after_track) {
+                stop(ui);
+                set_sleep(ui, 0);
+                ui.set_status_text(crate::tr!("Zatrzymano po utworze (wyłącznik czasowy)").into());
+                return;
+            }
             add_song(&t);
             request_cover(ui, &t);
             ui.set_track_title(t.into());
@@ -1953,6 +2018,7 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
     });
     match result {
         Ok(()) => {
+            STATE.with(|s| s.borrow_mut().recording_since = Some(Instant::now()));
             ui.set_recording(true);
             ui.set_recording_track(only_current);
         }
@@ -2044,11 +2110,13 @@ fn wire_m3(ui: &MainWindow) {
     });
 }
 
+/// Sleep timer: `minutes` > 0, 0 = off, -1 = after the current song.
 fn set_sleep(ui: &MainWindow, minutes: i32) {
     let deadline = (minutes > 0).then(|| Instant::now() + Duration::from_secs(minutes as u64 * 60));
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         s.sleep_deadline = deadline;
+        s.sleep_after_track = minutes == -1;
         // restore the volume if a fade was in progress
         let gain = if s.muted { 0.0 } else { perceptual(s.volume) };
         if s.fade_start.is_none()
@@ -2057,10 +2125,10 @@ fn set_sleep(ui: &MainWindow, minutes: i32) {
             p.set_volume(gain);
         }
     });
-    ui.set_sleep_minutes(minutes.max(0));
+    ui.set_sleep_minutes(minutes.max(-1));
 }
 
-/// Sleep timer: fade out during the last minute, then stop.
+/// Sleep timer: fade out during the last 30 seconds, then stop.
 fn check_sleep_timer(ui: &MainWindow) {
     let Some(deadline) = STATE.with(|s| s.borrow().sleep_deadline) else {
         return;
@@ -2079,14 +2147,15 @@ fn check_sleep_timer(ui: &MainWindow) {
             .map(|p| p.get_bool("sleep_fade", true))
             .unwrap_or(true)
     });
-    if fade && left < Duration::from_secs(60) {
+    const FADE: Duration = Duration::from_secs(30);
+    if fade && left < FADE {
         STATE.with(|s| {
             let s = s.borrow();
             if s.fade_start.is_none()
                 && !s.muted
                 && let Some(p) = &s.player
             {
-                p.set_volume(perceptual(s.volume) * left.as_secs_f32() / 60.0);
+                p.set_volume(perceptual(s.volume) * left.as_secs_f32() / FADE.as_secs_f32());
             }
         });
     }
