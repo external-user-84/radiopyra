@@ -147,6 +147,7 @@ export component OptionsDialog inherits Window {
     in-out property <string> record-mp3-kbps: "192";
     in-out property <bool> sleep-fade;
     in-out property <bool> crossfade;
+    in-out property <string> crossfade-secs: "1,5";
     in-out property <bool> notify-songs;
     in-out property <bool> covers;
     in-out property <bool> tray-minimize;
@@ -210,7 +211,17 @@ export component OptionsDialog inherits Window {
                         heading: @tr("Ogólne");
                         CheckBox { text: @tr("Uruchom wraz z systemem"); checked <=> root.autostart; }
                         CheckBox { text: @tr("Włącz ostatnio słuchaną stację po uruchomieniu programu"); checked <=> root.autoplay; }
-                        CheckBox { text: @tr("Płynne przejście między radiostacjami (crossfade)"); checked <=> root.crossfade; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            CheckBox { text: @tr("Płynne przejście między radiostacjami (crossfade), s:"); checked <=> root.crossfade; }
+                            ComboBox {
+                                model: ["0,5", "1", "1,5", "2", "3", "4", "5"];
+                                current-value <=> root.crossfade-secs;
+                                enabled: root.crossfade;
+                                accessible-label: @tr("Długość przejścia w sekundach");
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
                         CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
                         CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
                         CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
@@ -432,6 +443,10 @@ export struct SongRow {
 export component SongsDialog inherits Window {
     in property <[SongRow]> songs;
     in-out property <int> current: -1;
+    in-out property <string> filter;
+    // where "Szukaj w" looks for the song: 0 DuckDuckGo, 1 YouTube, 2 Spotify, 3 Tidal
+    in-out property <int> service: 0;
+    callback filter-changed(string);
     callback copy-selected();
     callback search-selected();
     callback clear();
@@ -453,6 +468,16 @@ export component SongsDialog inherits Window {
     VerticalLayout {
         padding: 10px;
         spacing: 8px;
+        HorizontalLayout {
+            spacing: 6px;
+            Text { text: @tr("Szukaj:"); color: Theme.text; vertical-alignment: center; }
+            LineEdit {
+                text <=> root.filter;
+                placeholder-text: @tr("tytuł, wykonawca lub radiostacja");
+                accessible-label: @tr("Szukaj w historii utworów");
+                edited(t) => { root.current = -1; root.filter-changed(t); }
+            }
+        }
         Rectangle {
             vertical-stretch: 1;
             border-width: 1px;
@@ -464,7 +489,7 @@ export component SongsDialog inherits Window {
                     background: Theme.header-bg;
                     HorizontalLayout {
                         padding-left: 6px;
-                        Text { text: @tr("Czas"); width: 60px; color: Theme.text; vertical-alignment: center; }
+                        Text { text: @tr("Czas"); width: 80px; color: Theme.text; vertical-alignment: center; }
                         Text { text: @tr("Utwór"); horizontal-stretch: 1; color: Theme.text; vertical-alignment: center; }
                         Text { text: @tr("Radiostacja"); width: 140px; color: Theme.text; vertical-alignment: center; }
                     }
@@ -475,7 +500,7 @@ export component SongsDialog inherits Window {
                         background: i == root.current ? Theme.selected : transparent;
                         HorizontalLayout {
                             padding-left: 6px;
-                            Text { text: s.time; width: 60px; vertical-alignment: center; color: i == root.current ? white : Theme.text; }
+                            Text { text: s.time; width: 80px; vertical-alignment: center; color: i == root.current ? white : Theme.text; }
                             Text { text: s.title; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; color: i == root.current ? white : Theme.text; }
                             Text { text: s.station; width: 140px; vertical-alignment: center; overflow: elide; color: i == root.current ? white : Theme.text-dim; }
                         }
@@ -490,7 +515,13 @@ export component SongsDialog inherits Window {
         HorizontalLayout {
             spacing: 8px;
             Button { text: @tr("Kopiuj"); enabled: root.current >= 0; clicked => { root.copy-selected(); } }
-            Button { text: @tr("Szukaj w sieci"); enabled: root.current >= 0; clicked => { root.search-selected(); } }
+            Button { text: @tr("Szukaj w:"); enabled: root.current >= 0; clicked => { root.search-selected(); } }
+            ComboBox {
+                width: 110px;
+                model: ["DuckDuckGo", "YouTube", "Spotify", "Tidal"];
+                current-index <=> root.service;
+                accessible-label: @tr("Gdzie szukać utworu");
+            }
             Button { text: @tr("Wyczyść"); clicked => { root.clear(); } }
             Rectangle { horizontal-stretch: 1; }
             Button { text: @tr("Zamknij"); primary: true; clicked => { root.close-clicked(); } }

@@ -10,7 +10,9 @@ use radiopyra_stations::model::Station;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 pub const FILE: &str = "piwnica.pyra";
-const SCHEMA_VERSION: i32 = 2;
+const SCHEMA_VERSION: i32 = 3;
+/// Songs kept in "Historia utworów" (spec F3.2).
+pub const MAX_SONGS: i64 = 1000;
 const MAX_HISTORY: i64 = 50;
 const MAX_SEARCHES: i64 = 20;
 const MAX_BACKUPS: usize = 5;
@@ -84,8 +86,17 @@ impl Piwnica {
         }
         if version < 2 {
             // v2: favourite groups ('' = no group)
-            conn.execute_batch(&format!(
+            conn.execute_batch(
                 "ALTER TABLE favorites ADD COLUMN grp TEXT NOT NULL DEFAULT '';
+                 PRAGMA user_version = 2;",
+            )?;
+        }
+        if version < 3 {
+            // v3: song history (title as heard, station name)
+            conn.execute_batch(&format!(
+                "CREATE TABLE IF NOT EXISTS songs (
+                    id INTEGER PRIMARY KEY, played_at INTEGER NOT NULL,
+                    title TEXT NOT NULL, station TEXT NOT NULL);
                  PRAGMA user_version = {SCHEMA_VERSION};"
             ))?;
         }
@@ -252,6 +263,38 @@ impl Piwnica {
             .prepare("SELECT played_at FROM history ORDER BY played_at DESC, id DESC")?;
         let rows = st.query_map([], |r| r.get(0))?;
         Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Remember a song; the oldest beyond [`MAX_SONGS`] are dropped.
+    pub fn push_song(
+        &self,
+        played_at: i64,
+        title: &str,
+        station: &str,
+    ) -> Result<(), PiwnicaError> {
+        self.conn.execute(
+            "INSERT INTO songs (played_at, title, station) VALUES (?1, ?2, ?3)",
+            params![played_at, title, station],
+        )?;
+        self.conn.execute(
+            "DELETE FROM songs WHERE id NOT IN (SELECT id FROM songs ORDER BY id DESC LIMIT ?1)",
+            [MAX_SONGS],
+        )?;
+        Ok(())
+    }
+
+    /// (played at, title, station), oldest first.
+    pub fn songs(&self) -> Result<Vec<(i64, String, String)>, PiwnicaError> {
+        let mut st = self.conn.prepare(
+            "SELECT played_at, title, station FROM (SELECT * FROM songs ORDER BY id DESC LIMIT ?1) ORDER BY id",
+        )?;
+        let rows = st.query_map([MAX_SONGS], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn clear_songs(&self) -> Result<(), PiwnicaError> {
+        self.conn.execute("DELETE FROM songs", [])?;
+        Ok(())
     }
 
     pub fn clear_history(&self) -> Result<(), PiwnicaError> {
@@ -795,6 +838,13 @@ mod tests {
         assert_eq!(h.len(), 50);
         assert_eq!(h[0].name, "s59");
         assert_eq!(p.history_times().unwrap().len(), 50);
+        for i in 0..1005 {
+            p.push_song(i, &format!("song {i}"), "S").unwrap();
+        }
+        let songs = p.songs().unwrap();
+        assert_eq!(songs.len(), 1000);
+        assert_eq!(songs[0].1, "song 5");
+        assert_eq!(songs[999].1, "song 1004");
 
         for t in ["raute", "eldo", "raute", " "] {
             p.add_search(t).unwrap();

@@ -71,8 +71,11 @@ msgstr "Start with the system"
 msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
 msgstr "Play the last station when the program starts"
 
-msgid "Płynne przejście między radiostacjami (crossfade)"
-msgstr "Smooth transition between stations (crossfade)"
+msgid "Płynne przejście między radiostacjami (crossfade), s:"
+msgstr "Smooth transition between stations (crossfade), s:"
+
+msgid "Długość przejścia w sekundach"
+msgstr "Transition length in seconds"
 
 msgid "Automatycznie aktualizuj bazę stacji"
 msgstr "Update the station database automatically"
@@ -253,6 +256,15 @@ msgstr "Group name:"
 msgid "Historia utworów"
 msgstr "Song history"
 
+msgid "Szukaj:"
+msgstr "Search:"
+
+msgid "tytuł, wykonawca lub radiostacja"
+msgstr "title, artist or station"
+
+msgid "Szukaj w historii utworów"
+msgstr "Search the song history"
+
 msgid "Czas"
 msgstr "Time"
 
@@ -265,8 +277,11 @@ msgstr "Station"
 msgid "Kopiuj"
 msgstr "Copy"
 
-msgid "Szukaj w sieci"
-msgstr "Search the web"
+msgid "Szukaj w:"
+msgstr "Search on:"
+
+msgid "Gdzie szukać utworu"
+msgstr "Where to search for the song"
 
 msgid "Wyczyść"
 msgstr "Clear"
@@ -505,6 +520,9 @@ msgstr "no home folder"
 msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
 msgstr "Do you really want to delete the station “{name}”?"
 
+msgid "Usunąć całą historię utworów?"
+msgstr "Delete the whole song history?"
+
 msgid "Dodawanie nowej radiostacji"
 msgstr "Add a new station"
 
@@ -666,6 +684,9 @@ msgstr "Reconnecting ({attempt}/{max})…"
 
 msgid "Nie znaleziono stacji „{name}”"
 msgstr "Station “{name}” not found"
+
+msgid "W pliku nie ma adresu radiostacji: {name}"
+msgstr "No station address in the file: {name}"
 
 msgid ""
 "Parametry wiersza poleceń:\n"

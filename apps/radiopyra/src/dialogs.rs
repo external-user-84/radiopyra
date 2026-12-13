@@ -125,16 +125,37 @@ pub fn open_group_dialog(main: Weak<MainWindow>) {
 
 // ------------------------------------------------------------------ songs
 
-fn song_rows() -> Vec<SongRow> {
+/// Songs for the window, newest first, matching `filter` (title or
+/// station, any letter case). Today's show the time, older ones the date.
+fn song_rows(filter: &str) -> Vec<SongRow> {
+    let filter = filter.trim().to_lowercase();
+    let today = chrono::Local::now().date_naive();
     STATE.with(|s| {
         s.borrow()
             .songs
             .iter()
             .rev()
-            .map(|(time, title, station)| SongRow {
-                time: time.as_str().into(),
-                title: title.as_str().into(),
-                station: station.as_str().into(),
+            .filter(|(_, title, station)| {
+                filter.is_empty()
+                    || title.to_lowercase().contains(&filter)
+                    || station.to_lowercase().contains(&filter)
+            })
+            .map(|(at, title, station)| {
+                let time = chrono::DateTime::from_timestamp(*at, 0)
+                    .map(|t| t.with_timezone(&chrono::Local))
+                    .map(|t| {
+                        if t.date_naive() == today {
+                            t.format("%H:%M").to_string()
+                        } else {
+                            t.format("%d.%m %H:%M").to_string()
+                        }
+                    })
+                    .unwrap_or_default();
+                SongRow {
+                    time: time.into(),
+                    title: title.as_str().into(),
+                    station: station.as_str().into(),
+                }
             })
             .collect()
     })
@@ -144,7 +165,8 @@ fn song_rows() -> Vec<SongRow> {
 pub fn refresh_songs() {
     SONGS_DLG.with(|d| {
         if let Some(d) = d.borrow().as_ref() {
-            d.set_songs(slint::ModelRc::new(slint::VecModel::from(song_rows())));
+            let rows = song_rows(&d.get_filter());
+            d.set_songs(slint::ModelRc::new(slint::VecModel::from(rows)));
         }
     });
 }
@@ -160,7 +182,7 @@ fn open_songs() {
     dlg.invoke_apply_theme(theme_mode());
     let selected = |d: &SongsDialog| -> Option<String> {
         let i = d.get_current();
-        let rows = song_rows();
+        let rows = song_rows(&d.get_filter());
         usize::try_from(i)
             .ok()
             .and_then(|i| rows.get(i).map(|r| r.title.to_string()))
@@ -173,19 +195,55 @@ fn open_songs() {
             }
         }
     });
+    dlg.on_filter_changed(|_| refresh_songs());
+    // "Szukaj w": the chosen service, remembered (spec F3.4, no affiliate links)
+    let service = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .map(|p| p.get_i32("song_search", 0))
+            .unwrap_or(0)
+    });
+    dlg.set_service(service);
     dlg.on_search_selected({
         let dw = dlg.as_weak();
         move || {
-            if let Some(t) = dw.upgrade().and_then(|d| selected(&d)) {
-                let q = query_encode(&t);
-                let _ = open::that_detached(format!("https://duckduckgo.com/?q={q}"));
-            }
+            let Some(d) = dw.upgrade() else { return };
+            let Some(t) = selected(&d) else { return };
+            let service = d.get_service();
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.set("song_search", &service.to_string());
+                }
+            });
+            let q = query_encode(&t);
+            let url = match service {
+                1 => format!("https://www.youtube.com/results?search_query={q}"),
+                2 => format!("https://open.spotify.com/search/{}", q.replace('+', "%20")),
+                3 => format!("https://listen.tidal.com/search?q={q}"),
+                _ => format!("https://duckduckgo.com/?q={q}"),
+            };
+            let _ = open::that_detached(url);
         }
     });
     dlg.on_clear({
         let dw = dlg.as_weak();
         move || {
-            STATE.with(|s| s.borrow_mut().songs.clear());
+            let sure = rfd::MessageDialog::new()
+                .set_title("RadioPyra")
+                .set_description(crate::tr!("Usunąć całą historię utworów?"))
+                .set_buttons(rfd::MessageButtons::YesNo)
+                .show();
+            if sure != rfd::MessageDialogResult::Yes {
+                return;
+            }
+            STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                s.songs.clear();
+                if let Some(p) = &s.piwnica {
+                    let _ = p.clear_songs();
+                }
+            });
             if let Some(d) = dw.upgrade() {
                 d.set_current(-1);
             }
@@ -426,6 +484,9 @@ fn open_options(main: Weak<MainWindow>) {
             );
             dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
             dlg.set_crossfade(p.get_bool("crossfade", false));
+            let ms = p.get_i32("crossfade_ms", crate::CROSSFADE_DEFAULT_MS);
+            let secs = format!("{}", ms as f32 / 1000.0).replace('.', ",");
+            dlg.set_crossfade_secs(secs.into());
             dlg.set_notify_songs(p.get_bool("notify_songs", false));
             dlg.set_covers(p.get_bool("covers", true));
             dlg.set_tray_minimize(p.get_bool("tray_minimize", false));
@@ -518,6 +579,9 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("record_mp3_kbps", d.get_record_mp3_kbps().as_str());
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
                     let _ = p.set("crossfade", b(d.get_crossfade()));
+                    if let Ok(secs) = d.get_crossfade_secs().replace(',', ".").parse::<f32>() {
+                        let _ = p.set("crossfade_ms", &((secs * 1000.0) as i32).to_string());
+                    }
                     let _ = p.set("notify_songs", b(d.get_notify_songs()));
                     let _ = p.set("covers", b(d.get_covers()));
                     let _ = p.set("tray_minimize", b(d.get_tray_minimize()));

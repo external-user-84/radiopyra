@@ -39,9 +39,10 @@ use stations_model::StationsModel;
 slint::include_modules!();
 
 const BANDS: usize = 24;
-const CROSSFADE: Duration = Duration::from_millis(2500);
+/// Crossfade length unless set in the options (spec F2.3: 0.5–5 s).
+pub(crate) const CROSSFADE_DEFAULT_MS: i32 = 1500;
 const MAX_RETRIES: u32 = 5;
-const MAX_SONGS: usize = 500;
+const MAX_SONGS: usize = radiopyra_app::piwnica::MAX_SONGS as usize;
 
 pub(crate) struct AppState {
     db: Option<Rc<StationDb>>,
@@ -72,7 +73,8 @@ pub(crate) struct AppState {
     saved_settings: String,
     autoplay: bool,
     /// Titles heard in this session: (time, title, station).
-    pub(crate) songs: Vec<(String, String, String)>,
+    /// Song history: (played at, Unix seconds; title; station), oldest first.
+    pub(crate) songs: Vec<(i64, String, String)>,
     /// Sleep timer: when to stop, and the chosen length in minutes.
     sleep_deadline: Option<Instant>,
     /// Sleep timer "after the current song": stop at the next title change.
@@ -87,9 +89,11 @@ pub(crate) struct AppState {
     /// Muted automatically because the session was locked.
     lock_muted: bool,
     /// Crossfade: the previous station keeps playing until the new one
-    /// starts, then fades out over `CROSSFADE`.
+    /// starts, then fades out over `fade_len`.
     fading_out: Option<PlayerHandle>,
     fade_start: Option<Instant>,
+    /// Length of the running crossfade.
+    fade_len: Duration,
     /// A newer RadioPyra release, once radiopyra.com has announced one.
     new_release: Option<radiopyra_app::app_update::Release>,
     /// Link of the rotating top line while it shows one.
@@ -132,6 +136,7 @@ impl Default for AppState {
             lock_muted: false,
             fading_out: None,
             fade_start: None,
+            fade_len: Duration::from_millis(CROSSFADE_DEFAULT_MS as u64),
         }
     }
 }
@@ -343,6 +348,7 @@ fn main() -> Result<(), slint::PlatformError> {
             slint::CloseRequestResponse::HideWindow
         }
     });
+    accept_dropped_files(&ui);
     restore_window_position(&ui);
     ui.show()?;
     startup_mark("window shown");
@@ -849,6 +855,7 @@ fn open_piwnica(ui: &MainWindow) {
         s.volume = p.get_f32("volume", 0.7);
         // --station picks the station instead
         s.autoplay = p.get_bool("autoplay", true) && s.startup_station.is_none();
+        s.songs = p.songs().unwrap_or_default();
         s.piwnica = Some(p);
     });
     refresh_lists(ui);
@@ -1919,6 +1926,13 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                 s.playing_since = Some(Instant::now());
                 s.played_ok = true;
                 if s.fading_out.is_some() {
+                    let ms = s
+                        .piwnica
+                        .as_ref()
+                        .map(|p| p.get_i32("crossfade_ms", CROSSFADE_DEFAULT_MS))
+                        .unwrap_or(CROSSFADE_DEFAULT_MS)
+                        .clamp(500, 5000);
+                    s.fade_len = Duration::from_millis(ms as u64);
                     s.fade_start = Some(Instant::now());
                 }
             });
@@ -2195,7 +2209,7 @@ fn update_fades() -> bool {
         let Some(start) = s.fade_start else {
             return false;
         };
-        let t = (start.elapsed().as_secs_f32() / CROSSFADE.as_secs_f32()).min(1.0);
+        let t = (start.elapsed().as_secs_f32() / s.fade_len.as_secs_f32().max(0.1)).min(1.0);
         let gain = if s.muted { 0.0 } else { perceptual(s.volume) };
         if let Some(p) = &s.player {
             p.set_volume(gain * t);
@@ -2266,11 +2280,14 @@ fn add_song(title: &str) {
         {
             return None;
         }
-        let time = chrono::Local::now().format("%H:%M").to_string();
-        s.songs.push((time, title.to_string(), station.clone()));
+        let now = chrono::Local::now().timestamp();
+        s.songs.push((now, title.to_string(), station.clone()));
         if s.songs.len() > MAX_SONGS {
             let extra = s.songs.len() - MAX_SONGS;
             s.songs.drain(..extra);
+        }
+        if let Some(p) = &s.piwnica {
+            let _ = p.push_song(now, title, &station);
         }
         let notify = s
             .piwnica
@@ -2488,6 +2505,43 @@ fn play_station_named(ui: &MainWindow, name: &str) {
         }
         None => ui.set_status_text(tr!("Nie znaleziono stacji „{name}”", name = name).into()),
     }
+}
+
+/// A playlist, `.url` shortcut or `.asx` file dropped on the window plays
+/// the station it points to (spec F2.11).
+fn accept_dropped_files(ui: &MainWindow) {
+    use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
+    let weak = ui.as_weak();
+    ui.window().on_winit_window_event(move |_, event| {
+        if let WindowEvent::DroppedFile(path) = event {
+            let path = path.clone();
+            let weak = weak.clone();
+            // outside winit's event handler: playing opens the audio device
+            Timer::single_shot(Duration::ZERO, move || {
+                let Some(ui) = weak.upgrade() else { return };
+                let text = std::fs::read(&path)
+                    .ok()
+                    .filter(|b| b.len() < 1 << 20)
+                    .map(|b| String::from_utf8_lossy(&b).into_owned())
+                    .unwrap_or_default();
+                let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+                match radiopyra_app::playlist_files::station_from_file(name, &text) {
+                    Some((title, url)) => {
+                        let st = Station {
+                            name: title,
+                            url: url.clone(),
+                            ..Default::default()
+                        };
+                        play(&ui, st, url, None);
+                    }
+                    None => ui.set_status_text(
+                        tr!("W pliku nie ma adresu radiostacji: {name}", name = name).into(),
+                    ),
+                }
+            });
+        }
+        EventResult::Propagate
+    });
 }
 
 /// Show the main window (also from the tray or minimised) and focus it.

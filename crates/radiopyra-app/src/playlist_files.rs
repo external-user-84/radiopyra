@@ -43,6 +43,39 @@ pub fn parse(text: &str) -> Vec<(String, String)> {
     }
 }
 
+/// The station a dropped file points to: a playlist (M3U, PLS), an ASX
+/// list, a Windows internet shortcut (`.url`) or any text with an address.
+/// Returns (name, address).
+pub fn station_from_file(name: &str, text: &str) -> Option<(String, String)> {
+    let lower = name.to_ascii_lowercase();
+    if lower.ends_with(".url") {
+        let url = text
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("URL="))
+            .map(str::trim)
+            .filter(|u| is_stream(u))?;
+        let title = std::path::Path::new(name)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or(url);
+        return Some((title.to_string(), url.to_string()));
+    }
+    if let Some(first) = parse(text).into_iter().next() {
+        return Some(first);
+    }
+    // ASX (<ref href="..."/>) or plain text: the first address in it
+    let start = text
+        .find("http://")
+        .into_iter()
+        .chain(text.find("https://"))
+        .min()?;
+    let url: String = text[start..]
+        .chars()
+        .take_while(|c| !c.is_whitespace() && !matches!(c, '"' | '\'' | '<' | '>'))
+        .collect();
+    Some((url.clone(), url))
+}
+
 fn parse_m3u(text: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut title: Option<String> = None;
@@ -131,6 +164,27 @@ mod tests {
         ];
         assert_eq!(parse(&to_m3u(&list)), want);
         assert_eq!(parse(&to_pls(&list)), want);
+    }
+
+    #[test]
+    fn dropped_files() {
+        let url = "[InternetShortcut]\r\nURL=https://stream.example/live\r\n";
+        assert_eq!(
+            station_from_file("Moje Radio.url", url),
+            Some(("Moje Radio".into(), "https://stream.example/live".into()))
+        );
+        let asx = "<asx version=\"3.0\"><entry><ref href=\"http://asx.example/s\"/></entry></asx>";
+        assert_eq!(
+            station_from_file("x.asx", asx),
+            Some(("http://asx.example/s".into(), "http://asx.example/s".into()))
+        );
+        assert_eq!(
+            station_from_file("a.pls", "[playlist]\nFile1=http://p/1\nTitle1=P\n")
+                .unwrap()
+                .0,
+            "P"
+        );
+        assert_eq!(station_from_file("empty.m3u", "#EXTM3U\n"), None);
     }
 
     #[test]
