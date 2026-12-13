@@ -196,36 +196,72 @@ impl StationDb {
         (fts.is_some(), w)
     }
 
+    /// `SELECT {select}` over the matches of `q`, in display order.
+    fn ordered_sql(q: &SearchQuery, select: &str, has_text: bool, w: &str) -> String {
+        const FTS_JOIN: &str = "stations_fts JOIN stations s ON s.id = stations_fts.rowid";
+        if let Some(order) = q.sort.order_by(q.descending) {
+            let from = if has_text { FTS_JOIN } else { "stations s" };
+            format!("SELECT {select} FROM {from} {w} ORDER BY {order}")
+        } else if has_text {
+            // bm25 is negative (lower = better); popular stations get a boost.
+            format!(
+                "SELECT {select} FROM {FTS_JOIN} {w}
+                 ORDER BY bm25(stations_fts, 10.0, 4.0, 2.0, 1.0) - s.popularity * 0.3"
+            )
+        } else {
+            format!("SELECT {select} FROM stations s {w} ORDER BY s.popularity DESC")
+        }
+    }
+
     pub fn search(&self, q: &SearchQuery) -> Result<Vec<Station>, DbError> {
         let mut args = Vec::new();
         let (has_text, w) = Self::where_clause(q, &mut args);
         let limit = if q.limit == 0 { 100 } else { q.limit.min(5000) };
-        let sql = if let Some(order) = q.sort.order_by(q.descending) {
-            let from = if has_text {
-                "stations_fts JOIN stations s ON s.id = stations_fts.rowid"
-            } else {
-                "stations s"
-            };
-            format!(
-                "SELECT {COLUMNS} FROM {from} {w} ORDER BY {order} LIMIT {limit} OFFSET {}",
-                q.offset
-            )
-        } else if has_text {
-            // bm25 is negative (lower = better); popular stations get a boost.
-            format!(
-                "SELECT {COLUMNS} FROM stations_fts JOIN stations s ON s.id = stations_fts.rowid {w}
-                 ORDER BY bm25(stations_fts, 10.0, 4.0, 2.0, 1.0) - s.popularity * 0.3 LIMIT {limit} OFFSET {}",
-                q.offset
-            )
-        } else {
-            format!(
-                "SELECT {COLUMNS} FROM stations s {w} ORDER BY s.popularity DESC LIMIT {limit} OFFSET {}",
-                q.offset
-            )
-        };
+        let sql = format!(
+            "{} LIMIT {limit} OFFSET {}",
+            Self::ordered_sql(q, COLUMNS, has_text, &w),
+            q.offset
+        );
         let mut st = self.conn.prepare_cached(&sql)?;
         let rows = st.query_map(params_from_iter(args), row_to_station)?;
         Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Ids of all matches of `q` in display order (`limit`/`offset` are
+    /// ignored). With [`by_ids`](Self::by_ids) any page is then a quick
+    /// lookup, however far down the list.
+    pub fn ids(&self, q: &SearchQuery) -> Result<Vec<i64>, DbError> {
+        let mut args = Vec::new();
+        let (has_text, w) = Self::where_clause(q, &mut args);
+        let sql = Self::ordered_sql(q, "s.id", has_text, &w);
+        let mut st = self.conn.prepare_cached(&sql)?;
+        let rows = st.query_map(params_from_iter(args), |r| r.get(0))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Stations with these ids, in the same order (missing ones skipped).
+    pub fn by_ids(&self, ids: &[i64]) -> Result<Vec<Station>, DbError> {
+        let mut found = std::collections::HashMap::with_capacity(ids.len());
+        for chunk in ids.chunks(500) {
+            let marks = vec!["?"; chunk.len()].join(",");
+            let mut st = self.conn.prepare(&format!(
+                "SELECT {COLUMNS} FROM stations s WHERE s.id IN ({marks})"
+            ))?;
+            for r in st.query_map(params_from_iter(chunk.iter()), row_to_station)? {
+                let r = r?;
+                found.insert(r.id, r);
+            }
+        }
+        Ok(ids.iter().filter_map(|id| found.remove(id)).collect())
+    }
+
+    /// The database file, for opening another connection (e.g. on a
+    /// search thread).
+    pub fn path(&self) -> Option<std::path::PathBuf> {
+        self.conn
+            .path()
+            .filter(|p| !p.is_empty())
+            .map(std::path::PathBuf::from)
     }
 
     pub fn count(&self, q: &SearchQuery) -> Result<i64, DbError> {

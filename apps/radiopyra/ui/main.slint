@@ -253,8 +253,7 @@ component VolumeSlider inherits Rectangle {
 
 // Black glass spectrum display with white bars and falling peaks.
 component Spectrum inherits Rectangle {
-    in property <[float]> levels;
-    in property <[float]> peaks;
+    in property <image> bars-image;
     // a native menu is open: the window may not repaint, so show a still image
     in property <bool> pyra;
     // "now playing" view instead of the bars: cover (or the pyra) and title
@@ -267,7 +266,8 @@ component Spectrum inherits Rectangle {
 
     border-width: 1px;
     border-color: #3c3c3c;
-    background: @linear-gradient(180deg, #6a6a6a 0%, #242424 55%, #111111 100%);
+    // with the bars the image covers everything inside the border
+    background: root.bars ? transparent : @linear-gradient(180deg, #6a6a6a 0%, #242424 55%, #111111 100%);
     clip: true;
 
     if root.pyra: Image {
@@ -308,23 +308,16 @@ component Spectrum inherits Rectangle {
         overflow: elide;
         vertical-alignment: center;
     }
-    for v[i] in root.bars ? root.levels : []: Rectangle {
-        x: 4px + i * 8px;
-        width: 6px;
-        height: max(1px, (root.height - 8px) * v);
-        y: root.height - 4px - self.height;
-        background: #ececec;
-    }
-    for p[i] in root.bars ? root.peaks : []: Rectangle {
-        x: 4px + i * 8px;
-        width: 6px;
-        height: 2px;
-        y: root.height - 6px - (root.height - 8px) * p;
-        background: #f0f0f0;
-        visible: p > 0.02;
+    // bars, peaks and the reflection, drawn in Rust (spectrum_image.rs)
+    if root.bars: Image {
+        x: 1px; y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        source: root.bars-image;
+        image-fit: fill;
     }
     // glass reflection
-    Rectangle {
+    if !root.bars: Rectangle {
         x: 1px; y: 1px;
         width: parent.width - 2px;
         height: parent.height * 0.45;
@@ -409,8 +402,7 @@ export component MainWindow inherits Window {
     in property <string> status-text: @tr("Zatrzymano");
     in property <string> badge-text;
     in property <int> buffer-percent;
-    in property <[float]> spectrum;
-    in property <[float]> peaks;
+    in property <image> spectrum;
     in property <bool> playing;
     in property <bool> muted;
     in property <string> db-text;
@@ -1015,8 +1007,7 @@ export component MainWindow inherits Window {
             Spectrum {
                 x: 147px; y: 280px + root.dy;
                 width: 200px; height: 56px;
-                levels: root.spectrum;
-                peaks: root.peaks;
+                bars-image: root.spectrum;
                 pyra: root.menu-open;
                 now-playing: root.cover-view;
                 cover: root.cover;

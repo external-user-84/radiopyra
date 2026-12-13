@@ -1,12 +1,15 @@
 //! A Slint model over search results that loads rows lazily, page by page,
 //! from `fresh.pyra`. The list view only asks for visible rows, so showing
-//! all ~52 000 stations costs a few pages of memory, not the whole table.
+//! all ~65 000 stations costs a few pages of memory, not the whole table.
+//! The search itself (the ordered ids of all matches) runs on a search
+//! thread (`search.rs`); a page is then a quick lookup by id, however far
+//! down the list.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use radiopyra_stations::db::{SearchQuery, Sort, StationDb};
+use radiopyra_stations::db::{Sort, StationDb};
 use radiopyra_stations::model::Station;
 use slint::{Model, ModelNotify, ModelTracker, SharedString};
 
@@ -17,7 +20,8 @@ const MAX_CACHED_PAGES: usize = 40;
 
 pub struct StationsModel {
     db: Rc<StationDb>,
-    query: SearchQuery,
+    /// Database ids of the matches, in display order.
+    ids: Vec<i64>,
     count: usize,
     pages: RefCell<HashMap<usize, Rc<Vec<Station>>>>,
     /// URLs of favourite stations (shared with the app, updated in place).
@@ -31,6 +35,7 @@ impl StationsModel {
     pub fn new(
         db: Rc<StationDb>,
         text: &str,
+        ids: Vec<i64>,
         favs: Rc<RefCell<HashSet<String>>>,
         own_all: &[Station],
         sort: Sort,
@@ -62,16 +67,10 @@ impl StationsModel {
                 own.reverse();
             }
         }
-        let query = SearchQuery {
-            text: text.to_string(),
-            sort,
-            descending,
-            ..Default::default()
-        };
-        let count = db.count(&query).map(|c| c.max(0) as usize).unwrap_or(0) + own.len();
+        let count = ids.len() + own.len();
         Self {
             db,
-            query,
+            ids,
             count,
             pages: RefCell::new(HashMap::new()),
             favs,
@@ -103,12 +102,9 @@ impl StationsModel {
         if let Some(p) = self.pages.borrow().get(&page) {
             return Some(p.clone());
         }
-        let q = SearchQuery {
-            limit: PAGE,
-            offset: page * PAGE,
-            ..self.query.clone()
-        };
-        let rows = Rc::new(self.db.search(&q).ok()?);
+        let start = (page * PAGE).min(self.ids.len());
+        let end = (start + PAGE).min(self.ids.len());
+        let rows = Rc::new(self.db.by_ids(&self.ids[start..end]).ok()?);
         let mut pages = self.pages.borrow_mut();
         if pages.len() >= MAX_CACHED_PAGES {
             pages.clear();

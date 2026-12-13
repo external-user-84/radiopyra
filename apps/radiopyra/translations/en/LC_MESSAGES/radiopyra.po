@@ -232,11 +232,17 @@ msgstr "© 2026 Jakub Górny and contributors"
 msgid "Licencja: GNU GPL 3.0 lub nowsza"
 msgstr "License: GNU GPL 3.0 or later"
 
-msgid "Dekodowanie dźwięku: FFmpeg (LGPL)"
-msgstr "Audio decoding: FFmpeg (LGPL)"
+msgid "Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+msgstr "Audio decoding: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+
+msgid "Nagrania MP3: LAME (LGPL)"
+msgstr "MP3 recordings: LAME (LGPL)"
 
 msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
 msgstr "Interface: Slint · Station data: Radio-Browser.info"
+
+msgid "Składniki i licencje"
+msgstr "Components and licenses"
 
 msgid "Nowa grupa ulubionych"
 msgstr "New favorites group"

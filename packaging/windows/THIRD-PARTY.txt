@@ -7,11 +7,14 @@ późniejszej (LICENSE.txt). Zawiera lub używa m.in.:
 RadioPyra is free software under the GNU GPL 3.0 or later (LICENSE.txt).
 It contains or uses, among others:
 
-* FFmpeg (libavcodec, libavformat, libavutil, libswresample)
+* FFmpeg 9.1 (libavcodec, libavformat, libavutil, libswresample)
   https://ffmpeg.org – LGPL 2.1 or later (licenses/FFmpeg-LGPL-2.1.txt).
-  Built from the unmodified FFmpeg source with only audio decoders and
-  stream formats enabled; build script: tools/ffmpeg-min/build.sh in the
-  RadioPyra source code.
+  Built from the unmodified FFmpeg 9.1 source,
+  https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz, with only audio decoders
+  and stream formats enabled; build script with the exact options:
+  tools/ffmpeg-min/build.sh in the RadioPyra source code. The libraries
+  are separate DLL/.so/.dylib files and can be replaced with your own
+  build.
 * LAME (libmp3lame), for the optional re-encoding of recordings to MP3
   https://lame.sourceforge.io – LGPL 2 or later (licenses/LAME-LGPL-2.txt).
   Compiled from the unmodified source bundled with the Rust crate

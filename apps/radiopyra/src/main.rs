@@ -14,12 +14,15 @@ mod hotkeys;
 mod i18n;
 mod instance;
 mod media;
+mod search;
+mod spectrum_image;
 mod stations_model;
 mod titlebar;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
@@ -29,7 +32,7 @@ use radiopyra_engine::player::{self, PlayerEvent, PlayerHandle, PlayerOptions};
 use radiopyra_engine::spectrum::Analyzer;
 use radiopyra_stations::db::StationDb;
 use radiopyra_stations::model::Station;
-use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
+use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 
 use stations_model::StationsModel;
 
@@ -136,7 +139,19 @@ thread_local! {
 /// Incremented on every play/stop; events from an older player are ignored.
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 
+/// With `RADIOPYRA_TIMING` set, print how long the start took until
+/// `what` (measuring spec chapter 4: start to a ready window).
+fn startup_mark(what: &str) {
+    static START: OnceLock<Instant> = OnceLock::new();
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    let start = *START.get_or_init(Instant::now);
+    if *ENABLED.get_or_init(|| std::env::var_os("RADIOPYRA_TIMING").is_some()) {
+        eprintln!("timing: {what} after {} ms", start.elapsed().as_millis());
+    }
+}
+
 fn main() -> Result<(), slint::PlatformError> {
+    startup_mark("main");
     // before any thread: may set an environment variable
     radiopyra_engine::output::prepare_environment();
     // a copy is running already: hand it our command line and quit
@@ -181,10 +196,11 @@ fn main() -> Result<(), slint::PlatformError> {
         ui.invoke_apply_theme(mode);
     }
 
-    let levels = Rc::new(VecModel::from(vec![0.0f32; BANDS]));
-    let peaks = Rc::new(VecModel::from(vec![0.0f32; BANDS]));
-    ui.set_spectrum(ModelRc::from(levels.clone()));
-    ui.set_peaks(ModelRc::from(peaks.clone()));
+    ui.set_spectrum(spectrum_image::render(
+        &[0.0; BANDS],
+        &[0.0; BANDS],
+        ui.window().scale_factor(),
+    ));
 
     wire_callbacks(&ui);
     wire_m3(&ui);
@@ -204,10 +220,10 @@ fn main() -> Result<(), slint::PlatformError> {
         set_sleep(&ui, m);
     }
 
-    // Spectrum and buffer while playing. The software renderer redraws the
-    // window on every frame (~1 ms each), so 20 fps keeps playback around 3%
-    // CPU; when the window is minimised or hidden nothing is drawn (~1.25%).
-    let frame_timer = Timer::default();
+    // Spectrum, buffer and volume fades: 20 fps while the window shows them
+    // (one spectrum image per frame, spectrum_image.rs). Minimised or in the
+    // tray, the timer only looks twice a second whether that has changed.
+    let frame_timer = Rc::new(Timer::default());
     {
         let weak = ui.as_weak();
         let fps: u64 = std::env::var("RADIOPYRA_FPS")
@@ -215,10 +231,16 @@ fn main() -> Result<(), slint::PlatformError> {
             .and_then(|v| v.parse().ok())
             .unwrap_or(20);
         // fps 0 = no spectrum (measurement)
-        let interval = Duration::from_millis(1000u64.checked_div(fps).unwrap_or(3_600_000));
-        frame_timer.start(TimerMode::Repeated, interval, move || {
-            if let Some(ui) = weak.upgrade() {
-                on_frame(&ui, &levels, &peaks);
+        let fast = Duration::from_millis(1000u64.checked_div(fps).unwrap_or(3_600_000));
+        let idle = Duration::from_millis(500).max(fast);
+        let timer = Rc::downgrade(&frame_timer);
+        frame_timer.start(TimerMode::Repeated, fast, move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let wanted = if on_frame(&ui) { fast } else { idle };
+            if let Some(t) = timer.upgrade()
+                && t.interval() != wanted
+            {
+                t.set_interval(wanted);
             }
         });
     }
@@ -303,6 +325,7 @@ fn main() -> Result<(), slint::PlatformError> {
     });
     restore_window_position(&ui);
     ui.show()?;
+    startup_mark("window shown");
     hook_context_menus(&ui);
     // first start: language, RadioSure import, recordings, privacy
     if STATE.with(|s| {
@@ -1160,11 +1183,21 @@ fn step_station(ui: &MainWindow, delta: i64) {
     }
 }
 
-fn on_frame(ui: &MainWindow, levels: &VecModel<f32>, peaks: &VecModel<f32>) {
-    update_fades();
+/// Levels, peaks and scale (bits) of a spectrum image.
+type SpectrumKey = (Vec<f32>, Vec<f32>, u32);
+
+thread_local! {
+    /// What the spectrum image shown last was drawn from.
+    static LAST_SPECTRUM: RefCell<Option<SpectrumKey>> = const { RefCell::new(None) };
+}
+
+/// One spectrum frame. Returns whether frames are needed now: the window
+/// shows the spectrum, or a volume fade is running.
+fn on_frame(ui: &MainWindow) -> bool {
+    let fading = update_fades();
     let window = ui.window();
     if window.is_minimized() || !window.is_visible() {
-        return;
+        return fading;
     }
     let data = STATE.with(|s| {
         let mut s = s.borrow_mut();
@@ -1193,20 +1226,23 @@ fn on_frame(ui: &MainWindow, levels: &VecModel<f32>, peaks: &VecModel<f32>) {
         )
     });
     let (lv, pk, buffer, playing) = data;
-    if ui.get_compact() && !playing && lv.iter().all(|v| *v == 0.0) {
-        return;
-    }
-    for (i, v) in lv.iter().enumerate() {
-        if levels.row_data(i) != Some(*v) {
-            levels.set_row_data(i, *v);
-        }
-    }
-    for (i, v) in pk.iter().enumerate() {
-        if peaks.row_data(i) != Some(*v) {
-            peaks.set_row_data(i, *v);
-        }
-    }
     ui.set_buffer_percent(buffer as i32);
+    // nothing moves: keep the last image (no repaint)
+    let still = !playing && lv.iter().chain(pk.iter()).all(|v| *v == 0.0);
+    let scale = ui.window().scale_factor();
+    let key = (lv, pk, scale.to_bits());
+    let changed = LAST_SPECTRUM.with(|l| {
+        let mut l = l.borrow_mut();
+        let changed = l.as_ref() != Some(&key);
+        if changed {
+            *l = Some(key.clone());
+        }
+        changed
+    });
+    if changed && !(still && ui.get_compact()) {
+        ui.set_spectrum(spectrum_image::render(&key.0, &key.1, scale));
+    }
+    true
 }
 
 fn on_second(ui: &MainWindow) {
@@ -1447,12 +1483,13 @@ fn install_db(ui: &MainWindow, db: StationDb) {
     let startup = STATE.with(|s| s.borrow_mut().startup.take());
     if let Some((text, play_first)) = startup {
         ui.set_search_text(text.as_str().into());
-        set_results(ui, &text);
-        if play_first && let Some(st) = station_at(0) {
-            ui.set_selected(0);
-            let url = st.url.clone();
-            play(ui, st, url, Some(0));
-        }
+        set_results_then(ui, &text, move |ui| {
+            if play_first && let Some(st) = station_at(0) {
+                ui.set_selected(0);
+                let url = st.url.clone();
+                play(ui, st, url, Some(0));
+            }
+        });
     } else {
         set_results(ui, &ui.get_search_text());
         let last = STATE.with(|s| {
@@ -1499,20 +1536,92 @@ fn sort_of(column: i32) -> radiopyra_stations::db::Sort {
     }
 }
 
+/// What to do once search number N's result is shown.
+type AfterSearch = Option<(u64, Box<dyn FnOnce(&MainWindow)>)>;
+
+thread_local! {
+    /// Number of the newest search; older results arriving late are dropped.
+    static SEARCH_GEN: Cell<u64> = const { Cell::new(0) };
+    /// What to do once a search's result is shown, by search number.
+    static SEARCH_THEN: RefCell<AfterSearch> = const { RefCell::new(None) };
+}
+
+/// Search the stations for `text` (with the current sort) and show them.
+/// The search runs on the search thread; the window stays responsive.
 pub(crate) fn set_results(ui: &MainWindow, text: &str) {
+    set_results_then(ui, text, |_| {});
+}
+
+/// Like [`set_results`], then run `then` once the new list is shown.
+pub(crate) fn set_results_then(
+    ui: &MainWindow,
+    text: &str,
+    then: impl FnOnce(&MainWindow) + 'static,
+) {
+    let Some(db) = STATE.with(|s| s.borrow().db.clone()) else {
+        return;
+    };
+    let generation = SEARCH_GEN.with(|g| {
+        g.set(g.get() + 1);
+        g.get()
+    });
+    SEARCH_THEN.with(|t| *t.borrow_mut() = Some((generation, Box::new(then))));
+    let sort = sort_of(ui.get_sort_column());
+    let descending = ui.get_sort_descending();
+    let query = radiopyra_stations::db::SearchQuery {
+        text: text.to_string(),
+        sort,
+        descending,
+        ..Default::default()
+    };
+    let text = text.to_string();
+    let Some(path) = db.path() else {
+        // no file to open a second connection to: search right here
+        let ids = db.ids(&query).unwrap_or_default();
+        show_results(ui, generation, &text, ids, sort, descending);
+        return;
+    };
+    let weak = ui.as_weak();
+    search::request(
+        generation,
+        path,
+        query,
+        Box::new(move |generation, ids| {
+            let _ = weak.upgrade_in_event_loop(move |ui| {
+                show_results(&ui, generation, &text, ids, sort, descending);
+            });
+        }),
+    );
+}
+
+fn show_results(
+    ui: &MainWindow,
+    generation: u64,
+    text: &str,
+    ids: Vec<i64>,
+    sort: radiopyra_stations::db::Sort,
+    descending: bool,
+) {
+    if SEARCH_GEN.with(|g| g.get()) != generation {
+        return;
+    }
+    if generation == 1 {
+        startup_mark("station list shown");
+    }
     let model = STATE.with(|s| {
         let s = s.borrow();
         s.db.as_ref().map(|db| {
             Rc::new(StationsModel::new(
                 db.clone(),
                 text,
+                ids,
                 s.favs.clone(),
                 &s.piwnica
                     .as_ref()
                     .map(|p| p.own_stations().unwrap_or_default())
                     .unwrap_or_default(),
-                sort_of(ui.get_sort_column()),
-                ui.get_sort_descending(),
+                sort,
+                descending,
             ))
         })
     });
@@ -1527,6 +1636,19 @@ pub(crate) fn set_results(ui: &MainWindow, text: &str) {
         // the current station's row is unknown in a new result list
         s.current_row = None;
     });
+    let then = SEARCH_THEN.with(|t| {
+        let mut t = t.borrow_mut();
+        match t.take() {
+            Some((g, f)) if g == generation => Some(f),
+            other => {
+                *t = other;
+                None
+            }
+        }
+    });
+    if let Some(then) = then {
+        then(ui);
+    }
 }
 
 fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
@@ -1925,10 +2047,13 @@ fn check_sleep_timer(ui: &MainWindow) {
 }
 
 /// Crossfade step (called with every frame).
-fn update_fades() {
+/// Step a running crossfade; returns whether one is still running.
+fn update_fades() -> bool {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
-        let Some(start) = s.fade_start else { return };
+        let Some(start) = s.fade_start else {
+            return false;
+        };
         let t = (start.elapsed().as_secs_f32() / CROSSFADE.as_secs_f32()).min(1.0);
         let gain = if s.muted { 0.0 } else { perceptual(s.volume) };
         if let Some(p) = &s.player {
@@ -1943,7 +2068,8 @@ fn update_fades() {
             }
             s.fade_start = None;
         }
-    });
+        s.fade_start.is_some()
+    })
 }
 
 /// Look up the album cover of a new song, if the cover view is on.
@@ -2158,14 +2284,14 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
         play(ui, st, url, None);
     } else if let Some(text) = value("--search") {
         ui.set_search_text(text.as_str().into());
-        set_results(ui, &text);
-        if has("--play")
-            && let Some(st) = station_at(0)
-        {
-            ui.set_selected(0);
-            let url = st.url.clone();
-            play(ui, st, url, Some(0));
-        }
+        let then_play = has("--play");
+        set_results_then(ui, &text, move |ui| {
+            if then_play && let Some(st) = station_at(0) {
+                ui.set_selected(0);
+                let url = st.url.clone();
+                play(ui, st, url, Some(0));
+            }
+        });
     } else if has("--play") && !ui.get_playing() {
         ui.invoke_toggle_play();
     }

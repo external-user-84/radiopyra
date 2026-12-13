@@ -202,7 +202,10 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
     let thread = thread::Builder::new()
         .name("radiopyra-player".into())
         .spawn(move || {
-            if let Err(e) = run(&url, &opts, &events, &c2, &v2, &b2, t2, r2, s2)
+            // a bug in a decoder or a broken stream must not take the
+            // program down: a panic becomes this station's error
+            let result = catch_panic(|| run(&url, &opts, &events, &c2, &v2, &b2, t2, r2, s2));
+            if let Err(e) = result
                 && !c2.is_cancelled()
             {
                 let _ = events.send(PlayerEvent::Error(e));
@@ -219,6 +222,18 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
         record,
         stream,
     }
+}
+
+/// Run `f`; a panic inside it becomes `Err` with the panic message.
+pub fn catch_panic<T>(f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|p| {
+        let msg = p
+            .downcast_ref::<&str>()
+            .map(|s| s.to_string())
+            .or_else(|| p.downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "unknown".into());
+        Err(format!("internal error: {msg}"))
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -391,5 +406,19 @@ fn run(
         Ok(_) if cancel.is_cancelled() => Ok(()),
         Ok(_) => Err("stream ended".into()),
         Err(e) => Err(e.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn panics_become_errors() {
+        assert_eq!(catch_panic(|| Ok::<_, String>(5)), Ok(5));
+        let e = catch_panic::<()>(|| panic!("decoder bug {}", 7)).unwrap_err();
+        assert_eq!(e, "internal error: decoder bug 7");
+        let e = catch_panic::<()>(|| panic!("plain")).unwrap_err();
+        assert_eq!(e, "internal error: plain");
     }
 }

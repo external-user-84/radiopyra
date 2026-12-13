@@ -73,3 +73,34 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 * Po wczytaniu bazy stacji zaimportowane pozycje dostają z niej identyfikator, logo, kodek, bitrate, kod kraju i adres zapasowy; nazwa z RadioSure zostaje. Adresy porównujemy też z pominięciem `http`/`https`, końcowego `/` i dopisku `?ref=…`. Cztery stacje z historii nie istnieją w Radio-Browser, więc zostają z danymi z RadioSure (grają tak jak w RadioSure).
 * Własne stacje z `mystations.rsd` (obok `RadioSure.xml` lub w `Stations\`) trafiają do „Moich stacji”, z adresem zapasowym i dodatkowymi źródłami. Twoja instalacja nie ma tego pliku, więc ten przypadek sprawdza test jednostkowy.
 * Przy pierwszym uruchomieniu kreator „Witaj w RadioPyra” pokazuje, co przeniesie z RadioSure (ulubione, historia, frazy wyszukiwania i opcjonalnie ustawienia: autoodtwarzanie, crossfade, zasobnik, powiadomienia, sortowanie ulubionych, wyciszanie przy blokadzie, jedna kopia, podział nagrań), i pyta też o język, folder nagrań oraz okładki i aktualizacje. Ręcznie: Ulubione → Importuj, plik `.xml`. Czytany jest wyłącznie Twój lokalny plik.
+
+## Kryterium 5: cele z rozdziału 4
+
+**Częściowo spełnione** (2026-12-13, Windows 11, laptop z Intel Core i5-10310U, wersja wydaniowa z `build-release.ps1`). Niespełnione: CPU przy widocznym, animowanym spektrum oraz podpis kodu (czeka na SignPath, kryterium 6).
+
+| Obszar | Cel | Wynik | |
+|---|---|---|---|
+| Start do gotowego okna | ≤ 1 s (zimny ≤ 2 s) | okno 0,22 s, lista stacji 0,28–0,30 s; „zimny” 1,83 s | ✔ |
+| Wyszukiwanie | ≤ 50 ms, bez blokowania | okno czeka ≤ 3 ms; wyszukiwanie w tle: mediana 12 ms, najszersze zapytania do 105 ms | ✔ |
+| Start dźwięku | mediana ≤ 1,5 s | 1,07 s (kryterium 2) | ✔ |
+| CPU w trakcie gry | ≤ 2% rdzenia | w zasobniku / zminimalizowane 1,6–2,1%; okno ze spektrum 3,3–4,2% | ✔ / ✘ |
+| RAM w trakcie gry | ~30–50 MB (rozdz. 5) | prywatna 13–17 MB, robocza 44–54 MB | ✔ |
+| Stabilność | błąd stacji nie kończy programu | panika w wątku odtwarzania → błąd stacji; 320 stacji i 8 h bez awarii | ✔ |
+| Jakość kodu | testy, ≥ 300 stacji, clippy, CI ×3 | 43 testy jednostkowe, 304/305 stacji, clippy bez ostrzeżeń, CI na Windows/Linux/macOS | ✔ |
+| Bezpieczeństwo | podpisane bazy i paczki, podpis kodu, brak kodu z sieci | bazy i manifest wydań podpisane Ed25519, program niczego z sieci nie uruchamia; podpis kodu Windows przygotowany, czeka na SignPath; notaryzacja macOS później (D13) | częściowo |
+| Rozmiar instalatora | ≤ 25 MB | 9,99 MB (ZIP przenośny 10,88 MB) | ✔ |
+| Dane użytkownika | ścieżki systemowe, tryb przenośny | `%APPDATA%\RadioPyra` itd.; z `portable.txt` wszystko w `data\` obok programu (sprawdzone na ZIP-ie) | ✔ |
+| Licencje | „O programie”, źródła FFmpeg | składniki z licencjami i odnośnik do pliku z informacjami; FFmpeg 9.1 z adresem źródeł | ✔ |
+
+**Start.** Czas od uruchomienia procesu do pokazania listy stacji (zmienna `RADIOPYRA_TIMING` wypisuje punkty kontrolne), 11 uruchomień z kopią Twoich danych. Pierwsze uruchomienie z kopii zrobionej bez buforowania (`xcopy /J`) przybliża zimny start; prawdziwego startu po ponownym uruchomieniu komputera nie mierzono.
+
+**Wyszukiwanie** (pełna baza, 65 000 stacji, 13 zapytań × 4 sortowania). Wcześniej liczenie wyników i pierwsza strona szły w wątku okna: szerokie zapytania (jedna litera, „radio”) blokowały je na 60–112 ms, a przewinięcie na koniec listy posortowanej po nazwie na 1,3 s. Teraz wątek wyszukiwania ustala kolejność wszystkich trafień (lista identyfikatorów), a okno pobiera stronę po identyfikatorach w ≤ 3 ms, także na końcu listy. Przy pisaniu liczy się tylko najnowsze zapytanie. Najszersze zapytania nadal trwają w tle do ~105 ms; skrócić je mógłby indeks prefiksów jednoliterowych w bazie (zmiana po stronie serwera).
+
+**CPU.** Mierzone w cyklach procesora (`QueryProcessCycleTime`) i przeliczone na rdzeń przy częstotliwości bazowej 2,2 GHz, bo czas procesora zależy od chwilowego taktowania (ten sam wariant dawał 1,6–2,4%). Głośność 0, stacje MP3 320 i AAC 320.
+
+* Sam silnik (dekodowanie, przepróbkowanie, wyjście): 1,2%.
+* Aplikacja w zasobniku lub zminimalizowana: 1,6–2,1%. Timer klatek zwalnia wtedy do 2 razy na sekundę (szybko tylko podczas crossfade).
+* Okno widoczne ze spektrum 20 kl./s: 3,3–4,2%. Klatka kosztuje ~1,1 ms, z czego analiza FFT i narysowanie obrazka spektrum 0,19 ms, reszta to renderer Slint i wyświetlenie klatki. Spektrum było wcześniej 48 osobnymi elementami; jest teraz jednym obrazkiem rysowanym w Rust (wygląd bez zmian), co dało niewiele, bo dominuje stały koszt klatki. Przy budżecie 2% i silniku 1,2% zmieściłyby się ~3 klatki na sekundę. Widok okładki (kliknięcie w spektrum) wyłącza animację.
+
+**Stabilność.** Wątek odtwarzania przechwytuje panikę (`catch_unwind`) i zgłasza ją jako błąd stacji („internal error: …”), po czym działa zwykłe ponawianie; wątek wyszukiwania po panice działa dalej. Test jednostkowy sprawdza zamianę paniki na błąd.
+

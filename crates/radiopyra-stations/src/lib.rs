@@ -29,7 +29,7 @@ pub const DB_FILE: &str = "fresh.pyra";
 #[cfg(test)]
 mod tests {
     use crate::build::{clean, write_db_with_min};
-    use crate::db::{FacetKind, SearchQuery, StationDb};
+    use crate::db::{FacetKind, SearchQuery, Sort, StationDb};
     use crate::model::RbStation;
     use crate::package;
 
@@ -86,6 +86,29 @@ mod tests {
         assert_eq!(db.count(&q("rock", Some("pl"))).unwrap(), 2);
         // Empty text = browse by popularity.
         assert_eq!(db.search(&q("", None)).unwrap()[0].name, "Rock Antenne");
+        // Ordered ids give the same rows as search, page by page.
+        for sort in [Sort::Relevance, Sort::Name] {
+            let qq = SearchQuery {
+                sort,
+                ..q("rock", None)
+            };
+            let ids = db.ids(&qq).unwrap();
+            assert_eq!(ids.len() as i64, db.count(&qq).unwrap());
+            let names: Vec<_> = db
+                .by_ids(&ids)
+                .unwrap()
+                .into_iter()
+                .map(|s| s.name)
+                .collect();
+            let direct: Vec<_> = db
+                .search(&qq)
+                .unwrap()
+                .into_iter()
+                .map(|s| s.name)
+                .collect();
+            assert_eq!(names, direct);
+        }
+        assert_eq!(db.path().unwrap(), db_path);
         let countries = db.facets(FacetKind::Country, 10).unwrap();
         assert_eq!((countries[0].value.as_str(), countries[0].count), ("PL", 2));
         drop(db);

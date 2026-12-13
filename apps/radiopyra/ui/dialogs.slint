@@ -339,13 +339,15 @@ export component OptionsDialog inherits Window {
 export component AboutDialog inherits Window {
     in property <string> version;
     in property <string> db-info;
+    in property <bool> has-licenses;
     callback close-clicked();
     callback open-site();
+    callback open-licenses();
 
     title: @tr("O programie RadioPyra");
     icon: @image-url("radiopyra.svg");
     width: 470px;
-    height: 290px;
+    height: 330px;
     background: Theme.bg;
     default-font-size: 12px;
 
@@ -366,9 +368,12 @@ export component AboutDialog inherits Window {
                 TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
             Text { text: @tr("© 2026 Jakub Górny i współtwórcy"); color: Theme.text; }
             Text { text: @tr("Licencja: GNU GPL 3.0 lub nowsza"); color: Theme.text; }
-            Text { text: @tr("Dekodowanie dźwięku: FFmpeg (LGPL)"); color: Theme.text; }
+            Text { text: @tr("Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"); color: Theme.text; }
+            Text { text: @tr("Nagrania MP3: LAME (LGPL)"); color: Theme.text; }
             Text { text: @tr("Interfejs: Slint · Dane stacji: Radio-Browser.info"); color: Theme.text; }
             Text { text: root.db-info; color: Theme.text; wrap: word-wrap; }
+            if root.has-licenses: Text { text: @tr("Składniki i licencje"); color: Theme.link;
+                TouchArea { mouse-cursor: pointer; clicked => { root.open-licenses(); } } }
             Text { text: "radiopyra.com"; color: Theme.link;
                 TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
             Rectangle { height: 8px; }

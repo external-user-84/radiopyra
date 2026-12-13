@@ -902,6 +902,13 @@ fn open_about(main: Weak<MainWindow>) {
     dlg.on_open_site(|| {
         let _ = open::that_detached("https://radiopyra.com");
     });
+    let notice = licenses_file();
+    dlg.set_has_licenses(notice.is_some());
+    dlg.on_open_licenses(move || {
+        if let Some(f) = &notice {
+            let _ = open::that_detached(f);
+        }
+    });
     dlg.on_close_clicked({
         let dw = dlg.as_weak();
         move || {
@@ -913,6 +920,22 @@ fn open_about(main: Weak<MainWindow>) {
     let _ = main;
     let _ = dlg.show();
     ABOUT_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+/// The third-party notice installed with the program: `licenses\` next to
+/// the exe (Windows), `Contents/Resources/licenses` (macOS) or
+/// `usr/share/doc/radiopyra` (AppImage, Linux packages).
+fn licenses_file() -> Option<std::path::PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    [
+        dir.join("licenses"),
+        dir.join("../Resources/licenses"),
+        dir.join("../share/doc/radiopyra"),
+    ]
+    .into_iter()
+    .map(|d| d.join("THIRD-PARTY.txt"))
+    .find(|f| f.is_file())
 }
 
 fn query_encode(text: &str) -> String {
