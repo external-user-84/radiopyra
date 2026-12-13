@@ -27,8 +27,11 @@ pub struct StationsModel {
     /// URLs of favourite stations (shared with the app, updated in place).
     favs: Rc<RefCell<HashSet<String>>>,
     notify: ModelNotify,
-    /// The user's own stations matching the search, shown first.
+    /// Stations shown before the database results (matching the search):
+    /// the user's own stations, or the favourites with "only favourites".
     own: Vec<Station>,
+    /// `own` are the user's own stations (editable, can be deleted).
+    own_are_mine: bool,
 }
 
 impl StationsModel {
@@ -38,8 +41,8 @@ impl StationsModel {
         ids: Vec<i64>,
         favs: Rc<RefCell<HashSet<String>>>,
         own_all: &[Station],
-        sort: Sort,
-        descending: bool,
+        own_are_mine: bool,
+        (sort, descending): (Sort, bool),
     ) -> Self {
         let words: Vec<String> = text.split_whitespace().map(|w| w.to_lowercase()).collect();
         let own: Vec<Station> = own_all
@@ -76,6 +79,7 @@ impl StationsModel {
             favs,
             notify: ModelNotify::default(),
             own,
+            own_are_mine,
         }
     }
 
@@ -176,7 +180,7 @@ impl Model for StationsModel {
         let favs = self.favs.borrow();
         if row < self.own.len() {
             let s = &self.own[row];
-            return Some(to_row(s, favs.contains(&s.url), true));
+            return Some(to_row(s, favs.contains(&s.url), self.own_are_mine));
         }
         let r = row - self.own.len();
         let page = self.page(r / PAGE)?;

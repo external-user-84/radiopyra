@@ -24,6 +24,13 @@ export struct MenuEntry {
     checked: bool,
 }
 
+// one value of a filter menu, e.g. "Poland (662)" for "PL"
+export struct FilterEntry {
+    title: string,
+    value: string,
+    checked: bool,
+}
+
 // A favourites group: a submenu; `first` is the index of its first station
 // in the flat favourites list (ungrouped ones first, then the groups).
 export struct FavGroup {
@@ -369,6 +376,17 @@ export component MainWindow inherits Window {
     // bumped to move the keyboard focus to the search box (Ctrl+F)
     in-out property <int> search-focus-tick: 0;
     in property <int> found-count;
+    // filters (D15): menu values with counts, the active ones as a short label
+    in property <[FilterEntry]> filter-countries;
+    in property <[FilterEntry]> filter-tags;
+    in property <[FilterEntry]> filter-languages;
+    in property <[FilterEntry]> filter-codecs;
+    in property <string> filter-label;
+    // 0 = all stations, 1 = only favourites, 2 = only own stations
+    in property <int> only-mode: 0;
+    callback set-filter(int, string);
+    callback set-only(int);
+    callback clear-filters();
     in property <string> list-message;
     in property <string> station-name;
     in property <string> track-title;
@@ -392,6 +410,7 @@ export component MainWindow inherits Window {
         if which == 0 { fav-menu.show({ x: 0px, y: 35px }); }
         if which == 1 { search-menu.show({ x: 18px - 126px, y: 20px }); }
         if which == 2 { source-menu.show({ x: 0px, y: 27px }); }
+        if which == 3 { filter-menu.show({ x: 0px, y: 22px }); }
     }
     in property <bool> menu-open;
     // the spectrum display shows the album cover and title (click toggles)
@@ -783,20 +802,92 @@ export component MainWindow inherits Window {
                 }
             }
 
-            if !root.compact: Path {
+            // filters: a funnel, coloured while a filter is on (D15)
+            Rectangle {
                 x: 143px; y: 28px;
                 width: 20px; height: 20px;
-                viewbox-width: 20; viewbox-height: 20;
-                stroke: Theme.icon;
-                stroke-width: 1.8px;
-                commands: "M8.5 3 A5.5 5.5 0 1 1 8.49 3 Z M12.5 12.5 L17.5 17.5";
+                visible: !root.compact;
+                filter-menu := ContextMenuArea {
+                    Menu {
+                        Menu {
+                            title: @tr("Kraj");
+                            for f in root.filter-countries: MenuItem {
+                                title: f.title;
+                                checkable: true;
+                                checked: f.checked;
+                                activated => { root.set-filter(0, f.value); }
+                            }
+                        }
+                        Menu {
+                            title: @tr("Gatunek");
+                            for f in root.filter-tags: MenuItem {
+                                title: f.title;
+                                checkable: true;
+                                checked: f.checked;
+                                activated => { root.set-filter(1, f.value); }
+                            }
+                        }
+                        Menu {
+                            title: @tr("Język");
+                            for f in root.filter-languages: MenuItem {
+                                title: f.title;
+                                checkable: true;
+                                checked: f.checked;
+                                activated => { root.set-filter(2, f.value); }
+                            }
+                        }
+                        Menu {
+                            title: @tr("Kodek");
+                            for f in root.filter-codecs: MenuItem {
+                                title: f.title;
+                                checkable: true;
+                                checked: f.checked;
+                                activated => { root.set-filter(3, f.value); }
+                            }
+                        }
+                        MenuSeparator { }
+                        MenuItem {
+                            title: @tr("Tylko ulubione");
+                            checkable: true;
+                            checked: root.only-mode == 1;
+                            activated => { root.set-only(root.only-mode == 1 ? 0 : 1); }
+                        }
+                        MenuItem {
+                            title: @tr("Tylko moje stacje");
+                            checkable: true;
+                            checked: root.only-mode == 2;
+                            activated => { root.set-only(root.only-mode == 2 ? 0 : 2); }
+                        }
+                        MenuSeparator { }
+                        MenuItem {
+                            title: @tr("Wyczyść filtry");
+                            enabled: root.filter-label != "";
+                            activated => { root.clear-filters(); }
+                        }
+                    }
+                    Path {
+                        width: 20px; height: 20px;
+                        viewbox-width: 20; viewbox-height: 20;
+                        stroke: root.filter-label != "" ? Theme.link : Theme.icon;
+                        stroke-width: 1.6px;
+                        fill: root.filter-label != "" ? Theme.link : transparent;
+                        commands: "M3 4 L17 4 L11.5 10.5 L11.5 16 L8.5 17.5 L8.5 10.5 Z";
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: @tr("Filtry");
+                        clicked => { root.request-menu(3); }
+                    }
+                }
             }
 
             if !root.compact: Text {
                 x: 168px; y: 30px;
                 width: 175px; height: 15px;
-                text: @tr("Znaleziono radiostacji: {}", root.found-count);
-                color: Theme.text;
+                text: root.filter-label == ""
+                    ? @tr("Znaleziono radiostacji: {}", root.found-count)
+                    : @tr("Znaleziono: {} · {}", root.found-count, root.filter-label);
+                color: root.filter-label == "" ? Theme.text : Theme.link;
                 vertical-alignment: center;
                 overflow: elide;
             }

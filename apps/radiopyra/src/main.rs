@@ -227,6 +227,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
     wire_callbacks(&ui);
     wire_m3(&ui);
+    wire_filters(&ui);
     // --record / --record-track: record once playing; --sleep <minutes>
     STATE.with(|s| {
         s.borrow_mut().record_on_start = if args.iter().any(|a| a == "--record-track") {
@@ -1605,6 +1606,7 @@ fn install_db(ui: &MainWindow, db: StationDb) {
     STATE.with(|s| s.borrow_mut().db = Some(Rc::new(db)));
     // favourites outside the database get their mark now (and new details)
     refresh_lists(ui);
+    update_filter_menus(ui);
     if let Some(name) = STATE.with(|s| s.borrow_mut().startup_station.take()) {
         play_station_named(ui, &name);
     }
@@ -1664,6 +1666,120 @@ fn sort_of(column: i32) -> radiopyra_stations::db::Sort {
     }
 }
 
+/// Active filters of the station list (F1.3, F1.6, D15).
+#[derive(Default, Clone)]
+pub(crate) struct Filters {
+    /// (value, label) for country, tag, language and codec.
+    values: [Option<(String, String)>; 4],
+    /// 0 = all stations, 1 = only favourites, 2 = only own stations.
+    only: i32,
+}
+
+thread_local! {
+    pub(crate) static FILTERS: RefCell<Filters> = RefCell::new(Filters::default());
+}
+
+/// Fill the filter menus (most common values with counts) and the label.
+fn update_filter_menus(ui: &MainWindow) {
+    use radiopyra_stations::db::FacetKind;
+    let f = FILTERS.with(|f| f.borrow().clone());
+    let Some(db) = STATE.with(|s| s.borrow().db.clone()) else {
+        return;
+    };
+    let kinds = [
+        FacetKind::Country,
+        FacetKind::Tag,
+        FacetKind::Language,
+        FacetKind::Codec,
+    ];
+    let mut menus = kinds.iter().enumerate().map(|(i, kind)| {
+        let chosen = f.values[i].as_ref().map(|(v, _)| v.clone());
+        ModelRc::new(VecModel::from(
+            db.facets(*kind, 25)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|x| FilterEntry {
+                    title: format!("{} ({})", x.label, x.count).into(),
+                    checked: chosen.as_deref() == Some(x.value.as_str()),
+                    value: x.value.into(),
+                })
+                .collect::<Vec<_>>(),
+        ))
+    });
+    ui.set_filter_countries(menus.next().unwrap_or_default());
+    ui.set_filter_tags(menus.next().unwrap_or_default());
+    ui.set_filter_languages(menus.next().unwrap_or_default());
+    ui.set_filter_codecs(menus.next().unwrap_or_default());
+    let mut parts: Vec<String> = f.values.iter().flatten().map(|(_, l)| l.clone()).collect();
+    match f.only {
+        1 => parts.insert(0, tr!("ulubione")),
+        2 => parts.insert(0, tr!("moje stacje")),
+        _ => {}
+    }
+    ui.set_filter_label(parts.join(", ").into());
+    ui.set_only_mode(f.only);
+}
+
+fn wire_filters(ui: &MainWindow) {
+    ui.on_set_filter({
+        let weak = ui.as_weak();
+        move |kind, value| {
+            let Some(ui) = weak.upgrade() else { return };
+            let label = STATE.with(|s| {
+                let kinds = [
+                    radiopyra_stations::db::FacetKind::Country,
+                    radiopyra_stations::db::FacetKind::Tag,
+                    radiopyra_stations::db::FacetKind::Language,
+                    radiopyra_stations::db::FacetKind::Codec,
+                ];
+                s.borrow().db.as_ref().and_then(|db| {
+                    db.facets(*kinds.get(kind as usize)?, 25)
+                        .ok()?
+                        .into_iter()
+                        .find(|x| x.value == value.as_str())
+                        .map(|x| x.label)
+                })
+            });
+            FILTERS.with(|f| {
+                let mut f = f.borrow_mut();
+                let Some(slot) = f.values.get_mut(kind as usize) else {
+                    return;
+                };
+                // the chosen value again switches that filter off
+                *slot = match slot {
+                    Some((v, _)) if *v == value.as_str() => None,
+                    _ => Some((
+                        value.to_string(),
+                        label.unwrap_or_else(|| value.to_string()),
+                    )),
+                };
+                // a database filter shows the database again
+                f.only = 0;
+            });
+            update_filter_menus(&ui);
+            set_results(&ui, &ui.get_search_text());
+        }
+    });
+    ui.on_set_only({
+        let weak = ui.as_weak();
+        move |only| {
+            let Some(ui) = weak.upgrade() else { return };
+            FILTERS.with(|f| f.borrow_mut().only = only);
+            update_filter_menus(&ui);
+            set_results(&ui, &ui.get_search_text());
+        }
+    });
+    ui.on_clear_filters({
+        let weak = ui.as_weak();
+        move || {
+            let Some(ui) = weak.upgrade() else { return };
+            FILTERS.with(|f| *f.borrow_mut() = Filters::default());
+            update_filter_menus(&ui);
+            set_results(&ui, &ui.get_search_text());
+        }
+    });
+}
+
 /// What to do once search number N's result is shown.
 type AfterSearch = Option<(u64, Box<dyn FnOnce(&MainWindow)>)>;
 
@@ -1696,13 +1812,24 @@ pub(crate) fn set_results_then(
     SEARCH_THEN.with(|t| *t.borrow_mut() = Some((generation, Box::new(then))));
     let sort = sort_of(ui.get_sort_column());
     let descending = ui.get_sort_descending();
+    let filters = FILTERS.with(|f| f.borrow().clone());
+    let value = |i: usize| filters.values[i].as_ref().map(|(v, _)| v.clone());
     let query = radiopyra_stations::db::SearchQuery {
         text: text.to_string(),
+        country: value(0),
+        tag: value(1),
+        language: value(2),
+        codec: value(3),
         sort,
         descending,
         ..Default::default()
     };
     let text = text.to_string();
+    // only favourites / own stations: no database search
+    if filters.only != 0 {
+        show_results(ui, generation, &text, Vec::new(), sort, descending);
+        return;
+    }
     let Some(path) = db.path() else {
         // no file to open a second connection to: search right here
         let ids = db.ids(&query).unwrap_or_default();
@@ -1738,18 +1865,29 @@ fn show_results(
     }
     let model = STATE.with(|s| {
         let s = s.borrow();
+        let only = FILTERS.with(|f| f.borrow().only);
+        let own = s
+            .piwnica
+            .as_ref()
+            .map(|p| p.own_stations().unwrap_or_default())
+            .unwrap_or_default();
+        // database filters leave out the own stations (they have no codes)
+        let filtered = FILTERS.with(|f| f.borrow().values.iter().any(Option::is_some));
+        let (extra, mine) = match only {
+            1 => (s.favorites.clone(), false),
+            2 => (own, true),
+            _ if filtered => (Vec::new(), true),
+            _ => (own, true),
+        };
         s.db.as_ref().map(|db| {
             Rc::new(StationsModel::new(
                 db.clone(),
                 text,
                 ids,
                 s.favs.clone(),
-                &s.piwnica
-                    .as_ref()
-                    .map(|p| p.own_stations().unwrap_or_default())
-                    .unwrap_or_default(),
-                sort,
-                descending,
+                &extra,
+                mine,
+                (sort, descending),
             ))
         })
     });

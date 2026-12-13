@@ -463,8 +463,32 @@ msgstr "Quit RadioPyra"
 msgid "szukaj…"
 msgstr "search…"
 
+msgid "Kraj"
+msgstr "Country"
+
+msgid "Gatunek"
+msgstr "Genre"
+
+msgid "Kodek"
+msgstr "Codec"
+
+msgid "Tylko ulubione"
+msgstr "Only favorites"
+
+msgid "Tylko moje stacje"
+msgstr "Only my stations"
+
+msgid "Wyczyść filtry"
+msgstr "Clear filters"
+
+msgid "Filtry"
+msgstr "Filters"
+
 msgid "Znaleziono radiostacji: {}"
 msgstr "Stations found: {}"
+
+msgid "Znaleziono: {} · {}"
+msgstr "Found: {} · {}"
 
 msgid "Tytuł"
 msgstr "Title"
@@ -651,6 +675,12 @@ msgstr ""
 "Could not download the station database – check your internet connection.\n"
 "\n"
 "RadioPyra will try again in 30 seconds."
+
+msgid "ulubione"
+msgstr "favorites"
+
+msgid "moje stacje"
+msgstr "my stations"
 
 msgid "Łączenie…"
 msgstr "Connecting…"
