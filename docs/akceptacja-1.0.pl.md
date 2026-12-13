@@ -104,3 +104,44 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 **Stabilność.** Wątek odtwarzania przechwytuje panikę (`catch_unwind`) i zgłasza ją jako błąd stacji („internal error: …”), po czym działa zwykłe ponawianie; wątek wyszukiwania po panice działa dalej. Test jednostkowy sprawdza zamianę paniki na błąd.
 
+## Kryterium 1: wymagania M na Windows 11 i Linuksie, S w ≥ 80%
+
+**Niespełnione** (przegląd 2026-12-13, kod + działanie na Windows 11). Z 50 wymagań **M** działa w pełni 33, a 17 brakuje lub działa częściowo. Z 14 wymagań **S** w pełni działa 7 (50%; cel 80%). Na Linuksie część funkcji systemowych nie była nigdy uruchomiona (tylko kompilacja i testy w CI), a powiadomień brak.
+
+Decyzje zmieniające wymagania: D9 (klasyczne okno zamiast widoku 900×600: kolumny Tytuł/Kraj/Typ/Język zamiast osobnych kodek/bitrate/flaga, F1.4, F7.1), D10 (gettext zamiast Fluent, F8.2), D13 (nagrania HLS przez przekodowanie do MP3, F5.2; F11.2 usunięte).
+
+### Wymagania M, których brakuje lub działają częściowo
+
+| Wymaganie | Stan |
+|---|---|
+| F1.3 Filtry kraj/gatunek/język/kodek z licznikami | brak w oknie (baza ma gotowe zestawienia `facets`); wyszukiwanie tekstowe obejmuje kraj, gatunki i język |
+| F1.5 Klawiatura | strzałki i PageUp/Down działają; brak F = ulubione i Ctrl+F = szukaj |
+| F1.6 „Tylko moje stacje” / „tylko ulubione” | brak przełącznika (ulubione w menu ❤, własne stacje na początku wyników) |
+| F2.3 Crossfade 0–5 s | tylko wł./wył., stała długość |
+| F2.8 Wyłącznik czasowy | brak 45 min i „po bieżącym utworze” (jest 20 min); ściszanie przez 60 s zamiast 30 s |
+| F2.11 Przeciągnięcie adresu lub pliku .pls/.m3u na okno | brak (jest „Włącz radiostację z adresu w schowku”) |
+| F3.2 Historia utworów zapisywana (1000) z wyszukiwaniem | tylko bieżąca sesja (500), bez wyszukiwania |
+| F3.6 Powiadomienie o zmianie utworu | Windows tak; Linux i macOS brak |
+| F4.1 Ręczna kolejność ulubionych | tylko alfabetyczna lub kolejność dodania |
+| F4.2 Oznaczenie „poza bazą” | ulubione zostają z ostatnimi danymi, ale bez oznaczenia |
+| F4.3 Historia stacji z datą, czyszczenie | lista 50 stacji bez daty i bez czyszczenia |
+| F4.6 Eksport/import M3U i PLS | tylko JSON |
+| F5.1 Wskaźnik czasu i rozmiaru nagrania | tylko czerwona ramka przycisku |
+| F6.4 Parametry `--station`, `--duration` | brak (są `--play`, `--stop`, `--url`, `--record`, `--mute`, `--hidden`, `--quit`, `--sleep`) |
+| F7.2 Kolor akcentu | brak (motywy jasny/ciemny/systemowy są) |
+| F9.1 Sprawdzanie bazy co 6 godzin | tylko przy starcie |
+| F11.4 Dziennik błędów (rotowany, ≤ 5 MB) | brak |
+
+Do sprawdzenia na Linuksie: zasobnik (F6.1), panel MPRIS i klawisze multimedialne (F6.2), jedna instancja (F6.3), wybór urządzenia (F2.7). Sprawdzone na Linux Mint: odtwarzanie z AppImage.
+
+### Wymagania S
+
+| Wymaganie | Stan |
+|---|---|
+| F3.5 Okładki, F4.5 Grupy ulubionych, F6.5 Globalne skróty, F6.6 Autostart, F6.7 Wyciszanie przy blokadzie, F11.3 Obrazy tylko przy wyświetlaniu | ✔ |
+| F2.9 Korektor | presety tak, 5 suwaków własnych brak |
+| F1.7 Szczegóły stacji | adresy, gatunki, kraj; brak logo, strony WWW i daty sprawdzenia |
+| F5.7 Tagi w nagraniach | tylko przy przekodowaniu do MP3; bez okładki |
+| F6.8 Proxy | ręczne HTTP z hasłem; brak proxy systemowego, SOCKS5 i magazynu haseł |
+| F3.4 „Szukaj utworu” w przeglądarce, F5.5 Bufor wsteczny, F5.6 Pomijanie krótkich i nagranych, F9.3 Aktualizacja jednym kliknięciem | brak |
+
