@@ -131,6 +131,12 @@ pub struct RequestOptions {
     pub connect_timeout: Duration,
     pub read_timeout: Duration,
     pub max_redirects: u8,
+    /// Check certificates with the operating system's verifier (it fetches
+    /// missing intermediates and checks revocation). `false` uses only the
+    /// bundled Mozilla roots: right for many short requests to changing
+    /// hosts (cover images), where Windows would fetch and keep in memory a
+    /// revocation list of ~150 kB for nearly every new server.
+    pub os_verifier: bool,
 }
 
 impl Default for RequestOptions {
@@ -140,6 +146,7 @@ impl Default for RequestOptions {
             connect_timeout: Duration::from_secs(8),
             read_timeout: Duration::from_secs(10),
             max_redirects: 10,
+            os_verifier: true,
         }
     }
 }
@@ -223,26 +230,34 @@ impl Write for Conn {
 /// certificate chains; the OS verifier fetches missing intermediates like a
 /// browser does, while a bare Mozilla root list rejects them. If the platform
 /// verifier cannot be created, fall back to the bundled Mozilla roots.
-fn tls_config() -> Arc<rustls::ClientConfig> {
+/// Requests with `os_verifier: false` always use the bundled roots.
+fn tls_config(os_verifier: bool) -> Arc<rustls::ClientConfig> {
     use rustls_platform_verifier::BuilderVerifierExt;
-    static CONFIG: OnceLock<Arc<rustls::ClientConfig>> = OnceLock::new();
-    CONFIG
-        .get_or_init(|| {
-            let provider = Arc::new(rustls::crypto::ring::default_provider());
-            let builder = rustls::ClientConfig::builder_with_provider(provider)
-                .with_safe_default_protocol_versions()
-                .expect("ring provider supports default TLS versions");
-            let cfg = match builder.clone().with_platform_verifier() {
-                Ok(b) => b.with_no_client_auth(),
-                Err(_) => builder
-                    .with_root_certificates(rustls::RootCertStore {
-                        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-                    })
-                    .with_no_client_auth(),
-            };
-            Arc::new(cfg)
+    static OS: OnceLock<Arc<rustls::ClientConfig>> = OnceLock::new();
+    static BUNDLED: OnceLock<Arc<rustls::ClientConfig>> = OnceLock::new();
+    let builder = || {
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .expect("ring provider supports default TLS versions")
+    };
+    let bundled = || {
+        builder()
+            .with_root_certificates(rustls::RootCertStore {
+                roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
+            })
+            .with_no_client_auth()
+    };
+    if !os_verifier {
+        return BUNDLED.get_or_init(|| Arc::new(bundled())).clone();
+    }
+    OS.get_or_init(|| {
+        Arc::new(match builder().with_platform_verifier() {
+            Ok(b) => b.with_no_client_auth(),
+            Err(_) => bundled(),
         })
-        .clone()
+    })
+    .clone()
 }
 
 /// Perform a GET request, following redirects.
@@ -322,7 +337,7 @@ fn get_once(
     let mut conn = if tls {
         let name = rustls::pki_types::ServerName::try_from(host.clone())
             .map_err(|e| HttpError::Tls(format!("bad server name {host}: {e}")))?;
-        let mut client = rustls::ClientConnection::new(tls_config(), name)
+        let mut client = rustls::ClientConnection::new(tls_config(opts.os_verifier), name)
             .map_err(|e| HttpError::Tls(e.to_string()))?;
         let mut tcp = tcp;
         while client.is_handshaking() {

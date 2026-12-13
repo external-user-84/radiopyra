@@ -40,6 +40,7 @@ fn api_options() -> RequestOptions {
         connect_timeout: Duration::from_secs(15),
         read_timeout: Duration::from_secs(120),
         max_redirects: 5,
+        ..Default::default()
     }
 }
 

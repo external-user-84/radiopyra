@@ -150,6 +150,9 @@ fn opts() -> RequestOptions {
         icy_metadata: false,
         connect_timeout: Duration::from_secs(6),
         read_timeout: Duration::from_secs(8),
+        // many short requests to ever-changing image servers: the OS
+        // verifier would keep a revocation list in memory for each one
+        os_verifier: false,
         ..Default::default()
     }
 }
