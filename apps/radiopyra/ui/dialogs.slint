@@ -192,6 +192,7 @@ export component OptionsDialog inherits Window {
     in-out property <bool> record-mp3;
     in-out property <bool> record-skip-short;
     in-out property <bool> record-skip-recorded;
+    in-out property <bool> record-from-start: true;
     in-out property <string> record-mp3-kbps: "192";
     in-out property <bool> sleep-fade;
     in-out property <bool> crossfade;
@@ -300,6 +301,7 @@ export component OptionsDialog inherits Window {
                         CheckBox { text: @tr("Dziel nagranie na pliki według tytułów utworów"); checked <=> root.record-split; }
                         CheckBox { text: @tr("Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"); checked <=> root.record-skip-short; enabled: root.record-split; }
                         CheckBox { text: @tr("Nie nagrywaj utworów, które już są w folderze"); checked <=> root.record-skip-recorded; enabled: root.record-split; }
+                        CheckBox { text: @tr("Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"); checked <=> root.record-from-start; enabled: !root.record-mp3; }
                         HorizontalLayout {
                             spacing: 6px;
                             CheckBox { text: @tr("Przekoduj do MP3, jakość (kb/s):"); checked <=> root.record-mp3; }

@@ -525,6 +525,7 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_crossfade(p.get_bool("crossfade", false));
             dlg.set_record_skip_short(p.get_bool("record_skip_short", false));
             dlg.set_record_skip_recorded(p.get_bool("record_skip_recorded", false));
+            dlg.set_record_from_start(p.get_bool("record_from_start", true));
             let ms = p.get_i32("crossfade_ms", crate::CROSSFADE_DEFAULT_MS);
             let secs = format!("{}", ms as f32 / 1000.0).replace('.', ",");
             dlg.set_crossfade_secs(secs.into());
@@ -622,6 +623,7 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("crossfade", b(d.get_crossfade()));
                     let _ = p.set("record_skip_short", b(d.get_record_skip_short()));
                     let _ = p.set("record_skip_recorded", b(d.get_record_skip_recorded()));
+                    let _ = p.set("record_from_start", b(d.get_record_from_start()));
                     if let Ok(secs) = d.get_crossfade_secs().replace(',', ".").parse::<f32>() {
                         let _ = p.set("crossfade_ms", &((secs * 1000.0) as i32).to_string());
                     }

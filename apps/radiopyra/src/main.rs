@@ -1956,8 +1956,16 @@ fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>
             .and_then(|p| p.get("audio_device"))
             .filter(|d| !d.is_empty())
     });
+    let from_start = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .is_none_or(|p| p.get_bool("record_from_start", true))
+    });
     let opts = PlayerOptions {
         device,
+        // the current song in memory, for recording from its start (F5.5)
+        backlog: from_start,
         // with crossfade the new station starts silent and fades in
         volume: if muted || crossfade {
             0.0
@@ -2176,20 +2184,21 @@ pub(crate) fn record_dir() -> std::path::PathBuf {
 
 fn start_recording(ui: &MainWindow, only_current: bool) {
     let dir = record_dir();
-    let (split, mp3, skip_short, skip_recorded) = STATE.with(|s| {
+    let (split, mp3, skip_short, skip_recorded, from_start_rec) = STATE.with(|s| {
         let s = s.borrow();
         let p = s.piwnica.as_ref();
         let split = p.map(|p| p.get_bool("record_split", true)).unwrap_or(true);
         // F5.6: ads and jingles under 90 s, songs already in the folder
         let skip_short = p.is_some_and(|p| p.get_bool("record_skip_short", false));
         let skip_recorded = p.is_some_and(|p| p.get_bool("record_skip_recorded", false));
+        let from_start = p.is_none_or(|p| p.get_bool("record_from_start", true));
         // optional re-encoding to MP3 (decision D13), 192 kb/s by default
         let mp3 = p.filter(|p| p.get_bool("record_mp3", false)).map(|p| {
             p.get("record_mp3_kbps")
                 .and_then(|k| k.parse().ok())
                 .unwrap_or(192)
         });
-        (split, mp3, skip_short, skip_recorded)
+        (split, mp3, skip_short, skip_recorded, from_start)
     });
     let title = ui.get_track_title().to_string();
     let title = (!title.is_empty()).then_some(title);
@@ -2206,6 +2215,7 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
                     mp3_kbps: mp3,
                     skip_shorter: (skip_short && !only_current).then(|| Duration::from_secs(90)),
                     skip_recorded: skip_recorded && !only_current,
+                    from_start: from_start_rec,
                 },
             ),
             _ => Err(crate::tr!("Nic nie jest odtwarzane.").to_string()),

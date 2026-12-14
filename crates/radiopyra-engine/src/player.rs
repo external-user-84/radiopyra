@@ -19,7 +19,7 @@ use crate::decode::{self, DecodeOut, DecoderKind, FfmpegInput};
 use crate::http::RequestOptions;
 use crate::icy::IcyReader;
 use crate::output::AudioOutput;
-use crate::record::{RecordSlot, Recorder, TeeReader};
+use crate::record::{BACKLOG_CAP, Backlog, BacklogSlot, RecordSlot, Recorder, TeeReader};
 use crate::resample::{LinearResampler, map_channels};
 use crate::source::{self, Opened, StreamInfo};
 use crate::spectrum::SpectrumTap;
@@ -46,6 +46,9 @@ pub struct RecordSetup {
     pub skip_shorter: Option<std::time::Duration>,
     /// With splitting: leave out tracks already recorded (F5.6).
     pub skip_recorded: bool,
+    /// Begin with the current song so far (needs `PlayerOptions::backlog`;
+    /// direct recordings only), F5.5.
+    pub from_start: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -59,6 +62,8 @@ pub struct PlayerOptions {
     pub device: Option<String>,
     /// Output queue length in seconds.
     pub buffer_secs: f32,
+    /// Keep the current song in memory for "record from the start" (F5.5).
+    pub backlog: bool,
 }
 
 impl Default for PlayerOptions {
@@ -71,6 +76,7 @@ impl Default for PlayerOptions {
             volume: 1.0,
             device: None,
             buffer_secs: 2.0,
+            backlog: false,
         }
     }
 }
@@ -104,6 +110,7 @@ pub struct PlayerHandle {
     buffer: Arc<AtomicU32>,
     tap: Arc<SpectrumTap>,
     record: RecordSlot,
+    backlog: BacklogSlot,
     /// (station name, content type, HLS) once connected.
     stream: StreamInfoSlot,
 }
@@ -159,6 +166,18 @@ impl PlayerHandle {
             rec = rec.transcode_mp3(kbps);
         }
         if let Ok(mut slot) = self.record.lock() {
+            // the song so far first; the reader waits on this lock, so
+            // the next bytes follow seamlessly
+            if setup.from_start && mp3_kbps.is_none() {
+                let before = self
+                    .backlog
+                    .lock()
+                    .map(|b| b.since_title())
+                    .unwrap_or_default();
+                if !before.is_empty() {
+                    rec.write(&before).map_err(|e| e.to_string())?;
+                }
+            }
             *slot = Some(rec);
         }
         Ok(())
@@ -220,6 +239,9 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
     let t2 = tap.clone();
     let record: RecordSlot = Arc::new(std::sync::Mutex::new(None));
     let r2 = record.clone();
+    let cap = if opts.backlog { BACKLOG_CAP } else { 0 };
+    let backlog: BacklogSlot = Arc::new(std::sync::Mutex::new(Backlog::new(cap)));
+    let bl2 = backlog.clone();
     let stream = Arc::new(std::sync::Mutex::new(None));
     let s2 = stream.clone();
     let url = url.to_string();
@@ -228,7 +250,8 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
         .spawn(move || {
             // a bug in a decoder or a broken stream must not take the
             // program down: a panic becomes this station's error
-            let result = catch_panic(|| run(&url, &opts, &events, &c2, &v2, &b2, t2, r2, s2));
+            let result =
+                catch_panic(|| run(&url, &opts, &events, &c2, &v2, &b2, t2, (r2, bl2), s2));
             if let Err(e) = result
                 && !c2.is_cancelled()
             {
@@ -244,6 +267,7 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
         buffer,
         tap,
         record,
+        backlog,
         stream,
     }
 }
@@ -269,7 +293,7 @@ fn run(
     volume: &Arc<AtomicU32>,
     buffer: &Arc<AtomicU32>,
     tap: Arc<SpectrumTap>,
-    record: RecordSlot,
+    (record, backlog): (RecordSlot, BacklogSlot),
     stream: StreamInfoSlot,
 ) -> Result<(), String> {
     let started = Instant::now();
@@ -328,6 +352,7 @@ fn run(
             if let Some(metaint) = info.icy_metaint {
                 let ev = events.clone();
                 let rec = record.clone();
+                let bl = backlog.clone();
                 reader = Box::new(IcyReader::new(
                     reader,
                     metaint,
@@ -338,12 +363,19 @@ fn run(
                             {
                                 r.on_title(&t);
                             }
+                            if let Ok(mut b) = bl.lock() {
+                                b.on_title(&t);
+                            }
                             let _ = ev.send(PlayerEvent::Title(t));
                         }
                     }),
                 ));
             }
-            reader = Box::new(TeeReader::new(reader, record.clone()));
+            reader = Box::new(TeeReader::new(
+                reader,
+                record.clone(),
+                Some(backlog.clone()),
+            ));
             FfmpegInput::Reader(reader)
         }
     };

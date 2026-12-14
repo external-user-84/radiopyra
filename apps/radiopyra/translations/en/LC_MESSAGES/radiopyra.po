@@ -134,6 +134,9 @@ msgstr "Skip tracks shorter than 90 s (ads, announcements)"
 msgid "Nie nagrywaj utworów, które już są w folderze"
 msgstr "Do not record songs already in the folder"
 
+msgid "Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"
+msgstr "Record from the start of the current song (up to 5 min in memory)"
+
 msgid "Przekoduj do MP3, jakość (kb/s):"
 msgstr "Re-encode to MP3, quality (kb/s):"
 

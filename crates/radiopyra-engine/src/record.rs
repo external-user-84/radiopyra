@@ -62,6 +62,52 @@ pub type SharedRecorder = Arc<Mutex<Recorder>>;
 /// A recorder that can be started and stopped while the stream plays.
 pub type RecordSlot = Arc<Mutex<Option<Recorder>>>;
 
+/// The stream since the last title change (spec F5.5, "record from the
+/// start of the song"), at most `cap` bytes; empty when switched off.
+#[derive(Default)]
+pub struct Backlog {
+    data: std::collections::VecDeque<u8>,
+    cap: usize,
+    title: Option<String>,
+}
+
+pub type BacklogSlot = Arc<Mutex<Backlog>>;
+
+/// 5 minutes at 160 kb/s.
+pub const BACKLOG_CAP: usize = 6 * 1024 * 1024;
+
+impl Backlog {
+    pub fn new(cap: usize) -> Self {
+        Self {
+            data: Default::default(),
+            cap,
+            title: None,
+        }
+    }
+
+    fn push(&mut self, bytes: &[u8]) {
+        if self.cap == 0 || self.title.is_none() {
+            return; // off, or no song to go back to yet
+        }
+        self.data.extend(bytes);
+        let over = self.data.len().saturating_sub(self.cap);
+        self.data.drain(..over);
+    }
+
+    /// A new song began: forget the previous one.
+    pub fn on_title(&mut self, title: &str) {
+        if self.title.as_deref() != Some(title) {
+            self.title = Some(title.to_string());
+            self.data.clear();
+        }
+    }
+
+    /// The current song so far.
+    pub fn since_title(&self) -> Vec<u8> {
+        self.data.iter().copied().collect()
+    }
+}
+
 impl Recorder {
     pub fn new(
         dir: &Path,
@@ -311,25 +357,40 @@ impl Recorder {
     }
 }
 
-/// Reader adapter that copies everything it reads into the recorder.
+/// Reader adapter that copies everything it reads into the recorder (and
+/// into the backlog, under the recorder's lock, so that starting a
+/// recording with the backlog neither loses nor repeats bytes).
 pub struct TeeReader<R: Read> {
     inner: R,
     slot: RecordSlot,
+    backlog: Option<BacklogSlot>,
 }
 
 impl<R: Read> TeeReader<R> {
-    pub fn new(inner: R, slot: RecordSlot) -> Self {
-        Self { inner, slot }
+    pub fn new(inner: R, slot: RecordSlot, backlog: Option<BacklogSlot>) -> Self {
+        Self {
+            inner,
+            slot,
+            backlog,
+        }
     }
 }
 
 impl<R: Read> Read for TeeReader<R> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         let n = self.inner.read(buf)?;
-        if n > 0
-            && let Ok(mut slot) = self.slot.lock()
-            && let Some(r) = slot.as_mut()
+        if n == 0 {
+            return Ok(0);
+        }
+        let Ok(mut slot) = self.slot.lock() else {
+            return Ok(n);
+        };
+        if let Some(b) = &self.backlog
+            && let Ok(mut b) = b.lock()
         {
+            b.push(&buf[..n]);
+        }
+        if let Some(r) = slot.as_mut() {
             // A recording failure (disk full, folder removed) must never stop
             // playback: the recorder is dropped and the player carries on.
             if r.write(&buf[..n]).is_err() {
@@ -587,6 +648,26 @@ mod tests {
             .collect();
         assert!(data.windows(album.len()).any(|w| w == album.as_slice()));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn backlog_keeps_the_current_song() {
+        let mut b = Backlog::new(10);
+        b.push(b"before any title");
+        assert!(b.since_title().is_empty());
+        b.on_title("A - One");
+        b.push(b"abc");
+        b.on_title("A - One"); // the same title again changes nothing
+        b.push(b"def");
+        assert_eq!(b.since_title(), b"abcdef");
+        b.push(b"ghijkl");
+        assert_eq!(b.since_title(), b"cdefghijkl", "capped, oldest dropped");
+        b.on_title("B - Two");
+        assert!(b.since_title().is_empty());
+        let mut off = Backlog::new(0);
+        off.on_title("X");
+        off.push(b"abc");
+        assert!(off.since_title().is_empty());
     }
 
     #[test]
