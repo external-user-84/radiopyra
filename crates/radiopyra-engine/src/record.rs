@@ -293,7 +293,14 @@ impl Recorder {
         let file = File::create(&path)?;
         self.files.push(path.clone());
         self.file_started = Some(std::time::Instant::now());
-        self.current = Some((path, BufWriter::new(file)));
+        let mut w = BufWriter::new(file);
+        // direct MP3/AAC copies get a tag here (MP3 encoding writes its own)
+        if self.mp3.is_none() && matches!(self.extension, "mp3" | "aac") {
+            let tag = id3v2_tag(self.file_title.as_deref(), &self.station_label);
+            w.write_all(&tag)?;
+            self.bytes += tag.len() as u64;
+        }
+        self.current = Some((path, w));
         self.started = true;
         Ok(())
     }
@@ -375,6 +382,59 @@ fn build_encoder(
         comment: b"Recorded by RadioPyra",
     });
     b.build().map_err(|e| err(&e))
+}
+
+/// An ID3v2.3 tag (UTF-16 text) for the start of a directly recorded MP3
+/// or AAC file (spec F5.7): song and artist from "Artist - Title", the
+/// station as album, the year and "Recorded by RadioPyra".
+fn id3v2_tag(title: Option<&str>, station: &str) -> Vec<u8> {
+    fn utf16(s: &str) -> Vec<u8> {
+        let mut v = vec![0xff, 0xfe];
+        v.extend(s.encode_utf16().flat_map(|u| u.to_le_bytes()));
+        v
+    }
+    fn frame(out: &mut Vec<u8>, id: &[u8; 4], data: &[u8]) {
+        out.extend_from_slice(id);
+        out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        out.extend_from_slice(&[0, 0]);
+        out.extend_from_slice(data);
+    }
+    let (artist, song) = match title.map(str::trim).filter(|t| !t.is_empty()) {
+        Some(t) => match t.split_once(" - ") {
+            Some((a, s)) => (a.trim(), s.trim()),
+            None => ("", t),
+        },
+        None => ("", ""),
+    };
+    let mut frames = Vec::new();
+    let mut text = |id: &[u8; 4], value: &str| {
+        if !value.is_empty() {
+            let mut data = vec![1u8];
+            data.extend(utf16(value));
+            frame(&mut frames, id, &data);
+        }
+    };
+    text(b"TIT2", song);
+    text(b"TPE1", artist);
+    text(b"TALB", station);
+    text(b"TYER", &chrono::Local::now().format("%Y").to_string());
+    let mut comment = vec![1u8];
+    comment.extend_from_slice(b"eng");
+    comment.extend(utf16(""));
+    comment.extend_from_slice(&[0, 0]);
+    comment.extend(utf16("Recorded by RadioPyra"));
+    frame(&mut frames, b"COMM", &comment);
+    let size = frames.len() as u32;
+    // the tag size is "synchsafe": 7 bits per byte
+    let mut tag = b"ID3\x03\x00\x00".to_vec();
+    tag.extend([
+        (size >> 21) as u8 & 0x7f,
+        (size >> 14) as u8 & 0x7f,
+        (size >> 7) as u8 & 0x7f,
+        size as u8 & 0x7f,
+    ]);
+    tag.extend(frames);
+    tag
 }
 
 fn extension_for(ct: Option<&str>) -> &'static str {
@@ -494,6 +554,38 @@ mod tests {
             b"recorded before"
         );
         assert!(!dir.join("Old - Song (2).mp3").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn direct_mp3_gets_id3_tag() {
+        let dir = std::env::temp_dir().join(format!("radiopyra-id3-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let mut r = Recorder::new(&dir, "Radio Ż", Some("audio/mpeg"), true)
+            .unwrap()
+            .with_title(Some("Kapela - Pieśń"));
+        r.write(&[0xff, 0xfb, 0x90, 0x00]).unwrap();
+        let files = r.finish().unwrap();
+        let data = fs::read(&files[0]).unwrap();
+        assert!(data.starts_with(b"ID3\x03\x00"));
+        let size = data[6..10]
+            .iter()
+            .fold(0usize, |a, b| (a << 7) | *b as usize);
+        assert_eq!(
+            &data[10 + size..],
+            &[0xff, 0xfb, 0x90, 0x00],
+            "audio right after the tag"
+        );
+        let text: Vec<u8> = "Pieśń"
+            .encode_utf16()
+            .flat_map(|u| u.to_le_bytes())
+            .collect();
+        assert!(data.windows(text.len()).any(|w| w == text.as_slice()));
+        let album: Vec<u8> = "Radio Ż"
+            .encode_utf16()
+            .flat_map(|u| u.to_le_bytes())
+            .collect();
+        assert!(data.windows(album.len()).any(|w| w == album.as_slice()));
         let _ = fs::remove_dir_all(&dir);
     }
 
