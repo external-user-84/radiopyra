@@ -141,7 +141,45 @@ pub fn tray_notify(title: &str, text: &str) {
     unsafe { Shell_NotifyIconW(NIM_MODIFY, &data) };
 }
 
-#[cfg(not(windows))]
+/// Linux: a notification through the desktop's notification service
+/// (`org.freedesktop.Notifications` on the session bus). Each one replaces
+/// the previous, so song changes do not pile up.
+#[cfg(target_os = "linux")]
+pub fn tray_notify(title: &str, text: &str) {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static LAST: AtomicU32 = AtomicU32::new(0);
+    let (title, text) = (title.to_string(), text.to_string());
+    // D-Bus calls block: off the UI thread
+    std::thread::spawn(move || {
+        let Ok(conn) = zbus::blocking::Connection::session() else {
+            return;
+        };
+        let hints: std::collections::HashMap<&str, zbus::zvariant::Value<'_>> =
+            std::collections::HashMap::new();
+        let reply = conn.call_method(
+            Some("org.freedesktop.Notifications"),
+            "/org/freedesktop/Notifications",
+            Some("org.freedesktop.Notifications"),
+            "Notify",
+            &(
+                "RadioPyra",
+                LAST.load(Ordering::Relaxed),
+                "radiopyra",
+                title.as_str(),
+                text.as_str(),
+                Vec::<&str>::new(),
+                hints,
+                6000i32,
+            ),
+        );
+        match reply.and_then(|m| m.body().deserialize::<u32>()) {
+            Ok(id) => LAST.store(id, Ordering::Relaxed),
+            Err(e) => radiopyra_app::log::error(&format!("notification: {e}")),
+        }
+    });
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn tray_notify(_title: &str, _text: &str) {}
 
 #[cfg(windows)]
