@@ -77,8 +77,8 @@ msgstr "Start with the system"
 msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
 msgstr "Play the last station when the program starts"
 
-msgid "Płynne przejście między radiostacjami (crossfade), s:"
-msgstr "Smooth transition between stations (crossfade), s:"
+msgid "Płynne przejście między stacjami, sekundy:"
+msgstr "Smooth transition between stations, seconds:"
 
 msgid "Długość przejścia w sekundach"
 msgstr "Transition length in seconds"
@@ -95,8 +95,8 @@ msgstr "Minimize to the system tray"
 msgid "Pokazuj powiadomienie przy zmianie utworu"
 msgstr "Show a notification when the song changes"
 
-msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
-msgstr "Download song covers (MusicBrainz, Cover Art Archive) and station logos"
+msgid "Pobieraj okładki utworów i logo stacji"
+msgstr "Download song covers and station logos"
 
 msgid "Usuń historię wyszukiwania"
 msgstr "Clear search history"
@@ -128,6 +128,12 @@ msgstr "Open"
 msgid "Dziel nagranie na pliki według tytułów utworów"
 msgstr "Split recordings into files by song title"
 
+msgid "Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"
+msgstr "Skip tracks shorter than 90 s (ads, announcements)"
+
+msgid "Nie nagrywaj utworów, które już są w folderze"
+msgstr "Do not record songs already in the folder"
+
 msgid "Przekoduj do MP3, jakość (kb/s):"
 msgstr "Re-encode to MP3, quality (kb/s):"
 
@@ -137,8 +143,8 @@ msgstr "The sound is encoded to MP3 with tags (artist, title, station). Works fo
 msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
 msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3."
 
-msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"
-msgstr "Sleep timer: fade out over the last minute"
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
+msgstr "Sleep timer: fade out over the last 30 s"
 
 msgid "Pokazuj okładki utworów (wkrótce)"
 msgstr "Show album covers (coming soon)"
@@ -315,6 +321,9 @@ msgstr "Privacy"
 
 msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
 msgstr "RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:"
+
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "Download song covers (MusicBrainz, Cover Art Archive) and station logos"
 
 msgid "Zaczynamy"
 msgstr "Let's go"

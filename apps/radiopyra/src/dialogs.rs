@@ -347,14 +347,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
     }
     dlg.set_can_delete(own && !is_new);
     dlg.set_name(st.name.as_str().into());
-    dlg.set_description(
-        if own {
-            description
-        } else {
-            String::new()
-        }
-        .into(),
-    );
+    dlg.set_description(if own { description } else { String::new() }.into());
     dlg.set_tags(st.tags.as_str().into());
     dlg.set_country(st.country.as_str().into());
     let mut urls: Vec<String> = Vec::new();
@@ -530,6 +523,8 @@ fn open_options(main: Weak<MainWindow>) {
             );
             dlg.set_sleep_fade(p.get_bool("sleep_fade", true));
             dlg.set_crossfade(p.get_bool("crossfade", false));
+            dlg.set_record_skip_short(p.get_bool("record_skip_short", false));
+            dlg.set_record_skip_recorded(p.get_bool("record_skip_recorded", false));
             let ms = p.get_i32("crossfade_ms", crate::CROSSFADE_DEFAULT_MS);
             let secs = format!("{}", ms as f32 / 1000.0).replace('.', ",");
             dlg.set_crossfade_secs(secs.into());
@@ -625,6 +620,8 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("record_mp3_kbps", d.get_record_mp3_kbps().as_str());
                     let _ = p.set("sleep_fade", b(d.get_sleep_fade()));
                     let _ = p.set("crossfade", b(d.get_crossfade()));
+                    let _ = p.set("record_skip_short", b(d.get_record_skip_short()));
+                    let _ = p.set("record_skip_recorded", b(d.get_record_skip_recorded()));
                     if let Ok(secs) = d.get_crossfade_secs().replace(',', ".").parse::<f32>() {
                         let _ = p.set("crossfade_ms", &((secs * 1000.0) as i32).to_string());
                     }

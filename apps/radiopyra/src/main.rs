@@ -2176,17 +2176,20 @@ pub(crate) fn record_dir() -> std::path::PathBuf {
 
 fn start_recording(ui: &MainWindow, only_current: bool) {
     let dir = record_dir();
-    let (split, mp3) = STATE.with(|s| {
+    let (split, mp3, skip_short, skip_recorded) = STATE.with(|s| {
         let s = s.borrow();
         let p = s.piwnica.as_ref();
         let split = p.map(|p| p.get_bool("record_split", true)).unwrap_or(true);
+        // F5.6: ads and jingles under 90 s, songs already in the folder
+        let skip_short = p.is_some_and(|p| p.get_bool("record_skip_short", false));
+        let skip_recorded = p.is_some_and(|p| p.get_bool("record_skip_recorded", false));
         // optional re-encoding to MP3 (decision D13), 192 kb/s by default
         let mp3 = p.filter(|p| p.get_bool("record_mp3", false)).map(|p| {
             p.get("record_mp3_kbps")
                 .and_then(|k| k.parse().ok())
                 .unwrap_or(192)
         });
-        (split, mp3)
+        (split, mp3, skip_short, skip_recorded)
     });
     let title = ui.get_track_title().to_string();
     let title = (!title.is_empty()).then_some(title);
@@ -2196,10 +2199,14 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
             (Some(p), Some(st)) => p.start_recording(
                 &dir,
                 &st.name,
-                split || only_current,
-                only_current,
-                title.as_deref(),
-                mp3,
+                &radiopyra_engine::player::RecordSetup {
+                    split_by_track: split || only_current,
+                    only_current,
+                    current_title: title.clone(),
+                    mp3_kbps: mp3,
+                    skip_shorter: (skip_short && !only_current).then(|| Duration::from_secs(90)),
+                    skip_recorded: skip_recorded && !only_current,
+                },
             ),
             _ => Err(crate::tr!("Nic nie jest odtwarzane.").to_string()),
         }

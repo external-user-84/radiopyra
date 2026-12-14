@@ -190,6 +190,8 @@ export component OptionsDialog inherits Window {
     in-out property <string> record-dir;
     in-out property <bool> record-split;
     in-out property <bool> record-mp3;
+    in-out property <bool> record-skip-short;
+    in-out property <bool> record-skip-recorded;
     in-out property <string> record-mp3-kbps: "192";
     in-out property <bool> sleep-fade;
     in-out property <bool> crossfade;
@@ -259,8 +261,9 @@ export component OptionsDialog inherits Window {
                         CheckBox { text: @tr("Włącz ostatnio słuchaną stację po uruchomieniu programu"); checked <=> root.autoplay; }
                         HorizontalLayout {
                             spacing: 6px;
-                            CheckBox { text: @tr("Płynne przejście między radiostacjami (crossfade), s:"); checked <=> root.crossfade; }
+                            CheckBox { text: @tr("Płynne przejście między stacjami, sekundy:"); checked <=> root.crossfade; }
                             ComboBox {
+                                width: 70px;
                                 model: ["0,5", "1", "1,5", "2", "3", "4", "5"];
                                 current-value <=> root.crossfade-secs;
                                 enabled: root.crossfade;
@@ -272,7 +275,7 @@ export component OptionsDialog inherits Window {
                         CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
                         CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
                         CheckBox { text: @tr("Pokazuj powiadomienie przy zmianie utworu"); checked <=> root.notify-songs; }
-                        CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"); checked <=> root.covers; }
+                        CheckBox { text: @tr("Pobieraj okładki utworów i logo stacji"); checked <=> root.covers; }
                         Rectangle { height: 12px; }
                         HorizontalLayout { alignment: start; Button { text: @tr("Usuń historię wyszukiwania"); clicked => { root.clear-searches(); } } }
                     }
@@ -295,6 +298,8 @@ export component OptionsDialog inherits Window {
                             Button { text: @tr("Otwórz"); clicked => { root.open-record-dir(); } }
                         }
                         CheckBox { text: @tr("Dziel nagranie na pliki według tytułów utworów"); checked <=> root.record-split; }
+                        CheckBox { text: @tr("Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"); checked <=> root.record-skip-short; enabled: root.record-split; }
+                        CheckBox { text: @tr("Nie nagrywaj utworów, które już są w folderze"); checked <=> root.record-skip-recorded; enabled: root.record-split; }
                         HorizontalLayout {
                             spacing: 6px;
                             CheckBox { text: @tr("Przekoduj do MP3, jakość (kb/s):"); checked <=> root.record-mp3; }
@@ -311,7 +316,7 @@ export component OptionsDialog inherits Window {
                                 : @tr("Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3.");
                         }
                         Rectangle { height: 8px; }
-                        CheckBox { text: @tr("Wyłącznik czasowy: stopniowo ściszaj przez ostatnią minutę"); checked <=> root.sleep-fade; }
+                        CheckBox { text: @tr("Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"); checked <=> root.sleep-fade; }
                     }
                     if root.page == 3: Page {
                         heading: @tr("Zaawansowane");

@@ -32,6 +32,22 @@ pub struct RecordOptions {
     pub mp3_kbps: Option<u32>,
 }
 
+/// How to record (see [`PlayerHandle::start_recording`]).
+#[derive(Debug, Clone, Default)]
+pub struct RecordSetup {
+    pub split_by_track: bool,
+    /// Stop at the next title change.
+    pub only_current: bool,
+    /// The title playing now (names the first file).
+    pub current_title: Option<String>,
+    /// Re-encode to MP3 at this bitrate (kb/s).
+    pub mp3_kbps: Option<u32>,
+    /// With splitting: delete tracks shorter than this (spec F5.6).
+    pub skip_shorter: Option<std::time::Duration>,
+    /// With splitting: leave out tracks already recorded (F5.6).
+    pub skip_recorded: bool,
+}
+
 #[derive(Debug, Clone)]
 pub struct PlayerOptions {
     pub decoder: DecoderKind,
@@ -115,11 +131,9 @@ impl PlayerHandle {
         &self,
         dir: &std::path::Path,
         station: &str,
-        split_by_track: bool,
-        only_current: bool,
-        current_title: Option<&str>,
-        mp3_kbps: Option<u32>,
+        setup: &RecordSetup,
     ) -> Result<(), String> {
+        let mp3_kbps = setup.mp3_kbps;
         let info = self.stream.lock().ok().and_then(|s| s.clone());
         let Some((icy_name, content_type, hls)) = info else {
             return Err("stacja jeszcze się łączy".into());
@@ -135,10 +149,12 @@ impl PlayerHandle {
         } else {
             station.to_string()
         };
-        let mut rec = Recorder::new(dir, &name, content_type.as_deref(), split_by_track)
+        let mut rec = Recorder::new(dir, &name, content_type.as_deref(), setup.split_by_track)
             .map_err(|e| e.to_string())?
-            .only_current_track(only_current)
-            .with_title(current_title);
+            .only_current_track(setup.only_current)
+            .with_title(setup.current_title.as_deref())
+            .skip_shorter_than(setup.skip_shorter)
+            .skip_recorded(setup.skip_recorded);
         if let Some(kbps) = mp3_kbps {
             rec = rec.transcode_mp3(kbps);
         }

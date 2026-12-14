@@ -37,6 +37,15 @@ pub struct Recorder {
     station_label: String,
     /// Bytes written so far into all files of this recording.
     bytes: u64,
+    /// Split recordings: delete tracks shorter than this (ads, jingles).
+    skip_shorter: Option<std::time::Duration>,
+    /// Split recordings: leave out tracks whose file already exists.
+    skip_recorded: bool,
+    /// When the current file was opened.
+    file_started: Option<std::time::Instant>,
+    /// The current track is left out (already recorded): nothing is written
+    /// until the next title.
+    skipping: bool,
 }
 
 /// MP3 encoder state; one encoder per file, so each file gets its own tags.
@@ -76,7 +85,24 @@ impl Recorder {
             file_title: None,
             station_label: station.to_string(),
             bytes: 0,
+            skip_shorter: None,
+            skip_recorded: false,
+            file_started: None,
+            skipping: false,
         })
+    }
+
+    /// With splitting: delete each track shorter than `min` when it ends
+    /// (spec F5.6; the cut-off first and last tracks too).
+    pub fn skip_shorter_than(mut self, min: Option<std::time::Duration>) -> Self {
+        self.skip_shorter = min;
+        self
+    }
+
+    /// With splitting: leave out tracks already recorded (same file name).
+    pub fn skip_recorded(mut self, on: bool) -> Self {
+        self.skip_recorded = on;
+        self
     }
 
     /// Re-encode to MP3 at `kbps` (feed it with [`Recorder::write_pcm`]).
@@ -198,7 +224,7 @@ impl Recorder {
     }
 
     fn rotate_if_due(&mut self) -> io::Result<()> {
-        if self.current.is_none()
+        if (self.current.is_none() && !self.skipping)
             || (self.split_by_track && self.pending_title.is_some() && self.started)
         {
             self.rotate()?;
@@ -227,8 +253,17 @@ impl Recorder {
 
     fn close_file(&mut self) -> io::Result<()> {
         self.flush_mp3()?;
-        if let Some((_, mut w)) = self.current.take() {
+        if let Some((path, mut w)) = self.current.take() {
             w.flush()?;
+            drop(w);
+            let short = self.split_by_track
+                && self
+                    .skip_shorter
+                    .zip(self.file_started)
+                    .is_some_and(|(min, at)| at.elapsed() < min);
+            if short && fs::remove_file(&path).is_ok() {
+                self.files.retain(|f| *f != path);
+            }
         }
         Ok(())
     }
@@ -244,6 +279,12 @@ impl Recorder {
             None => format!("{} {}", self.station, timestamp()),
         };
         let mut path = self.dir.join(format!("{base}.{}", self.extension));
+        self.skipping =
+            self.split_by_track && self.skip_recorded && title.is_some() && path.exists();
+        if self.skipping {
+            self.started = true;
+            return Ok(());
+        }
         let mut n = 2;
         while path.exists() {
             path = self.dir.join(format!("{base} ({n}).{}", self.extension));
@@ -251,6 +292,7 @@ impl Recorder {
         }
         let file = File::create(&path)?;
         self.files.push(path.clone());
+        self.file_started = Some(std::time::Instant::now());
         self.current = Some((path, BufWriter::new(file)));
         self.started = true;
         Ok(())
@@ -420,6 +462,38 @@ mod tests {
                 data.len()
             );
         }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn skips_short_and_recorded_tracks() {
+        use std::time::Duration;
+        let dir = std::env::temp_dir().join(format!("radiopyra-skip-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("Old - Song.mp3"), b"recorded before").unwrap();
+        let mut r = Recorder::new(&dir, "Test FM", Some("audio/mpeg"), true)
+            .unwrap()
+            .skip_shorter_than(Some(Duration::from_millis(150)))
+            .skip_recorded(true)
+            .with_title(Some("Jingle"));
+        r.write(b"short").unwrap();
+        r.on_title("Old - Song");
+        r.write(b"already have it").unwrap();
+        r.on_title("New - Song");
+        r.write(b"long enough").unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        r.on_title("Next");
+        r.write(b"x").unwrap();
+        let files = r.finish().unwrap();
+        // the jingle was too short, the old song skipped, "Next" cut short
+        assert_eq!(files, vec![dir.join("New - Song.mp3")]);
+        assert!(!dir.join("Jingle.mp3").exists());
+        assert_eq!(
+            fs::read(dir.join("Old - Song.mp3")).unwrap(),
+            b"recorded before"
+        );
+        assert!(!dir.join("Old - Song (2).mp3").exists());
         let _ = fs::remove_dir_all(&dir);
     }
 
