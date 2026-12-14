@@ -271,6 +271,43 @@ fn open_songs() {
 
 // ------------------------------------------------------------------ station
 
+/// Logo, home page and last check of a station from the database (F1.7).
+fn show_station_extras(dlg: &StationDialog, st: &Station) {
+    let home = st.homepage.clone().unwrap_or_default();
+    dlg.set_homepage(home.as_str().into());
+    dlg.on_open_homepage(move || {
+        if home.starts_with("http://") || home.starts_with("https://") {
+            let _ = open::that_detached(&home);
+        }
+    });
+    let checked = st
+        .last_ok
+        .as_deref()
+        .and_then(|t| t.get(..10))
+        .map(|d| crate::tr!("Ostatnio działała: {date}", date = d))
+        .unwrap_or_default();
+    dlg.set_checked_text(checked.into());
+    let images = STATE.with(|s| {
+        s.borrow()
+            .piwnica
+            .as_ref()
+            .is_none_or(|p| p.get_bool("covers", true))
+    });
+    let Some(favicon) = st.favicon.clone().filter(|_| images) else {
+        return;
+    };
+    let dw = dlg.as_weak();
+    std::thread::spawn(move || {
+        let file = crate::logos::get(&favicon);
+        let _ = dw.upgrade_in_event_loop(move |d| {
+            if let Some(img) = file.and_then(|f| slint::Image::load_from_path(&f).ok()) {
+                d.set_logo(img);
+                d.set_has_logo(true);
+            }
+        });
+    });
+}
+
 fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
     let Ok(dlg) = StationDialog::new() else {
         return;
@@ -305,13 +342,16 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
         .into(),
     );
     dlg.set_read_only(!own);
+    if !own {
+        show_station_extras(&dlg, &st);
+    }
     dlg.set_can_delete(own && !is_new);
     dlg.set_name(st.name.as_str().into());
     dlg.set_description(
         if own {
             description
         } else {
-            st.homepage.clone().unwrap_or_default()
+            String::new()
         }
         .into(),
     );

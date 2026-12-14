@@ -11,6 +11,12 @@ msgstr "Source URL:"
 msgid "Szczegóły radiostacji"
 msgstr "Station details"
 
+msgid "Logo stacji"
+msgstr "Station logo"
+
+msgid "brak strony WWW"
+msgstr "no website"
+
 msgid "* Tytuł:"
 msgstr "* Title:"
 
@@ -89,8 +95,8 @@ msgstr "Minimize to the system tray"
 msgid "Pokazuj powiadomienie przy zmianie utworu"
 msgstr "Show a notification when the song changes"
 
-msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"
-msgstr "Download album covers (MusicBrainz, Cover Art Archive)"
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "Download song covers (MusicBrainz, Cover Art Archive) and station logos"
 
 msgid "Usuń historię wyszukiwania"
 msgstr "Clear search history"
@@ -558,6 +564,9 @@ msgstr "Do you really want to delete the station “{name}”?"
 
 msgid "Usunąć całą historię utworów?"
 msgstr "Delete the whole song history?"
+
+msgid "Ostatnio działała: {date}"
+msgstr "Last worked: {date}"
 
 msgid "Dodawanie nowej radiostacji"
 msgstr "Add a new station"

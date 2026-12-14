@@ -52,6 +52,12 @@ export component StationDialog inherits Window {
     in-out property <string> url5;
     in-out property <string> codec0;
     in-out property <string> bitrate0;
+    // stations from the database: logo, home page, last successful check
+    in property <image> logo;
+    in property <bool> has-logo;
+    in property <string> homepage;
+    in property <string> checked-text;
+    callback open-homepage();
     callback save();
     callback cancel();
     callback delete();
@@ -59,7 +65,7 @@ export component StationDialog inherits Window {
     title: root.dialog-title;
     icon: @image-url("radiopyra.svg");
     width: 540px;
-    height: 400px;
+    height: root.read-only ? 462px : 400px;
     background: Theme.bg;
     default-font-size: 12px;
 
@@ -72,6 +78,46 @@ export component StationDialog inherits Window {
     VerticalLayout {
         padding: 14px;
         spacing: 6px;
+
+        if root.read-only: HorizontalLayout {
+            spacing: 12px;
+            height: 56px;
+            Rectangle {
+                width: 56px;
+                border-width: 1px;
+                border-color: Theme.list-border;
+                background: Theme.list-bg;
+                if root.has-logo: Image {
+                    x: 2px; y: 2px;
+                    width: parent.width - 4px;
+                    height: parent.height - 4px;
+                    source: root.logo;
+                    image-fit: contain;
+                    accessible-role: image;
+                    accessible-label: @tr("Logo stacji");
+                }
+                if !root.has-logo: Image {
+                    source: @image-url("pyra-pixel.png");
+                    image-rendering: pixelated;
+                    width: 33px;
+                    height: 39px;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                Text {
+                    text: root.homepage != "" ? root.homepage : @tr("brak strony WWW");
+                    color: root.homepage != "" ? Theme.link : Theme.text-dim;
+                    overflow: elide;
+                    TouchArea {
+                        mouse-cursor: root.homepage != "" ? pointer : default;
+                        clicked => { if root.homepage != "" { root.open-homepage(); } }
+                    }
+                }
+                Text { text: root.checked-text; color: Theme.text-dim; overflow: elide; }
+            }
+        }
 
         HorizontalLayout { spacing: 8px; height: 26px;
             Label { text: @tr("* Tytuł:"); }
@@ -226,7 +272,7 @@ export component OptionsDialog inherits Window {
                         CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
                         CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
                         CheckBox { text: @tr("Pokazuj powiadomienie przy zmianie utworu"); checked <=> root.notify-songs; }
-                        CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"); checked <=> root.covers; }
+                        CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"); checked <=> root.covers; }
                         Rectangle { height: 12px; }
                         HorizontalLayout { alignment: start; Button { text: @tr("Usuń historię wyszukiwania"); clicked => { root.clear-searches(); } } }
                     }
@@ -624,7 +670,7 @@ export component WelcomeDialog inherits Window {
                 color: Theme.text;
                 wrap: word-wrap;
             }
-            CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive)"); checked <=> root.covers; }
+            CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"); checked <=> root.covers; }
             CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
             CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
         }

@@ -13,6 +13,7 @@ mod dialogs;
 mod hotkeys;
 mod i18n;
 mod instance;
+mod logos;
 mod media;
 mod search;
 mod spectrum_image;
@@ -2563,6 +2564,8 @@ fn remote_command(ui: &MainWindow, args: &[String]) {
     match value("--open").as_deref() {
         Some("favmenu") => ui.invoke_request_menu(0),
         Some("group") => ui.invoke_new_fav_group(),
+        Some("details") => ui.invoke_show_details(0),
+        Some("eq") => ui.invoke_open_eq(),
         _ => {}
     }
     // put the current station (a favourite) into a group, "" = none

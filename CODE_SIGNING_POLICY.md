@@ -33,6 +33,8 @@ operating it. In particular, RadioPyra:
   Cover Art Archive (sending the song title the station broadcasts), for
   the cover view and the system's media panel; this can be turned off in
   the options;
+* downloads a station's logo from the address in the station database
+  when the user opens that station's details (same option as covers);
 * sends no telemetry, statistics, installation identifiers or listening
   data, and reports nothing to Radio-Browser.
 
