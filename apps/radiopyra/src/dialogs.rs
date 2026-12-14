@@ -6,7 +6,7 @@ use radiopyra_stations::model::Station;
 use slint::{ComponentHandle, Model, Weak};
 
 use crate::{
-    AboutDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog,
+    AboutDialog, EqDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog,
     StationDialog, Theme, WelcomeDialog, record_dir, refresh_lists, set_clipboard,
     set_current_fav_group, set_results, station_at,
 };
@@ -18,6 +18,7 @@ thread_local! {
     static SONGS_DLG: RefCell<Option<SongsDialog>> = const { RefCell::new(None) };
     static GROUP_DLG: RefCell<Option<GroupDialog>> = const { RefCell::new(None) };
     static WELCOME_DLG: RefCell<Option<WelcomeDialog>> = const { RefCell::new(None) };
+    static EQ_DLG: RefCell<Option<EqDialog>> = const { RefCell::new(None) };
 }
 
 static THEME_MODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
@@ -35,9 +36,14 @@ pub fn sync_theme(mode: i32) {
     SONGS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     GROUP_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     WELCOME_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    EQ_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
 }
 
 pub fn wire(ui: &MainWindow) {
+    ui.on_open_eq({
+        let weak = ui.as_weak();
+        move || open_eq(weak.clone())
+    });
     ui.on_show_details({
         let weak = ui.as_weak();
         move |row| {
@@ -1018,6 +1024,76 @@ pub fn open_welcome(main: Weak<MainWindow>) {
     });
     let _ = dlg.show();
     WELCOME_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+// ------------------------------------------------------------------ equalizer
+
+/// The user's own equalizer (spec F2.9): moving a slider switches to it
+/// and is heard at once; the gains are saved as `eq_custom`.
+fn open_eq(main: Weak<MainWindow>) {
+    if let Some(d) = EQ_DLG
+        .with(|d| d.borrow().as_ref().map(|d| d.as_weak()))
+        .and_then(|w| w.upgrade())
+    {
+        let _ = d.show();
+        return;
+    }
+    let Ok(dlg) = EqDialog::new() else { return };
+    dlg.invoke_apply_theme(theme_mode());
+    let show = |d: &EqDialog, g: [f32; 5]| {
+        d.set_gains(slint::ModelRc::new(slint::VecModel::from(g.to_vec())));
+    };
+    show(&dlg, radiopyra_engine::eq::custom());
+    let apply = {
+        let main = main.clone();
+        move |g: [f32; 5]| {
+            radiopyra_engine::eq::set_custom(g);
+            if let Some(ui) = main.upgrade()
+                && ui.get_eq_preset() != radiopyra_engine::eq::CUSTOM as i32
+            {
+                ui.invoke_set_eq(radiopyra_engine::eq::CUSTOM as i32);
+            }
+            let text = g.map(|v| format!("{v:.0}")).join(",");
+            STATE.with(|s| {
+                if let Some(p) = &s.borrow().piwnica {
+                    let _ = p.set("eq_custom", &text);
+                }
+            });
+        }
+    };
+    dlg.on_changed({
+        let dw = dlg.as_weak();
+        let apply = apply.clone();
+        move |band, value| {
+            let mut g = radiopyra_engine::eq::custom();
+            if let Some(slot) = g.get_mut(band as usize) {
+                *slot = value.round();
+            }
+            apply(g);
+            if let Some(d) = dw.upgrade() {
+                show(&d, g);
+            }
+        }
+    });
+    dlg.on_reset({
+        let dw = dlg.as_weak();
+        move || {
+            apply([0.0; 5]);
+            if let Some(d) = dw.upgrade() {
+                show(&d, [0.0; 5]);
+            }
+        }
+    });
+    dlg.on_close_clicked({
+        let dw = dlg.as_weak();
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+        }
+    });
+    let _ = dlg.show();
+    EQ_DLG.with(|d| *d.borrow_mut() = Some(dlg));
 }
 
 // ------------------------------------------------------------------ about

@@ -313,6 +313,12 @@ msgstr "RadioPyra collects no statistics and tells no one what you listen to. Ap
 msgid "Zaczynamy"
 msgstr "Let's go"
 
+msgid "Korektor – ustawienia własne"
+msgstr "Equalizer – custom settings"
+
+msgid "Wyzeruj"
+msgstr "Reset"
+
 msgid "Zatrzymano"
 msgstr "Stopped"
 
@@ -387,6 +393,12 @@ msgstr "Bass boost"
 
 msgid "Mowa"
 msgstr "Speech"
+
+msgid "Własny"
+msgstr "Custom"
+
+msgid "Ustawienia własne…"
+msgstr "Custom settings…"
 
 msgid "Okno"
 msgstr "Window"

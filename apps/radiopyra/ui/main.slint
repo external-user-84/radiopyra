@@ -7,7 +7,7 @@
 import { ListView, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 export { Theme }
-export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow, GroupDialog, WelcomeDialog } from "dialogs.slint";
+export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow, GroupDialog, WelcomeDialog, EqDialog } from "dialogs.slint";
 
 export struct StationRow {
     name: string,
@@ -419,6 +419,7 @@ export component MainWindow inherits Window {
     in property <bool> has-cover;
     callback cover-view-changed();
     callback set-eq(int);
+    callback open-eq();
     callback set-language(string);
     in property <string> status-text: @tr("Zatrzymano");
     in property <string> badge-text;
@@ -620,6 +621,9 @@ export component MainWindow inherits Window {
                 MenuItem { title: @tr("Klasyka"); checkable: true; checked: root.eq-preset == 4; activated => { root.set-eq(4); } }
                 MenuItem { title: @tr("Więcej basu"); checkable: true; checked: root.eq-preset == 5; activated => { root.set-eq(5); } }
                 MenuItem { title: @tr("Mowa"); checkable: true; checked: root.eq-preset == 6; activated => { root.set-eq(6); } }
+                MenuItem { title: @tr("Własny"); checkable: true; checked: root.eq-preset == 7; activated => { root.set-eq(7); } }
+                MenuSeparator { }
+                MenuItem { title: @tr("Ustawienia własne…"); activated => { root.open-eq(); } }
             }
             Menu {
                 title: @tr("Okno");

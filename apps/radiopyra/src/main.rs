@@ -311,6 +311,7 @@ fn main() -> Result<(), slint::PlatformError> {
             Some("details") => ui.invoke_show_details(0),
             Some("new") => ui.invoke_new_station(),
             Some("songs") => ui.invoke_show_songs(),
+            Some("eq") => ui.invoke_open_eq(),
             Some("favmenu") => ui.invoke_request_menu(0),
             _ => {}
         }
@@ -844,6 +845,14 @@ fn open_piwnica(ui: &MainWindow) {
         .or_else(|| p.get("language"))
         .unwrap_or_else(|| i18n::system_language().to_string());
     set_language(ui, &lang);
+    // own equalizer gains, "g1,g2,g3,g4,g5" in dB (F2.9)
+    if let Some(text) = p.get("eq_custom") {
+        let mut g = [0.0f32; 5];
+        for (slot, v) in g.iter_mut().zip(text.split(',')) {
+            *slot = v.trim().parse().unwrap_or(0.0);
+        }
+        radiopyra_engine::eq::set_custom(g);
+    }
     set_eq(ui, p.get_i32("eq", 0));
     ui.set_cover_view(p.get_bool("cover_view", false));
     restore_columns(ui, &p);

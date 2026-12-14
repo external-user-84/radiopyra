@@ -1,6 +1,6 @@
 // RadioPyra – dialogs: station details / new station, options, about.
 
-import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette, ListView } from "std-widgets.slint";
+import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette, ListView, Slider } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 
 component Label inherits Text {
@@ -631,6 +631,62 @@ export component WelcomeDialog inherits Window {
         HorizontalLayout {
             alignment: end;
             Button { text: @tr("Zaczynamy"); primary: true; clicked => { root.begin(); } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ equalizer
+
+// The user's own equalizer: five sliders, ±12 dB, applied while moving.
+export component EqDialog inherits Window {
+    in-out property <[float]> gains: [0, 0, 0, 0, 0];
+    callback changed(int, float);
+    callback reset();
+    callback close-clicked();
+
+    title: @tr("Korektor – ustawienia własne");
+    icon: @image-url("radiopyra.svg");
+    width: 360px;
+    height: 250px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 8px;
+            vertical-stretch: 1;
+            for label[i] in ["60 Hz", "250 Hz", "1 kHz", "4 kHz", "16 kHz"]: VerticalLayout {
+                spacing: 4px;
+                Text {
+                    text: (root.gains[i] > 0 ? "+" : "") + round(root.gains[i]) + " dB";
+                    color: Theme.text;
+                    horizontal-alignment: center;
+                }
+                Slider {
+                    orientation: vertical;
+                    minimum: -12;
+                    maximum: 12;
+                    step: 1;
+                    // the minimum is at the bottom: up = louder
+                    value: root.gains[i];
+                    accessible-label: label;
+                    changed(v) => { root.changed(i, v); }
+                }
+                Text { text: label; color: Theme.text; horizontal-alignment: center; }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Button { text: @tr("Wyzeruj"); clicked => { root.reset(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Button { text: @tr("Zamknij"); primary: true; clicked => { root.close-clicked(); } }
         }
     }
 }
