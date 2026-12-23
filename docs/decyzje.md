@@ -42,7 +42,7 @@ Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji;
 
 ## D7. Codzienna baza: cron na Hostido, repozytorium na Hostido (2026-11-30)
 
-* Cron na koncie KONTO codziennie o 4:17 uruchamia `build-db.sh`: pobranie z Radio-Browser, budowa, podpis kluczem **serwerowym**, publikacja na `https://radiopyra.com/db/`. Szczegóły i polecenia: `deploy/hostido/README.md`.
+* Cron na koncie Hostido codziennie o 4:17 uruchamia `build-db.sh`: pobranie z Radio-Browser, budowa, podpis kluczem **serwerowym**, publikacja na `https://radiopyra.com/db/`. Szczegóły i polecenia: `deploy/hostido/README.md`.
 * Klucz serwerowy wygenerowany na serwerze (nie opuszcza go). Świadomie zaakceptowane ryzyko klucza na hostingu współdzielonym, ograniczone drugim, domowym kluczem zapasowym, któremu aplikacja też ufa.
 * Repozytorium git: prywatne, „gołe” repozytorium na Hostido (`~/git/radiopyra.git`, remote `hostido`). Commity wypychamy tam. (Od 2026-12-02 także na GitHub, zob. D11.)
 
@@ -66,7 +66,7 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * Repozytorium `github.com/external-user-84/radiopyra` (konto prywatne autora, nie organizacja), **prywatne** zgodnie z D6. Hostido zostaje jako kopia zapasowa; commity trafiają na oba remote'y (`hostido`, `github`).
 * Commity podpisane adresem noreply GitHuba; historia została przepisana, by nie zawierała prywatnego adresu e-mail.
 * CI w prywatnym repozytorium ma limit 2000 minut/mies. (Windows ×2, macOS ×10): każdy push sprawdza tylko Linuksa, a Windows i macOS – pull requesty, cotygodniowy przebieg i uruchomienie ręczne. Pełny przebieg na 3 systemach kosztuje ok. 85 minut z limitu.
-* Przed upublicznieniem: usunąć z dokumentacji szczegóły konta Hostido (login, port SSH, ścieżki kluczy).
+* Przed upublicznieniem: usunąć z dokumentacji szczegóły konta Hostido (login, port SSH, ścieżki kluczy). **Zrobione 2026-12-23**, także w całej historii: identyfikatory commitów sprzed tej daty są inne niż wcześniej (w starszych notatkach i przebiegach CI).
 
 ## D12. Linux: na razie tylko AppImage (2026-12-12)
 

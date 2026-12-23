@@ -12,7 +12,7 @@ Decyzja D13: instalator i `radiopyra.exe` podpisuje bezpłatnie SignPath Foundat
 
 ## Kroki (do zrobienia przez autora)
 
-1. Upublicznić repozytorium (wcześniej usunąć szczegóły konta Hostido z dokumentacji, D11).
+1. Upublicznić repozytorium (szczegóły konta Hostido usunięto 2026-12-23, D11). Nie wystarczy przełączyć obecnego: stare przebiegi Actions prowadzą do commitów sprzed czyszczenia. Trzeba założyć nowe repozytorium `radiopyra` i wysłać do niego historię, a obecne zostawić prywatne pod inną nazwą.
 2. Złożyć wniosek: https://signpath.org/apply (projekt: RadioPyra, repozytorium github.com/external-user-84/radiopyra).
 3. Po akceptacji, w SignPath:
    * w organizacji dodać zaufany system budowania **GitHub.com** i połączyć go z projektem `radiopyra`;

@@ -63,7 +63,7 @@ Każdy błąd zostawia dotychczasową bazę nietkniętą.
 
 ## Klucze
 
-* Klucz prywatny: `KLUCZE\db-signing.secret`, **poza repozytorium**. Trzeba zrobić kopię zapasową (np. menedżer haseł lub zaszyfrowany pendrive). Kto go ma, może podpisać bazę, którą zaakceptują wszystkie aplikacje.
+* Klucz prywatny: `db-signing.secret` w osobnym folderze **poza repozytorium**. Trzeba zrobić kopię zapasową (np. menedżer haseł lub zaszyfrowany pendrive). Kto go ma, może podpisać bazę, którą zaakceptują wszystkie aplikacje.
 * Klucz publiczny (trafi do aplikacji): `40229826a69e94eb94713a7fdf76a5d7ca6aed28868615a78ad2f8192aa11805`.
 * Klucz prywatny **nie powinien trafiać na współdzielony hosting**. Na serwer wysyłamy tylko gotowe, podpisane pliki.
 

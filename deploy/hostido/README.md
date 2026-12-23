@@ -1,6 +1,10 @@
 # Wdrożenie: codzienna baza stacji na Hostido
 
-Serwer: Hostido (konto KONTO, CloudLinux 8, LiteSpeed), połączenie SSH „Hostido” (port PORT).
+Serwer: hosting współdzielony Hostido (CloudLinux 8, LiteSpeed), dostęp przez SSH.
+
+W poleceniach poniżej `KONTO`, `SERWER`, `PORT`, `KLUCZ_SSH` i `KLUCZE` to nazwy
+zastępcze. Prawdziwe wartości są poza repozytorium, w pliku `hostido.md` w
+folderze z kluczami podpisu.
 
 ## Co działa na serwerze
 
