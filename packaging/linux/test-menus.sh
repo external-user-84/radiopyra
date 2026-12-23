@@ -4,7 +4,8 @@
 #
 #   xvfb-run -a -s "-screen 0 1280x900x24" packaging/linux/test-menus.sh target/debug/radiopyra
 #
-# Needs xdotool, openbox, xmessage (x11-utils) and python3. Nothing is
+# Needs xdotool, openbox, xwininfo (x11-utils), libxkbcommon-x11 and python3;
+# import (ImageMagick) for the optional folder of screenshots. Nothing is
 # downloaded: the test profile sends all traffic to a closed local port.
 set -euo pipefail
 exe=$(realpath "$1")
@@ -65,12 +66,18 @@ expect() { # number of menus, what happened
     fail "$2: expected $1 menu windows, found $(count)"
 }
 shot() { [ -z "$shots" ] || { mkdir -p "$shots"; import -window root "$shots/$1.png"; }; }
-place() { eval "$(xdotool getwindowgeometry --shell "$main" | sed 's/^/M/')"; }
-right_click() { xdotool mousemove --window "$main" 400 45 click 3; sleep 0.6; }
+# position and size of the contents of the program's window
+place() {
+    read -r MX MY MWIDTH MHEIGHT < <(xwininfo -id "$main" | awk '
+        /Absolute upper-left X/ {x=$NF} /Absolute upper-left Y/ {y=$NF}
+        /Width:/ {w=$NF} /Height:/ {h=$NF} END {print x, y, w, h}')
+}
+focus() { timeout 5 xdotool windowfocus --sync "$1" || true; }
+right_click() { xdotool mousemove --window "$main" 400 60 click 3; sleep 0.6; }
 keys() { for k in "$@"; do xdotool key "$k"; sleep 0.08; done; }
 
 xdotool windowmove "$main" 200 60; sleep 0.5
-xdotool windowfocus --sync "$main" 2>/dev/null || true
+focus "$main"
 place
 right_click
 expect 1 "right click opens the menu"
@@ -89,27 +96,27 @@ keys Left; expect 1 "Left closes the submenu"
 keys Escape; expect 0 "Escape closes the menu"
 
 right_click; expect 1 "open again"
-xdotool mousemove --window "$main" 60 45 click 1
+xdotool mousemove --window "$main" 60 150 click 1
 expect 0 "a click in the window closes the menu"
 
 right_click; expect 1 "open again"
-xdotool mousemove $((x + 90)) $((y + 256)); sleep 1
+# (the heights are shares of the menu: 7th and 8th of its 17 entries)
+xdotool mousemove $((x + 90)) $((y + h * 255 / 572)); sleep 1
 expect 2 "resting on an entry opens its submenu"
-xdotool mousemove $((x + 90)) $((y + 212)) click 1; sleep 0.5
+xdotool mousemove $((x + 90)) $((y + h * 214 / 572)) click 1; sleep 0.5
 expect 0 "a click on an entry closes the menus"
-xdotool search --sync --onlyvisible --name '^Historia utwor' >/dev/null || fail "the entry did nothing"
+timeout 10 xdotool search --sync --onlyvisible --name '^Historia utwor' >/dev/null || fail "the entry did nothing"
 songs=$(xdotool search --onlyvisible --name '^Historia utwor' | head -1)
 echo "ok: the entry opened its window"
 
-xdotool windowfocus --sync "$main"; right_click; expect 1 "open again"
-xdotool windowfocus --sync "$songs"
+focus "$main"; right_click; expect 1 "open again"
+focus "$songs"
 expect 0 "the menu closes when another window gets the focus"
-xdotool windowclose "$songs" 2>/dev/null || true
 
 # at the lower right corner everything has to stay on the screen
 read -r sw sh < <(xdotool getdisplaygeometry)
 xdotool windowmove "$main" $((sw - 500)) $((sh - 380)); sleep 0.5
-xdotool windowfocus --sync "$main"; right_click; expect 1 "open in the corner"
+focus "$main"; right_click; expect 1 "open in the corner"
 keys Down Down Down Down Down Down Down Down Right
 expect 2 "submenu in the corner"
 menus | while read -r _ x y w h; do
