@@ -8,5 +8,7 @@
 # Signing keys must never be committed
 *.secret
 *.key
+# Checking a patched dependency on its own leaves a lock file
+/third_party/*/Cargo.lock
 # Machine-specific Cargo settings (FFmpeg/libclang paths)
 /.cargo/config.toml

@@ -92,3 +92,10 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Filtry (F1.3, F1.6): przycisk obok pola szukania** otwiera menu Kraj ▸, Gatunek ▸, Język ▸, Kodek ▸ (najczęstsze wartości z licznikami) oraz „Tylko ulubione” i „Tylko moje stacje”. Aktywny filtr widać przy liczniku wyników. Klasyczne okno (D9) nie ma miejsca na listy filtrów.
 * **Ręczna kolejność ulubionych (F4.1): „Przenieś wyżej” / „Przenieś niżej”** w menu ulubionych zamiast przeciągania (działa z klawiatury i czytnikiem ekranu).
 * **Kolor akcentu (F7.2) usunięty:** klasyczny wygląd ma stałe kolory; zostają motywy jasny, ciemny i systemowy.
+
+## D16. Menu na Linuksie: poprawiony backend Slint w repozytorium (2026-12-23)
+
+* Slint 1.19 rysuje na Linuksie swoje menu wewnątrz okna programu. Przy klasycznym oknie 490×346 menu główne (17 pozycji) było ucięte, a podmenu nachodziły na siebie.
+* Rozwiązanie: kopia `i-slint-backend-winit` 1.19.1 w `third_party/`, podstawiana przez `[patch.crates-io]`, z jednym dodatkiem (`popup.rs`): na X11 każde menu i podmenu ma własne okno, jak w GTK i Qt. Menu odwraca się przy krawędzi ekranu, a wyższe niż ekran przewija się kółkiem myszy.
+* **Wayland:** winit 0.30 nie ma tam okien typu popup, więc menu zostają wewnątrz okna. Slint 1.20 obsłuży je na Waylandzie, ale nie na X11 (slint-ui/slint#14701), więc przy aktualizacji Slint dodatek trzeba przenieść (`third_party/i-slint-backend-winit/RADIOPYRA.md`).
+* `packaging/linux/test-menus.sh` sprawdza menu na wirtualnym ekranie X11 przy każdym uruchomieniu CI. Na Windowsie to samo menu można zobaczyć ze zmienną `SLINT_NO_MUDA=1`.

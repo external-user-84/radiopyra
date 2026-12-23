@@ -20,7 +20,10 @@ It contains or uses, among others:
   Compiled from the unmodified source bundled with the Rust crate
   mp3lame-sys and linked into the program; the complete RadioPyra source
   code is available, so it can be rebuilt with a modified LAME.
-* Slint – https://slint.dev – used under GPL-3.0-only.
+* Slint – https://slint.dev – used under GPL-3.0-only. Its window backend
+  (i-slint-backend-winit) is a modified copy: menus open in windows of
+  their own on Linux; see third_party/i-slint-backend-winit/RADIOPYRA.md in
+  the RadioPyra source code.
 * SQLite – https://sqlite.org – public domain.
 * Symphonia – https://github.com/pdeljanov/Symphonia – MPL-2.0.
 * rustls, ring, webpki-roots – Apache-2.0 / MIT / ISC.

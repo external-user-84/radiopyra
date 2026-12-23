@@ -2,6 +2,13 @@
 resolver = "3"
 members = ["apps/radiopyra","crates/radiopyra-app","crates/radiopyra-engine", "crates/radiopyra-net", "crates/radiopyra-stations", "tools/engine-spike", "tools/pyra-builder"]
 
+exclude = ["third_party"]
+
+# Slint's window backend with menus in windows of their own on Linux/X11
+# (third_party/i-slint-backend-winit/RADIOPYRA.md)
+[patch.crates-io]
+i-slint-backend-winit = { path = "third_party/i-slint-backend-winit" }
+
 [workspace.package]
 version = "0.1.0"
 edition = "2024"

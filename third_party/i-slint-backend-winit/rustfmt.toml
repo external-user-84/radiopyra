@@ -1,0 +1,2 @@
+# the settings of the Slint project, so that files compare with the original
+use_small_heuristics = "Max"
