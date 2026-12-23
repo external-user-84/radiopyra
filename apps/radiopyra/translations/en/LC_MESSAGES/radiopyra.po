@@ -185,8 +185,17 @@ msgstr "A new device is used from the next time a station starts. If the chosen 
 msgid "Sieć"
 msgstr "Network"
 
-msgid "Łącz przez serwer proxy HTTP"
-msgstr "Connect through an HTTP proxy server"
+msgid "Proxy takie jak w systemie (zalecane)"
+msgstr "Same proxy as the system (recommended)"
+
+msgid "Bez proxy, zawsze bezpośrednio"
+msgstr "No proxy, always connect directly"
+
+msgid "Własny serwer proxy:"
+msgstr "Own proxy server:"
+
+msgid "Rodzaj:"
+msgstr "Type:"
 
 msgid "Serwer:"
 msgstr "Server:"
@@ -200,8 +209,11 @@ msgstr "User name:"
 msgid "Hasło:"
 msgstr "Password:"
 
-msgid "Nazwa i hasło są potrzebne tylko, gdy serwer proxy tego wymaga. Strumienie HTTPS przechodzą przez proxy metodą CONNECT."
-msgstr "User name and password are needed only if the proxy requires them. HTTPS streams pass through the proxy using CONNECT."
+msgid "zapisane w systemie"
+msgstr "stored by the system"
+
+msgid "Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."
+msgstr "The user name and password are needed only if the proxy server asks for them. The system stores the password. Changes apply from the next connection."
 
 msgid "Klawisze skrótu"
 msgstr "Hotkeys"
@@ -712,9 +724,6 @@ msgstr "Imported from RadioSure: {f} favorites, {h} history entries"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations"
 
-msgid "Proxy: podaj serwer i port."
-msgstr "Proxy: enter the server and port."
-
 msgid "poza bazą"
 msgstr "not in the database"
 
@@ -789,6 +798,30 @@ msgstr "Station “{name}” not found"
 
 msgid "W pliku nie ma adresu radiostacji: {name}"
 msgstr "No station address in the file: {name}"
+
+msgid "Proxy: podaj serwer i port."
+msgstr "Proxy: enter the server and port."
+
+msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
+msgstr "The system could not store the proxy password. It will work until you close the program."
+
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Error: the proxy server did not accept the user name or password. Check Options → Network."
+
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Error: cannot reach the proxy server. Check Options → Network."
+
+msgid "Teraz w systemie nie ma ustawionego proxy."
+msgstr "No proxy is set in the system now."
+
+msgid "skrypt konfiguracji (PAC)"
+msgstr "configuration script (PAC)"
+
+msgid "System używa skryptu konfiguracji (PAC), którego RadioPyra tu nie obsługuje. Wpisz proxy poniżej."
+msgstr "The system uses a configuration script (PAC), which RadioPyra does not support here. Enter the proxy below."
+
+msgid "Teraz w systemie: {proxy}"
+msgstr "In the system now: {proxy}"
 
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
 msgstr "RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay."

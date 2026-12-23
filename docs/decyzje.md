@@ -106,3 +106,12 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Bezpieczeństwo:** instalator rusza tylko wtedy, gdy jego rozmiar i SHA-256 zgadzają się z zapowiedzią podpisaną kluczem domowym (Ed25519), który nie leży na serwerze. Przejęcie strony nie wystarczy więc, żeby podsunąć program. Podpis kodu (SignPath) jest osobną, drugą warstwą.
 * **Program zamyka instalator, nie na odwrót:** gdy instalacja nie ruszy (np. odmowa uprawnień), RadioPyra działa dalej w starej wersji.
 * **Kopia przenośna, Linux, macOS:** informacja i link do strony (jak w F9.3).
+
+## D18. Proxy (F6.8, 2026-12-23)
+
+* **Trzy możliwości w Opcje → Sieć:** jak w systemie (domyślnie), bez proxy, własny serwer (HTTP albo SOCKS5, także z nazwą i hasłem).
+* **Wszystko idzie tą samą drogą:** strumienie, playlisty, baza, okładki, aktualizacje. Stacje HLS otwiera FFmpeg, który SOCKS5 nie zna, dlatego łączy się przez mały pośrednik w samym programie (`radiopyra-net/src/relay.rs`: tylko 127.0.0.1, z losowym kluczem na każde uruchomienie). Do tej wersji HLS omijało proxy.
+* **Nic bokiem:** nazwy serwerów rozwiązuje proxy, a gdy proxy nie działa, program nie łączy się bezpośrednio. Wyjątek: adresy tego komputera (`localhost`). Przy własnym proxy certyfikaty sprawdza najpierw wbudowana lista urzędów, bo Windows pyta o unieważnione certyfikaty z pominięciem proxy; do systemu program zwraca się dopiero, gdy lista nie wystarczy (niepełny łańcuch, urząd firmowy).
+* **Ustawienia systemu:** Windows (z wyjątkami, skryptem PAC i wykrywaniem WPAD), macOS (`scutil --proxy`), Linux (zmienne `http_proxy` i pokrewne, potem KDE albo GNOME/Cinnamon/MATE/Xfce). Skrypt PAC to JavaScript, więc działa tylko na Windowsie, gdzie wykonuje go system.
+* **Hasło** leży w magazynie systemu (Menedżer poświadczeń, Pęk kluczy, Secret Service), biblioteka `keyring`. Hasło ze starszych wersji przenosi się tam samo, a jego ślad w `piwnica.pyra` jest nadpisywany. Po zmianie serwera lub użytkownika trzeba je wpisać od nowa, żeby nie trafiło do obcego serwera. Bez magazynu (np. Linux bez menedżera haseł) działa do zamknięcia programu.
+* **Poza zakresem:** logowanie NTLM/Kerberos, SOCKS4 i proxy przez HTTPS.

@@ -12,6 +12,9 @@ crossbeam-channel = "0.5"
 dirs = "7"
 global-hotkey = "0.10.0"
 interprocess = "2"
+# the proxy password goes into the system's store: Credential Manager,
+# Keychain, Secret Service (through the zbus that is there anyway)
+keyring = "4"
 open = { version = "5", default-features = false }
 radiopyra-app = { version = "0.1.0", path = "../../crates/radiopyra-app" }
 radiopyra-engine = { version = "0.1.0", path = "../../crates/radiopyra-engine", features = ["ffmpeg-inproc"] }

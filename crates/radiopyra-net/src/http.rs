@@ -6,13 +6,14 @@
 //! GET, redirects, chunked bodies, HTTPS via rustls, and timeouts.
 
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
-use std::sync::{Arc, OnceLock, RwLock};
+use std::net::TcpStream;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use url::Url;
 
 use crate::cancel::Cancel;
+use crate::proxy::{self, Link};
 
 #[derive(Debug, thiserror::Error)]
 pub enum HttpError {
@@ -30,98 +31,14 @@ pub enum HttpError {
     Protocol(String),
     #[error("HTTP status {0}")]
     Status(u16),
+    #[error("proxy: {0}")]
+    Proxy(String),
+    #[error("proxy: user name or password missing or wrong")]
+    ProxyLogin,
     #[error("too many redirects")]
     TooManyRedirects,
     #[error("cancelled")]
     Cancelled,
-}
-
-/// HTTP proxy used for every request (streams, playlists, database).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Proxy {
-    pub host: String,
-    pub port: u16,
-    /// Basic authentication, if the proxy needs it.
-    pub user: Option<String>,
-    pub password: Option<String>,
-}
-
-static PROXY: RwLock<Option<Proxy>> = RwLock::new(None);
-
-/// Route all requests through `proxy` (`None` = direct connection).
-pub fn set_proxy(proxy: Option<Proxy>) {
-    *PROXY.write().unwrap_or_else(|e| e.into_inner()) = proxy;
-}
-
-fn current_proxy() -> Option<Proxy> {
-    PROXY.read().unwrap_or_else(|e| e.into_inner()).clone()
-}
-
-impl Proxy {
-    fn auth_header(&self) -> String {
-        match &self.user {
-            Some(u) if !u.is_empty() => format!(
-                "Proxy-Authorization: Basic {}\r\n",
-                base64(format!("{u}:{}", self.password.as_deref().unwrap_or("")).as_bytes())
-            ),
-            _ => String::new(),
-        }
-    }
-}
-
-fn base64(data: &[u8]) -> String {
-    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for chunk in data.chunks(3) {
-        let b = [
-            chunk[0],
-            *chunk.get(1).unwrap_or(&0),
-            *chunk.get(2).unwrap_or(&0),
-        ];
-        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
-        for i in 0..4 {
-            if i <= chunk.len() {
-                out.push(T[(n >> (18 - 6 * i) & 63) as usize] as char);
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
-}
-
-/// Open a CONNECT tunnel through the proxy to `host:port` (for HTTPS).
-fn tunnel(tcp: &mut TcpStream, proxy: &Proxy, host: &str, port: u16) -> Result<(), HttpError> {
-    let req = format!(
-        "CONNECT {host}:{port} HTTP/1.1\r\nHost: {host}:{port}\r\nUser-Agent: {}\r\n{}\r\n",
-        crate::USER_AGENT,
-        proxy.auth_header()
-    );
-    tcp.write_all(req.as_bytes())?;
-    // read the answer byte by byte so nothing of the tunnel is consumed
-    let mut head = Vec::new();
-    let mut byte = [0u8; 1];
-    while !head.ends_with(b"\r\n\r\n") && !head.ends_with(b"\n\n") {
-        if tcp.read(&mut byte)? == 0 || head.len() > 16 * 1024 {
-            return Err(HttpError::Connect("proxy closed the connection".into()));
-        }
-        head.push(byte[0]);
-    }
-    let text = String::from_utf8_lossy(&head);
-    let code = text
-        .split_whitespace()
-        .nth(1)
-        .and_then(|c| c.parse::<u16>().ok())
-        .unwrap_or(0);
-    match code {
-        200..=299 => Ok(()),
-        407 => Err(HttpError::Connect(
-            "proxy: authentication required (407)".into(),
-        )),
-        c => Err(HttpError::Connect(format!(
-            "proxy refused the connection ({c})"
-        ))),
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -271,7 +188,7 @@ pub fn get(
         if cancel.is_some_and(|c| c.is_cancelled()) {
             return Err(HttpError::Cancelled);
         }
-        let resp = get_once(&current, opts, cancel)?;
+        let resp = get_checked(&current, opts, cancel)?;
         if matches!(resp.status, 301 | 302 | 303 | 307 | 308) {
             let loc = resp
                 .header("location")
@@ -299,6 +216,28 @@ fn parse_url(url: &str) -> Result<Url, HttpError> {
     Ok(u)
 }
 
+/// The operating system asks certificate authorities about revoked
+/// certificates by itself, past a proxy set in our options. With such a proxy
+/// the bundled roots are tried first, and the system only for what they do
+/// not know (an incomplete chain, a company's own authority).
+fn get_checked(
+    url: &Url,
+    opts: &RequestOptions,
+    cancel: Option<&Arc<Cancel>>,
+) -> Result<Response, HttpError> {
+    if opts.os_verifier && url.scheme() == "https" && proxy::is_manual() {
+        let bundled = RequestOptions {
+            os_verifier: false,
+            ..opts.clone()
+        };
+        match get_once(url, &bundled, cancel) {
+            Err(HttpError::Tls(_)) => {}
+            other => return other,
+        }
+    }
+    get_once(url, opts, cancel)
+}
+
 fn get_once(
     url: &Url,
     opts: &RequestOptions,
@@ -313,27 +252,7 @@ fn get_once(
         .host_str()
         .ok_or_else(|| HttpError::Url(format!("{url}: no host")))?
         .to_string();
-    let port = url
-        .port_or_known_default()
-        .unwrap_or(if tls { 443 } else { 80 });
-
-    let proxy = current_proxy();
-    let mut tcp = match &proxy {
-        Some(p) => connect(&p.host, p.port, opts.connect_timeout)?,
-        None => connect(&host, port, opts.connect_timeout)?,
-    };
-    tcp.set_read_timeout(Some(opts.read_timeout))?;
-    tcp.set_write_timeout(Some(opts.read_timeout))?;
-    let _ = tcp.set_nodelay(true);
-    if let Some(c) = cancel
-        && let Ok(clone) = tcp.try_clone()
-    {
-        c.register_socket(clone);
-    }
-
-    if tls && let Some(p) = &proxy {
-        tunnel(&mut tcp, p, &host, port)?;
-    }
+    let Link { tcp, forward } = proxy::open(url, opts.connect_timeout, opts.read_timeout, cancel)?;
     let mut conn = if tls {
         let name = rustls::pki_types::ServerName::try_from(host.clone())
             .map_err(|e| HttpError::Tls(format!("bad server name {host}: {e}")))?;
@@ -364,7 +283,7 @@ fn get_once(
     };
     // a plain-HTTP request through a proxy names the whole URL
     let mut proxy_auth = String::new();
-    if !tls && let Some(p) = &proxy {
+    if let Some(p) = &forward {
         path = format!("http://{host_header}{path}");
         proxy_auth = p.auth_header();
     }
@@ -383,6 +302,9 @@ fn get_once(
     let mut reader = BufReader::with_capacity(64 * 1024, conn);
     let (status, icy_status_line, headers) = read_head(&mut reader)?;
 
+    if status == 407 && forward.is_some() {
+        return Err(HttpError::ProxyLogin);
+    }
     let chunked = headers.iter().any(|(k, v)| {
         k.eq_ignore_ascii_case("transfer-encoding") && v.to_ascii_lowercase().contains("chunked")
     });
@@ -399,27 +321,6 @@ fn get_once(
         headers,
         body,
     })
-}
-
-fn connect(host: &str, port: u16, timeout: Duration) -> Result<TcpStream, HttpError> {
-    let addrs: Vec<_> = (host, port)
-        .to_socket_addrs()
-        .map_err(|e| HttpError::Connect(format!("DNS {host}: {e}")))?
-        .collect();
-    if addrs.is_empty() {
-        return Err(HttpError::Connect(format!("DNS {host}: no addresses")));
-    }
-    let mut last = None;
-    for addr in addrs {
-        match TcpStream::connect_timeout(&addr, timeout) {
-            Ok(s) => return Ok(s),
-            Err(e) => last = Some(e),
-        }
-    }
-    Err(HttpError::Connect(format!(
-        "{host}:{port}: {}",
-        last.map(|e| e.to_string()).unwrap_or_default()
-    )))
 }
 
 type Head = (u16, bool, Vec<(String, String)>);
@@ -573,17 +474,5 @@ mod tests {
         let mut out = String::new();
         r.read_to_string(&mut out).unwrap();
         assert_eq!(out, "Wikipedia");
-    }
-}
-
-#[cfg(test)]
-mod proxy_tests {
-    #[test]
-    fn base64_matches_rfc4648() {
-        assert_eq!(super::base64(b""), "");
-        assert_eq!(super::base64(b"f"), "Zg==");
-        assert_eq!(super::base64(b"fo"), "Zm8=");
-        assert_eq!(super::base64(b"foo"), "Zm9v");
-        assert_eq!(super::base64(b"user:pass"), "dXNlcjpwYXNz");
     }
 }

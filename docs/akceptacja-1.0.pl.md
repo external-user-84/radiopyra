@@ -108,7 +108,7 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 **Spełnione** (2026-12-23). Windows 11: przegląd wymagań niżej. Linux: AppImage sprawdzony na Linux Mint (sesja X11), wynik ogólny „jest to, co ma być”.
 
-Przegląd z 2026-12-13 znalazł 17 brakujących lub niepełnych wymagań **M** i tylko 7 z 14 wymagań **S** (50%). Wszystkie braki M są uzupełnione, a S działa teraz 13 z 14 (93%).
+Przegląd z 2026-12-13 znalazł 17 brakujących lub niepełnych wymagań **M** i tylko 7 z 14 wymagań **S** (50%). Wszystkie braki M są uzupełnione, a S działa teraz 14 z 14.
 
 Decyzje zmieniające wymagania: D9 (klasyczne okno: kolumny Tytuł/Kraj/Typ/Język, F1.4, F7.1), D10 (gettext zamiast Fluent, F8.2), D13 (nagrania HLS przez przekodowanie do MP3, F5.2; F11.2 usunięte), D15 (filtry pod przyciskiem, kolejność ulubionych przez „Przenieś wyżej/niżej”, bez koloru akcentu).
 
@@ -143,7 +143,7 @@ Decyzje zmieniające wymagania: D9 (klasyczne okno: kolumny Tytuł/Kraj/Typ/Jęz
 | F5.5 Nagrywanie od początku utworu | ✔ bufor do 6 MB od ostatniej zmiany tytułu (zapis bezpośredni) |
 | F5.6 Pomijanie krótkich i nagranych | ✔ opcje przy podziale na utwory |
 | F5.7 Tagi w nagraniach | ✔ ID3v2 w MP3 i AAC (także bez przekodowania); bez okładki, bez Ogg/Opus |
-| F6.8 Proxy | ✘ ręczne HTTP z hasłem; brak systemowego, SOCKS5 i magazynu haseł |
+| F6.8 Proxy | ✔ od 2026-12-23: systemowe (domyślnie), bez proxy, własne HTTP lub SOCKS5; hasło w magazynie haseł systemu. Skrypt PAC tylko na Windowsie (D18) |
 | F9.3 Aktualizacja jednym kliknięciem | ✔ Windows (kopia z instalatora), od 2026-12-23; macOS i Linux: link do strony |
 
 Sprawdzone w oknie (zrzuty): filtry (przycisk), korektor, szczegóły stacji z logo, Opcje → Ogólne i Nagrywanie, kreator. Na żywo: nagrywanie od początku utworu (6 s nagrania dało 56 s utworu), tagi ID3 czytane przez Eksplorator Windows. Bez ręcznej próby: menu filtrów po rozwinięciu, przeciąganie plików, klawisze listy.

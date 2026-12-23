@@ -100,6 +100,11 @@ pub fn decode_ffmpeg_lib(
             opts.set("reconnect", "1");
             opts.set("reconnect_streamed", "1");
             opts.set("reconnect_delay_max", "5");
+            if let Some(proxy) = crate::relay::url_for_ffmpeg()? {
+                opts.set("http_proxy", &proxy);
+                // a relayed connection is for one request
+                opts.set("http_persistent", "0");
+            }
             ff::format::input_with_interrupt_and_dictionary(&url, interrupted, opts)
         }
     }

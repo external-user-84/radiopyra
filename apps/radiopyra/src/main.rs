@@ -15,6 +15,7 @@ mod i18n;
 mod instance;
 mod logos;
 mod media;
+mod proxy_settings;
 mod pyra;
 mod search;
 mod spectrum_image;
@@ -896,10 +897,10 @@ fn open_piwnica(ui: &MainWindow) {
         // --station picks the station instead
         s.autoplay = autoplay && s.startup_station.is_none();
         s.songs = p.songs().unwrap_or_default();
+        proxy_settings::start(&p);
         s.piwnica = Some(p);
     });
     refresh_lists(ui);
-    let _ = apply_proxy();
     let snapshot = settings_snapshot(ui);
     STATE.with(|s| s.borrow_mut().saved_settings = snapshot);
 }
@@ -953,39 +954,6 @@ pub(crate) fn radiosure_xml_path() -> Option<std::path::PathBuf> {
         r"C:\Program Files (x86)\RadioSure\RadioSure.xml",
     ));
     candidates.into_iter().find(|p| p.exists())
-}
-
-/// Route network traffic through the proxy from the settings (or directly).
-pub(crate) fn apply_proxy() -> Result<(), String> {
-    let proxy = STATE.with(|s| {
-        let s = s.borrow();
-        let p = s.piwnica.as_ref()?;
-        if !p.get_bool("proxy_on", false) {
-            return None;
-        }
-        let opt = |k: &str| p.get(k).filter(|v| !v.is_empty());
-        Some((
-            opt("proxy_host"),
-            opt("proxy_port"),
-            opt("proxy_user"),
-            opt("proxy_password"),
-        ))
-    });
-    let Some((host, port, user, password)) = proxy else {
-        radiopyra_engine::http::set_proxy(None);
-        return Ok(());
-    };
-    let (Some(host), Some(port)) = (host, port.and_then(|p| p.parse::<u16>().ok())) else {
-        radiopyra_engine::http::set_proxy(None);
-        return Err(tr!("Proxy: podaj serwer i port."));
-    };
-    radiopyra_engine::http::set_proxy(Some(radiopyra_engine::http::Proxy {
-        host,
-        port,
-        user,
-        password,
-    }));
-    Ok(())
 }
 
 /// Choose an equalizer preset (applies to the playing station at once).
@@ -2164,7 +2132,9 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                     p.cancel();
                 }
             });
-            ui.set_status_text(crate::tr!("Błąd: {e}", e = e).into());
+            let text =
+                proxy_settings::explain(&e).unwrap_or_else(|| crate::tr!("Błąd: {e}", e = e));
+            ui.set_status_text(text.into());
             ui.set_playing(false);
             ui.set_buffer_percent(0);
         }

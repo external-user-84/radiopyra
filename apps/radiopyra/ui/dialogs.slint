@@ -218,7 +218,12 @@ export component OptionsDialog inherits Window {
     in-out property <bool> global-hotkeys;
     in property <[string]> devices: [];
     in-out property <string> device;
-    in-out property <bool> proxy-on;
+    // 0 = as the system, 1 = directly, 2 = own
+    in-out property <int> proxy-mode;
+    in property <string> proxy-system-text;
+    in-out property <string> proxy-kind: "HTTP";
+    // whose password the system's store has ("user@host:port")
+    in-out property <string> proxy-password-for;
     in-out property <string> proxy-host;
     in-out property <string> proxy-port;
     in-out property <string> proxy-user;
@@ -360,27 +365,39 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 5: Page {
                         heading: @tr("Sieć");
-                        CheckBox { text: @tr("Łącz przez serwer proxy HTTP"); checked <=> root.proxy-on; }
+                        Choice { text: @tr("Proxy takie jak w systemie (zalecane)"); selected: root.proxy-mode == 0; chosen => { root.proxy-mode = 0; } }
+                        Soon { text: root.proxy-system-text; }
+                        Choice { text: @tr("Bez proxy, zawsze bezpośrednio"); selected: root.proxy-mode == 1; chosen => { root.proxy-mode = 1; } }
+                        Choice { text: @tr("Własny serwer proxy:"); selected: root.proxy-mode == 2; chosen => { root.proxy-mode = 2; } }
                         GridLayout {
                             spacing: 6px;
                             Row {
+                                Text { text: @tr("Rodzaj:"); color: Theme.text; vertical-alignment: center; }
+                                ComboBox { model: ["HTTP", "SOCKS5"]; current-value <=> root.proxy-kind; enabled: root.proxy-mode == 2; }
+                            }
+                            Row {
                                 Text { text: @tr("Serwer:"); color: Theme.text; vertical-alignment: center; }
-                                LineEdit { text <=> root.proxy-host; enabled: root.proxy-on; placeholder-text: "proxy.example.com"; }
+                                LineEdit { text <=> root.proxy-host; enabled: root.proxy-mode == 2; placeholder-text: "proxy.example.com"; }
                             }
                             Row {
                                 Text { text: @tr("Port:"); color: Theme.text; vertical-alignment: center; }
-                                LineEdit { text <=> root.proxy-port; enabled: root.proxy-on; placeholder-text: "8080"; input-type: number; }
+                                LineEdit { text <=> root.proxy-port; enabled: root.proxy-mode == 2; placeholder-text: root.proxy-kind == "SOCKS5" ? "1080" : "8080"; input-type: number; }
                             }
                             Row {
                                 Text { text: @tr("Nazwa użytkownika:"); color: Theme.text; vertical-alignment: center; }
-                                LineEdit { text <=> root.proxy-user; enabled: root.proxy-on; }
+                                LineEdit { text <=> root.proxy-user; enabled: root.proxy-mode == 2; }
                             }
                             Row {
                                 Text { text: @tr("Hasło:"); color: Theme.text; vertical-alignment: center; }
-                                LineEdit { text <=> root.proxy-password; enabled: root.proxy-on; input-type: password; }
+                                LineEdit {
+                                    text <=> root.proxy-password;
+                                    enabled: root.proxy-mode == 2;
+                                    input-type: password;
+                                    placeholder-text: root.proxy-password-for != "" && root.proxy-password-for == root.proxy-user + "@" + root.proxy-host + ":" + root.proxy-port ? @tr("zapisane w systemie") : "";
+                                }
                             }
                         }
-                        Soon { text: @tr("Nazwa i hasło są potrzebne tylko, gdy serwer proxy tego wymaga. Strumienie HTTPS przechodzą przez proxy metodą CONNECT."); }
+                        Soon { text: @tr("Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."); }
                     }
                     if root.page == 6: Page {
                         heading: @tr("Klawisze skrótu");
@@ -868,8 +885,8 @@ export component UpdateDialog inherits Window {
                 x: 1px; y: 1px;
                 width: parent.width - 2px;
                 height: parent.height - 2px;
-                viewport-width: self.visible-width;
-                viewport-height: notes-text.preferred-height + 16px;
+                content-width: self.visible-width;
+                content-height: notes-text.preferred-height + 16px;
                 notes-text := Text {
                     x: 8px; y: 8px;
                     width: parent.width - 16px;

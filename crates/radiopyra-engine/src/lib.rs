@@ -22,7 +22,7 @@ pub mod resample;
 pub mod source;
 pub mod spectrum;
 
-pub use radiopyra_net::{USER_AGENT, cancel, http};
+pub use radiopyra_net::{USER_AGENT, cancel, http, proxy, relay, system_proxy};
 
 /// Interleaved PCM format description.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

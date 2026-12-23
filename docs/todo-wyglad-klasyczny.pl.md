@@ -101,7 +101,7 @@ Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equal
 
 Zrobione: `piwnica.pyra` (ulubione, historia 50 stacji, historia 20 wyszukiwań, własne stacje z 6 źródłami, ustawienia, 5 kopii zapasowych), import z `RadioSure.xml` przy pierwszym uruchomieniu (ulubione, historia, frazy, autoodtwarzanie), autoodtwarzanie ostatniej stacji, menu ❤ i Ulubione ▸ z listą i dodawaniem/usuwaniem, Poprzednia radiostacja ▸, historia wyszukiwań pod strzałką, wybór źródła pod plakietką kodeka, okna Szczegóły / Dodaj radiostację / Opcje (Ogólne, Wygląd, Zaawansowane z eksportem/importem/usuwaniem ulubionych, Info) / O programie, zapamiętywanie głośności, motywu, widoku i „na wierzchu”.
 
-Pozostałości M2 zrobione później: zmiana szerokości kolumn i sortowanie, proxy (strona Sieć; hasło na razie jawnie w `piwnica.pyra`), grupy ulubionych.
+Pozostałości M2 zrobione później: zmiana szerokości kolumn i sortowanie, proxy (strona Sieć; od 2026-12-23 także systemowe i SOCKS5, hasło w magazynie systemu, D18), grupy ulubionych.
 
 ## M4 – integracja z systemem (2026-12-01)
 

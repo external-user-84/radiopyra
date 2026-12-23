@@ -443,6 +443,21 @@ impl Piwnica {
         Ok(())
     }
 
+    /// Remove a setting for good: its text is overwritten in the file, not
+    /// only marked as free (for secrets that should not have been here).
+    pub fn forget(&self, key: &str) -> Result<(), PiwnicaError> {
+        self.conn
+            .query_row("PRAGMA secure_delete = ON", [], |_| Ok(()))?;
+        self.conn
+            .execute("DELETE FROM settings WHERE key = ?1", [key])?;
+        // the write-ahead log has a copy too
+        self.conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+        self.conn
+            .query_row("PRAGMA secure_delete = OFF", [], |_| Ok(()))?;
+        Ok(())
+    }
+
     pub fn get_bool(&self, key: &str, default: bool) -> bool {
         self.get(key)
             .map(|v| v == "1" || v == "true")
@@ -778,6 +793,25 @@ mod tests {
             url: url.into(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn forgotten_settings_leave_no_trace() {
+        let dir = std::env::temp_dir().join(format!("piwnica-forget-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = Piwnica::open(&dir.join(FILE)).unwrap();
+        p.set("language", "pl").unwrap();
+        p.set("proxy_password", "BardzoTajneHaslo").unwrap();
+        p.set("volume", "0.5").unwrap();
+        p.forget("proxy_password").unwrap();
+        assert_eq!(p.get("proxy_password"), None);
+        assert_eq!(p.get("volume").as_deref(), Some("0.5"));
+        for f in std::fs::read_dir(&dir).unwrap() {
+            let bytes = std::fs::read(f.unwrap().path()).unwrap();
+            assert!(!bytes.windows(8).any(|w| w == b"BardzoTa"));
+        }
+        drop(p);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

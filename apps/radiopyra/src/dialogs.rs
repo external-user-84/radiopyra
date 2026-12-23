@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use radiopyra_stations::model::Station;
 use slint::{ComponentHandle, Model, Weak};
 
+use crate::proxy_settings;
 use crate::{
     AboutDialog, EqDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog,
     StationDialog, Theme, WelcomeDialog, record_dir, refresh_lists, set_clipboard,
@@ -560,13 +561,16 @@ fn open_options(main: Weak<MainWindow>) {
                 }
                 .into(),
             );
-            dlg.set_proxy_on(p.get_bool("proxy_on", false));
-            dlg.set_proxy_host(p.get("proxy_host").unwrap_or_default().into());
-            dlg.set_proxy_port(p.get("proxy_port").unwrap_or_default().into());
-            dlg.set_proxy_user(p.get("proxy_user").unwrap_or_default().into());
-            dlg.set_proxy_password(p.get("proxy_password").unwrap_or_default().into());
+            let c = proxy_settings::Choice::load(p);
+            dlg.set_proxy_mode(c.mode);
+            dlg.set_proxy_kind(if c.socks { "SOCKS5" } else { "HTTP" }.into());
+            dlg.set_proxy_password_for(p.get("proxy_password_for").unwrap_or_default().into());
+            dlg.set_proxy_host(c.host.into());
+            dlg.set_proxy_port(c.port.into());
+            dlg.set_proxy_user(c.user.into());
         }
     });
+    dlg.set_proxy_system_text(proxy_settings::system_text().into());
     dlg.set_autostart(crate::autostart::is_enabled());
     dlg.on_choose_record_dir({
         let dw = dlg.as_weak();
@@ -638,11 +642,6 @@ fn open_options(main: Weak<MainWindow>) {
                     let dev = d.get_device().to_string();
                     let is_default = d.get_devices().row_data(0).is_some_and(|f| f == dev);
                     let _ = p.set("audio_device", if is_default { "" } else { &dev });
-                    let _ = p.set("proxy_on", b(d.get_proxy_on()));
-                    let _ = p.set("proxy_host", d.get_proxy_host().trim());
-                    let _ = p.set("proxy_port", d.get_proxy_port().trim());
-                    let _ = p.set("proxy_user", d.get_proxy_user().trim());
-                    let _ = p.set("proxy_password", &d.get_proxy_password());
                     let dir = d.get_record_dir().trim().to_string();
                     let default = radiopyra_app::paths::default_recordings_dir();
                     if dir.is_empty() || std::path::Path::new(&dir) == default {
@@ -661,8 +660,23 @@ fn open_options(main: Weak<MainWindow>) {
             {
                 problems.push(format!("Autostart: {e}."));
             }
-            if let Err(e) = crate::apply_proxy() {
-                problems.push(e);
+            let proxy = proxy_settings::Choice {
+                mode: d.get_proxy_mode(),
+                socks: d.get_proxy_kind() == "SOCKS5",
+                host: d.get_proxy_host().trim().to_string(),
+                port: d.get_proxy_port().trim().to_string(),
+                user: d.get_proxy_user().trim().to_string(),
+            };
+            let account = proxy.account();
+            let password = d.get_proxy_password().to_string();
+            let typed = !password.is_empty();
+            match proxy_settings::apply(&ui, proxy, password) {
+                Ok(()) if typed => {
+                    d.set_proxy_password("".into());
+                    d.set_proxy_password_for(account.into());
+                }
+                Ok(()) => {}
+                Err(e) => problems.push(e),
             }
             let taken = crate::configure_hotkeys();
             if taken > 0 {

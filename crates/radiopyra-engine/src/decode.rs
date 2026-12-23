@@ -320,7 +320,11 @@ pub fn decode_ffmpeg(
                 "-reconnect_streamed",
                 "1",
             ]);
-            cmd.args(["-reconnect_delay_max", "5", "-i", &url]);
+            cmd.args(["-reconnect_delay_max", "5"]);
+            if let Some(proxy) = crate::relay::url_for_ffmpeg()? {
+                cmd.args(["-http_proxy", &proxy, "-http_persistent", "0"]);
+            }
+            cmd.args(["-i", &url]);
             cmd.stdin(Stdio::null());
             None
         }
