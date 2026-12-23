@@ -38,7 +38,7 @@ cargo build --release -p engine-spike --features ffmpeg-inproc
 
 ## Kryterium 3: 8 godzin słuchania z nagrywaniem
 
-**Spełnione** (2026-12-13, Windows 11, wersja wydaniowa z `build-release.ps1`, commit `baf0256`).
+**Spełnione** (2026-12-13, Windows 11, wersja wydaniowa z `build-release.ps1`, commit `eb04a1c`).
 
 * Stacja Italo4you (MP3 320 kb/s, HTTPS, tytuły utworów w strumieniu), nagrywanie z podziałem na utwory, okładki włączone, głośność wyciszona.
 * Osobny katalog danych (`RADIOPYRA_DATA`), pomiar co minutę: pamięć prywatna i robocza, uchwyty, wątki, czy okno odpowiada, rozmiar nagrań.
@@ -53,8 +53,8 @@ cargo build --release -p engine-spike --features ffmpeg-inproc
 
 Test znalazł dwa wycieki, poprawione przed zaliczeniem:
 
-1. **Dekoder FFmpeg w procesie** (`d3dc1ba`): ponowne użycie jednego pakietu w `av_read_frame` gubiło poprzednią zawartość, ok. 1 MB na 15 s. Wcześniejsza wersja: 18,9 → 91,6 MB w 21 minut.
-2. **Wyszukiwanie okładek** (`baf0256`): obrazki z Cover Art Archive pochodzą z coraz innych serwerów archive.org, każdy z osobnym certyfikatem Let's Encrypt i inną listą unieważnień (CRL, ok. 150 kB). Systemowa weryfikacja Windows pobierała i trzymała każdą z nich w pamięci: ok. 190 kB na utwór, 16,5 → 38,4 MB w 8 h. Okładki (publiczne obrazki) sprawdzamy teraz wbudowaną listą urzędów certyfikacji; stacje i aktualizacje dalej weryfikuje system.
+1. **Dekoder FFmpeg w procesie** (`70ee035`): ponowne użycie jednego pakietu w `av_read_frame` gubiło poprzednią zawartość, ok. 1 MB na 15 s. Wcześniejsza wersja: 18,9 → 91,6 MB w 21 minut.
+2. **Wyszukiwanie okładek** (`eb04a1c`): obrazki z Cover Art Archive pochodzą z coraz innych serwerów archive.org, każdy z osobnym certyfikatem Let's Encrypt i inną listą unieważnień (CRL, ok. 150 kB). Systemowa weryfikacja Windows pobierała i trzymała każdą z nich w pamięci: ok. 190 kB na utwór, 16,5 → 38,4 MB w 8 h. Okładki (publiczne obrazki) sprawdzamy teraz wbudowaną listą urzędów certyfikacji; stacje i aktualizacje dalej weryfikuje system.
 
 Pomiary: [`akceptacja/test-8h-2026-12-13.csv`](akceptacja/test-8h-2026-12-13.csv) (zaliczony), wcześniejsze przebiegi: [`…-przed-poprawka-ffmpeg.csv`](akceptacja/test-8h-2026-12-12-przed-poprawka-ffmpeg.csv), [`…-przed-poprawka-okladek.csv`](akceptacja/test-8h-2026-12-12-przed-poprawka-okladek.csv).
 
@@ -150,7 +150,7 @@ Sprawdzone w oknie (zrzuty): filtry (przycisk), korektor, szczegóły stacji z l
 
 ### Linux (AppImage, Linux Mint)
 
-Pierwsza próba znalazła dwa błędy, oba poprawione 2026-12-23: menu ucięte przez okno programu (D16; od tej pory sprawdza to w CI `packaging/linux/test-menus.sh`) i suwaki korektora, których „Wyzeruj” nie cofało. Druga próba, na AppImage z commitu `25e0633`, przeszła. Lista do sprawdzenia była taka:
+Pierwsza próba znalazła dwa błędy, oba poprawione 2026-12-23: menu ucięte przez okno programu (D16; od tej pory sprawdza to w CI `packaging/linux/test-menus.sh`) i suwaki korektora, których „Wyzeruj” nie cofało. Druga próba, na AppImage z commitu `12af711`, przeszła. Lista do sprawdzenia była taka:
 
 1. Odtwarzanie, przełączanie stacji, crossfade.
 2. Zasobnik: ikona i jej menu (F6.1).
