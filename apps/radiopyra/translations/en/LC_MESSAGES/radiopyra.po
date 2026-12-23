@@ -262,6 +262,9 @@ msgstr "MP3 recordings: LAME (LGPL)"
 msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
 msgstr "Interface: Slint · Station data: Radio-Browser.info"
 
+msgid "Sprawdź, czy jest nowa wersja"
+msgstr "Check for a new version"
+
 msgid "Składniki i licencje"
 msgstr "Components and licenses"
 
@@ -339,6 +342,33 @@ msgstr "Equalizer – custom settings"
 
 msgid "Wyzeruj"
 msgstr "Reset"
+
+msgid "Nowa wersja RadioPyra"
+msgstr "New version of RadioPyra"
+
+msgid "RadioPyra {}"
+msgstr "RadioPyra {}"
+
+msgid "Masz wersję {}."
+msgstr "You have version {}."
+
+msgid "Wydana {}. Masz wersję {}."
+msgstr "Released {}. You have version {}."
+
+msgid "Co nowego:"
+msgstr "What's new:"
+
+msgid "Postęp pobierania"
+msgstr "Download progress"
+
+msgid "Strona pobierania"
+msgstr "Download page"
+
+msgid "Zaktualizuj teraz"
+msgstr "Update now"
+
+msgid "Później"
+msgstr "Later"
 
 msgid "Zatrzymano"
 msgstr "Stopped"
@@ -661,6 +691,9 @@ msgstr "Favorites ({f}), station history ({h}) and search phrases ({q})"
 msgid "Baza stacji: {count} stacji, aktualizacja {date}"
 msgstr "Station database: {count} stations, updated {date}"
 
+msgid "Sprawdzanie…"
+msgstr "Checking…"
+
 msgid "Błąd: {e}"
 msgstr "Error: {e}"
 
@@ -669,6 +702,9 @@ msgstr "The clipboard does not contain an http(s) address"
 
 msgid "Błąd danych użytkownika: {e}"
 msgstr "User data error: {e}"
+
+msgid "Zaktualizowano do wersji {v}."
+msgstr "Updated to version {v}."
 
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
 msgstr "Imported from RadioSure: {f} favorites, {h} history entries"
@@ -685,8 +721,8 @@ msgstr "not in the database"
 msgid "Odtwarzanie"
 msgstr "Playing"
 
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby pobrać"
-msgstr "RadioPyra {v} is available – click to download"
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "New RadioPyra version {v} is available – click to see it"
 
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – internet radio"
@@ -753,6 +789,39 @@ msgstr "Station “{name}” not found"
 
 msgid "W pliku nie ma adresu radiostacji: {name}"
 msgstr "No station address in the file: {name}"
+
+msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
+msgstr "RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay."
+
+msgid "Ta kopia nie pochodzi z instalatora, więc pobierz nową wersję ze strony. Ulubione i ustawienia zostają."
+msgstr "This copy was not set up by the installer, so download the new version from the website. Your favorites and settings stay."
+
+msgid "Pobieranie instalatora…"
+msgstr "Downloading the installer…"
+
+msgid "Nie udało się pobrać aktualizacji: {e}"
+msgstr "The update could not be downloaded: {e}"
+
+msgid "Pobrany plik nie jest zapowiedzianym instalatorem, więc nie został uruchomiony. Spróbuj później albo pobierz go ze strony."
+msgstr "The downloaded file is not the announced installer, so it was not started. Try again later or get it from the website."
+
+msgid "Nie udało się uruchomić instalatora: {e}"
+msgstr "The installer could not be started: {e}"
+
+msgid "Instalowanie… RadioPyra zaraz uruchomi się ponownie."
+msgstr "Installing… RadioPyra will restart in a moment."
+
+msgid "Instalacja nie doszła do skutku. Masz nadal dotychczasową wersję."
+msgstr "The installation did not take place. You still have the previous version."
+
+msgid "Jest nowa wersja: {v}"
+msgstr "There is a new version: {v}"
+
+msgid "Masz najnowszą wersję."
+msgstr "You have the latest version."
+
+msgid "Nie udało się sprawdzić, spróbuj później."
+msgstr "Could not check, try again later."
 
 msgid ""
 "Parametry wiersza poleceń:\n"

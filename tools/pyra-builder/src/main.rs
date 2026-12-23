@@ -80,6 +80,34 @@ enum Cmd {
         #[arg(long)]
         db: PathBuf,
     },
+    /// Write the release manifest (latest.json) for a finished Windows
+    /// installer, and sign it when the secret key is given.
+    Announce {
+        /// The installer users will get, after code signing.
+        #[arg(long)]
+        setup: PathBuf,
+        /// Where the installer can be downloaded (https).
+        #[arg(long)]
+        url: String,
+        /// Version, unless it is in the name RadioPyra-<version>-setup.exe.
+        #[arg(long)]
+        version: Option<String>,
+        /// Download page for people.
+        #[arg(long, default_value = "https://radiopyra.com")]
+        page: String,
+        /// Text files with what is new, in Polish and English.
+        #[arg(long)]
+        notes_pl: PathBuf,
+        #[arg(long)]
+        notes_en: PathBuf,
+        /// Release date (YYYY-MM-DD).
+        #[arg(long)]
+        date: String,
+        #[arg(long, default_value = "latest.json")]
+        out: PathBuf,
+        #[arg(long)]
+        secret_key: Option<PathBuf>,
+    },
     /// Sign a program release manifest (latest.json -> latest.json.sig).
     /// Use the home key: the apps trust only it for program releases.
     SignApp {
@@ -97,6 +125,21 @@ enum Cmd {
         #[arg(long)]
         dir: PathBuf,
     },
+}
+
+fn sign_app(manifest: &std::path::Path, secret_key: &std::path::Path) -> Result<()> {
+    let sk = package::parse_secret(&fs::read_to_string(secret_key).context("reading secret key")?)?;
+    let bytes = fs::read(manifest).context("reading manifest")?;
+    // must be valid JSON with a version, or apps would reject it
+    let json: serde_json::Value = serde_json::from_slice(&bytes).context("manifest is not JSON")?;
+    let Some(version) = json["version"].as_str() else {
+        bail!("manifest has no \"version\"");
+    };
+    let mut sig_path = manifest.as_os_str().to_owned();
+    sig_path.push(".sig");
+    fs::write(&sig_path, package::sign_app_manifest(&bytes, &sk))?;
+    println!("signed {version}: {}", PathBuf::from(sig_path).display());
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -121,22 +164,60 @@ fn main() -> Result<()> {
         Cmd::SignApp {
             manifest,
             secret_key,
+        } => sign_app(&manifest, &secret_key),
+        Cmd::Announce {
+            setup,
+            url,
+            version,
+            page,
+            notes_pl,
+            notes_en,
+            date,
+            out,
+            secret_key,
         } => {
-            let sk = package::parse_secret(
-                &fs::read_to_string(&secret_key).context("reading secret key")?,
-            )?;
-            let bytes = fs::read(&manifest).context("reading manifest")?;
-            // must be valid JSON with a version, or apps would reject it
-            let json: serde_json::Value =
-                serde_json::from_slice(&bytes).context("manifest is not JSON")?;
-            let Some(version) = json["version"].as_str() else {
-                bail!("manifest has no \"version\"");
+            let name = setup
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or_default();
+            let version = version
+                .or_else(|| {
+                    let v = name
+                        .strip_prefix("RadioPyra-")?
+                        .strip_suffix("-setup.exe")?;
+                    Some(v.to_string())
+                })
+                .context("give --version: it is not in the installer's name")?;
+            // development builds accept a local server, for trying it out
+            if !url.starts_with("https://") && !url.starts_with("http://127.0.0.1") {
+                bail!("--url must be an https address");
+            }
+            let (size, sha256) = package::sha256_file(&setup).context("reading the installer")?;
+            let read = |p: &PathBuf| -> Result<String> {
+                let text = fs::read_to_string(p).with_context(|| p.display().to_string())?;
+                let text = text.trim_start_matches('\u{feff}').replace("\r\n", "\n");
+                Ok(text.trim().to_string())
             };
-            let mut sig_path = manifest.clone().into_os_string();
-            sig_path.push(".sig");
-            fs::write(&sig_path, package::sign_app_manifest(&bytes, &sk))?;
-            println!("signed {version}: {}", PathBuf::from(sig_path).display());
-            Ok(())
+            let manifest = serde_json::json!({
+                "version": version,
+                "date": date,
+                "page": page,
+                "notes": { "pl": read(&notes_pl)?, "en": read(&notes_en)? },
+                "windows": { "url": url, "sha256": sha256, "size": size },
+            });
+            fs::write(&out, serde_json::to_vec_pretty(&manifest)?)?;
+            println!(
+                "{}: RadioPyra {version}, installer {:.2} MB",
+                out.display(),
+                mb(size)
+            );
+            match secret_key {
+                Some(key) => sign_app(&out, &key),
+                None => {
+                    println!("not signed yet: run sign-app with the home key");
+                    Ok(())
+                }
+            }
         }
         Cmd::Pack {
             db,

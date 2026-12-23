@@ -62,21 +62,33 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 
 ## Ogłoszenie nowej wersji w programie
 
-Program co 12 h sprawdza `https://radiopyra.com/app/latest.json` i jego podpis
-`latest.json.sig` (klucz domowy – jedyny, któremu program ufa przy wydaniach):
+Program co 12 h (i na żądanie w oknie „O programie”) sprawdza
+`https://radiopyra.com/app/latest.json` i jego podpis `latest.json.sig`. Podpis
+robi klucz domowy, jedyny, któremu program ufa przy wydaniach. Zapowiedź
+zawiera wersję, opis zmian oraz adres, rozmiar i SHA-256 instalatora Windows.
 
-```json
-{
-  "version": "1.0.0",
-  "date": "2026-12-20",
-  "page": "https://radiopyra.com/pobierz",
-  "notes": { "pl": "Co nowego…", "en": "What's new…" },
-  "windows": { "url": "https://…/RadioPyra-1.0.0-setup.exe", "sha256": "…", "size": 10160000 }
-}
-```
+1. Zbuduj wydanie i weź **gotowy, podpisany** instalator (podpis kodu zmienia
+   plik, więc sumę liczy się na końcu).
+2. Opisz zmiany w dwóch plikach tekstowych (polski, angielski).
+3. Przygotuj i podpisz zapowiedź:
 
 ```powershell
-.\target\release\pyra-builder.exe sign-app --manifest latest.json --secret-key KLUCZE\db-signing.secret
+.\target\release\pyra-builder.exe announce --setup RadioPyra-1.0.0-setup.exe --url https://radiopyra.com/app/RadioPyra-1.0.0-setup.exe --page https://radiopyra.com/pobierz --notes-pl zmiany.pl.txt --notes-en zmiany.en.txt --date 2026-12-31 --out latest.json --secret-key KLUCZE\db-signing.secret
 ```
 
-Oba pliki trafiają do `public_html/app/` na serwerze.
+4. Wgraj instalator, a dopiero po nim `latest.json` i `latest.json.sig` do
+   `public_html/app/`. Od tej chwili programy pokazują nową wersję.
+
+### Aktualizacja jednym kliknięciem (Windows)
+
+Kopia z instalatora ma w oknie nowej wersji przycisk „Zaktualizuj teraz”:
+program pobiera instalator, porównuje go z podpisaną zapowiedzią i uruchamia z
+`/SILENT /UPDATE=1`. Instalator prosi działający program o zamknięcie
+(`--quit`), podmienia pliki i uruchamia nową wersję, która gra dalej, jeśli
+stacja grała. Kopie przenośne, Linux i macOS dostają link do strony.
+
+Próba na miejscu, bez ruszania prawdziwej instalacji: kompilacja `dev` czyta
+wersję z `version.txt` obok programu, a adres i dodatkowy klucz ze zmiennych
+`RADIOPYRA_UPDATE_URL` (także `http://127.0.0.1…`) i `RADIOPYRA_UPDATE_KEY`;
+instalator zbudowany z `/DTestInstall` to osobny program bez skrótów i wpisów.
+W wydaniach tych zmiennych nie ma.

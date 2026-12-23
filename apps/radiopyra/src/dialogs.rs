@@ -23,7 +23,7 @@ thread_local! {
 
 static THEME_MODE: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn theme_mode() -> i32 {
+pub(crate) fn theme_mode() -> i32 {
     THEME_MODE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
@@ -37,6 +37,7 @@ pub fn sync_theme(mode: i32) {
     GROUP_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     WELCOME_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
     EQ_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+    crate::updater::sync_theme(mode);
 }
 
 pub fn wire(ui: &MainWindow) {
@@ -1140,7 +1141,7 @@ fn open_eq(main: Weak<MainWindow>) {
 fn open_about(main: Weak<MainWindow>) {
     let Ok(dlg) = AboutDialog::new() else { return };
     dlg.invoke_apply_theme(theme_mode());
-    dlg.set_version(radiopyra_app::APP_VERSION.into());
+    dlg.set_version(radiopyra_app::app_update::app_version().into());
     let info = STATE.with(|s| {
         s.borrow().db.as_ref().map(|db| {
             crate::tr!(
@@ -1169,7 +1170,19 @@ fn open_about(main: Weak<MainWindow>) {
             }
         }
     });
-    let _ = main;
+    dlg.on_check_update({
+        let dw = dlg.as_weak();
+        move || {
+            let Some(d) = dw.upgrade() else { return };
+            d.set_update_text(crate::tr!("Sprawdzanie…").into());
+            let dw = dw.clone();
+            crate::updater::check_now(main.clone(), move |text| {
+                if let Some(d) = dw.upgrade() {
+                    d.set_update_text(text.into());
+                }
+            });
+        }
+    });
     animate_pyra(&dlg);
     let _ = dlg.show();
     ABOUT_DLG.with(|d| *d.borrow_mut() = Some(dlg));

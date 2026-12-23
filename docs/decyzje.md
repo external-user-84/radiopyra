@@ -99,3 +99,10 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * Rozwiązanie: kopia `i-slint-backend-winit` 1.19.1 w `third_party/`, podstawiana przez `[patch.crates-io]`, z jednym dodatkiem (`popup.rs`): na X11 każde menu i podmenu ma własne okno, jak w GTK i Qt. Menu odwraca się przy krawędzi ekranu, a wyższe niż ekran przewija się kółkiem myszy.
 * **Wayland:** winit 0.30 nie ma tam okien typu popup, więc menu zostają wewnątrz okna. Slint 1.20 obsłuży je na Waylandzie, ale nie na X11 (slint-ui/slint#14701), więc przy aktualizacji Slint dodatek trzeba przenieść (`third_party/i-slint-backend-winit/RADIOPYRA.md`).
 * `packaging/linux/test-menus.sh` sprawdza menu na wirtualnym ekranie X11 przy każdym uruchomieniu CI. Na Windowsie to samo menu można zobaczyć ze zmienną `SLINT_NO_MUDA=1`.
+
+## D17. Aktualizacja programu jednym kliknięciem (2026-12-23)
+
+* **Windows, kopia z instalatora:** okno „Nowa wersja RadioPyra” pokazuje, co nowego, a „Zaktualizuj teraz” pobiera instalator i go uruchamia. Nic nie dzieje się bez kliknięcia; samo sprawdzanie wersji można wyłączyć w Opcjach.
+* **Bezpieczeństwo:** instalator rusza tylko wtedy, gdy jego rozmiar i SHA-256 zgadzają się z zapowiedzią podpisaną kluczem domowym (Ed25519), który nie leży na serwerze. Przejęcie strony nie wystarczy więc, żeby podsunąć program. Podpis kodu (SignPath) jest osobną, drugą warstwą.
+* **Program zamyka instalator, nie na odwrót:** gdy instalacja nie ruszy (np. odmowa uprawnień), RadioPyra działa dalej w starej wersji.
+* **Kopia przenośna, Linux, macOS:** informacja i link do strony (jak w F9.3).

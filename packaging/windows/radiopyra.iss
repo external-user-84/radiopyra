@@ -15,7 +15,13 @@
 
 [Setup]
 ; never change AppId: it ties updates and the uninstaller together
+; (/DTestInstall: a separate program for trying out updates, which leaves
+; the shortcuts, registry entries and the real RadioPyra alone)
+#ifdef TestInstall
+AppId=RadioPyraUpdateTest
+#else
 AppId={{B4B9796C-98CF-4E16-8E51-2C0171FFCD58}
+#endif
 AppName=RadioPyra
 AppVersion={#AppVersion}
 AppVerName=RadioPyra {#AppVersion}
@@ -46,12 +52,17 @@ WizardSmallImageFile=wizard-small-100.png,wizard-small-125.png,wizard-small-150.
 WizardImageStretch=no
 WizardImageBackColor=$040E34
 DisableWelcomePage=no
+#ifdef TestInstall
+Compression=zip/1
+#else
 Compression=lzma2/ultra64
+#endif
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 OutputDir={#OutputDir}
 OutputBaseFilename=RadioPyra-{#AppVersion}-setup
-; a running RadioPyra is closed for the update and started again afterwards
+; a running RadioPyra is closed for the update (PrepareToInstall below); one
+; that was asked to update itself is started again afterwards ([Run])
 CloseApplications=yes
 RestartApplications=no
 ShowLanguageDialog=auto
@@ -68,23 +79,34 @@ Source: "{#SourceDir}\radiopyra.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
+#ifdef TestInstall
+; the version a development build pretends to have (app_update.rs)
+Source: "{#SourceDir}\version.txt"; DestDir: "{app}"; Flags: ignoreversion
+#endif
 
+#ifndef TestInstall
 [Icons]
 ; AppUserModelID: the ID the program gives itself (apps/radiopyra/src/appid.rs)
 Name: "{autoprograms}\RadioPyra"; Filename: "{app}\radiopyra.exe"; AppUserModelID: "RadioPyra"
 Name: "{autodesktop}\RadioPyra"; Filename: "{app}\radiopyra.exe"; Tasks: desktopicon
+#endif
 
 [Run]
 Filename: "{app}\radiopyra.exe"; Description: "{cm:LaunchProgram,RadioPyra}"; Flags: nowait postinstall skipifsilent
+; the one-click update runs this installer with /SILENT /UPDATE=1
+; (apps/radiopyra/src/updater.rs)
+Filename: "{app}\radiopyra.exe"; Flags: nowait runasoriginaluser; Check: StartedByUpdate
 
 [UninstallRun]
 ; close the program before its files are removed
 Filename: "{app}\radiopyra.exe"; Parameters: "--quit"; Flags: runhidden skipifdoesntexist; RunOnceId: "QuitRadioPyra"
 
+#ifndef TestInstall
 [Registry]
 ; name and icon of the program for the system's media panel, written by the
 ; program itself (appid.rs); removed together with the program
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\RadioPyra"; Flags: uninsdeletekey dontcreatekey
+#endif
 
 [UninstallDelete]
 ; settings, favourites and the station database stay in %APPDATA%\RadioPyra
@@ -96,6 +118,46 @@ const
   Cream = $E4F6FF;
   Brown = $05154F;
   Rust = $1850A0;
+
+function StartedByUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:update|0}') = '1';
+end;
+
+// A running program cannot be opened for writing.
+function CanReplace(const FileName: String): Boolean;
+var
+  Stream: TFileStream;
+begin
+  Result := False;
+  try
+    Stream := TFileStream.Create(FileName, fmOpenReadWrite or fmShareExclusive);
+    Stream.Free;
+    Result := True;
+  except
+  end;
+end;
+
+// Ask a running RadioPyra to quit (it finishes a recording and saves its
+// settings) and wait for it, at most 15 seconds. If it is still there after
+// that, Setup's own "close applications" takes over.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Exe: String;
+  I, Code: Integer;
+begin
+  Result := '';
+  Exe := ExpandConstant('{app}\radiopyra.exe');
+  if not FileExists(Exe) or CanReplace(Exe) then
+    Exit;
+  Exec(Exe, '--quit', '', SW_HIDE, ewNoWait, Code);
+  for I := 1 to 75 do
+  begin
+    Sleep(200);
+    if CanReplace(Exe) then
+      Exit;
+  end;
+end;
 
 procedure InitializeWizard;
 begin

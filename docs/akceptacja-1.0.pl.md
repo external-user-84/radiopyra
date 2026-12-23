@@ -106,9 +106,9 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 ## Kryterium 1: wymagania M na Windows 11 i Linuksie, S w ≥ 80%
 
-**Windows: spełnione** (2026-12-14). **Linux: czeka na sprawdzenie** na Linux Mint (lista niżej).
+**Spełnione** (2026-12-23). Windows 11: przegląd wymagań niżej. Linux: AppImage sprawdzony na Linux Mint (sesja X11), wynik ogólny „jest to, co ma być”.
 
-Przegląd z 2026-12-13 znalazł 17 brakujących lub niepełnych wymagań **M** i tylko 7 z 14 wymagań **S** (50%). Wszystkie braki M są uzupełnione, a S działa teraz 12 z 14 (86%).
+Przegląd z 2026-12-13 znalazł 17 brakujących lub niepełnych wymagań **M** i tylko 7 z 14 wymagań **S** (50%). Wszystkie braki M są uzupełnione, a S działa teraz 13 z 14 (93%).
 
 Decyzje zmieniające wymagania: D9 (klasyczne okno: kolumny Tytuł/Kraj/Typ/Język, F1.4, F7.1), D10 (gettext zamiast Fluent, F8.2), D13 (nagrania HLS przez przekodowanie do MP3, F5.2; F11.2 usunięte), D15 (filtry pod przyciskiem, kolejność ulubionych przez „Przenieś wyżej/niżej”, bez koloru akcentu).
 
@@ -144,11 +144,13 @@ Decyzje zmieniające wymagania: D9 (klasyczne okno: kolumny Tytuł/Kraj/Typ/Jęz
 | F5.6 Pomijanie krótkich i nagranych | ✔ opcje przy podziale na utwory |
 | F5.7 Tagi w nagraniach | ✔ ID3v2 w MP3 i AAC (także bez przekodowania); bez okładki, bez Ogg/Opus |
 | F6.8 Proxy | ✘ ręczne HTTP z hasłem; brak systemowego, SOCKS5 i magazynu haseł |
-| F9.3 Aktualizacja jednym kliknięciem | ✘ (kryterium 6) |
+| F9.3 Aktualizacja jednym kliknięciem | ✔ Windows (kopia z instalatora), od 2026-12-23; macOS i Linux: link do strony |
 
 Sprawdzone w oknie (zrzuty): filtry (przycisk), korektor, szczegóły stacji z logo, Opcje → Ogólne i Nagrywanie, kreator. Na żywo: nagrywanie od początku utworu (6 s nagrania dało 56 s utworu), tagi ID3 czytane przez Eksplorator Windows. Bez ręcznej próby: menu filtrów po rozwinięciu, przeciąganie plików, klawisze listy.
 
-### Do sprawdzenia na Linuksie (AppImage, Linux Mint)
+### Linux (AppImage, Linux Mint)
+
+Pierwsza próba znalazła dwa błędy, oba poprawione 2026-12-23: menu ucięte przez okno programu (D16; od tej pory sprawdza to w CI `packaging/linux/test-menus.sh`) i suwaki korektora, których „Wyzeruj” nie cofało. Druga próba, na AppImage z commitu `25e0633`, przeszła. Lista do sprawdzenia była taka:
 
 1. Odtwarzanie, przełączanie stacji, crossfade.
 2. Zasobnik: ikona i jej menu (F6.1).
@@ -157,3 +159,20 @@ Sprawdzone w oknie (zrzuty): filtry (przycisk), korektor, szczegóły stacji z l
 5. Powiadomienie o zmianie utworu (Opcje → Ogólne, F3.6).
 6. Wybór urządzenia wyjściowego (F2.7).
 7. Nagrywanie (z podziałem i od początku utworu), folder nagrań.
+
+## Kryterium 6: podpisane instalatory i automatyczna aktualizacja
+
+**Aktualizacja: spełniona na próbie** (2026-12-23, Windows 11). **Podpis kodu: czeka** na SignPath, czyli na publiczne repozytorium (`podpisywanie.pl.md`).
+
+Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i instalatorem „0.2.0” podpisana testowym kluczem, instalator budowany tym samym `radiopyra.iss`.
+
+| Przypadek | Wynik |
+|---|---|
+| „Zaktualizuj teraz” podczas grania | pobranie, zamknięcie starej wersji, instalacja i start nowej w 13 s (pobieranie celowo spowolnione); stacja gra dalej, ustawienia zostają, pobrany instalator usunięty |
+| Plik na serwerze zmieniony o jeden bit | odrzucony, nieuruchomiony, program działa dalej |
+| Zapowiedź zmieniona po podpisaniu | odrzucona, okno się nie pokazuje |
+| Instalator kończy się bez instalacji (jak przy odmowie uprawnień) | komunikat, program działa dalej w starej wersji |
+| „Anuluj” w trakcie pobierania | przerwane, okno zostaje |
+| Kopia przenośna | bez przycisku aktualizacji, z linkiem do strony |
+
+Niesprawdzone: instalacja „dla wszystkich użytkowników” (okno uprawnień Windows) i prawdziwa zapowiedź na radiopyra.com. Obie wejdą w próbę z wersji 1.0-beta na 1.0.

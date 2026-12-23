@@ -20,6 +20,7 @@ mod search;
 mod spectrum_image;
 mod stations_model;
 mod titlebar;
+mod updater;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -313,6 +314,7 @@ fn main() -> Result<(), slint::PlatformError> {
             Some("details") => ui.invoke_show_details(0),
             Some("new") => ui.invoke_new_station(),
             Some("songs") => ui.invoke_show_songs(),
+            Some("update") => updater::check_now(ui.as_weak(), |text| println!("{text}")),
             Some("eq") => ui.invoke_open_eq(),
             Some("favmenu") => ui.invoke_request_menu(0),
             _ => {}
@@ -548,8 +550,16 @@ fn wire_callbacks(ui: &MainWindow) {
         }
     });
 
-    ui.on_open_link(|| {
+    let weak = ui.as_weak();
+    ui.on_open_link(move || {
         let link = STATE.with(|s| s.borrow().rotated_link.clone());
+        if link.as_deref() == Some(UPDATE_LINK) {
+            let release = STATE.with(|s| s.borrow().new_release.clone());
+            if let (Some(ui), Some(release)) = (weak.upgrade(), release) {
+                updater::open(ui.as_weak(), release);
+            }
+            return;
+        }
         if let Some(url) = link
             && (url.starts_with("http://") || url.starts_with("https://"))
         {
@@ -862,11 +872,29 @@ fn open_piwnica(ui: &MainWindow) {
     ui.set_compact(p.get_bool("compact", false));
     ui.set_on_top(p.get_bool("on_top", false));
     ui.invoke_apply_theme(p.get_i32("theme", 0));
+    // the first start after an update goes on as the old version left off
+    let updated = updater::just_updated(&p);
+    let mut autoplay = p.get_bool("autoplay", true);
+    if let Some(playing) = p.get("resume_after_update").filter(|r| !r.is_empty()) {
+        if updated.is_some() {
+            autoplay = playing == "1";
+        }
+        let _ = p.set("resume_after_update", "");
+    }
+    if let Some(version) = updated {
+        // once the tray icon is there
+        Timer::single_shot(Duration::from_secs(2), move || {
+            titlebar::tray_notify(
+                "RadioPyra",
+                &tr!("Zaktualizowano do wersji {v}.", v = version),
+            );
+        });
+    }
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         s.volume = p.get_f32("volume", 0.7);
         // --station picks the station instead
-        s.autoplay = p.get_bool("autoplay", true) && s.startup_station.is_none();
+        s.autoplay = autoplay && s.startup_station.is_none();
         s.songs = p.songs().unwrap_or_default();
         s.piwnica = Some(p);
     });
@@ -1401,6 +1429,9 @@ fn on_second(ui: &MainWindow) {
     }
 }
 
+/// The top line's link to the window with the new version.
+const UPDATE_LINK: &str = "radiopyra:update";
+
 /// The top line cycles through the station's home page (as a link), the
 /// station name and the current track.
 fn update_info_line(ui: &MainWindow) {
@@ -1418,10 +1449,10 @@ fn update_info_line(ui: &MainWindow) {
     if let Some(r) = release {
         items.push((
             crate::tr!(
-                "Dostępna nowa wersja RadioPyra {v} – kliknij, aby pobrać",
+                "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć",
                 v = r.version
             ),
-            Some(r.page),
+            Some(UPDATE_LINK.to_string()),
         ));
     }
     if let Some(h) = home {
@@ -1532,7 +1563,7 @@ fn watch_app_updates(ui: &MainWindow) {
 
 /// Show a newer release in the top line, and once per version as a
 /// notification with what is new.
-fn announce_release(ui: &MainWindow, release: radiopyra_app::app_update::Release) {
+pub(crate) fn announce_release(ui: &MainWindow, release: radiopyra_app::app_update::Release) {
     let first_time = STATE.with(|s| {
         let s = s.borrow();
         let Some(p) = &s.piwnica else { return false };

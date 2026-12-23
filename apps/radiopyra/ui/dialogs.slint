@@ -1,6 +1,6 @@
 // RadioPyra – dialogs: station details / new station, options, about.
 
-import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette, ListView, Slider } from "std-widgets.slint";
+import { LineEdit, ComboBox, Button, CheckBox, StandardListView, GroupBox, Palette, ListView, Slider, ScrollView, ProgressIndicator } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 
 component Label inherits Text {
@@ -438,6 +438,9 @@ export component AboutDialog inherits Window {
     in property <string> version;
     in property <string> db-info;
     in property <bool> has-licenses;
+    // result of "Sprawdź, czy jest nowa wersja"
+    in property <string> update-text;
+    callback check-update();
     // the pyra, a new picture for every frame (pyra.rs)
     in property <image> pyra;
     callback poke();
@@ -490,6 +493,8 @@ export component AboutDialog inherits Window {
                 AboutText { text: @tr("Nagrania MP3: LAME (LGPL)"); }
                 AboutText { text: @tr("Interfejs: Slint · Dane stacji: Radio-Browser.info"); }
                 if root.db-info != "": AboutText { text: root.db-info; }
+                if root.update-text == "": AboutLink { text: @tr("Sprawdź, czy jest nowa wersja"); clicked => { root.check-update(); } }
+                if root.update-text != "": AboutText { text: root.update-text; }
                 if root.has-licenses: AboutLink { text: @tr("Składniki i licencje"); clicked => { root.open-licenses(); } }
                 AboutLink { text: "radiopyra.com"; clicked => { root.open-site(); } }
             }
@@ -800,6 +805,97 @@ export component EqDialog inherits Window {
             Button { text: @tr("Wyzeruj"); clicked => { root.reset(); } }
             Rectangle { horizontal-stretch: 1; }
             Button { text: @tr("Zamknij"); primary: true; clicked => { root.close-clicked(); } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ update
+
+// A newer version of the program: what is new and, where the program can do
+// it, the update with one click (updater.rs).
+export component UpdateDialog inherits Window {
+    in property <string> version;
+    in property <string> current;
+    in property <string> date;
+    in property <string> notes;
+    // installed with the installer on Windows; otherwise only the web page
+    in property <bool> can-install;
+    in property <string> hint;
+    // 0 = question, 1 = downloading, 2 = the installer is running
+    in property <int> stage: 0;
+    in property <float> progress;
+    in property <string> status;
+    in property <bool> failed;
+    callback install();
+    callback open-page();
+    callback later();
+
+    title: @tr("Nowa wersja RadioPyra");
+    icon: @image-url("radiopyra.svg");
+    width: 480px;
+    height: 360px;
+    background: Theme.bg;
+    default-font-size: 12px;
+
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 14px;
+            Image { source: @image-url("radiopyra.svg"); width: 48px; height: 48px; }
+            VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                Text { text: @tr("RadioPyra {}", root.version); font-size: 16px; font-weight: 700; color: Theme.text; }
+                Text {
+                    text: root.date == "" ? @tr("Masz wersję {}.", root.current) : @tr("Wydana {}. Masz wersję {}.", root.date, root.current);
+                    color: Theme.text-dim;
+                }
+            }
+        }
+        Text { text: @tr("Co nowego:"); color: Theme.text; }
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Theme.list-border;
+            background: Theme.list-bg;
+            ScrollView {
+                x: 1px; y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                viewport-width: self.visible-width;
+                viewport-height: notes-text.preferred-height + 16px;
+                notes-text := Text {
+                    x: 8px; y: 8px;
+                    width: parent.width - 16px;
+                    text: root.notes;
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        if root.stage == 1: ProgressIndicator { progress: root.progress; accessible-label: @tr("Postęp pobierania"); }
+        Text {
+            text: root.status != "" ? root.status : root.hint;
+            color: root.failed ? #d03030 : Theme.text-dim;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Button { text: @tr("Strona pobierania"); clicked => { root.open-page(); } }
+            Rectangle { horizontal-stretch: 1; }
+            if root.can-install: Button {
+                text: @tr("Zaktualizuj teraz");
+                primary: true;
+                enabled: root.stage == 0;
+                clicked => { root.install(); }
+            }
+            Button { text: root.stage == 1 ? @tr("Anuluj") : @tr("Później"); enabled: root.stage != 2; clicked => { root.later(); } }
         }
     }
 }
