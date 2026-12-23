@@ -1170,8 +1170,56 @@ fn open_about(main: Weak<MainWindow>) {
         }
     });
     let _ = main;
+    animate_pyra(&dlg);
     let _ = dlg.show();
     ABOUT_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+/// Keep the pyra of the about window moving (25 fps) while it is open; it
+/// bounces to the bass of the station playing and laughs when clicked.
+fn animate_pyra(dlg: &AboutDialog) {
+    use std::cell::Cell;
+    use std::rc::Rc;
+    use std::time::{Duration, Instant};
+    let opened = Instant::now();
+    let poked: Rc<Cell<Option<Instant>>> = Rc::default();
+    dlg.on_poke({
+        let poked = poked.clone();
+        move || poked.set(Some(Instant::now()))
+    });
+    if let Some(img) = crate::pyra::frame(0.0, None, 0.0) {
+        dlg.set_pyra(img);
+    }
+    let timer = Rc::new(slint::Timer::default());
+    let dw = dlg.as_weak();
+    let own = timer.clone();
+    // usual loudness of the bass, to tell a beat from a loud song
+    let mut usual = 0.0f32;
+    timer.start(
+        slint::TimerMode::Repeated,
+        Duration::from_millis(40),
+        move || {
+            let since = opened.elapsed().as_secs_f32();
+            let Some(d) = dw
+                .upgrade()
+                .filter(|d| since < 1.0 || d.window().is_visible())
+            else {
+                own.stop(); // closed; the next opening starts a new timer
+                return;
+            };
+            let bass = STATE.with(|s| {
+                let s = s.borrow();
+                let low = s.analyzer.levels.get(..3).unwrap_or_default();
+                low.iter().sum::<f32>() / low.len().max(1) as f32
+            });
+            usual += (bass - usual) * 0.03;
+            let beat = ((bass - usual) * 5.0).clamp(0.0, 1.0);
+            let poked = poked.get().map(|p| p.elapsed().as_secs_f32());
+            if let Some(img) = crate::pyra::frame(since, poked, beat) {
+                d.set_pyra(img);
+            }
+        },
+    );
 }
 
 /// The third-party notice installed with the program: `licenses\` next to

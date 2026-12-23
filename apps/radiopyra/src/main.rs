@@ -15,6 +15,7 @@ mod i18n;
 mod instance;
 mod logos;
 mod media;
+mod pyra;
 mod search;
 mod spectrum_image;
 mod stations_model;
@@ -59,7 +60,7 @@ pub(crate) struct AppState {
     recording_since: Option<Instant>,
     /// Rotating top line: index into [home page, station, track].
     rotate_step: usize,
-    analyzer: Analyzer,
+    pub(crate) analyzer: Analyzer,
     last_frame: Instant,
     /// From the command line: search text and whether to play the first hit.
     startup: Option<(String, bool)>,

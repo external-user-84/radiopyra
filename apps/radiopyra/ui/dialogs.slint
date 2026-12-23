@@ -173,6 +173,17 @@ component Page inherits VerticalLayout {
     }
 }
 
+// One of several exclusive choices. A click replaces the binding of a
+// CheckBox's `checked`, so the state is copied by hand afterwards; a click on
+// the chosen one leaves it chosen.
+component Choice inherits CheckBox {
+    in property <bool> selected;
+    callback chosen();
+    checked: root.selected;
+    changed selected => { self.checked = self.selected; }
+    toggled => { root.chosen(); self.checked = root.selected; }
+}
+
 component Soon inherits Text {
     color: Theme.text-dim;
     font-italic: true;
@@ -283,9 +294,9 @@ export component OptionsDialog inherits Window {
                     if root.page == 1: Page {
                         heading: @tr("Wygląd");
                         Text { text: @tr("Motyw:"); color: Theme.text; }
-                        CheckBox { text: @tr("Automatyczny (jak w systemie)"); checked: root.theme-mode == 0; toggled => { root.theme-mode = 0; } }
-                        CheckBox { text: @tr("Jasny"); checked: root.theme-mode == 1; toggled => { root.theme-mode = 1; } }
-                        CheckBox { text: @tr("Ciemny"); checked: root.theme-mode == 2; toggled => { root.theme-mode = 2; } }
+                        Choice { text: @tr("Automatyczny (jak w systemie)"); selected: root.theme-mode == 0; chosen => { root.theme-mode = 0; } }
+                        Choice { text: @tr("Jasny"); selected: root.theme-mode == 1; chosen => { root.theme-mode = 1; } }
+                        Choice { text: @tr("Ciemny"); selected: root.theme-mode == 2; chosen => { root.theme-mode = 2; } }
                         Rectangle { height: 8px; }
                         CheckBox { text: @tr("Uruchamiaj w widoku zwiniętym"); checked <=> root.start-compact; }
                     }
@@ -400,18 +411,44 @@ export component OptionsDialog inherits Window {
 
 // ------------------------------------------------------------------ about
 
+component AboutLink inherits HorizontalLayout {
+    in property <string> text;
+    in property <length> font-size: 12px;
+    in property <int> font-weight: 400;
+    callback clicked();
+    alignment: start;
+    Text {
+        text: root.text;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+        color: Theme.link;
+        accessible-role: button;
+        accessible-label: root.text;
+        accessible-action-default => { root.clicked(); }
+        TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    }
+}
+
+component AboutText inherits Text {
+    color: Theme.text;
+    wrap: word-wrap;
+}
+
 export component AboutDialog inherits Window {
     in property <string> version;
     in property <string> db-info;
     in property <bool> has-licenses;
+    // the pyra, a new picture for every frame (pyra.rs)
+    in property <image> pyra;
+    callback poke();
     callback close-clicked();
     callback open-site();
     callback open-licenses();
 
     title: @tr("O programie RadioPyra");
     icon: @image-url("radiopyra.svg");
-    width: 470px;
-    height: 330px;
+    width: 540px;
+    height: content.preferred-height;
     background: Theme.bg;
     default-font-size: 12px;
 
@@ -421,27 +458,45 @@ export component AboutDialog inherits Window {
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    HorizontalLayout {
-        padding: 16px;
-        spacing: 16px;
-        Image { source: @image-url("radiopyra.svg"); width: 120px; height: 120px; y: 10px; }
-        VerticalLayout {
-            spacing: 6px;
-            alignment: start;
-            Text { text: @tr("RadioPyra, wersja {}", root.version); font-size: 15px; font-weight: 700; color: Theme.link;
-                TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
-            Text { text: @tr("© 2026 Jakub Górny i współtwórcy"); color: Theme.text; }
-            Text { text: @tr("Licencja: GNU GPL 3.0 lub nowsza"); color: Theme.text; }
-            Text { text: @tr("Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"); color: Theme.text; }
-            Text { text: @tr("Nagrania MP3: LAME (LGPL)"); color: Theme.text; }
-            Text { text: @tr("Interfejs: Slint · Dane stacji: Radio-Browser.info"); color: Theme.text; }
-            Text { text: root.db-info; color: Theme.text; wrap: word-wrap; }
-            if root.has-licenses: Text { text: @tr("Składniki i licencje"); color: Theme.link;
-                TouchArea { mouse-cursor: pointer; clicked => { root.open-licenses(); } } }
-            Text { text: "radiopyra.com"; color: Theme.link;
-                TouchArea { mouse-cursor: pointer; clicked => { root.open-site(); } } }
-            Rectangle { height: 8px; }
-            HorizontalLayout { alignment: end; Button { text: "OK"; primary: true; clicked => { root.close-clicked(); } } }
+    content := VerticalLayout {
+        padding: 18px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 20px;
+            VerticalLayout {
+                alignment: center;
+                Image {
+                    source: root.pyra;
+                    width: 143px;
+                    height: 154px;
+                    accessible-role: image;
+                    accessible-label: @tr("Uśmiechnięta pyra");
+                    TouchArea { mouse-cursor: pointer; clicked => { root.poke(); } }
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 6px;
+                alignment: center;
+                AboutLink {
+                    text: @tr("RadioPyra, wersja {}", root.version);
+                    font-size: 16px;
+                    font-weight: 700;
+                    clicked => { root.open-site(); }
+                }
+                AboutText { text: @tr("© 2026 Jakub Górny i współtwórcy"); }
+                AboutText { text: @tr("Licencja: GNU GPL 3.0 lub nowsza"); }
+                AboutText { text: @tr("Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"); }
+                AboutText { text: @tr("Nagrania MP3: LAME (LGPL)"); }
+                AboutText { text: @tr("Interfejs: Slint · Dane stacji: Radio-Browser.info"); }
+                if root.db-info != "": AboutText { text: root.db-info; }
+                if root.has-licenses: AboutLink { text: @tr("Składniki i licencje"); clicked => { root.open-licenses(); } }
+                AboutLink { text: "radiopyra.com"; clicked => { root.open-site(); } }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            Button { text: "OK"; primary: true; clicked => { root.close-clicked(); } }
         }
     }
 }
@@ -722,7 +777,11 @@ export component EqDialog inherits Window {
                     color: Theme.text;
                     horizontal-alignment: center;
                 }
-                Slider {
+                slider := Slider {
+                    // Moving the slider replaces the binding of `value`, so
+                    // a later change from outside ("Wyzeruj") is copied by hand.
+                    property <float> gain: root.gains[i];
+                    changed gain => { self.value = self.gain; }
                     orientation: vertical;
                     minimum: -12;
                     maximum: 12;
@@ -730,7 +789,8 @@ export component EqDialog inherits Window {
                     // the minimum is at the bottom: up = louder
                     value: root.gains[i];
                     accessible-label: label;
-                    changed(v) => { root.changed(i, v); }
+                    // snap to whole dB, like the label
+                    changed(v) => { self.value = round(v); root.changed(i, round(v)); }
                 }
                 Text { text: label; color: Theme.text; horizontal-alignment: center; }
             }

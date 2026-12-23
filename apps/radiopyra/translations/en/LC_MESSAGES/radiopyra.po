@@ -241,6 +241,9 @@ msgstr "Apply"
 msgid "O programie RadioPyra"
 msgstr "About RadioPyra"
 
+msgid "Uśmiechnięta pyra"
+msgstr "A smiling potato (pyra)"
+
 msgid "RadioPyra, wersja {}"
 msgstr "RadioPyra, version {}"
 
