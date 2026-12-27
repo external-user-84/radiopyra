@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer-core';
 
 const base = (process.argv[2] ?? 'http://127.0.0.1:8990').replace(/\/$/, '');
 const axe = readFileSync(new URL('node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-const pages = ['/', '/pobierz', '/instrukcja', '/zmiany', '/prywatnosc', '/podpisywanie', '/en/', '/en/download', '/en/guide', '/en/changelog', '/en/privacy', '/en/code-signing', '/nie-ma-takiej'];
+const pages = ['/', '/pobierz', '/instrukcja', '/zmiany', '/prywatnosc', '/podpisywanie', '/en/', '/en/download', '/en/guide', '/en/changelog', '/en/privacy', '/en/code-signing', '/nie-ma-takiej', '/db/', '/500.html'];
 const problems = [];
 const bad = (where, what) => problems.push(`${where}: ${what}`);
 
@@ -22,7 +22,7 @@ async function open(path, width, theme, more = {}) {
   await page.setExtraHTTPHeaders({ 'Accept-Language': more.language ?? (path.startsWith('/en') ? 'en' : 'pl') });
   const where = `${path} ${width} ${theme}`;
   page.on('pageerror', (e) => bad(where, e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/404|media/i.test(m.text())) bad(where, m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/40[34]|media/i.test(m.text())) bad(where, m.text()); });
   await page.goto(base + path, { waitUntil: 'load' });
   page.where = where;
   page.done = () => context.close();
@@ -124,7 +124,16 @@ async function mail() {
   if (answer.status !== 302 || answer.headers.get('location') !== `mailto:${address}`) bad('/mail', `${answer.status} ${answer.headers.get('location')}`);
 }
 
-const jobs = [works, mail, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
+// the server's own refusals and a breakdown get our pages, with the right number
+async function errors() {
+  for (const [path, status, language, words] of [['/nie-ma-takiej', 404, 'pl', 'Tej strony nie ma'], ['/nie-ma-takiej', 404, 'de', 'No such page'], ['/en/nothing', 404, 'pl', 'No such page'], ['/db/nie-ma', 404, 'pl', 'Tej strony nie ma'], ['/app/', 404, 'en', 'No such page'], ['/db/', 403, 'pl', 'Tu nie wejdziesz'], ['/db/', 403, 'en', 'No way in here'], ['/500.html', 200, 'pl', 'Something broke on our side'], ['/db/manifest.json', 200, 'pl', '"']]) {
+    const answer = await fetch(base + path, { headers: { 'Accept-Language': language } });
+    const text = (await answer.text()).replaceAll('\u00a0', ' ');
+    if (answer.status !== status || !text.includes(words)) bad(`${path} (${language})`, `${answer.status}, expected ${status} with "${words}"`);
+  }
+}
+
+const jobs = [works, mail, errors, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
 for (const path of pages) for (const [width, theme] of [[320, 'light'], [768, 'dark'], [1440, 'light'], [1440, 'dark']]) jobs.push(() => accessible(path, width, theme));
 const total = jobs.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (e) { bad(job.name || 'check', e.message); } } }));

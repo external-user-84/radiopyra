@@ -5,6 +5,7 @@ The project's website: Polish at `/`, English at `/en/`. Plain PHP 8.1+ (no fram
 | Path | What |
 |---|---|
 | `public/` | the web root: `index.php`, `.htaccess`, icons, `robots.txt`; `assets/` is made by the build |
+| `src/500.html` | the page for a breakdown: a plain file in both languages, needs no PHP; 403 and 404 are `site/views/missing.php` |
 | `site/app.php` | addresses of the pages, headers, `sitemap.xml`, `/mail` (opens the mail program) |
 | `site/text/` | all texts of the front page and the menus, one file per language |
 | `site/pages/` | the privacy policy |

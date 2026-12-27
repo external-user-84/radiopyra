@@ -25,8 +25,8 @@ if [ "$1" = radiosure ]; then
   exit
 fi
 # new files first, the pages that mention them last; yesterday's assets
-# stay a while for pages still open or cached
-tar -C public -czf - . | "${ssh[@]}" "mkdir -p '$root/$web' && tar -C '$root/$web' -xzf - --no-same-permissions && chmod 755 '$root/$web'"
+# stay a while for pages still open or cached (-m: their age counts from today)
+tar -C public -czf - . | "${ssh[@]}" "mkdir -p '$root/$web' && tar -C '$root/$web' -xzmf - --no-same-permissions && chmod 755 '$root/$web'"
 tar -C site --exclude=cache -czf - . | "${ssh[@]}" "set -e; cd '$root'; rm -rf site.new; mkdir site.new; tar -C site.new -xzf - --no-same-permissions
   if [ -d site/cache ]; then cp -a site/cache site.new/; fi
   rm -rf site.old; if [ -d site ]; then mv site site.old; fi; mv site.new site; rm -rf site.old

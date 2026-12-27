@@ -9,6 +9,14 @@ AddDefaultCharset utf-8
     AddType application/manifest+json .webmanifest
 </IfModule>
 
+# Our own pages for errors: 403 and 404 in the visitor's language, and a
+# plain file for the rest, when PHP may be what is not working.
+ErrorDocument 403 /index.php
+ErrorDocument 404 /index.php
+ErrorDocument 500 /500.html
+ErrorDocument 502 /500.html
+ErrorDocument 503 /500.html
+
 RewriteEngine On
 
 # The station database, the signed announcement of new versions and the

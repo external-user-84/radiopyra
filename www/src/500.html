@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{hash}}'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'">
+<title>Awaria (500) - RadioPyra</title>
+<meta name="robots" content="noindex">
+<script>{{theme}}</script>
+<link rel="stylesheet" href="/assets/{{css}}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+</head>
+<body class="page-broken">
+<header class="top"><div class="container top-row"><a class="brand" href="/"><svg class="pyra small still" viewBox="0 0 1254 1254" aria-hidden="true"><g class="p-all">{{pyra}}</g></svg><span>RadioPyra</span></a></div></header>
+<main id="tresc">
+<section class="page-head missing"><div class="container">
+  <div class="missing-text">
+    <h1>Coś się u&nbsp;nas zepsuło</h1>
+    <p class="lead">To nasza wina, nie Twoja. Spróbuj ponownie za chwilę.</p>
+    <ul>
+      <li><a href="">Spróbuj jeszcze raz</a></li>
+      <li><a href="https://github.com/external-user-84/radiopyra/releases">Pliki do pobrania na GitHubie</a></li>
+    </ul>
+    <div class="missing-also" lang="en">
+      <h2>Something broke on our side</h2>
+      <p>It is our fault, not yours. <a href="">Try again</a> in a moment, or get the <a href="https://github.com/external-user-84/radiopyra/releases">downloads from GitHub</a>.</p>
+    </div>
+  </div>
+  <div class="missing-code" role="img" aria-label="Błąd 500">5<svg class="pyra mood broken" viewBox="0 0 1254 1254" aria-hidden="true"><g class="p-all">{{pyra}}{{broken}}</g></svg>0</div>
+</div></section>
+<div class="dial"><div class="container"><div class="dial-scale at-500">
+  <a class="on-200" href="/"><span class="visually-hidden">Strona główna: </span><b>200</b> <span>wszystko gra</span></a>
+  <span class="on-403" aria-hidden="true"><b>403</b> <span>zaplecze</span></span>
+  <span class="on-404" aria-hidden="true"><b>404</b> <span>szum</span></span>
+  <span class="on-500 now" aria-hidden="true"><b>500</b> <span>awaria</span></span>
+  <i class="needle"></i>
+</div></div></div>
+</main>
+</body>
+</html>

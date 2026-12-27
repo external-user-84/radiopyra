@@ -44,6 +44,13 @@ const DOCUMENTS = [
         header('Allow: GET, HEAD', true, 405);
         return;
     }
+    // refusals of the server itself (a folder, a file that is not there) come
+    // here as well, see public/.htaccess
+    $refused = (int) ($_SERVER['REDIRECT_STATUS'] ?? 200);
+    if ($refused === 403 || $refused === 404) {
+        failure($refused, $path);
+        return;
+    }
     if ($path === '/sitemap.xml') {
         sitemap();
         return;
@@ -69,18 +76,23 @@ const DOCUMENTS = [
         show($page, $lang);
         return;
     }
-    http_response_code(404);
-    show('missing', str_starts_with($path, '/en/') ? 'en' : 'pl');
+    failure(404, $path);
 })();
 
-function show(string $page, string $lang): void
+function failure(int $code, string $path): void
+{
+    http_response_code($code);
+    show('missing', str_starts_with($path, '/en/') || prefers_english() ? 'en' : 'pl', $code);
+}
+
+function show(string $page, string $lang, int $code = 200): void
 {
     if ($page === 'stations') {
         stations_reply($lang);
         return;
     }
     $t = texts($lang);
-    $view = ['lang' => $lang, 't' => $t, 'page' => $page];
+    $view = ['lang' => $lang, 't' => $t, 'page' => $page, 'code' => $code];
     if ($page === 'home' || $page === 'download') {
         $view['release'] = release();
         $view['system'] = visitor_system();
@@ -102,8 +114,8 @@ function show(string $page, string $lang): void
         $view['description'] = $t['pages'][$page]['description'];
         $view['body'] = render('document', $view);
     } else {
-        $view['title'] = $t['missing']['title'] . ' - RadioPyra';
-        $view['description'] = $t['missing']['text'];
+        $view['title'] = $t['missing'][$code]['title'] . " ($code) - RadioPyra";
+        $view['description'] = $t['missing'][$code]['text'];
         $view['body'] = render('missing', $view);
     }
     page_headers($view);

@@ -122,11 +122,13 @@ function icon(string $name): string
     return '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true">' . ($icons[$name] ?? '') . '</svg>';
 }
 
-function pyra(string $class): string
+/** The mascot; `$mood` is one of the other faces drawn in build.mjs. */
+function pyra(string $class, string $mood = ''): string
 {
-    static $parts = null;
+    static $parts = null, $moods = null;
     $parts ??= (string) file_get_contents(SITE . '/content/pyra.svg');
-    return '<svg class="pyra ' . $class . '" viewBox="0 0 1254 1254" aria-hidden="true"><g class="p-all">' . $parts . '</g></svg>';
+    $moods ??= json_decode((string) file_get_contents(SITE . '/content/moods.json'), true);
+    return '<svg class="pyra ' . $class . '" viewBox="0 0 1254 1254" aria-hidden="true"><g class="p-all">' . $parts . ($moods[$mood] ?? '') . '</g></svg>';
 }
 
 /** A picture in several widths; `$sizes` as in HTML. */

@@ -166,9 +166,11 @@ return [
     ],
 
     'missing' => [
-        'title' => 'No such page',
-        'text' => 'There is only static on this frequency. Maybe you are looking for one of these:',
+        403 => ['title' => 'No way in here', 'text' => 'This is the back room of our server, closed to guests. Everything here is open, though:'],
+        404 => ['title' => 'No such page', 'text' => 'There is only static on this frequency. Maybe you are looking for one of these:'],
+        'code' => 'Error %d',
         'home' => 'Front page',
+        'scale' => [200 => 'loud and clear', 403 => 'back room', 404 => 'static', 500 => 'breakdown'],
     ],
 
     'footer' => [

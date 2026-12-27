@@ -166,9 +166,11 @@ return [
     ],
 
     'missing' => [
-        'title' => 'Tej strony nie ma',
-        'text' => 'Na tej częstotliwości słychać tylko szum. Może szukasz czegoś z tej listy:',
+        403 => ['title' => 'Tu nie wejdziesz', 'text' => 'To zaplecze naszego serwera, dla gości zamknięte. Za to tutaj wszystko jest otwarte:'],
+        404 => ['title' => 'Tej strony nie ma', 'text' => 'Na tej częstotliwości słychać tylko szum. Może szukasz czegoś z tej listy:'],
+        'code' => 'Błąd %d',
         'home' => 'Strona główna',
+        'scale' => [200 => 'wszystko gra', 403 => 'zaplecze', 404 => 'szum', 500 => 'awaria'],
     ],
 
     'footer' => [
