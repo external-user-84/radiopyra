@@ -2,6 +2,10 @@
 # Website build: packages and intermediate pictures
 /www/node_modules
 /www/tools/out
+/www/public/assets
+/www/public/icon.svg
+/www/site/content
+/www/site/cache
 # Local test data (may contain personal listening history) and recordings
 /spike-data
 *.mp3

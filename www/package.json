@@ -1,0 +1,22 @@
+{
+  "name": "radiopyra-www",
+  "private": true,
+  "description": "radiopyra.com: styles (Bootstrap 5.3, only the parts in use), scripts, fonts and icons, all served locally",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/radio-canada": "6.0.1",
+    "@fontsource-variable/radio-canada-big": "6.0.1",
+    "axe-core": "4.14.1",
+    "bootstrap": "5.3.9",
+    "bootstrap-icons": "1.13.2",
+    "esbuild": "0.28.2",
+    "lighthouse": "13.9.1",
+    "puppeteer-core": "26.3.0",
+    "sass": "1.109.0"
+  }
+}

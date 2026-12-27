@@ -5,6 +5,8 @@ name: CI
 
 on:
   push:
+    # texts and the website do not touch the program
+    paths-ignore: ["**/*.md", "docs/**", "www/**", ".github/img/**", "deploy/**"]
     branches: [main]
   pull_request:
   schedule:

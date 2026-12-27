@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RadioSure umilkło, gra RadioPyra | RadioSure is gone, RadioPyra plays on</title>
+<meta name="description" content="RadioSure nie jest już rozwijane. Jego miejsce zajmuje RadioPyra: darmowe radio internetowe na Windows, Linux i macOS. RadioSure is no longer developed; RadioPyra takes over.">
+<link rel="canonical" href="https://radiosure.eu/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/pyra.svg" type="image/svg+xml">
+<link rel="preload" href="/big-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#f7b54b">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://radiosure.eu/">
+<meta property="og:title" content="RadioSure umilkło, gra RadioPyra">
+<meta property="og:description" content="Darmowe radio internetowe na Windows, Linux i macOS. Następca RadioSure.">
+<meta property="og:image" content="https://radiosure.eu/og.jpg">
+<style>
+@font-face { font-family: Big; src: url(/big-latin.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Big; src: url(/big-pl.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C; }
+@font-face { font-family: Text; src: url(/text-latin.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: Text; src: url(/text-pl.woff2) format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C; }
+@font-face { font-family: Spare; src: local("Arial Bold"), local("Arial"); size-adjust: 92.8%; ascent-override: 107.2%; descent-override: 32.9%; line-gap-override: 0%; }
+@font-face { font-family: Spare2; src: local("Arial"), local("Liberation Sans"); size-adjust: 103%; ascent-override: 91.7%; descent-override: 24.8%; line-gap-override: 0%; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #f7b54b; color: #3d1000; font: 1.15rem/1.5 Text, Spare2, system-ui, sans-serif; min-height: 100vh; display: grid; align-items: center; }
+main { width: min(100%, 78rem); margin: auto; padding: clamp(1.5rem, 5vw, 4rem); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem 4rem; align-items: center; }
+h1, h2 { font: 700 clamp(2.1rem, 5.6vw, 4.6rem)/.98 Big, Spare, sans-serif; letter-spacing: -.04em; }
+h1 span, h2 span { display: block; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.7rem); }
+p { max-width: 34em; margin-top: 1.1rem; }
+section { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.go { display: inline-block; margin-top: 1.5rem; background: #3d1000; color: #ffe3b3; font-weight: 600; text-decoration: none; padding: .95rem 1.8rem; border-radius: 99px; transition: background-color .15s; }
+.go:hover { background: #6b2508; }
+.go:focus-visible { outline: 3px solid #3d1000; outline-offset: 3px; }
+.note { grid-column: 1 / -1; font-size: 1rem; max-width: 60em; }
+.pyra { display: block; width: 100%; height: auto; transform-origin: 50% 98%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pyra { animation: hop 1.4s .3s cubic-bezier(.35, 0, .4, 1) 2; }
+  a.logo:hover .pyra { animation: sway .7s ease-in-out infinite alternate; }
+}
+@keyframes hop { 0%, 40%, 74%, 100% { transform: none; } 20% { transform: translateY(-9%) rotate(-5deg); } 58% { transform: translateY(-5%) rotate(5deg); } }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@media (max-width: 47rem) { main { grid-template-columns: minmax(0, 1fr); } .logo { width: 60%; justify-self: center; order: -1; } }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1><span>RadioSure umilkło.</span> <span>Gra RadioPyra.</span></h1>
+    <p>RadioSure nie jest już rozwijane. Jego miejsce zajmuje RadioPyra: to samo małe, klasyczne okno, ponad 60&nbsp;000 stacji i&nbsp;nagrywanie, za darmo i&nbsp;bez reklam. Przeniesie też Twoje ulubione, historię i&nbsp;ustawienia z&nbsp;RadioSure.</p>
+    <a class="go" href="https://radiopyra.com/">Przejdź na radiopyra.com</a>
+    <section lang="en">
+      <h2><span>RadioSure has gone quiet.</span> <span>RadioPyra plays on.</span></h2>
+      <p>RadioSure is no longer developed. RadioPyra takes its place: the same small, classic window, more than 60,000 stations and recording, free and without ads. It also brings over your RadioSure favourites, history and settings.</p>
+      <a class="go" href="https://radiopyra.com/en/">Go to radiopyra.com</a>
+    </section>
+  </div>
+  <a class="logo" href="https://radiopyra.com/" tabindex="-1" aria-hidden="true"><img class="pyra" src="/pyra.svg" width="1254" height="1254" alt=""></a>
+  <p class="note">RadioPyra to niezależny projekt, niezwiązany z&nbsp;autorami RadioSure. <span lang="en">RadioPyra is an independent project, not connected with the authors of RadioSure.</span></p>
+</main>
+</body>
+</html>
