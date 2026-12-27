@@ -30,4 +30,4 @@ Like any server, ours keeps a log: IP address, time, page address and browser na
 
 ## Contact
 
-The best place for questions about privacy is [an issue on GitHub](https://github.com/external-user-84/radiopyra/issues/new/choose). Please report security problems privately, as the [security page](https://github.com/external-user-84/radiopyra/blob/main/SECURITY.md) describes.
+Send questions about privacy to {mail} or ask them publicly in [an issue on GitHub](https://github.com/external-user-84/radiopyra/issues/new/choose). Please report security problems privately, as the [security page](https://github.com/external-user-84/radiopyra/blob/main/SECURITY.md) describes.

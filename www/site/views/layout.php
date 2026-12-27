@@ -88,6 +88,7 @@ $banner = $page === 'home' && $lang === 'pl' && prefers_english() ? $t['hint'] :
       </ul>
     </nav>
     <div class="foot-text">
+      <p><?= e($t['footer']['mail']) ?> <?= mail_link() ?></p>
       <p><?= e($t['footer']['cookies']) ?></p>
       <p><?= e($t['footer']['text']) ?></p>
       <p><?= e($t['footer']['thanks']) ?></p>

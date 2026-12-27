@@ -35,6 +35,8 @@ async function accessible(path, width, theme) {
   await page.evaluate(axe);
   const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   for (const v of found.violations) bad(page.where, `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')} (${v.nodes[0].failureSummary.split('\n')[1]?.trim()})`);
+  const broken = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((x) => !/^[a-z][a-z0-9]*$/i.test(x.localName)).map((x) => x.outerHTML.slice(0, 80)));
+  if (broken.length) bad(page.where, `broken tags: ${broken.join(' | ')}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) bad(page.where, `${wide}px wider than the window`);
   await page.done();
@@ -104,7 +106,25 @@ async function works() {
   await phone.done();
 }
 
-const jobs = [works, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
+// the address reads well for people and is nowhere in one piece in the source
+async function mail() {
+  const address = ['app', new URL(base).hostname === '127.0.0.1' ? 'radiopyra.com' : new URL(base).hostname].join('@');
+  for (const path of pages) {
+    const raw = await (await fetch(base + path)).text();
+    const decoded = raw.replace(/&#(x?)([0-9a-f]+);/gi, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10)));
+    for (const text of [raw, decoded, decoded.replace(/<[^>]*>/g, ''), decoded.replace(/<[^>]*>|\s/g, '')]) if (text.includes(address) || /mailto:/i.test(text)) bad(path, 'the e-mail address can be collected');
+  }
+  for (const [path, places] of [['/', 2], ['/en/', 2], ['/prywatnosc', 2], ['/en/privacy', 2], ['/pobierz', 1]]) {
+    const page = await open(path, 1200, 'light');
+    const found = await page.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return [...document.querySelectorAll('.mail')].map((a) => { getSelection().selectAllChildren(a); return [a.innerText, String(getSelection()).trim()]; }).flat(); });
+    if (found.length !== places * 2 || found.some((t) => t !== address)) bad(path, `the e-mail address shows as ${found.join(', ')}`);
+    await page.done();
+  }
+  const answer = await fetch(`${base}/mail`, { redirect: 'manual' });
+  if (answer.status !== 302 || answer.headers.get('location') !== `mailto:${address}`) bad('/mail', `${answer.status} ${answer.headers.get('location')}`);
+}
+
+const jobs = [works, mail, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
 for (const path of pages) for (const [width, theme] of [[320, 'light'], [768, 'dark'], [1440, 'light'], [1440, 'dark']]) jobs.push(() => accessible(path, width, theme));
 const total = jobs.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (e) { bad(job.name || 'check', e.message); } } }));

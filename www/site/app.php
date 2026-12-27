@@ -48,6 +48,13 @@ const DOCUMENTS = [
         sitemap();
         return;
     }
+    if ($path === '/mail') {
+        // opens the visitor's mail program; see mail_link()
+        header('Location: mailto:' . 'app' . '@' . parse_url(BASE, PHP_URL_HOST), true, 302);
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        return;
+    }
     // one address for each page: no trailing slash, except the two front pages
     $clean = $path === '/en' ? '/en/' : (in_array($path, ['/', '/en/'], true) ? $path : rtrim($path, '/'));
     foreach (ROUTES as $page => $addresses) {
@@ -89,6 +96,7 @@ function show(string $page, string $lang): void
         $view['body'] = render('download-page', $view);
     } elseif (isset(DOCUMENTS[$page])) {
         $doc = markdown((string) file_get_contents(SITE . '/' . DOCUMENTS[$page][$lang]), $lang);
+        $doc = with_mail($doc);
         $view['doc'] = $doc;
         $view['title'] = $t['pages'][$page]['title'] . ' - RadioPyra';
         $view['description'] = $t['pages'][$page]['description'];

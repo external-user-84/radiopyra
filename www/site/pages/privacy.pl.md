@@ -30,4 +30,4 @@ Serwer, jak każdy, prowadzi dziennik: adres IP, czas, adres strony i nazwa prze
 
 ## Kontakt
 
-Pytania o prywatność najlepiej zadać w [zgłoszeniu na GitHubie](https://github.com/external-user-84/radiopyra/issues/new/choose). O luce w zabezpieczeniach napisz niepublicznie, jak opisuje [strona o bezpieczeństwie](https://github.com/external-user-84/radiopyra/blob/main/SECURITY.md#po-polsku).
+Pytania o prywatność możesz przysłać na adres {mail} albo zadać publicznie w [zgłoszeniu na GitHubie](https://github.com/external-user-84/radiopyra/issues/new/choose). O luce w zabezpieczeniach napisz niepublicznie, jak opisuje [strona o bezpieczeństwie](https://github.com/external-user-84/radiopyra/blob/main/SECURITY.md#po-polsku).

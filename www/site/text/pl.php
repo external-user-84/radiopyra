@@ -153,7 +153,7 @@ return [
             ['Ile internetu zużywa radio?', 'Stacja nadająca 128 kb/s to ok. 58 MB na godzinę. Lista stacji to ok. 9 MB, pobierane najwyżej raz dziennie.'],
             ['Czy wolno nagrywać radio?', 'Nagrania są do użytku własnego. Co dokładnie wolno, zależy od prawa autorskiego w Twoim kraju.'],
             ['Będzie wersja na telefon?', 'Na razie nie. RadioPyra jest programem na komputer i na tym się skupia.'],
-            ['Coś nie działa. Gdzie to zgłosić?', "<a href=\"$repo/issues/new/choose\">Załóż zgłoszenie na GitHubie</a>, może być po polsku. Często pomaga też <a href=\"/instrukcja#gdy-cos-nie-dziala\">rozdział „Gdy coś nie działa”</a> w instrukcji."],
+            ['Coś nie działa. Gdzie to zgłosić?', "<a href=\"$repo/issues/new/choose\">Załóż zgłoszenie na GitHubie</a>, może być po polsku, albo napisz e-mail: {mail}. Często pomaga też <a href=\"/instrukcja#gdy-cos-nie-dziala\">rozdział „Gdy coś nie działa”</a> w instrukcji."],
         ],
     ],
 
@@ -176,6 +176,7 @@ return [
         'cookies' => 'Ta strona nie używa ciasteczek i niczego nie liczy.',
         'thanks' => 'Lista stacji: Radio-Browser.info. Kroje pisma: Radio Canada, zrobione dla radia.',
         'issues' => 'Zgłoś błąd',
+        'mail' => 'Napisz do nas:',
         'label' => 'Stopka',
     ],
 ];

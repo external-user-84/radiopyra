@@ -400,6 +400,9 @@ html.reveal:not(.calm) [data-in].in { opacity: 1; transform: none; }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 .yours .scan a { color: inherit; }
 
+// ---- the e-mail address: the <b> parts are only for address collectors (view.php)
+.mail { white-space: nowrap; b { display: none; } }
+
 // ---- back to the top: after the first screen, above the player when it plays
 .to-top { position: fixed; right: clamp(1rem, 2.4vw, 2rem); bottom: clamp(1rem, 2.4vw, 2rem); z-index: 24; width: 3.25rem; height: 3.25rem; padding: 0; display: grid; place-items: center; font-size: 1.35rem; box-shadow: 0 0 0 3px var(--bs-body-bg); visibility: hidden; opacity: 0;
   .icon { margin: 0; }

@@ -14,13 +14,31 @@ function texts(string $lang): array
     if ($lang === 'pl') {
         array_walk_recursive($t, function (&$s): void { $s = is_string($s) ? no_orphans($s) : $s; });
     }
-    return $t;
+    return with_mail($t);
 }
 
-/** Polish does not leave a one-letter word at the end of a line. */
+/**
+ * Our e-mail address, readable for people and useless for programs that
+ * collect addresses: site.css hides the <b> parts (from screen readers and
+ * from copying too), and the link leads to /mail, which sends the browser on
+ * to the mail program. Works without JavaScript. Never write the address in
+ * one piece in this repository: it is public and gets searched as well.
+ */
+function mail_link(): string
+{
+    return '<a class="mail" href="/mail" rel="nofollow">app<b>.spam</b>@radio<b>.invalid </b>pyra.com</a>';
+}
+
+/** Puts the address where a text says {mail}. Only for our own texts. */
+function with_mail(string|array $text): string|array
+{
+    return is_array($text) ? array_map(fn ($x) => is_string($x) || is_array($x) ? with_mail($x) : $x, $text) : str_replace('{mail}', mail_link(), $text);
+}
+
+/** Polish does not leave a one-letter word at the end of a line. The "a" of `<a href>` is not a word. */
 function no_orphans(string $s): string
 {
-    return (string) preg_replace('/(?<![\p{L}\p{N}&;])([aiouwzAIOUWZ]) (?=\S)/u', "$1\u{a0}", $s);
+    return (string) preg_replace('/(?<![\p{L}\p{N}&;<])([aiouwzAIOUWZ]) (?=\S)/u', "$1\u{a0}", $s);
 }
 
 /** Structured data for search engines: what this page and the program are. */
@@ -28,7 +46,7 @@ function structured_data(array $view): string
 {
     ['lang' => $lang, 't' => $t, 'page' => $page] = $view;
     $home = BASE . url('home', $lang);
-    $plain = fn (string $html) => str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES));
+    $plain = fn (string $html) => str_replace("\u{a0}", ' ', html_entity_decode(strip_tags(str_replace(': ' . mail_link(), '', $html)), ENT_QUOTES));
     $graph = [];
     if ($page === 'home' || $page === 'download') {
         $release = $view['release'];

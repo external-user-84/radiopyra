@@ -5,7 +5,7 @@ The project's website: Polish at `/`, English at `/en/`. Plain PHP 8.1+ (no fram
 | Path | What |
 |---|---|
 | `public/` | the web root: `index.php`, `.htaccess`, icons, `robots.txt`; `assets/` is made by the build |
-| `site/app.php` | addresses of the pages, headers, `sitemap.xml` |
+| `site/app.php` | addresses of the pages, headers, `sitemap.xml`, `/mail` (opens the mail program) |
 | `site/text/` | all texts of the front page and the menus, one file per language |
 | `site/pages/` | the privacy policy |
 | `site/views/`, `site/lib/` | templates; station search, list of files from GitHub, Markdown |

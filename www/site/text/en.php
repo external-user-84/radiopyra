@@ -153,7 +153,7 @@ return [
             ['How much data does radio use?', 'A station at 128 kbps takes about 58 MB an hour. The station list is about 9 MB, downloaded at most once a day.'],
             ['Am I allowed to record radio?', 'Recordings are for your own use. What exactly is allowed depends on the copyright law of your country.'],
             ['Will there be a phone version?', 'Not for now. RadioPyra is a program for computers and sticks to that.'],
-            ['Something does not work. Where do I report it?', "<a href=\"$repo/issues/new/choose\">Open an issue on GitHub</a>. The guide’s <a href=\"/en/guide#when-something-does-not-work\">chapter on trouble</a> often helps too."],
+            ['Something does not work. Where do I report it?', "<a href=\"$repo/issues/new/choose\">Open an issue on GitHub</a> or write an e-mail: {mail}. The guide’s <a href=\"/en/guide#when-something-does-not-work\">chapter on trouble</a> often helps too."],
         ],
     ],
 
@@ -176,6 +176,7 @@ return [
         'cookies' => 'This site uses no cookies and counts nothing.',
         'thanks' => 'Station list: Radio-Browser.info. Typefaces: Radio Canada, made for radio.',
         'issues' => 'Report a problem',
+        'mail' => 'Write to us:',
         'label' => 'Footer',
     ],
 ];

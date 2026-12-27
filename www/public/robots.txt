@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /db/
+Disallow: /mail
 Disallow: /stacje
 Disallow: /en/stations
 
