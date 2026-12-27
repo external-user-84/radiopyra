@@ -120,7 +120,11 @@ function page_headers(array $view): void
     header_remove('X-Powered-By');
 }
 
-/** Every page in both languages, for search engines (named in robots.txt). */
+/**
+ * Every page in both languages, for search engines (named in robots.txt).
+ * The language versions are named in the pages themselves; the same links here
+ * would only make browsers show the file as one lump of text.
+ */
 function sitemap(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
@@ -128,7 +132,7 @@ function sitemap(): void
     $release = strtotime(release()['date']) ?: 0;
     $changed = fn (string ...$files) => max(array_map(fn ($f) => (int) @filemtime(SITE . '/' . $f), $files));
     echo '<?xml version="1.0" encoding="UTF-8"?>', "\n",
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">', "\n";
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">', "\n";
     foreach (ROUTES as $page => $addresses) {
         if ($page === 'stations') {
             continue;
@@ -138,9 +142,6 @@ function sitemap(): void
                 ? $changed(DOCUMENTS[$page][$lang])
                 : max($release, $changed("text/$lang.php", $page === 'home' ? 'views/home.php' : 'views/files.php'));
             echo "<url>\n  <loc>", BASE, $address, "</loc>\n  <lastmod>", date('Y-m-d', $day), "</lastmod>\n";
-            foreach ($addresses + ['x-default' => $addresses['en']] as $l => $a) {
-                echo '  <xhtml:link rel="alternate" hreflang="', $l, '" href="', BASE, $a, "\"/>\n";
-            }
             foreach ($page === 'home' ? ["window-$lang-light-1482.avif", "compact-$lang-dark-1482.avif", "recording-$lang-light-1248.avif", "equalizer-$lang-light-1092.avif"] : [] as $image) {
                 echo '  <image:image><image:loc>', BASE, asset($image), "</image:loc></image:image>\n";
             }
