@@ -9,11 +9,10 @@
 
 <p align="center">
   <a href="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml"><img src="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/external-user-84/radiopyra/releases"><img src="https://img.shields.io/github/v/release/external-user-84/radiopyra?include_prereleases&label=version&color=a4531c" alt="Newest version"></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-541700" alt="Windows, Linux, macOS">
-  <img src="https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white" alt="Written in Rust">
-  <img src="https://img.shields.io/badge/languages-English%20%7C%20Polski-f7b54b" alt="English and Polish">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-5f5356" alt="License GPL-3.0-or-later"></a>
+  <img src=".github/img/badge-systems.svg" alt="Windows, Linux, macOS">
+  <img src=".github/img/badge-rust.svg" alt="Written in Rust">
+  <img src=".github/img/badge-languages-en.svg" alt="English and Polish">
+  <a href="LICENSE"><img src=".github/img/badge-license-en.svg" alt="License GPL-3.0-or-later"></a>
 </p>
 
 <p align="center">

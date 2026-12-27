@@ -9,11 +9,10 @@
 
 <p align="center">
   <a href="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml"><img src="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml/badge.svg" alt="Sprawdzanie kodu"></a>
-  <a href="https://github.com/external-user-84/radiopyra/releases"><img src="https://img.shields.io/github/v/release/external-user-84/radiopyra?include_prereleases&label=wersja&color=a4531c" alt="Najnowsza wersja"></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-541700" alt="Windows, Linux, macOS">
-  <img src="https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white" alt="Napisane w Ruście">
-  <img src="https://img.shields.io/badge/języki-polski%20%7C%20English-f7b54b" alt="Polski i angielski">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencja-GPL--3.0--or--later-5f5356" alt="Licencja GPL-3.0 lub nowsza"></a>
+  <img src=".github/img/badge-systems.svg" alt="Windows, Linux, macOS">
+  <img src=".github/img/badge-rust.svg" alt="Napisane w Ruście">
+  <img src=".github/img/badge-languages-pl.svg" alt="Polski i angielski">
+  <a href="LICENSE"><img src=".github/img/badge-license-pl.svg" alt="Licencja GPL-3.0 lub nowsza"></a>
 </p>
 
 <p align="center">
@@ -99,7 +98,7 @@ Pobierz plik dla swojego systemu ze strony [Releases](https://github.com/externa
 | macOS, procesory Apple | `RadioPyra-…-macos-arm64.dmg` | M1 i nowsze |
 
 > [!IMPORTANT]
-> Pliki nie mają jeszcze podpisu wydawcy, więc przy pierwszym uruchomieniu Windows może pokazać okno „System Windows ochronił ten komputer” („Więcej informacji” → „Uruchom mimo to”), a macOS poprosi o zgodę w Ustawienia systemowe → Prywatność i ochrona („Otwórz mimo to”). Sumy kontrolne są w pliku `SHA256SUMS.txt` przy każdym wydaniu. Pliki dla Windows podpisze SignPath Foundation, zobacz [zasady podpisywania](CODE_SIGNING_POLICY.md) (po angielsku).
+> Pliki nie mają jeszcze podpisu wydawcy, więc przy pierwszym uruchomieniu Windows może pokazać okno „System Windows ochronił ten komputer” („Więcej informacji” → „Uruchom mimo to”), a macOS poprosi o zgodę w Ustawienia systemowe → Prywatność i ochrona („Otwórz mimo to”). Sumy kontrolne są w pliku `SHA256SUMS.txt` przy każdym wydaniu. Pliki dla Windows podpisze SignPath Foundation, zobacz [zasady podpisywania](CODE_SIGNING_POLICY.pl.md).
 
 „Source code” na stronie wydania to same źródła, nie program.
 

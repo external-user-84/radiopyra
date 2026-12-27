@@ -1,5 +1,10 @@
 # Code signing policy
 
+[Wersja polska](CODE_SIGNING_POLICY.pl.md)
+
+Files are not signed yet: this policy applies as soon as SignPath Foundation
+has accepted the project.
+
 Free code signing provided by [SignPath.io](https://about.signpath.io/),
 certificate by [SignPath Foundation](https://signpath.org/).
 
