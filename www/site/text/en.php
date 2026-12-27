@@ -6,6 +6,7 @@ return [
     'title' => 'RadioPyra - a light internet radio for Windows, Linux and macOS',
     'description' => 'A free internet radio player: more than 60,000 stations, search as you type, recording, no ads, no tracking. The successor to RadioSure.',
     'skip' => 'Skip to content',
+    'up' => 'Back to top',
     'menu' => 'Menu',
     'nav' => ['stacje' => 'Stations', 'funkcje' => 'Features', 'prywatnosc' => 'Privacy', 'pytania' => 'Questions'],
     'nav_label' => 'Main menu',

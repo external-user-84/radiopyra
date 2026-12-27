@@ -6,6 +6,7 @@ return [
     'title' => 'RadioPyra - lekkie radio internetowe na Windows, Linux i macOS',
     'description' => 'Darmowy odtwarzacz radia internetowego: ponad 60 000 stacji, szukanie w trakcie pisania, nagrywanie, bez reklam i śledzenia. Następca RadioSure.',
     'skip' => 'Przejdź do treści',
+    'up' => 'Wróć na górę',
     'menu' => 'Menu',
     'nav' => ['stacje' => 'Stacje', 'funkcje' => 'Funkcje', 'prywatnosc' => 'Prywatność', 'pytania' => 'Pytania'],
     'nav_label' => 'Główne menu',

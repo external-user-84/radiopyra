@@ -58,6 +58,15 @@ $$('[data-in]').forEach((el) => {
 });
 root.classList.add('reveal');
 
+// ---- back to the top
+const far = () => root.classList.toggle('scrolled', scrollY > innerHeight * 0.8);
+addEventListener('scroll', far, { passive: true });
+far();
+$('[data-act=up]').addEventListener('click', () => {
+  scrollTo({ top: 0 });
+  $('.brand').focus({ preventScroll: true });
+});
+
 // ---- the pyra: rests out of sight, looks at the cursor, laughs when poked
 const pyras = $$('.pyra:not(.still)');
 const rest = new IntersectionObserver((seen) => seen.forEach((s) => s.target.classList.toggle('away', !s.isIntersecting)));

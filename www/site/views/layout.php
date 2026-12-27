@@ -94,6 +94,7 @@ $banner = $page === 'home' && $lang === 'pl' && prefers_english() ? $t['hint'] :
     </div>
     <?= pyra('foot-pyra') ?>
   </div>
+  <button class="btn btn-dark to-top js-only" type="button" data-act="up" title="<?= e($t['up']) ?>"><?= icon('arrow-up') ?><span class="visually-hidden"><?= e($t['up']) ?></span></button>
 </footer>
 <?php if ($page === 'home'): ?>
 <section class="player" aria-label="<?= e($t['player']['label']) ?>" hidden data-loading="<?= e($t['player']['loading']) ?>" data-playing="<?= e($t['player']['playing']) ?>" data-failed="<?= e($t['player']['failed']) ?>" data-drawing="<?= e($t['player']['drawing']) ?>">

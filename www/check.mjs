@@ -85,6 +85,11 @@ async function works() {
   await page.waitForFunction(() => /groove/i.test(document.querySelector('.station-list').innerText), { timeout: 5000 });
   await page.click('.play[data-url]');
   await page.waitForFunction(() => /Gra$/.test(document.querySelector('.player-state').textContent), { timeout: 15000 }).catch(async () => bad('player', await page.$eval('.player-state', (s) => s.textContent)));
+  await page.evaluate(() => scrollTo({ top: 3000, behavior: 'instant' }));
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.to-top')).opacity === '1', { timeout: 3000 }).catch(() => bad('back to top', 'does not show'));
+  if (await page.evaluate(() => document.querySelector('.to-top').getBoundingClientRect().bottom > document.querySelector('.player').getBoundingClientRect().top)) bad('back to top', 'covers the player');
+  await page.click('.to-top');
+  await page.waitForFunction(() => scrollY === 0 && document.activeElement.matches('.brand') && getComputedStyle(document.querySelector('.to-top')).visibility === 'hidden', { timeout: 4000 }).catch(() => bad('back to top', 'does not go up'));
   await page.click('[data-act=stop]');
   if (!(await page.$eval('.player', (p) => p.hidden))) bad('player', 'did not stop');
   await page.click('[data-act=random]');
