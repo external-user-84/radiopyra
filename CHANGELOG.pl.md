@@ -2,6 +2,10 @@
 
 [In English](CHANGELOG.md) · pliki do pobrania: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## W następnej wersji
+
+- Windows: skróty na pulpicie i w menu Start mają opis, który widać po najechaniu myszką.
+
 ## 1.0.0-beta.1 (2026-12-27)
 
 Pierwsza publiczna wersja.

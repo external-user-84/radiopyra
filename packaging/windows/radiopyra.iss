@@ -79,6 +79,11 @@ ShowLanguageDialog=auto
 Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+; shown by Windows when the mouse rests on a shortcut
+pl.ShortcutComment=Radio internetowe z całego świata - słuchaj i nagrywaj
+en.ShortcutComment=Internet radio from all over the world - listen and record
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
@@ -95,8 +100,8 @@ Source: "{#SourceDir}\version.txt"; DestDir: "{app}"; Flags: ignoreversion
 #ifndef TestInstall
 [Icons]
 ; AppUserModelID: the ID the program gives itself (apps/radiopyra/src/appid.rs)
-Name: "{autoprograms}\RadioPyra"; Filename: "{app}\radiopyra.exe"; AppUserModelID: "RadioPyra"
-Name: "{autodesktop}\RadioPyra"; Filename: "{app}\radiopyra.exe"; Tasks: desktopicon
+Name: "{autoprograms}\RadioPyra"; Filename: "{app}\radiopyra.exe"; Comment: "{cm:ShortcutComment}"; AppUserModelID: "RadioPyra"
+Name: "{autodesktop}\RadioPyra"; Filename: "{app}\radiopyra.exe"; Comment: "{cm:ShortcutComment}"; Tasks: desktopicon
 #endif
 
 [Run]

@@ -2,6 +2,10 @@
 
 [Po polsku](CHANGELOG.pl.md) · files to download: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## In the next version
+
+- Windows: the shortcuts on the desktop and in the Start menu have a description, shown when the mouse rests on them.
+
 ## 1.0.0-beta.1 (2026-12-27)
 
 The first public version.
