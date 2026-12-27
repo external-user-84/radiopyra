@@ -78,7 +78,10 @@ wpisuje się ręcznie w `www/site/virustotal.json`, pod sumą SHA-256 pliku:
 ```
 
 i wgrywa stronę (`www/deploy.sh live`). Wpisuje się liczby takie, jakie są,
-także gdy jakiś program ostrzega; fałszywy alarm zgłasza się jego producentowi.
+także gdy jakiś program ostrzega; fałszywy alarm zgłasza się jego producentowi
+(Microsoft: https://www.microsoft.com/en-us/wdsi/filesubmission, „Software
+developer”, wymaga konta). „No security vendors flagged” bez listy programów
+pod spodem znaczy, że skanu jeszcze nie było: trzeba odświeżyć raport.
 Sumy, których nie ma w pliku, są na stronie po prostu bez wyniku.
 
 ## Ogłoszenie nowej wersji w programie

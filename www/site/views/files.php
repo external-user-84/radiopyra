@@ -14,7 +14,7 @@ if ($system !== null) {
     <span class="file-icon"><?= icon(['windows' => 'windows', 'portable' => 'usb-drive-fill', 'linux' => 'tux', 'macos' => 'apple'][$kind]) ?></span>
     <div class="file-text"><<?= $h ?>><?= e($name) ?><?php if ($kind === $system): ?> <small><?= e($d['yours']) ?></small><?php endif ?></<?= $h ?>><p><?= e($about) ?></p>
 <?php if ($f['scan']): ?>
-      <p class="scan"><a href="https://www.virustotal.com/gui/file/<?= e($f['sha256']) ?>">VirusTotal: <?= e(sprintf($d['scan'], $f['scan']['bad'], $f['scan']['of'])) ?></a>, <?= e(day($f['scan']['date'], $lang)) ?></p>
+      <p class="scan"><a href="https://www.virustotal.com/gui/file/<?= e($f['sha256']) ?>">VirusTotal: <?= e(sprintf($d[$f['scan']['bad'] ? 'scan' : 'scan_clean'], $f['scan']['bad'], $f['scan']['of'])) ?></a>, <?= e(day($f['scan']['date'], $lang)) ?></p>
 <?php endif ?>
     </div>
     <a class="btn <?= $kind === $system ? 'btn-amber' : 'btn-dark' ?>" href="<?= e($f['url']) ?>"><?= icon('download') ?><span><?= e($d['verb']) ?><span class="visually-hidden">: <?= e($name) ?>,</span> <?= number($f['size'] / 1e6, $lang) ?> MB</span></a>

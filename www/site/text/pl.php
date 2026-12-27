@@ -130,6 +130,7 @@ return [
         'yours' => 'Twój system',
         'verb' => 'Pobierz',
         'scan' => 'ostrzega %d z %d programów antywirusowych',
+        'scan_clean' => 'żaden z %2$d programów antywirusowych nie ostrzega',
         'all' => 'Wszystkie wydania i lista zmian',
         'warn' => [
             'head' => 'Windows albo macOS ostrzega przy pierwszym uruchomieniu',
@@ -147,7 +148,7 @@ return [
         'list' => [
             ['Ile to kosztuje?', 'Nic. RadioPyra jest wolnym oprogramowaniem na licencji GNU GPL 3 lub nowszej. Nie ma reklam, wersji płatnej ani zbierania danych.'],
             ['Skąd są stacje? Mojej brakuje.', 'Z otwartego katalogu <a href="https://www.radio-browser.info">Radio-Browser.info</a>, który tworzą słuchacze. Dodaj tam swoją stację, a RadioPyra weźmie ją następnej nocy. W samym programie możesz też dodać dowolny adres tylko dla siebie.'],
-            ['Czy te pliki są bezpieczne?', 'Każdy może to sprawdzić. Pliki buduje GitHub, prosto z publicznego kodu, a my dajemy je do prześwietlenia serwisowi VirusTotal, który uruchamia kilkadziesiąt programów antywirusowych naraz. Wynik jest <a href="#pobierz">przy każdym pliku</a>, razem z sumami kontrolnymi. Pojedyncze ostrzeżenie przy nowym programie bez podpisu wydawcy zdarza się i zwykle jest fałszywym alarmem.', 'scan'],
+            ['Czy te pliki są bezpieczne?', 'Każdy może to sprawdzić. Pliki buduje GitHub, prosto z publicznego kodu, a my dajemy je do prześwietlenia serwisowi VirusTotal, który uruchamia kilkadziesiąt programów antywirusowych naraz. Wyniki są <a href="#pobierz">przy plikach</a>, razem z sumami kontrolnymi, także wtedy, gdy któryś program ostrzega. Nowe pliki bez podpisu wydawcy bywają oznaczane na wyrost: antywirus ocenia je automatycznie, choć nie rozpoznał znanego wirusa. Jeśli instalator Cię niepokoi, weź wersję bez instalacji. To ten sam program.', 'scan'],
             ['Czy to jest RadioSure?', 'Nie. RadioSure nie jest już rozwijane, a RadioPyra to osobny program napisany od zera. Wygląda znajomo i umie przenieść Twoje ulubione, historię oraz ustawienia.'],
             ['Ile internetu zużywa radio?', 'Stacja nadająca 128 kb/s to ok. 58 MB na godzinę. Lista stacji to ok. 9 MB, pobierane najwyżej raz dziennie.'],
             ['Czy wolno nagrywać radio?', 'Nagrania są do użytku własnego. Co dokładnie wolno, zależy od prawa autorskiego w Twoim kraju.'],

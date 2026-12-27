@@ -398,6 +398,8 @@ html.playing:not(.calm) .bars i { animation: bar .5s ease-in-out infinite altern
 html.reveal:not(.calm) [data-in] { opacity: 0; transform: translateY(26px); transition: opacity .6s, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--wait, 0s); }
 html.reveal:not(.calm) [data-in].in { opacity: 1; transform: none; }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+.yours .scan a { color: inherit; }
+
 // ---- back to the top: after the first screen, above the player when it plays
 .to-top { position: fixed; right: clamp(1rem, 2.4vw, 2rem); bottom: clamp(1rem, 2.4vw, 2rem); z-index: 24; width: 3.25rem; height: 3.25rem; padding: 0; display: grid; place-items: center; font-size: 1.35rem; box-shadow: 0 0 0 3px var(--bs-body-bg); visibility: hidden; opacity: 0;
   .icon { margin: 0; }
