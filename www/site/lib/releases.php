@@ -4,11 +4,14 @@
  * The newest release on GitHub: the only place the program's files are at.
  * The answer is kept for an hour; when GitHub does not reply the old one
  * stays, and before the first answer site/releases.json is used.
+ *
+ * Not through GitHub's API: it allows 60 questions an hour from one address,
+ * and on shared hosting other sites use them up. The list of releases, the
+ * checksums and the files themselves have no such limit.
  */
 
 declare(strict_types=1);
 
-const RELEASES_API = 'https://api.github.com/repos/external-user-84/radiopyra/releases?per_page=10';
 const RELEASES_MAX_AGE = 3600;
 
 function cache_file(): string
@@ -84,18 +87,62 @@ function after_reply(): void
     } elseif (function_exists('fastcgi_finish_request')) {
         fastcgi_finish_request();
     }
-    $curl = curl_init(RELEASES_API);
+    $release = ask_github();
+    if ($release !== null) {
+        file_put_contents($file . '.tmp', json_encode([$release], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+        rename($file . '.tmp', $file);
+    }
+}
+
+/** The newest finished release, or the newest beta before there is one, in
+ * the shape of an entry of GitHub's API; null when anything is missing. */
+function ask_github(): ?array
+{
+    $feed = @simplexml_load_string(fetch(REPO . '/releases.atom')['body']);
+    $found = [];
+    foreach ($feed ? $feed->entry : [] as $entry) {
+        $tag = basename(rawurldecode((string) $entry->link['href']));
+        if (preg_match('/^v\d+\.\d+\.\d+(-[\w.]+)?$/', $tag)) {
+            $found[] = ['tag_name' => $tag, 'draft' => false, 'prerelease' => str_contains($tag, '-'), 'published_at' => (string) $entry->updated];
+        }
+    }
+    usort($found, fn ($a, $b) => $a['prerelease'] <=> $b['prerelease']); // keeps the order of dates
+    foreach (array_slice($found, 0, 3) as $release) {
+        $from = REPO . '/releases/download/' . rawurlencode($release['tag_name']) . '/';
+        $sums = fetch($from . 'SHA256SUMS.txt')['body'];
+        $assets = [];
+        foreach (preg_match_all('/^([0-9a-f]{64}) [ *]([\w.-]+)$/m', $sums, $lines, PREG_SET_ORDER) ? $lines : [] as [, $sum, $name]) {
+            $size = fetch($from . $name, true)['size'];
+            if ($size <= 0) {
+                return null; // GitHub is in trouble: keep the old answer
+            }
+            $assets[] = ['name' => $name, 'size' => $size, 'digest' => 'sha256:' . $sum, 'browser_download_url' => $from . $name];
+        }
+        if ($assets !== []) {
+            return $release + ['assets' => $assets];
+        }
+    }
+    return null;
+}
+
+/** @return array{body: string, size: int} */
+function fetch(string $url, bool $only_size = false): array
+{
+    static $curl = null;
+    $curl ??= curl_init();
     curl_setopt_array($curl, [
+        CURLOPT_URL => $url,
+        CURLOPT_NOBODY => $only_size,
+        CURLOPT_HTTPGET => !$only_size,
         CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_PROTOCOLS_STR => 'https',
+        CURLOPT_REDIR_PROTOCOLS_STR => 'https',
         CURLOPT_CONNECTTIMEOUT => 4,
         CURLOPT_TIMEOUT => 8,
         CURLOPT_USERAGENT => 'radiopyra.com (+' . REPO . ')',
-        CURLOPT_HTTPHEADER => ['Accept: application/vnd.github+json'],
     ]);
     $body = curl_exec($curl);
-    $list = curl_getinfo($curl, CURLINFO_RESPONSE_CODE) === 200 ? json_decode((string) $body, true) : null;
-    if (is_array($list) && $list !== []) {
-        file_put_contents($file . '.tmp', $body);
-        rename($file . '.tmp', $file);
-    }
+    $good = curl_getinfo($curl, CURLINFO_RESPONSE_CODE) === 200;
+    return ['body' => $good ? (string) $body : '', 'size' => $good ? (int) curl_getinfo($curl, CURLINFO_CONTENT_LENGTH_DOWNLOAD) : 0];
 }
