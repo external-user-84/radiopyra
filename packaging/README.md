@@ -69,21 +69,24 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 ## Ogłoszenie nowej wersji w programie
 
 Program co 12 h (i na żądanie w oknie „O programie”) sprawdza
-`https://radiopyra.com/app/latest.json` i jego podpis `latest.json.sig`. Podpis
+`https://radiopyra.com/app/latest.json` i jego podpis `latest.json.sig`, a gdy
+strona nie odpowiada, te same pliki dołączone do najnowszego wydania na GitHubie
+(D19; GitHub pomija przy tym wydania próbne). Podpis
 robi klucz domowy, jedyny, któremu program ufa przy wydaniach. Zapowiedź
 zawiera wersję, opis zmian oraz adres, rozmiar i SHA-256 instalatora Windows.
 
-1. Zbuduj wydanie i weź **gotowy, podpisany** instalator (podpis kodu zmienia
-   plik, więc sumę liczy się na końcu).
+1. Opublikuj wydanie na GitHubie (szkic robi `release.yml`) i pobierz z niego
+   **gotowy, podpisany** instalator (podpis kodu zmienia plik, więc sumę liczy się
+   na końcu).
 2. Opis zmian jest w `packaging/notes/<wersja>.pl.txt` i `.en.txt` (ten sam trafia
    do wydania na GitHubie).
 3. Przygotuj i podpisz zapowiedź:
 
 ```powershell
-.\target\release\pyra-builder.exe announce --setup RadioPyra-1.0.0-setup.exe --url https://radiopyra.com/app/RadioPyra-1.0.0-setup.exe --page https://radiopyra.com/pobierz --notes-pl packaging\notes\1.0.0.pl.txt --notes-en packaging\notes\1.0.0.en.txt --date 2026-12-31 --out latest.json --secret-key KLUCZE\db-signing.secret
+.\target\release\pyra-builder.exe announce --setup RadioPyra-1.0.0-setup.exe --url https://github.com/external-user-84/radiopyra/releases/download/v1.0.0/RadioPyra-1.0.0-setup.exe --page https://radiopyra.com/pobierz --notes-pl packaging\notes\1.0.0.pl.txt --notes-en packaging\notes\1.0.0.en.txt --date 2026-12-31 --out latest.json --secret-key KLUCZE\db-signing.secret
 ```
 
-4. Wgraj instalator, a dopiero po nim `latest.json` i `latest.json.sig` do
+4. Dołącz `latest.json` i `latest.json.sig` do wydania na GitHubie i wgraj je do
    `public_html/app/`. Od tej chwili programy pokazują nową wersję.
 
 ### Aktualizacja jednym kliknięciem (Windows)

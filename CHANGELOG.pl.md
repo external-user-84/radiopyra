@@ -1,0 +1,37 @@
+# Co nowego
+
+[In English](CHANGELOG.md) · pliki do pobrania: [Releases](https://github.com/external-user-84/radiopyra/releases)
+
+## 1.0.0-beta.1 (2026-12-27)
+
+Pierwsza publiczna wersja.
+
+**Stacje**
+
+- Ponad 60 000 stacji z Radio-Browser.info, w bazie budowanej i podpisywanej na nowo każdej nocy.
+- Wyniki w trakcie pisania, filtry: kraj, gatunek, język, kodek.
+- Własne stacje, adresy ze schowka, pliki `.m3u`, `.pls`, `.asx` i `.url` przeciągnięte na okno.
+
+**Słuchanie**
+
+- MP3, AAC, HE-AAC, Ogg, Opus, FLAC i HLS; gdy stacja zniknie, program łączy się ponownie.
+- Ulubione z grupami, historia stacji, historia utworów z wyszukiwaniem.
+- Korektor, płynne przejście między stacjami, wyłącznik czasowy.
+- Okładki utworów, systemowy panel multimediów, klawisze multimedialne i skróty globalne.
+
+**Nagrywanie**
+
+- Bez utraty jakości albo do MP3 z opisem utworu, z podziałem na utwory, od początku bieżącego utworu.
+
+**Program**
+
+- Przeniesienie ulubionych, historii i ustawień z RadioSure przy pierwszym uruchomieniu.
+- Język polski i angielski, motyw jasny i ciemny.
+- Proxy z systemu albo własne (HTTP, SOCKS5).
+- Aktualizacja jednym kliknięciem na Windowsie, na podstawie podpisanej zapowiedzi; instalatory pochodzą z GitHuba.
+
+**Znane ograniczenia**
+
+- Pliki nie mają jeszcze podpisu wydawcy, więc Windows i macOS pytają przy pierwszym uruchomieniu.
+- macOS: tylko procesory Apple (M1 i nowsze).
+- Linux w sesji Wayland: menu zostają wewnątrz okna programu.

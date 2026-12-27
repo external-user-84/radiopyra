@@ -75,4 +75,4 @@ Favorites, history and settings are in the file `piwnica.pyra`. To move them to 
 
 ## Privacy
 
-RadioPyra collects no statistics and tells no one what you listen to. It connects to the station you play, to radiopyra.com (database and new versions) and, if you allow it, to MusicBrainz and the Cover Art Archive for covers and to the stations' own sites for their logos.
+RadioPyra collects no statistics and tells no one what you listen to. It connects to the station you play, to radiopyra.com (station database and news of a new version), to GitHub (the installer of a new version when you click "Update now", and the news of it when radiopyra.com does not answer) and, if you allow it, to MusicBrainz and the Cover Art Archive for covers and to the stations' own sites for their logos.

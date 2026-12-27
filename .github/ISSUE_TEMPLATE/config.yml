@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerability / Luka bezpieczeństwa
+    url: https://github.com/external-user-84/radiopyra/security/advisories/new
+    about: Please report it privately. / Zgłoś ją prywatnie, nie w publicznym zgłoszeniu.
+  - name: Missing or wrong station / Brakująca lub zła stacja
+    url: https://www.radio-browser.info
+    about: The list comes from Radio-Browser.info. Correct it there. / Lista pochodzi z Radio-Browser.info, popraw ją tam.
+  - name: User guide / Instrukcja
+    url: https://radiopyra.com/instrukcja
+    about: Installing, recording, shortcuts, troubleshooting. / Instalacja, nagrywanie, skróty, gdy coś nie działa.

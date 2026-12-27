@@ -1,56 +1,146 @@
+<p align="center">
+  <a href="https://radiopyra.com/en/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/img/banner-en-dark.webp">
+      <img src=".github/img/banner-en-light.webp" alt="RadioPyra - the world's radio in one small window. For Windows, Linux and macOS." width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml"><img src="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/external-user-84/radiopyra/releases"><img src="https://img.shields.io/github/v/release/external-user-84/radiopyra?include_prereleases&label=version&color=a4531c" alt="Newest version"></a>
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-541700" alt="Windows, Linux, macOS">
+  <img src="https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white" alt="Written in Rust">
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20Polski-f7b54b" alt="English and Polish">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-5f5356" alt="License GPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
+  <a href="https://radiopyra.com/en/"><b>Website</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/external-user-84/radiopyra/releases"><b>Download</b></a> &nbsp;|&nbsp;
+  <a href="docs/user-guide.en.md"><b>User guide</b></a> &nbsp;|&nbsp;
+  <a href="CHANGELOG.md"><b>What is new</b></a> &nbsp;|&nbsp;
+  <a href="README.pl.md"><b>Po polsku</b></a>
+</p>
+
 # RadioPyra
 
-A lightweight internet radio player for Windows, Linux and macOS, written in Rust. A spiritual successor to the much-loved (and long abandoned) RadioSure.
+RadioPyra is a free internet radio player for Windows, Linux and macOS. Type a name, a genre, a city or a country, double-click a station and it plays. There are more than 60,000 stations to choose from, and the list is rebuilt every night.
 
-> Status: **1.0.0-beta.1**. Everything planned for 1.0 works on Windows, Linux (AppImage) and macOS (Apple silicon): search over 50,000 stations from Radio-Browser.info, favourites, history, recording, cover art, equaliser, sleep timer, media keys, proxies, Polish and English. What is left before 1.0: signed Windows files and a trial of the update from the beta.
+It is a small native program written in Rust: a 10 MB installer, about 17 MB of its own memory while playing. No account, no ads, no telemetry, no web page pretending to be an app.
 
-How to install and use it: [user guide](docs/user-guide.en.md) · [instrukcja po polsku](docs/instrukcja.pl.md)
+If you miss **RadioSure**, you will feel at home. RadioPyra keeps the small classic window and can move your favorites, history and settings over on the first start. It is an independent project, written from scratch.
 
-## Repository layout
+*Pyra* is what people around Poznań in Poland call a potato. Hence the logo.
 
-| Path | What |
+> [!NOTE]
+> The current version is **1.0.0-beta.1**. Everything planned for 1.0 is in place and works; what is left is the publisher's signature on the Windows files and feedback from more people. [Tell us](https://github.com/external-user-84/radiopyra/issues/new/choose) what does not work for you.
+
+## What it looks like
+
+| Light | Dark |
+|:---:|:---:|
+| ![RadioPyra in the light theme: search box, list of stations, spectrum and playback buttons](.github/img/window-en-light.webp) | ![The same window in the dark theme](.github/img/window-en-dark.webp) |
+
+<details>
+<summary><b>Small window, equalizer and recording options</b></summary>
+
+<br>
+
+<p align="center">
+  <img src=".github/img/compact-en.webp" alt="The window collapsed to the player alone, recording a station" width="60%">
+</p>
+<p align="center">
+  <img src=".github/img/equalizer-en.webp" alt="Equalizer with five sliders" width="46%">
+  &nbsp;&nbsp;
+  <img src=".github/img/recording-en.webp" alt="Recording options: folder, splitting into songs, MP3" width="50%">
+</p>
+
+</details>
+
+## What is inside
+
+**Finding stations**
+
+- more than 60,000 stations from [Radio-Browser.info](https://www.radio-browser.info), refreshed every day, dead ones and duplicates removed,
+- search as you type, also without accents, and filters by country, genre, language and codec,
+- your own stations, `.m3u`, `.pls`, `.asx` and `.url` files dropped on the window, addresses from the clipboard.
+
+**Listening**
+
+- MP3, AAC, HE-AAC, Ogg, Opus, FLAC and HLS, also from old SHOUTcast servers,
+- favorites with groups, station history and a searchable history of songs,
+- equalizer with presets and your own setting, smooth transition between stations, sleep timer,
+- album covers, the system's media panel, media keys and global shortcuts.
+
+**Recording**
+
+- exactly as broadcast, without quality loss, or to MP3 with tags,
+- split into songs, from the start of the song that is playing now,
+- skipping short pieces and songs you already have.
+
+**Light and private**
+
+- one native program: about 17 MB of its own memory and around 2% of one processor core in the background,
+- no statistics, no identifiers, nobody learns what you listen to,
+- works through a proxy: the system's, HTTP or SOCKS5, also with a password,
+- can be portable: unpack it onto a USB stick and all data stays next to the program.
+
+## Installing
+
+Take the file for your system from the [Releases](https://github.com/external-user-84/radiopyra/releases) page:
+
+| System | File | Remarks |
+|---|---|---|
+| Windows 10, 11 | `RadioPyra-…-setup.exe` | no administrator rights needed |
+| Windows, portable | `RadioPyra-…-portable-win64.zip` | unpack and run `radiopyra.exe` |
+| Linux, 64-bit | `RadioPyra-…-x86_64.AppImage` | allow running it as a program; glibc 2.35 or newer (Ubuntu 22.04, Mint 21, Debian 12…) |
+| macOS, Apple silicon | `RadioPyra-…-macos-arm64.dmg` | M1 and newer |
+
+> [!IMPORTANT]
+> The files do not carry a publisher's signature yet, so on first start Windows may show "Windows protected your PC" ("More info" → "Run anyway"), and macOS asks for permission in System Settings → Privacy & Security ("Open Anyway"). Checksums are in `SHA256SUMS.txt` next to every release. Windows files will be signed by SignPath Foundation, see the [code signing policy](CODE_SIGNING_POLICY.md).
+
+"Source code" on the release page is only the source, not the program.
+
+## Updates
+
+The station list refreshes by itself. When a new version of the program is out, RadioPyra tells you; on Windows one click downloads and installs it. The announcement is signed (Ed25519), and the installer starts only if its size and SHA-256 match the signed ones. Both checks can be turned off in the options.
+
+## Documentation
+
+| Document | For whom |
 |---|---|
-| `apps/radiopyra` | The desktop application (Slint UI, software renderer) |
-| `crates/radiopyra-app` | Application core independent of the UI: paths, database bootstrap, trusted keys |
-| `crates/radiopyra-net` | Blocking HTTP/1.1 client (ICY-tolerant, HTTPS with OS certificate verification), cancellation |
-| `crates/radiopyra-engine` | Audio engine: playlists, ICY metadata, recording, decoders, audio output, player |
-| `crates/radiopyra-stations` | Station database `fresh.pyra`: build from Radio-Browser, search (SQLite FTS5), signed packaging and verified updates |
-| `tools/engine-spike` | CLI to play a station and batch-test the engine against many stations |
-| `tools/pyra-builder` | CLI to fetch, build, sign, verify, search and update the station database |
-| `docs/` | User guide, design notes and test reports |
+| [User guide](docs/user-guide.en.md) | everyone: installing, searching, recording, shortcuts, troubleshooting |
+| [What is new](CHANGELOG.md) | everyone |
+| [Contributing](CONTRIBUTING.md) | people who want to report a bug, translate or write code |
+| [Security](SECURITY.md) | people who found a vulnerability |
+| [Building and packaging](docs/building.en.md) | developers |
+| [Station database](docs/baza-stacji.pl.md), [decisions](docs/decyzje.md), [specification](docs/specyfikacja-1.0.pl.md) | developers (in Polish) |
 
-## Building
+## Building from source
 
-Requires Rust (stable), libclang, and FFmpeg development files (headers, libraries), because the app links FFmpeg's shared libraries in-process. Point `FFMPEG_DIR` at an FFmpeg tree with `include/`, `lib/` and `bin/`; on Linux and macOS the system packages found through pkg-config work too.
-
-The releases use a minimal audio-only FFmpeg (about 2.5 MB of libraries) built by `tools/ffmpeg-min/build.sh` (on Windows inside the MSYS2 UCRT64 shell):
+You need stable Rust, libclang and the FFmpeg development files.
 
 ```sh
-bash tools/ffmpeg-min/build.sh          # -> tools/ffmpeg-min/out
-FFMPEG_DIR=tools/ffmpeg-min/out cargo build --release -p radiopyra
-cargo test --workspace
+git clone https://github.com/external-user-84/radiopyra.git
+cd radiopyra
+bash tools/ffmpeg-min/build.sh          # small audio-only FFmpeg -> tools/ffmpeg-min/out
+FFMPEG_DIR=tools/ffmpeg-min/out cargo run --release -p radiopyra
 ```
 
-Windows release (installer, portable ZIP, checksums): `packaging/windows/build-release.ps1`, see [packaging/README.md](packaging/README.md).
+System packages, the repository layout and making installers are described in [docs/building.en.md](docs/building.en.md).
 
-Useful for development: `RADIOPYRA_DATA=<folder>` keeps all data in that folder; a `portable.txt` next to the executable keeps it in `data/` beside it.
+## Help and contributing
 
-`tools/engine-spike` plays a single station or batch-tests the engine against a station list (`title<TAB>url<TAB>origin`):
+Found a bug, miss a feature, want to translate RadioPyra into your language? [Open an issue](https://github.com/external-user-84/radiopyra/issues/new/choose). You do not have to be a programmer: a good description of what went wrong is as valuable as code. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```sh
-cargo run --release -p engine-spike --features engine-spike/ffmpeg-inproc -- probe --list stations.tsv --out-dir results --decoders ffmpeg-lib
-```
-
-## Code signing
-
-Windows releases will be signed for free by SignPath Foundation: see the [code signing policy](CODE_SIGNING_POLICY.md).
+A station is missing or has a wrong address? Add or correct it at [Radio-Browser.info](https://www.radio-browser.info); RadioPyra picks the change up the next night.
 
 ## License
 
-RadioPyra is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 or (at your option) any later version** (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
-
-Copyright © 2026 Jakub Górny and RadioPyra contributors.
+RadioPyra is free software under the **GNU General Public License, version 3 or later** ([LICENSE](LICENSE)). Copyright © 2026 Jakub Górny and contributors.
 
 The name **RadioPyra** and its logo are not covered by the GPL; forks must use a different name.
 
-Third-party components keep their own licenses: FFmpeg (LGPL, linked dynamically), Symphonia (MPL-2.0), rustls/ring, SQLite (public domain), and other crates under MIT, Apache-2.0, BSD, ISC or Zlib. Station data comes from [Radio-Browser.info](https://www.radio-browser.info) (public domain).
+Third-party components keep their own licenses: FFmpeg (LGPL, linked dynamically), LAME (LGPL), Slint (GPL), Symphonia (MPL-2.0), rustls, SQLite (public domain) and other libraries under MIT, Apache-2.0, BSD, ISC or Zlib. Station data comes from Radio-Browser.info (public domain).

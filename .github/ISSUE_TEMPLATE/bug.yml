@@ -1,0 +1,50 @@
+name: Bug / Błąd
+description: Something does not work / Coś nie działa
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Leave out passwords and personal data. You can write in English or Polish.
+        Zgłoszenie jest publiczne, nie wpisuj haseł ani danych osobowych. Możesz pisać po polsku lub angielsku.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? / Co się dzieje?
+      description: What you see and what you expected. / Co widzisz i czego się spodziewasz.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it? / Jak to powtórzyć?
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RadioPyra version / Wersja RadioPyra
+      description: Right-click the window → About / Prawy przycisk na oknie → O programie
+      placeholder: 1.0.0-beta.1
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows 11, Windows 10, Linux, macOS]
+    validations:
+      required: true
+  - type: input
+    id: station
+    attributes:
+      label: Station / Stacja
+      description: Name or address, if it is about a station. / Nazwa lub adres, jeśli chodzi o stację.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else / Coś jeszcze
+      description: Linux distribution and desktop, screenshots, lines from radiopyra.log. / Dystrybucja i pulpit, zrzuty, wiersze z radiopyra.log.

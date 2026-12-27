@@ -75,4 +75,4 @@ Ulubione, historia i ustawienia są w pliku `piwnica.pyra`. Żeby przenieść je
 
 ## Prywatność
 
-RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Łączy się ze stacją, której słuchasz, z radiopyra.com (baza i nowe wersje) oraz, jeśli na to pozwolisz, z MusicBrainz i Cover Art Archive po okładki i ze stronami stacji po ich logo.
+RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Łączy się ze stacją, której słuchasz, z radiopyra.com (baza stacji i wiadomość o nowej wersji), z GitHubem (instalator nowej wersji, gdy klikniesz „Zaktualizuj teraz”, a gdy radiopyra.com nie odpowiada, także wiadomość o nowej wersji) oraz, jeśli na to pozwolisz, z MusicBrainz i Cover Art Archive po okładki i ze stronami stacji po ich logo.

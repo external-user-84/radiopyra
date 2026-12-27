@@ -4,7 +4,7 @@ Decyzja D13: instalator i `radiopyra.exe` podpisuje bezpłatnie SignPath Foundat
 
 ## Warunki SignPath Foundation
 
-* Publiczne repozytorium na licencji OSI (GPL-3.0 ✓) – czyli **dopiero po upublicznieniu** (D6, przed 1.0).
+* Publiczne repozytorium na licencji OSI (GPL-3.0 ✓) ✓ (od 2026-12-27, D19).
 * Pliki budowane wyłącznie przez GitHub Actions na maszynach GitHuba ✓ (`release.yml`).
 * Brak kodu zamkniętego ✓. Biblioteki innych autorów (FFmpeg) nie są podpisywane przez nas.
 * Uwierzytelnianie dwuskładnikowe (2FA) na GitHubie i w SignPath dla wszystkich członków zespołu.
@@ -12,7 +12,7 @@ Decyzja D13: instalator i `radiopyra.exe` podpisuje bezpłatnie SignPath Foundat
 
 ## Kroki (do zrobienia przez autora)
 
-1. Upublicznić repozytorium (szczegóły konta Hostido usunięto 2026-12-23, D11). Nie wystarczy przełączyć obecnego: stare przebiegi Actions prowadzą do commitów sprzed czyszczenia. Trzeba założyć nowe repozytorium `radiopyra` i wysłać do niego historię, a obecne zostawić prywatne pod inną nazwą.
+1. ~~Upublicznić repozytorium~~ (zrobione 2026-12-27, D19).
 2. Złożyć wniosek: https://signpath.org/apply (projekt: RadioPyra, repozytorium github.com/external-user-84/radiopyra).
 3. Po akceptacji, w SignPath:
    * w organizacji dodać zaufany system budowania **GitHub.com** i połączyć go z projektem `radiopyra`;

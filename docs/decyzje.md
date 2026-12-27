@@ -38,7 +38,7 @@ Sprawdzone: wszystkie zależności są zgodne z GPL-3 (MIT, Apache-2.0, MPL-2.0,
 
 Obowiązki przy dystrybucji: udostępnić kod źródłowy RadioPyra (repozytorium publiczne) i FFmpeg (link do źródeł użytej wersji), dołączyć teksty licencji i informację o komponentach w oknie „O programie”.
 
-Repozytorium zostaje prywatne do czasu pierwszej działającej wersji aplikacji; potrzebna jest kopia zdalna (backup).
+Repozytorium było prywatne do pierwszej wersji beta; publiczne od 2026-12-27 (D19).
 
 ## D7. Codzienna baza: cron na Hostido, repozytorium na Hostido (2026-11-30)
 
@@ -62,6 +62,8 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Ustawienia w `piwnica.pyra` zamiast `settings.toml` (F10).** Jeden plik danych użytkownika z zapisem transakcyjnym i 5 kopiami zapasowymi, eksport/import razem z ulubionymi. Błędna lub brakująca wartość daje wartość domyślną, więc start nigdy nie jest blokowany.
 
 ## D11. GitHub: prywatne repozytorium i oszczędne CI (2026-12-02)
+
+> Od 2026-12-27 repozytorium jest publiczne, a CI sprawdza trzy systemy przy każdym pushu (D19).
 
 * Repozytorium `github.com/external-user-84/radiopyra` (konto prywatne autora, nie organizacja), **prywatne** zgodnie z D6. Hostido zostaje jako kopia zapasowa; commity trafiają na oba remote'y (`hostido`, `github`).
 * Commity podpisane adresem noreply GitHuba; historia została przepisana, by nie zawierała prywatnego adresu e-mail.
@@ -115,3 +117,12 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Ustawienia systemu:** Windows (z wyjątkami, skryptem PAC i wykrywaniem WPAD), macOS (`scutil --proxy`), Linux (zmienne `http_proxy` i pokrewne, potem KDE albo GNOME/Cinnamon/MATE/Xfce). Skrypt PAC to JavaScript, więc działa tylko na Windowsie, gdzie wykonuje go system.
 * **Hasło** leży w magazynie systemu (Menedżer poświadczeń, Pęk kluczy, Secret Service), biblioteka `keyring`. Hasło ze starszych wersji przenosi się tam samo, a jego ślad w `piwnica.pyra` jest nadpisywany. Po zmianie serwera lub użytkownika trzeba je wpisać od nowa, żeby nie trafiło do obcego serwera. Bez magazynu (np. Linux bez menedżera haseł) działa do zamknięcia programu.
 * **Poza zakresem:** logowanie NTLM/Kerberos, SOCKS4 i proxy przez HTTPS.
+
+## D19. Publiczne repozytorium, pobieranie i aktualizacje (2026-12-27)
+
+* **Repozytorium publiczne** od wersji 1.0.0-beta.1: `github.com/external-user-84/radiopyra`. Założone na nowo, z historią oczyszczoną z danych hostingu, lokalnych ścieżek i listy stacji użytej w pierwszych próbach dekodera (pochodziła z lokalnej bazy starego RadioSure, a nie z Radio-Browser). Poprzednie repozytorium zostało prywatne.
+* **Instalatory tylko w GitHub Releases.** Strona i program do nich prowadzą, niczego nie kopiujemy na hosting. Powody: jedno miejsce z historią wydań i sumami SHA-256, pliki zbudowane jawnie przez GitHub Actions (tego wymaga też SignPath), brak obciążenia hostingu współdzielonego.
+* **Zapowiedź nowej wersji: radiopyra.com, a w zapasie GitHub.** Program pyta o mały plik `latest.json` pod `https://radiopyra.com/app/`; gdy strona nie odpowiada, bierze ten sam plik dołączony do najnowszego wydania na GitHubie. Własna domena jest pierwsza, bo adres w już zainstalowanych programach musi działać zawsze, także po zmianie nazwy repozytorium lub serwisu.
+* **Miejsce nie ma znaczenia dla bezpieczeństwa:** zapowiedź jest podpisana kluczem domowym (D5, D17), którego nie ma na żadnym serwerze, a instalator musi zgadzać się z nią rozmiarem i SHA-256.
+* **CI** w publicznym repozytorium nie ma limitu minut, więc każdy push sprawdza Windows, Linux i macOS.
+* **Strona** jest w `www/`: PHP bez frameworka, Bootstrap 5.3 (tylko używane części), wszystko z własnego serwera, bez ciasteczek i statystyk. Instrukcje, listę zmian i zasady podpisywania czyta z plików Markdown w repozytorium.

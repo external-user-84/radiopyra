@@ -49,6 +49,10 @@ jobs:
             test -s "packaging/notes/$version.$lang.txt" || {
               echo "::error::missing packaging/notes/$version.$lang.txt"; exit 1; }
           done
+          for f in CHANGELOG.md CHANGELOG.pl.md; do
+            grep -q "^## $version " "$f" || {
+              echo "::error::$f says nothing about $version"; exit 1; }
+          done
 
   windows:
     needs: check

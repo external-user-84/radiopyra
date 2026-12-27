@@ -9,7 +9,7 @@ RadioPyra: a lightweight internet radio player (Rust + Slint) for Windows, Linux
 - **Never use RB2RS / radiosure.fr resources** (servers, files, scripts, mirrors). Station data comes only from Radio-Browser.info, through our own server (decision D4). Importing from an old RadioSure install is allowed only from the user's local files (`RadioSure.xml`, `.rsd`).
 - Signing keys never enter the repo (`*.secret`/`*.key` are gitignored). The home key lives in `../radiopyra-secrets/`; the server key never leaves the Hostido server.
 - The User-Agent (`radiopyra_net::USER_AGENT`) carries only the project URL, no user data.
-- Git: after each piece of work commit and push to both remotes: `hostido` (private bare repo on Hostido, backup) and `github` (github.com/external-user-84/radiopyra, private, runs CI). Commits use the GitHub noreply address (repo-local `user.email`), never a personal e-mail.
+- Git: after each piece of work commit and push to both remotes: `hostido` (private bare repo on Hostido, backup) and `github` (github.com/external-user-84/radiopyra, **public** since 1.0.0-beta.1, runs CI; decision D19). Everything pushed is visible to everyone: no hosting login, server or port, no local paths, no private data. Commits use the GitHub noreply address (repo-local `user.email`), never a personal e-mail.
 
 ## Build, lint, test
 
@@ -26,6 +26,8 @@ cargo test --workspace
 cargo test -p radiopyra-engine upsampling_keeps_length   # a single test
 packaging\windows\build-release.ps1           # installer + portable ZIP + SHA256SUMS in target\dist (needs MSYS2-built FFmpeg and Inno Setup 6)
 ```
+
+The website radiopyra.com is in `www/` (plain PHP, Bootstrap 5.3 parts, see `www/README.md`); guides, changelog and signing policy on it are the Markdown files of this repository. Program files are only on GitHub Releases, never on the hosting.
 
 CI (`.github/workflows/ci.yml`) runs fmt, then clippy with `-D warnings` and tests on Windows, Linux and macOS. Keep all three green. `release.yml` builds a draft release on `v*` tags.
 

@@ -1,5 +1,7 @@
-//! New program versions (spec F9.2): a signed release manifest on
-//! radiopyra.com says which version is current and where to get it.
+//! New program versions (spec F9.2): a signed release manifest says which
+//! version is current and where to get it. It is on radiopyra.com, and the
+//! same file is attached to the newest release on GitHub in case the website
+//! does not answer (decision D19). The installer itself comes from GitHub.
 //!
 //! `latest.json` + `latest.json.sig` (Ed25519 over a context prefix, see
 //! `radiopyra_stations::package::sign_app_manifest`). Only the home key signs
@@ -17,7 +19,12 @@ use radiopyra_net::http::{self, RequestOptions};
 use radiopyra_stations::package;
 use serde::{Deserialize, Serialize};
 
-pub const APP_MANIFEST_URL: &str = "https://radiopyra.com/app/latest.json";
+/// Where to look for the manifest, in this order. The signature makes the
+/// place irrelevant for safety. GitHub's "latest" skips pre-releases.
+pub const APP_MANIFEST_URLS: &[&str] = &[
+    "https://radiopyra.com/app/latest.json",
+    "https://github.com/external-user-84/radiopyra/releases/latest/download/latest.json",
+];
 
 /// Keys trusted to announce program releases: the home key (its secret
 /// stays off the server, `deploy/hostido/README.md`).
@@ -91,12 +98,13 @@ pub fn app_version() -> String {
     crate::APP_VERSION.to_string()
 }
 
-fn manifest_url() -> String {
+fn manifest_urls() -> Vec<String> {
+    // several addresses can be given, separated by spaces
     #[cfg(debug_assertions)]
-    if let Ok(url) = std::env::var("RADIOPYRA_UPDATE_URL") {
-        return url;
+    if let Ok(urls) = std::env::var("RADIOPYRA_UPDATE_URL") {
+        return urls.split_whitespace().map(str::to_string).collect();
     }
-    APP_MANIFEST_URL.to_string()
+    APP_MANIFEST_URLS.iter().map(|u| u.to_string()).collect()
 }
 
 fn trusted_keys() -> Vec<String> {
@@ -107,14 +115,33 @@ fn trusted_keys() -> Vec<String> {
     keys
 }
 
-/// Ask radiopyra.com for the current release; `Some` when it is newer than
-/// this program. Blocking; run it on a background thread.
+/// Ask for the current release; `Some` when it is newer than this program.
+/// Blocking; run it on a background thread.
 pub fn check() -> Result<Option<Release>, CheckError> {
-    let url = manifest_url();
-    let manifest = fetch(&url)?;
-    let sig = fetch(&format!("{url}.sig"))?;
-    let release = verify(&manifest, &String::from_utf8_lossy(&sig))?;
+    let release = first_ok(&manifest_urls(), |url| {
+        let manifest = fetch(url)?;
+        let sig = fetch(&format!("{url}.sig"))?;
+        verify(&manifest, &String::from_utf8_lossy(&sig))
+    })?;
     Ok(is_newer(&release.version, &app_version()).then_some(release))
+}
+
+/// The answer from the first address that gives a good one. When none does,
+/// the error of the first address: that one is the main source.
+fn first_ok<T>(
+    urls: &[String],
+    mut get: impl FnMut(&str) -> Result<T, CheckError>,
+) -> Result<T, CheckError> {
+    let mut first_error = None;
+    for url in urls {
+        match get(url) {
+            Ok(v) => return Ok(v),
+            Err(e) => {
+                first_error.get_or_insert(e);
+            }
+        }
+    }
+    Err(first_error.unwrap_or(CheckError::Address))
 }
 
 /// Folder for downloaded installers.
@@ -306,6 +333,42 @@ mod tests {
         assert!(!is_newer("1.0.0", "1.0.0"));
         assert!(!is_newer("1.0.0-rc.1", "1.0.0"));
         assert!(!is_newer("0.9.0", "1.0.0"));
+    }
+
+    #[test]
+    fn second_source_when_the_first_fails() {
+        let urls = ["a".to_string(), "b".to_string()];
+        let mut asked = Vec::new();
+        let r = first_ok(&urls, |u| {
+            asked.push(u.to_string());
+            if u == "a" {
+                Err(CheckError::Status(503))
+            } else {
+                Ok(2)
+            }
+        });
+        assert_eq!((r.unwrap(), asked.as_slice()), (2, urls.as_slice()));
+        // the first good answer ends the search
+        let r = first_ok(&urls, |u| {
+            assert_eq!(u, "a");
+            Ok(1)
+        });
+        assert_eq!(r.unwrap(), 1);
+        // the reported error is that of the main source
+        let r: Result<(), _> = first_ok(&urls, |u| {
+            Err(CheckError::Status(if u == "a" { 503 } else { 404 }))
+        });
+        assert!(matches!(r, Err(CheckError::Status(503))));
+        assert!(APP_MANIFEST_URLS.iter().all(|u| u.starts_with("https://")));
+    }
+
+    /// Installers come from GitHub Releases, which redirects to another
+    /// server: `cargo test -p radiopyra-app -- --ignored github`.
+    #[test]
+    #[ignore = "needs the internet"]
+    fn github_release_file() {
+        let url = "https://github.com/external-user-84/wp-bip/releases/download/v1.3.2/wp-bip-1.3.2.zip.sha256";
+        assert_eq!(fetch(url).unwrap().len(), 83);
     }
 
     #[test]

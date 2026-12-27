@@ -28,8 +28,9 @@ operating it. In particular, RadioPyra:
 
 * connects to the radio station the user chooses to play;
 * downloads the station database and checks for program updates at
-  `radiopyra.com` (each can be turned off in the options); a program update
-  is downloaded and installed only after the user clicks "Update now";
+  `radiopyra.com`, or at GitHub when that does not answer (each can be
+  turned off in the options); a program update is downloaded from GitHub
+  Releases and installed only after the user clicks "Update now";
 * looks up the cover of the song that is playing at MusicBrainz and the
   Cover Art Archive (sending the song title the station broadcasts), for
   the cover view and the system's media panel; this can be turned off in
