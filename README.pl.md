@@ -34,7 +34,7 @@ Jeśli brakuje Ci **RadioSure**, poczujesz się jak w domu. RadioPyra ma to samo
 *Pyra* to w Poznaniu i okolicach po prostu ziemniak. Stąd logo.
 
 > [!NOTE]
-> Obecna wersja to **1.0.0-beta.1**. Wszystko, co zaplanowano na 1.0, już jest i działa. Zostały podpis wydawcy na plikach dla Windows i uwagi od większej liczby osób. [Napisz](https://github.com/external-user-84/radiopyra/issues/new/choose), co u Ciebie nie działa.
+> Obecna wersja to **1.0.0-beta.2**. Wszystko, co zaplanowano na 1.0, już jest i działa. Zostały podpis wydawcy na plikach dla Windows i uwagi od większej liczby osób. [Napisz](https://github.com/external-user-84/radiopyra/issues/new/choose), co u Ciebie nie działa.
 
 ## Jak to wygląda
 

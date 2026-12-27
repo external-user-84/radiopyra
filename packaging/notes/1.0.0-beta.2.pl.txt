@@ -1,0 +1,7 @@
+Druga wersja beta RadioPyra 1.0. Poprawki po pierwszym dniu.
+
+- zmiana stacji HLS w chwili pobierania kolejnego fragmentu nie zamyka już programu
+- Windows: skróty na pulpicie i w menu Start mają opis
+- gdy biblioteka dźwięku przerwie działanie programu, powód trafia do dziennika błędów
+
+To wersja próbna: instalator dla Windows i program dla macOS nie mają jeszcze podpisu wydawcy, więc system może o nie zapytać przy pierwszym uruchomieniu.

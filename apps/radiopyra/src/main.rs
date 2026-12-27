@@ -173,6 +173,7 @@ fn main() -> Result<(), slint::PlatformError> {
     // before any thread: may set an environment variable
     radiopyra_engine::output::prepare_environment();
     radiopyra_app::log::init(&paths::data_dir());
+    radiopyra_engine::decode_lib::on_abort(radiopyra_app::log::error);
     // a copy is running already: hand it our command line and quit
     let cli: Vec<String> = std::env::args().skip(1).collect();
     if !cli.iter().any(|a| a == "--new-instance") && instance::forward(&cli) {

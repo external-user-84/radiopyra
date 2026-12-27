@@ -2,9 +2,11 @@
 
 [Po polsku](CHANGELOG.pl.md) · files to download: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
-## In the next version
+## 1.0.0-beta.2 (2026-12-28)
 
+- Changing an HLS station while its next piece is being fetched no longer closes the program (a bug in FFmpeg 9.1).
 - Windows: the shortcuts on the desktop and in the Start menu have a description, shown when the mouse rests on them.
+- When FFmpeg ends the program, the reason is written to the log `radiopyra.log`.
 
 ## 1.0.0-beta.1 (2026-12-27)
 

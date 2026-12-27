@@ -2,9 +2,11 @@
 
 [In English](CHANGELOG.md) · pliki do pobrania: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
-## W następnej wersji
+## 1.0.0-beta.2 (2026-12-28)
 
+- Zmiana stacji HLS w chwili pobierania kolejnego fragmentu nie zamyka już programu (błąd w FFmpeg 9.1).
 - Windows: skróty na pulpicie i w menu Start mają opis, który widać po najechaniu myszką.
+- Gdy FFmpeg przerwie działanie programu, powód trafia do dziennika `radiopyra.log`.
 
 ## 1.0.0-beta.1 (2026-12-27)
 

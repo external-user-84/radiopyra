@@ -9,7 +9,8 @@
 //! (`FFMPEG_DIR`) and libclang (`LIBCLANG_PATH`) at build time, and the FFmpeg
 //! shared libraries at run time.
 
-use std::sync::{Arc, Once};
+use std::ffi::{CStr, c_char, c_int, c_void};
+use std::sync::{Arc, Once, OnceLock};
 
 use ffmpeg_next as ff;
 
@@ -17,11 +18,58 @@ use crate::PcmFormat;
 use crate::cancel::Cancel;
 use crate::decode::{DecodeError, DecodeOut, DecodeSummary, FfmpegInput, Sink};
 
+static LAST_WORDS: OnceLock<fn(&str)> = OnceLock::new();
+
+/// Where to write what FFmpeg says right before it ends the program (a
+/// failed assertion). By default that is stderr, which nobody sees in a
+/// program with windows.
+pub fn on_abort(log: fn(&str)) {
+    let _ = LAST_WORDS.set(log);
+}
+
+#[cfg(all(unix, target_arch = "x86_64"))]
+type VaList = *mut ff::ffi::__va_list_tag;
+#[cfg(not(all(unix, target_arch = "x86_64")))]
+type VaList = ff::ffi::va_list;
+
+/// FFmpeg's log callback; called from any thread.
+unsafe extern "C" fn log_callback(
+    context: *mut c_void,
+    level: c_int,
+    format: *const c_char,
+    args: VaList,
+) {
+    let log = match LAST_WORDS.get() {
+        Some(log) if level <= ff::ffi::AV_LOG_PANIC => log,
+        // SAFETY: the arguments are handed on as they came.
+        _ => return unsafe { ff::ffi::av_log_default_callback(context, level, format, args) },
+    };
+    let mut line = [0 as c_char; 512];
+    let mut prefix = 1;
+    // SAFETY: the arguments are handed on as they came; `line` is as long as
+    // stated and always comes back with a terminating zero.
+    let text = unsafe {
+        ff::ffi::av_log_format_line2(
+            context,
+            level,
+            format,
+            args,
+            line.as_mut_ptr(),
+            line.len() as c_int,
+            &mut prefix,
+        );
+        CStr::from_ptr(line.as_ptr())
+    };
+    log(&format!("FFmpeg: {}", text.to_string_lossy().trim_end()));
+}
+
 fn init() {
     static INIT: Once = Once::new();
     INIT.call_once(|| {
         let _ = ff::init();
         ff::util::log::set_level(ff::util::log::Level::Fatal);
+        // SAFETY: the callback is a plain function that keeps no state.
+        unsafe { ff::ffi::av_log_set_callback(Some(log_callback)) };
     });
 }
 
@@ -51,7 +99,7 @@ fn describe(dec: &ff::decoder::Audio, rate: u32, channels: u16) -> String {
         if p.is_null() {
             None
         } else {
-            Some(std::ffi::CStr::from_ptr(p).to_string_lossy().into_owned())
+            Some(CStr::from_ptr(p).to_string_lossy().into_owned())
         }
     };
     let bitrate = dec.bit_rate();
@@ -238,6 +286,108 @@ pub fn decode_ffmpeg_lib(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn last_words_reach_the_log() {
+        static HEARD: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+        init();
+        on_abort(|line| *HEARD.lock().unwrap() = line.to_string());
+        let say = |level| unsafe {
+            ff::ffi::av_log(
+                std::ptr::null_mut(),
+                level,
+                c"Assertion %s failed at %s:%d\n".as_ptr(),
+                c"x".as_ptr(),
+                c"hls.c".as_ptr(),
+                1907 as c_int,
+            )
+        };
+        say(ff::ffi::AV_LOG_ERROR);
+        assert_eq!(*HEARD.lock().unwrap(), "");
+        say(ff::ffi::AV_LOG_PANIC);
+        assert_eq!(
+            *HEARD.lock().unwrap(),
+            "FFmpeg: Assertion x failed at hls.c:1907"
+        );
+    }
+
+    /// A live HLS station that stops answering when its fourth segment is
+    /// asked for. Returns the address and a signal that this has happened.
+    fn hls_station_that_hangs() -> (String, std::sync::mpsc::Receiver<()>) {
+        use std::io::{BufRead, Write};
+        const INIT: &[u8] = include_bytes!("../tests/hls/init.mp4");
+        const SEGMENT: &[u8] = include_bytes!("../tests/hls/segment.m4s");
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/live.m3u8", listener.local_addr().unwrap());
+        let (asked, hangs) = std::sync::mpsc::channel();
+        let lists = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        std::thread::spawn(move || {
+            for mut c in listener.incoming().flatten() {
+                let (asked, lists) = (asked.clone(), lists.clone());
+                std::thread::spawn(move || {
+                    let mut lines = std::io::BufReader::new(c.try_clone().unwrap()).lines();
+                    // one connection serves many requests, as real servers do
+                    while let Some(Ok(request)) = lines.next() {
+                        while lines.next().is_some_and(|l| l.is_ok_and(|l| !l.is_empty())) {}
+                        let path = request.split(' ').nth(1).unwrap_or_default();
+                        let body = if path.ends_with(".m3u8") {
+                            let first =
+                                lists.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0;
+                            let mut list = "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:1\n\
+                                #EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-MAP:URI=\"init.mp4\"\n"
+                                .to_string();
+                            for i in 0..if first { 3 } else { 4 } {
+                                list.push_str(&format!("#EXTINF:1.0,\nseg{i}.m4s\n"));
+                            }
+                            list.into_bytes()
+                        } else if path == "/init.mp4" {
+                            INIT.to_vec()
+                        } else if path == "/seg3.m4s" {
+                            let _ = asked.send(());
+                            continue; // no answer; the connection stays open
+                        } else {
+                            SEGMENT.to_vec()
+                        };
+                        let head = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n",
+                            body.len()
+                        );
+                        if c.write_all(head.as_bytes()).is_err() || c.write_all(&body).is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        (url, hangs)
+    }
+
+    /// Leaving an HLS station while its next segment is being opened ended
+    /// the whole program (an assertion in FFmpeg 9.1, fixed in our build:
+    /// tools/ffmpeg-min/build.sh). A failure here is an abort of the tests.
+    #[test]
+    fn leaving_an_hls_station_between_segments() {
+        init();
+        let ours = ff::format::configuration().contains("--extra-version=radiopyra");
+        if !ours && std::env::var_os("RADIOPYRA_ANY_FFMPEG").is_none() {
+            eprintln!("not the FFmpeg from tools/ffmpeg-min, skipping");
+            return;
+        }
+        let (url, hangs) = hls_station_that_hangs();
+        let cancel = Cancel::new();
+        let c2 = cancel.clone();
+        let playing = std::thread::spawn(move || {
+            let mut sink = |_: DecodeOut<'_>| true;
+            decode_ffmpeg_lib(FfmpegInput::Url(url), None, 48_000, Some(&c2), &mut sink)
+        });
+        hangs
+            .recv_timeout(std::time::Duration::from_secs(20))
+            .expect("the fourth segment was never asked for");
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        cancel.cancel();
+        let summary = playing.join().unwrap().unwrap();
+        assert!(summary.frames > 48_000, "{} samples", summary.frames);
+    }
 
     /// 44.1 kHz in, 48 kHz out: every second of the stream must give a full
     /// second of audio (the buffer ran dry when the resampler held some back).

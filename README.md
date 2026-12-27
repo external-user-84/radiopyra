@@ -34,7 +34,7 @@ If you miss **RadioSure**, you will feel at home. RadioPyra keeps the small clas
 *Pyra* is what people around Poznań in Poland call a potato. Hence the logo.
 
 > [!NOTE]
-> The current version is **1.0.0-beta.1**. Everything planned for 1.0 is in place and works; what is left is the publisher's signature on the Windows files and feedback from more people. [Tell us](https://github.com/external-user-84/radiopyra/issues/new/choose) what does not work for you.
+> The current version is **1.0.0-beta.2**. Everything planned for 1.0 is in place and works; what is left is the publisher's signature on the Windows files and feedback from more people. [Tell us](https://github.com/external-user-84/radiopyra/issues/new/choose) what does not work for you.
 
 ## What it looks like
 

@@ -34,6 +34,18 @@ rm -rf "ffmpeg-$VERSION"
 tar --no-same-owner -xf "$TARBALL"
 cd "ffmpeg-$VERSION"
 
+# Fix from FFmpeg's master, for the release after 9.1 (commit d7c5c6b82d3f,
+# "avformat/hls: open the next segment after a read that stopped between
+# segments"). Without it, leaving an HLS station while its next segment was
+# being opened failed an assertion, which ends the whole program.
+# Remove this, --extra-version and the note in THIRD-PARTY.txt with the update.
+sed -i.orig '/^    if (c->http_persistent && v->input_read_done) {$/,/^    v->input_read_done = 0;$/d' libavformat/hls.c
+if grep -q 'av_assert0(v->input);' libavformat/hls.c || \
+   [ $(($(wc -l < libavformat/hls.c.orig) - $(wc -l < libavformat/hls.c))) -ne 8 ]; then
+    echo "the HLS fix does not fit FFmpeg $VERSION" >&2
+    exit 1
+fi
+
 # What a radio stream can be: MP3, AAC/HE-AAC (ADTS, LATM, MP4 segments),
 # Ogg Vorbis/Opus, FLAC, WMA (ASF/MMS-over-HTTP), AC-3, PCM, and HLS
 # playlists with MPEG-TS or fragmented MP4 segments.
@@ -44,6 +56,7 @@ PROTOCOLS="file,pipe,http,https,httpproxy,tcp,tls,hls,crypto,data"
 
 FLAGS=(
     --disable-everything --disable-autodetect
+    --extra-version=radiopyra
     --enable-shared --disable-static
     --disable-programs --disable-doc --disable-debug
     --disable-avdevice --disable-avfilter --disable-swscale
