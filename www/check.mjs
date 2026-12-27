@@ -133,7 +133,17 @@ async function errors() {
   }
 }
 
-const jobs = [works, mail, errors, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
+// the signed announcement that installed copies ask for: there, and about the same file as the download page
+async function announcement() {
+  if (new URL(base).hostname === '127.0.0.1') return;
+  const answers = await Promise.all(['/app/latest.json', '/app/latest.json.sig', '/pobierz'].map((path) => fetch(base + path)));
+  if (answers.some((a) => a.status !== 200)) return bad('/app/latest.json', `answers ${answers.map((a) => a.status).join(', ')}: programs cannot check for a new version`);
+  const [release, signature, page] = [await answers[0].json(), (await answers[1].text()).trim(), await answers[2].text()];
+  if (!/^[0-9a-f]{128}$/i.test(signature)) bad('/app/latest.json.sig', 'not a signature');
+  if (!page.includes(release.windows.url) || !page.includes(release.windows.sha256)) bad('/app/latest.json', `announces ${release.version}, the download page offers another file`);
+}
+
+const jobs = [works, mail, errors, announcement, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
 for (const path of pages) for (const [width, theme] of [[320, 'light'], [768, 'dark'], [1440, 'light'], [1440, 'dark']]) jobs.push(() => accessible(path, width, theme));
 const total = jobs.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (e) { bad(job.name || 'check', e.message); } } }));

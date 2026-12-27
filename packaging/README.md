@@ -110,6 +110,13 @@ zawiera wersję, opis zmian oraz adres, rozmiar i SHA-256 instalatora Windows.
 
 4. Dołącz `latest.json` i `latest.json.sig` do wydania na GitHubie i wgraj je do
    `public_html/app/`. Od tej chwili programy pokazują nową wersję.
+5. Sprawdź: `cargo test -p radiopyra-app -- --ignored announcement --nocapture`
+   (pyta stronę tym samym kodem co program) i `node check.mjs https://radiopyra.com`
+   w `www/`.
+
+Zapowiedź jest potrzebna po **każdym** wydaniu, także pierwszym i próbnym. Dopóki
+jej nie ma, program nie wie, czy jest aktualny, i odpowiada „Nie udało się
+sprawdzić, spróbuj później”.
 
 ### Aktualizacja jednym kliknięciem (Windows)
 

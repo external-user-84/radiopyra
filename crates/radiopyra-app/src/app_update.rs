@@ -118,12 +118,15 @@ fn trusted_keys() -> Vec<String> {
 /// Ask for the current release; `Some` when it is newer than this program.
 /// Blocking; run it on a background thread.
 pub fn check() -> Result<Option<Release>, CheckError> {
-    let release = first_ok(&manifest_urls(), |url| {
-        let manifest = fetch(url)?;
-        let sig = fetch(&format!("{url}.sig"))?;
-        verify(&manifest, &String::from_utf8_lossy(&sig))
-    })?;
+    let release = first_ok(&manifest_urls(), announced)?;
     Ok(is_newer(&release.version, &app_version()).then_some(release))
+}
+
+/// The release announced at `url`, when its signature is good.
+fn announced(url: &str) -> Result<Release, CheckError> {
+    let manifest = fetch(url)?;
+    let sig = fetch(&format!("{url}.sig"))?;
+    verify(&manifest, &String::from_utf8_lossy(&sig))
 }
 
 /// The answer from the first address that gives a good one. When none does,
@@ -369,6 +372,21 @@ mod tests {
     fn github_release_file() {
         let url = "https://github.com/external-user-84/wp-bip/releases/download/v1.3.2/wp-bip-1.3.2.zip.sha256";
         assert_eq!(fetch(url).unwrap().len(), 83);
+    }
+
+    /// The announcement on radiopyra.com, read the way installed copies do.
+    /// Without it they can only say that the check failed. Run it after every
+    /// release: `cargo test -p radiopyra-app -- --ignored announcement`.
+    #[test]
+    #[ignore = "needs the internet"]
+    fn announcement_on_the_website() {
+        let r = announced(&manifest_urls()[0]).unwrap();
+        let w = r.windows.expect("no installer announced");
+        assert!(w.url.starts_with("https://") && w.url.contains(&r.version));
+        assert!(w.size > 0 && w.size <= MAX_INSTALLER && w.sha256.len() == 64);
+        assert!(r.notes.contains_key("pl") && r.notes.contains_key("en"));
+        let newer = check().unwrap().map(|r| r.version);
+        println!("announced {}, newer than this one: {newer:?}", r.version);
     }
 
     #[test]
