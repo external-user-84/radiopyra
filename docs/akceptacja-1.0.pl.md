@@ -86,7 +86,7 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 | CPU w trakcie gry | ≤ 2% w tle, ≤ 4% ze spektrum (D14) | w zasobniku / zminimalizowane 1,6–2,1%; okno ze spektrum 3,3–4,2% | ✔ (na granicy) |
 | RAM w trakcie gry | ~30–50 MB (rozdz. 5) | prywatna 13–17 MB, robocza 44–54 MB | ✔ |
 | Stabilność | błąd stacji nie kończy programu | panika w wątku odtwarzania → błąd stacji; 320 stacji i 8 h bez awarii | ✔ |
-| Jakość kodu | testy, ≥ 300 stacji, clippy, CI ×3 | 43 testy jednostkowe, 304/305 stacji, clippy bez ostrzeżeń, CI na Windows/Linux/macOS | ✔ |
+| Jakość kodu | testy, ≥ 300 stacji, clippy, CI ×3 | testy jednostkowe, 304/305 stacji, clippy bez ostrzeżeń, CI na Windows/Linux/macOS (na macOS od 14.12 jeden test porównywał ścieżki zapisane na dwa sposoby i zgłaszał błąd; test poprawiony 2026-12-27) | ✔ |
 | Bezpieczeństwo | podpisane bazy i paczki, podpis kodu, brak kodu z sieci | bazy i manifest wydań podpisane Ed25519, program niczego z sieci nie uruchamia; podpis kodu Windows przygotowany, czeka na SignPath; notaryzacja macOS później (D13) | częściowo |
 | Rozmiar instalatora | ≤ 25 MB | 9,99 MB (ZIP przenośny 10,88 MB) | ✔ |
 | Dane użytkownika | ścieżki systemowe, tryb przenośny | `%APPDATA%\RadioPyra` itd.; z `portable.txt` wszystko w `data\` obok programu (sprawdzone na ZIP-ie) | ✔ |

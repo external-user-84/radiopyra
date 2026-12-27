@@ -108,7 +108,12 @@ mod tests {
                 .collect();
             assert_eq!(names, direct);
         }
-        assert_eq!(db.path().unwrap(), db_path);
+        // macOS: the temporary folder is behind a symbolic link, which SQLite
+        // resolves
+        assert_eq!(
+            db.path().unwrap().canonicalize().unwrap(),
+            db_path.canonicalize().unwrap()
+        );
         let countries = db.facets(FacetKind::Country, 10).unwrap();
         assert_eq!((countries[0].value.as_str(), countries[0].count), ("PL", 2));
         drop(db);
