@@ -126,7 +126,7 @@ async function mail() {
 
 // the server's own refusals and a breakdown get our pages, with the right number
 async function errors() {
-  for (const [path, status, language, words] of [['/nie-ma-takiej', 404, 'pl', 'Tej strony nie ma'], ['/nie-ma-takiej', 404, 'de', 'No such page'], ['/en/nothing', 404, 'pl', 'No such page'], ['/db/nie-ma', 404, 'pl', 'Tej strony nie ma'], ['/app/', 404, 'en', 'No such page'], ['/db/', 403, 'pl', 'Tu nie wejdziesz'], ['/db/', 403, 'en', 'No way in here'], ['/500.html', 200, 'pl', 'Something broke on our side'], ['/db/manifest.json', 200, 'pl', '"']]) {
+  for (const [path, status, language, words] of [['/nie-ma-takiej', 404, 'pl', 'Tej strony nie ma'], ['/nie-ma-takiej', 404, 'de', 'No such page'], ['/en/nothing', 404, 'pl', 'No such page'], ['/db/nie-ma', 404, 'pl', 'Tej strony nie ma'], ['/app/', 403, 'en', 'No way in here'], ['/db/', 403, 'pl', 'Tu nie wejdziesz'], ['/db/', 403, 'en', 'No way in here'], ['/500.html', 200, 'pl', 'Something broke on our side'], ['/db/manifest.json', 200, 'pl', '"']]) {
     const answer = await fetch(base + path, { headers: { 'Accept-Language': language } });
     const text = (await answer.text()).replaceAll('\u00a0', ' ');
     if (answer.status !== status || !text.includes(words)) bad(`${path} (${language})`, `${answer.status}, expected ${status} with "${words}"`);
