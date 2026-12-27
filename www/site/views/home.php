@@ -18,7 +18,7 @@ $window = [480, 760, 1482];
     </div>
     <div class="hero-scene">
       <button class="poke" type="button" data-act="poke"><?= pyra('hero-pyra') ?><span class="visually-hidden"><?= e($h['poke']) ?></span></button>
-      <div class="hero-window"><?= themed_picture('window', $lang, $h['window'], 1482, 1146, $window, '(min-width: 1200px) 640px, (min-width: 768px) 60vw, 112vw', 'fetchpriority="high"') ?></div>
+      <div class="hero-window"><?= themed_picture('window', $lang, $h['window'], 1482, 1146, $window, '(max-aspect-ratio: 1/1) 112vw, (min-width: 1200px) 740px, (min-width: 768px) 60vw, 112vw', 'fetchpriority="high"') ?></div>
     </div>
   </div>
 </section>

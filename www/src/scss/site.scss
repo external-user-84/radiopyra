@@ -222,23 +222,31 @@ html:not(.calm) .pyra:not(.still, .away) {
 html.playing:not(.calm) .pyra:not(.still, .away, .laugh) .p-all { animation: dance .34s cubic-bezier(.4, 0, .3, 1) infinite alternate; }
 
 // ---- hero ----------------------------------------------------------------
-.hero { background: var(--field); color: var(--field-ink); overflow: clip; --ring: var(--field-ink); }
-section > .hero-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 0 2.5rem; padding-block: clamp(1.5rem, 3.4vw, 3rem) 0; }
-.hero h1 { grid-column: 1 / -1; font-size: clamp(2.05rem, 8.1vw, 7rem); line-height: .96; letter-spacing: -.045em; text-wrap: initial; span { display: block; } }
+// With the header (4.15rem) it fills the window; what is left over goes around
+// the headline, and the pyra always stands on the lower edge.
+.hero { display: flex; min-height: calc(100vh - 4.15rem); min-height: calc(100svh - 4.15rem); background: var(--field); color: var(--field-ink); overflow: clip; --ring: var(--field-ink); }
+section > .hero-row { display: grid; grid-template: 1fr minmax(min-content, 38rem) / minmax(0, 5fr) minmax(0, 8fr); gap: 0 2.5rem; padding-block: clamp(1rem, 3svh, 3rem) 0; }
+.hero h1 { grid-column: 1 / -1; align-self: center; font-size: clamp(2.05rem, min(8.1vw, 2rem + 8.6svh), 8rem); line-height: .96; letter-spacing: -.045em; text-wrap: initial; span { display: block; } }
 .hero-text { padding-block: clamp(1.5rem, 3vw, 2.75rem) 3.5rem; align-self: start; }
 .hero-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.75rem 1.1rem; }
-.hero-scene { position: relative; height: clamp(300px, 34vw, 470px); margin-top: clamp(1rem, 2vw, 2rem); }
-.hero-window { position: absolute; right: 0; top: 0; width: min(82%, 640px); }
+.hero-scene { position: relative; min-height: clamp(280px, min(34vw, 60svh), 430px); container-type: size; }
+.hero-window { position: absolute; right: 0; inset-block: 0; margin-block: auto; height: fit-content; width: min(84cqw, 122cqh); }
 .hero .poke { position: absolute; z-index: 1; left: -11%; bottom: -5%; width: 39%; .pyra { width: 100%; } }
 html:not(.calm) .hero-window { animation: rise .9s cubic-bezier(.2, .8, .2, 1); }
-@media (max-width: 767.98px) {
-  section > .hero-row { display: block; padding-top: 1.75rem; }
-  .hero-text { padding-bottom: 1.5rem; }
-  .hero-buttons .btn { flex: 1 1 100%; }
-  .hero-scene { height: 74vw; margin-inline: 0 -1.2rem; }
-  .hero-window { width: 112vw; right: auto; left: 21%; }
+@media (min-width: 1200px) and (min-height: 1060px) {
+  section > .hero-row { grid-template: 1fr 44rem / minmax(0, 4fr) minmax(0, 9fr); }
+  .hero-window { width: 92cqw; }
+}
+// phones, and tablets and screens standing upright
+@media (max-width: 767.98px), (max-aspect-ratio: 1/1) {
+  section > .hero-row { display: flex; flex-direction: column; padding-top: clamp(1.75rem, 5svh, 6rem); }
+  .hero h1 { align-self: start; font-size: clamp(2.05rem, 8.1vw, 8rem); }
+  .hero-text { padding-bottom: 1.5rem; max-width: 40rem; }
+  .hero-scene { flex: 1 0 74vw; min-height: 0; margin-inline: 0 -1.2rem; }
+  .hero-window { width: 112vw; right: auto; left: 21%; margin-block: 0; }
   .hero .poke { left: -6%; width: 46%; }
 }
+@media (max-width: 767.98px) { .hero-buttons .btn { flex: 1 1 100%; } }
 
 // ---- stations ------------------------------------------------------------
 .stations .lead { margin-top: 1.4rem; }

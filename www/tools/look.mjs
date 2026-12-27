@@ -1,4 +1,4 @@
-// Pictures of the pages for looking at: node tools/look.mjs <base> <folder> [name:path:width:theme[:full]]...
+// Pictures of the pages for looking at: node tools/look.mjs <base> <folder> 'name|path|width[xheight]|theme[|full]'...
 import { mkdirSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
@@ -6,12 +6,13 @@ const [base, folder, ...jobs] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 await Promise.all(jobs.map(async (job) => {
-  const [name, path, width, theme, how] = job.split('|');
+  const [name, path, size, theme, how] = job.split('|');
+  const [width, tall] = size.split('x');
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   page.on('console', (m) => { if (m.type() === 'error') console.log(name, m.text()); });
   page.on('pageerror', (e) => console.log(name, e.message));
-  await page.setViewport({ width: +width, height: +width < 700 ? 844 : 900, deviceScaleFactor: 1, isMobile: +width < 700, hasTouch: +width < 700 });
+  await page.setViewport({ width: +width, height: +(tall ?? (+width < 700 ? 844 : 900)), deviceScaleFactor: 1, isMobile: +width < 700, hasTouch: +width < 700 });
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]);
   await page.setExtraHTTPHeaders({ 'Accept-Language': path.startsWith('/en') ? 'en' : 'pl' });
   await page.goto(base + path, { waitUntil: 'networkidle0' });
