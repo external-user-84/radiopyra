@@ -77,9 +77,6 @@ function show(string $page, string $lang): void
     if ($page === 'home' || $page === 'download') {
         $view['release'] = release();
         $view['system'] = visitor_system();
-        // the question about safety refers to the scans: only when there are some
-        $scanned = array_filter(array_column($view['release']['files'], 'scan')) !== [];
-        $view['t']['faq']['list'] = array_values(array_filter($t['faq']['list'], fn ($q) => $scanned || !isset($q[2])));
     }
     if ($page === 'home') {
         $view += ['q' => query_text(), 'db' => stations_info()];

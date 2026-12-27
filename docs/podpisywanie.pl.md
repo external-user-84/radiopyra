@@ -54,7 +54,7 @@ Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 
 **Reputation \***
 
-> RadioPyra is a new project: its first public beta was released in December 2026, so there is no press coverage yet. All releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS, published checksums and VirusTotal results. Download counts: https://github.com/external-user-84/radiopyra/releases
+> RadioPyra is a new project: its first public beta was released in December 2026, so there is no press coverage yet. All releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS, and with published checksums. Download counts: https://github.com/external-user-84/radiopyra/releases
 
 To pole jest naszym słabym punktem: SignPath pyta w nim o popularność. Przed wysłaniem dopisz to, co już jest: liczbę pobrań, gwiazdki, wątki na forach, artykuły.
 

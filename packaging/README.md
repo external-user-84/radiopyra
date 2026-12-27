@@ -69,6 +69,10 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 
 ## Wyniki VirusTotal na stronie
 
+Dopóki pliki nie są podpisane, wyników nie ma na stronie: `virustotal.json`
+jest pusty (`{}`), a FAQ mówi ogólnie o możliwych fałszywych alarmach. Od
+pierwszego podpisanego wydania robi się to tak.
+
 Po opublikowaniu wydania każdy plik dostaje skan na https://www.virustotal.com
 (zakładka „URL” z adresem pliku na GitHubie albo „File” z plikiem). Wynik
 wpisuje się ręcznie w `www/site/virustotal.json`, pod sumą SHA-256 pliku:

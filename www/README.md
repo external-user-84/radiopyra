@@ -9,7 +9,7 @@ The project's website: Polish at `/`, English at `/en/`. Plain PHP 8.1+ (no fram
 | `site/text/` | all texts of the front page and the menus, one file per language |
 | `site/pages/` | the privacy policy |
 | `site/views/`, `site/lib/` | templates; station search, list of files from GitHub, Markdown |
-| `site/virustotal.json` | results of the scans shown next to the files (see [packaging](../packaging/README.md)) |
+| `site/virustotal.json` | results of the scans shown next to the files; empty until the files are signed (see [packaging](../packaging/README.md)) |
 | `src/` | styles (SCSS), script, fonts and pictures before the build |
 | `tools/` | pictures from window captures, fonts, README badges, speed test |
 | `radiosure.eu/` | the single page of radiosure.eu |
