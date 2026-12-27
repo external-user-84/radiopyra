@@ -51,8 +51,9 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 
 ## GitHub Actions
 
-* `.github/workflows/ci.yml` – formatowanie, clippy i testy: na Linuksie przy
-  każdym pushu, na wszystkich trzech systemach w pull requestach i co tydzień (D11).
+* `.github/workflows/ci.yml` – formatowanie, clippy i testy na wszystkich trzech
+  systemach: przy pushu, w pull requestach i co tydzień (D11). Zmiany samych
+  tekstów i strony WWW niczego nie uruchamiają.
 * Podpis Windows: SignPath Foundation, kroki w `release.yml` włączane zmiennymi
   repozytorium – zob. `docs/podpisywanie.pl.md`.
 * **Numer wersji** jest w jednym miejscu: `version` w głównym `Cargo.toml` (po zmianie
@@ -65,6 +66,20 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
   i ZIP-em dla Windows, AppImage, DMG oraz `SHA256SUMS.txt`.
   Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu (wybór
   platformy); opcja `flatpak` buduje tylko Flatpaka, do dalszych prób.
+
+## Wyniki VirusTotal na stronie
+
+Po opublikowaniu wydania każdy plik dostaje skan na https://www.virustotal.com
+(zakładka „URL” z adresem pliku na GitHubie albo „File” z plikiem). Wynik
+wpisuje się ręcznie w `www/site/virustotal.json`, pod sumą SHA-256 pliku:
+
+```json
+{ "<sha256>": { "bad": 0, "of": 70, "date": "2026-12-27" } }
+```
+
+i wgrywa stronę (`www/deploy.sh live`). Wpisuje się liczby takie, jakie są,
+także gdy jakiś program ostrzega; fałszywy alarm zgłasza się jego producentowi.
+Sumy, których nie ma w pliku, są na stronie po prostu bez wyniku.
 
 ## Ogłoszenie nowej wersji w programie
 
