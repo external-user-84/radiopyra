@@ -16,9 +16,9 @@ interprocess = "2"
 # Keychain, Secret Service (through the zbus that is there anyway)
 keyring = "4"
 open = { version = "5", default-features = false }
-radiopyra-app = { version = "0.1.0", path = "../../crates/radiopyra-app" }
-radiopyra-engine = { version = "0.1.0", path = "../../crates/radiopyra-engine", features = ["ffmpeg-inproc"] }
-radiopyra-stations = { version = "0.1.0", path = "../../crates/radiopyra-stations" }
+radiopyra-app = { path = "../../crates/radiopyra-app" }
+radiopyra-engine = { path = "../../crates/radiopyra-engine", features = ["ffmpeg-inproc"] }
+radiopyra-stations = { path = "../../crates/radiopyra-stations" }
 rfd = "0.18"
 serde_json = "1"
 # "now playing" panel and media keys: Windows SMTC, Linux MPRIS (pure-Rust

@@ -1,8 +1,10 @@
 # RadioPyra
 
-A lightweight, cross-platform internet radio player for Windows, Linux and macOS, written in Rust. A spiritual successor to the much-loved (and long abandoned) RadioSure.
+A lightweight internet radio player for Windows, Linux and macOS, written in Rust. A spiritual successor to the much-loved (and long abandoned) RadioSure.
 
-> Status: **beta (M5, packaging)**. The desktop app plays 98–99 % of stations, has favourites, history, recording, cover art, a tray icon, global hotkeys, Polish and English, and a signed daily station database (`fresh.pyra`, 51k stations from Radio-Browser.info). A Windows installer is built; Linux and macOS packages are next.
+> Status: **1.0.0-beta.1**. Everything planned for 1.0 works on Windows, Linux (AppImage) and macOS (Apple silicon): search over 50,000 stations from Radio-Browser.info, favourites, history, recording, cover art, equaliser, sleep timer, media keys, proxies, Polish and English. What is left before 1.0: signed Windows files and a trial of the update from the beta.
+
+How to install and use it: [user guide](docs/user-guide.en.md) · [instrukcja po polsku](docs/instrukcja.pl.md)
 
 ## Repository layout
 
@@ -15,7 +17,7 @@ A lightweight, cross-platform internet radio player for Windows, Linux and macOS
 | `crates/radiopyra-stations` | Station database `fresh.pyra`: build from Radio-Browser, search (SQLite FTS5), signed packaging and verified updates |
 | `tools/engine-spike` | CLI to play a station and batch-test the engine against many stations |
 | `tools/pyra-builder` | CLI to fetch, build, sign, verify, search and update the station database |
-| `docs/` | Design notes and spike results |
+| `docs/` | User guide, design notes and test reports |
 
 ## Building
 

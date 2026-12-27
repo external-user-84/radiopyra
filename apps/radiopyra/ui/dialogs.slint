@@ -338,7 +338,6 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 3: Page {
                         heading: @tr("Zaawansowane");
-                        CheckBox { text: @tr("Pokazuj okładki utworów (wkrótce)"); enabled: false; }
                         CheckBox { text: @tr("Wycisz, gdy sesja użytkownika jest zablokowana"); checked <=> root.mute-on-lock; }
                         CheckBox { text: @tr("Zezwalaj na uruchomienie tylko jednej kopii programu"); checked <=> root.single-instance; }
                         GroupBox {
@@ -411,7 +410,19 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 7: Page {
                         heading: @tr("Info");
-                        Text { text: root.info-text; color: Theme.text; wrap: word-wrap; }
+                        // scrolls: a long data folder must not push the page
+                        // out of the window
+                        ScrollView {
+                            height: 345px;
+                            content-width: self.visible-width;
+                            content-height: info.preferred-height;
+                            info := Text {
+                                width: parent.width - 14px;
+                                text: root.info-text;
+                                color: Theme.text;
+                                wrap: word-wrap;
+                            }
+                        }
                     }
                 }
             }

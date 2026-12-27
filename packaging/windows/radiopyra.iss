@@ -6,6 +6,12 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
+; file properties take numbers only: "1.0.0-beta.1" becomes 1.0.0 there
+#if Pos("-", AppVersion) > 0
+  #define NumericVersion Copy(AppVersion, 1, Pos("-", AppVersion) - 1)
+#else
+  #define NumericVersion AppVersion
+#endif
 #ifndef SourceDir
   #define SourceDir "..\..\target\dist\RadioPyra"
 #endif
@@ -30,7 +36,9 @@ AppPublisherURL=https://radiopyra.com
 AppSupportURL=https://radiopyra.com
 AppUpdatesURL=https://radiopyra.com
 AppCopyright=© 2026 Jakub Górny i współtwórcy
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#NumericVersion}
+VersionInfoTextVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
 VersionInfoDescription=RadioPyra – instalator
 DefaultDirName={autopf}\RadioPyra
 DefaultGroupName=RadioPyra

@@ -8,5 +8,5 @@ repository.workspace = true
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
-radiopyra-stations = { version = "0.1.0", path = "../../crates/radiopyra-stations" }
+radiopyra-stations = { path = "../../crates/radiopyra-stations" }
 serde_json = "1"

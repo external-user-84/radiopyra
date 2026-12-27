@@ -1,0 +1,13 @@
+The first beta of RadioPyra 1.0.
+
+- over 50,000 stations from Radio-Browser.info, search as you type and filters (country, genre, language, codec)
+- favorites with groups, station and song history, your own stations
+- favorites, history and settings moved over from RadioSure on first start
+- recording without quality loss or to MP3, split into songs and from the start of the current song
+- equalizer, smooth transition between stations, sleep timer
+- song covers, the system's media panel and media keys
+- proxy from the system or your own (HTTP, SOCKS5)
+- one-click updates on Windows
+- Polish and English, light and dark theme
+
+This is a test version: the Windows installer and the macOS app do not carry a publisher's signature yet, so the system may ask about them on first start.

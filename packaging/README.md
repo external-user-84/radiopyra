@@ -51,11 +51,17 @@ aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
 
 ## GitHub Actions
 
-* `.github/workflows/ci.yml` – formatowanie, clippy i testy na Windows,
-  Linuksie i macOS przy każdym pushu/PR.
+* `.github/workflows/ci.yml` – formatowanie, clippy i testy: na Linuksie przy
+  każdym pushu, na wszystkich trzech systemach w pull requestach i co tydzień (D11).
 * Podpis Windows: SignPath Foundation, kroki w `release.yml` włączane zmiennymi
   repozytorium – zob. `docs/podpisywanie.pl.md`.
-* `.github/workflows/release.yml` – po tagu `v*` szkic wydania z instalatorem
+* **Numer wersji** jest w jednym miejscu: `version` w głównym `Cargo.toml` (po zmianie
+  `cargo update --workspace --offline`). Wersje próbne: `1.0.0-beta.1`; program uznaje
+  `1.0.0` za nowszą. Do właściwości plików Windows i `Info.plist`, gdzie wolno wpisać
+  tylko liczby, trafia `1.0.0`. Dopisz też wersję w
+  `packaging/linux/com.radiopyra.RadioPyra.metainfo.xml` i opis w `packaging/notes/`.
+* `.github/workflows/release.yml` – po tagu `v*` (musi zgadzać się z `Cargo.toml`)
+  szkic wydania, z „-” w wersji oznaczony jako wydanie próbne, z instalatorem
   i ZIP-em dla Windows, AppImage, DMG oraz `SHA256SUMS.txt`.
   Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu (wybór
   platformy); opcja `flatpak` buduje tylko Flatpaka, do dalszych prób.
@@ -69,11 +75,12 @@ zawiera wersję, opis zmian oraz adres, rozmiar i SHA-256 instalatora Windows.
 
 1. Zbuduj wydanie i weź **gotowy, podpisany** instalator (podpis kodu zmienia
    plik, więc sumę liczy się na końcu).
-2. Opisz zmiany w dwóch plikach tekstowych (polski, angielski).
+2. Opis zmian jest w `packaging/notes/<wersja>.pl.txt` i `.en.txt` (ten sam trafia
+   do wydania na GitHubie).
 3. Przygotuj i podpisz zapowiedź:
 
 ```powershell
-.\target\release\pyra-builder.exe announce --setup RadioPyra-1.0.0-setup.exe --url https://radiopyra.com/app/RadioPyra-1.0.0-setup.exe --page https://radiopyra.com/pobierz --notes-pl zmiany.pl.txt --notes-en zmiany.en.txt --date 2026-12-31 --out latest.json --secret-key KLUCZE\db-signing.secret
+.\target\release\pyra-builder.exe announce --setup RadioPyra-1.0.0-setup.exe --url https://radiopyra.com/app/RadioPyra-1.0.0-setup.exe --page https://radiopyra.com/pobierz --notes-pl packaging\notes\1.0.0.pl.txt --notes-en packaging\notes\1.0.0.en.txt --date 2026-12-31 --out latest.json --secret-key KLUCZE\db-signing.secret
 ```
 
 4. Wgraj instalator, a dopiero po nim `latest.json` i `latest.json.sig` do

@@ -32,7 +32,26 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # a tag must match the version in Cargo.toml and have its notes, before
+  # the expensive builds start
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag, version and release notes agree
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME, but Cargo.toml says $version"; exit 1
+          fi
+          for lang in pl en; do
+            test -s "packaging/notes/$version.$lang.txt" || {
+              echo "::error::missing packaging/notes/$version.$lang.txt"; exit 1; }
+          done
+
   windows:
+    needs: check
     if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows'
     runs-on: windows-latest
     # signing with "release-signing" waits for a manual approval in SignPath
@@ -131,6 +150,7 @@ jobs:
             target/dist/*.zip
 
   appimage:
+    needs: check
     if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux'
     # the oldest supported base: an AppImage runs on newer systems, not older
     runs-on: ubuntu-22.04
@@ -184,6 +204,7 @@ jobs:
   # Not part of releases (decision D12): in the sandbox playback stalls at
   # "Buffering". Built only on request, to keep working on it.
   flatpak:
+    needs: check
     if: github.event_name == 'workflow_dispatch' && inputs.platforms == 'flatpak'
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -203,6 +224,7 @@ jobs:
           upload-artifact: true
 
   macos:
+    needs: check
     if: github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos'
     runs-on: macos-latest
     timeout-minutes: 60
@@ -238,6 +260,12 @@ jobs:
     needs: [windows, appimage, macos]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+      - name: Release notes, Polish and English
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          { cat "packaging/notes/$version.pl.txt"; printf '\n---\n\n'
+            cat "packaging/notes/$version.en.txt"; } > notes.md
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -250,4 +278,7 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           draft: true
+          # v1.0.0-beta.1 and the like
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body_path: notes.md
           files: dist/*

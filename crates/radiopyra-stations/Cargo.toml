@@ -9,7 +9,7 @@ repository.workspace = true
 ed25519-dalek = "3"
 getrandom = "0.4"
 hex = "0.4"
-radiopyra-net = { version = "0.1.0", path = "../radiopyra-net" }
+radiopyra-net = { path = "../radiopyra-net" }
 rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

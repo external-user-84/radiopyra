@@ -160,6 +160,12 @@ Pierwsza próba znalazła dwa błędy, oba poprawione 2026-12-23: menu ucięte p
 6. Wybór urządzenia wyjściowego (F2.7).
 7. Nagrywanie (z podziałem i od początku utworu), folder nagrań.
 
+Kolejny AppImage, z obsługą proxy (`5c4f351`), potwierdzony na Mincie 2026-12-27: gra poprawnie.
+
+### macOS
+
+Obraz DMG z commitu `5c4f351` uruchomiony 2026-12-27 na Macu z procesorem Apple przez osobę spoza projektu: „wszystko gra”. Podpis ad hoc, pierwsze uruchomienie przez zgodę systemu (D13). Bez osobnego sprawdzenia: panel „Teraz odtwarzane” i ikona na pasku menu. Na Maki z procesorem Intel paczki jeszcze nie ma (w specyfikacji priorytet S).
+
 ## Kryterium 6: podpisane instalatory i automatyczna aktualizacja
 
 **Aktualizacja: spełniona na próbie** (2026-12-23, Windows 11). **Podpis kodu: czeka** na SignPath, czyli na publiczne repozytorium (`podpisywanie.pl.md`).
@@ -175,4 +181,6 @@ Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i i
 | „Anuluj” w trakcie pobierania | przerwane, okno zostaje |
 | Kopia przenośna | bez przycisku aktualizacji, z linkiem do strony |
 
-Niesprawdzone: instalacja „dla wszystkich użytkowników” (okno uprawnień Windows) i prawdziwa zapowiedź na radiopyra.com. Obie wejdą w próbę z wersji 1.0-beta na 1.0.
+**Z 1.0.0-beta.1 na 1.0.0** (2026-12-27, ta sama metoda: osobna instalacja, lokalny serwer, klucz testowy, wersje udawane przez kompilację `dev`): zapowiedź pokazana, „Zaktualizuj teraz” podczas grania, po 11 s działa 1.0.0, stacja gra dalej, pobrany instalator usunięty.
+
+Niesprawdzone: instalacja „dla wszystkich użytkowników” (okno uprawnień Windows) i prawdziwa zapowiedź na radiopyra.com. Obie wejdą w próbę z wydanej wersji 1.0.0-beta.1 na 1.0.0.

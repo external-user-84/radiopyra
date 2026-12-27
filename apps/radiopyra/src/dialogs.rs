@@ -480,6 +480,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
 const INFO: &str = "Parametry wiersza poleceń:\n\
   --play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n\
   --search \"fraza\"  – wpisz frazę w pole wyszukiwania\n\
+  --station \"nazwa\"  – włącz stację o tej nazwie\n\
   --compact  – uruchom w widoku zwiniętym\n\
   --theme auto|light|dark  – motyw\n\
   --lang pl|en  – język interfejsu\n\

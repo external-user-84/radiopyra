@@ -1,0 +1,13 @@
+Pierwsza wersja beta RadioPyra 1.0.
+
+- ponad 50 000 stacji z Radio-Browser.info, wyszukiwanie w trakcie pisania i filtry (kraj, gatunek, język, kodek)
+- ulubione z grupami, historia stacji i utworów, własne stacje
+- przeniesienie ulubionych, historii i ustawień z RadioSure przy pierwszym uruchomieniu
+- nagrywanie bez utraty jakości albo do MP3, z podziałem na utwory i od początku bieżącego utworu
+- korektor, płynne przejście między stacjami, wyłącznik czasowy
+- okładki utworów, systemowy panel odtwarzania i klawisze multimedialne
+- proxy z systemu albo własne (HTTP, SOCKS5)
+- aktualizacja jednym kliknięciem na Windowsie
+- język polski i angielski, motyw jasny i ciemny
+
+To wersja próbna: instalator dla Windows i program dla macOS nie mają jeszcze podpisu wydawcy, więc system może o nie zapytać przy pierwszym uruchomieniu.

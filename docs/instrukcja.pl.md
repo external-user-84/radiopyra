@@ -1,0 +1,78 @@
+# RadioPyra – instrukcja
+
+[English version](user-guide.en.md)
+
+## Instalacja
+
+**Windows 10 i 11.** Uruchom `RadioPyra-<wersja>-setup.exe`. Nie trzeba uprawnień administratora, chyba że wybierzesz instalację dla wszystkich użytkowników. Dopóki program nie ma podpisu wydawcy, Windows może pokazać niebieskie okno „System Windows ochronił ten komputer”: wybierz „Więcej informacji”, potem „Uruchom mimo to”.
+
+Wersja przenośna: rozpakuj `RadioPyra-<wersja>-portable-win64.zip` w dowolnym folderze, np. na pendrivie, i uruchom `radiopyra.exe`. Ustawienia i ulubione zostają w folderze `data` obok programu.
+
+**Linux.** Pobierz plik `.AppImage`, we właściwościach pliku pozwól uruchamiać go jako program i kliknij go dwa razy. Potrzebny jest system z glibc 2.35 lub nowszym, np. Ubuntu 22.04 albo Linux Mint 21.
+
+**macOS (procesory Apple: M1 i nowsze).** Otwórz plik `.dmg` i przeciągnij RadioPyra do folderu Aplikacje. Przy pierwszym uruchomieniu macOS zablokuje program, bo nie ma on podpisu Apple: wejdź w Ustawienia systemowe → Prywatność i ochrona i kliknij „Otwórz mimo to”.
+
+## Pierwsze uruchomienie
+
+Okno „Witaj w RadioPyra” pyta o język, folder nagrań i to, co program może pobierać. Jeśli masz na komputerze RadioSure, zaproponuje przeniesienie ulubionych, historii i ustawień. Potem pobierze bazę stacji; to chwila.
+
+## Szukanie i słuchanie
+
+* Zacznij pisać w polu na górze: nazwę stacji, gatunek, kraj lub język. Polskie znaki nie mają znaczenia.
+* Lejek obok pola to filtry: kraj, gatunek, język, kodek, tylko ulubione, tylko moje stacje.
+* Dwuklik na stacji (albo Enter) włącza ją. Kliknięcie nagłówka kolumny sortuje listę.
+* Plakietka z kodekiem, np. „MP3, 192 kbps”, pozwala wybrać inny adres tej samej stacji.
+* Kliknięcie w spektrum pokazuje okładkę utworu, kolejne wraca do spektrum.
+* Strzałka w prawym górnym rogu zwija okno do samego odtwarzacza.
+* **Prawy przycisk myszy** na oknie otwiera główne menu ze wszystkimi funkcjami, a na stacji z listy menu tej stacji.
+
+Stację spoza bazy włączysz, przeciągając na okno plik `.m3u`, `.pls`, `.asx` lub `.url` albo kopiując jej adres i wybierając Schowek → „Włącz radiostację z adresu URL w schowku”. Na stałe dodasz ją przez „Dodaj nową radiostację”.
+
+## Ulubione
+
+Serce na dole okna otwiera listę ulubionych. Stamtąd dodasz lub usuniesz graną stację, zmienisz jej miejsce na liście i przeniesiesz ją do grupy. Przeniesienie stacji wyżej lub niżej wyłącza sortowanie alfabetyczne; włączysz je z powrotem w Opcje → Zaawansowane. Tam też jest eksport i import listy.
+
+## Nagrywanie
+
+Czerwone kółko zaczyna i kończy nagranie. Domyślnie program zapisuje dźwięk dokładnie tak, jak nadaje stacja, dzieli go na pliki według tytułów i zaczyna od początku bieżącego utworu. W Opcje → Nagrywanie zmienisz folder, włączysz pomijanie reklam i powtórek albo zapis do MP3.
+
+Stacje HLS da się nagrać tylko do MP3. Podział na utwory działa, gdy stacja nadaje tytuły.
+
+Nagrania są do użytku własnego; to, co wolno z nimi zrobić, zależy od prawa autorskiego w Twoim kraju.
+
+## Klawiatura
+
+| Klawisze | Działanie |
+|---|---|
+| Ctrl+F | pole szukania |
+| ↑ ↓ PgUp PgDn | poruszanie się po liście |
+| Enter | włącz zaznaczoną stację |
+| F (na liście) | dodaj do ulubionych lub usuń |
+| klawisze multimedialne | włącz/wyłącz, następna, poprzednia |
+
+W Opcje → Klawisze skrótu włączysz też skróty działające, gdy okno jest ukryte: Shift+Alt+P (włącz/wyłącz), M (wycisz), R (nagrywanie), N i B (następna, poprzednia), H (pokaż/ukryj okno), Num+ i Num− (głośność).
+
+## Aktualizacje
+
+Baza stacji odświeża się sama. Gdy wyjdzie nowa wersja programu, RadioPyra ją zapowie. Na Windowsie, w kopii z instalatora, wystarczy „Zaktualizuj teraz”; w pozostałych przypadkach okno prowadzi do strony pobierania. Ulubione i ustawienia zostają. Oba sprawdzenia wyłączysz w Opcje → Ogólne.
+
+## Gdy coś nie działa
+
+* **Stacja nie gra.** Spróbuj innego adresu pod plakietką kodeka. Niektóre stacje nadają tylko w swoim kraju.
+* **Nic nie gra i nie ma bazy stacji.** Sprawdź internet, potem Opcje → Sieć (proxy).
+* **Nie słychać dźwięku, choć spektrum się rusza.** Sprawdź wyciszenie i urządzenie w Opcje → Audio.
+* **Linux: menu ucięte przez okno.** Tak jest w sesji Wayland; w sesji X11 menu otwierają się poza oknem.
+
+Błędy program zapisuje w pliku `radiopyra.log` w folderze danych. Jego położenie pokazuje Opcje → Info. Program sam nikomu go nie wysyła.
+
+| System | Folder danych |
+|---|---|
+| Windows | `%APPDATA%\RadioPyra` |
+| Linux | `~/.local/share/radiopyra` |
+| macOS | `~/Library/Application Support/RadioPyra` |
+
+Ulubione, historia i ustawienia są w pliku `piwnica.pyra`. Żeby przenieść je na inny komputer, zamknij RadioPyra i skopiuj ten plik.
+
+## Prywatność
+
+RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Łączy się ze stacją, której słuchasz, z radiopyra.com (baza i nowe wersje) oraz, jeśli na to pozwolisz, z MusicBrainz i Cover Art Archive po okładki i ze stronami stacji po ich logo.

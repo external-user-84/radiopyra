@@ -16,6 +16,9 @@ cd "$ROOT"
 export FFMPEG_DIR="${FFMPEG_DIR:-$ROOT/tools/ffmpeg-min/out}"
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+# Info.plist takes numbers only; "1.0.0-beta.1" stays in the file name
+# and in the program's own "About" window
+NUMERIC_VERSION="${VERSION%%-*}"
 ARCH="$(uname -m)"
 
 cargo build --release --locked -p radiopyra
@@ -72,8 +75,8 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundleExecutable</key><string>radiopyra</string>
     <key>CFBundleIconFile</key><string>RadioPyra</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>$VERSION</string>
-    <key>CFBundleVersion</key><string>$VERSION</string>
+    <key>CFBundleShortVersionString</key><string>$NUMERIC_VERSION</string>
+    <key>CFBundleVersion</key><string>$NUMERIC_VERSION</string>
     <key>CFBundleDevelopmentRegion</key><string>pl</string>
     <key>CFBundleLocalizations</key><array><string>pl</string><string>en</string></array>
     <key>LSMinimumSystemVersion</key><string>$MACOSX_DEPLOYMENT_TARGET</string>

@@ -149,9 +149,6 @@ msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station 
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
 msgstr "Sleep timer: fade out over the last 30 s"
 
-msgid "Pokazuj okładki utworów (wkrótce)"
-msgstr "Show album covers (coming soon)"
-
 msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
 msgstr "Mute while the user session is locked"
 
@@ -515,7 +512,7 @@ msgid "Wyłącz po 30 min"
 msgstr "Stop after 30 min"
 
 msgid "Wyłącz po 45 min"
-msgstr "Turn off after 45 min"
+msgstr "Stop after 45 min"
 
 msgid "Wyłącz po 60 min"
 msgstr "Stop after 60 min"
@@ -527,7 +524,7 @@ msgid "Wyłącz po 120 min"
 msgstr "Stop after 120 min"
 
 msgid "Wyłącz po bieżącym utworze"
-msgstr "Turn off after the current song"
+msgstr "Stop after the current song"
 
 msgid "O programie"
 msgstr "About"
@@ -860,6 +857,7 @@ msgid ""
 "Parametry wiersza poleceń:\n"
 "--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
 "--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--station \"nazwa\"  – włącz stację o tej nazwie\n"
 "--compact  – uruchom w widoku zwiniętym\n"
 "--theme auto|light|dark  – motyw\n"
 "--lang pl|en  – język interfejsu\n"
@@ -879,6 +877,7 @@ msgstr ""
 "Command line parameters:\n"
 "  --play  – play a station (the first search result or the last one)\n"
 "  --search \"phrase\"  – put a phrase in the search box\n"
+"  --station \"name\"  – play the station with this name\n"
 "  --compact  – start in the collapsed view\n"
 "  --theme auto|light|dark  – theme\n"
 "  --lang pl|en  – interface language\n"

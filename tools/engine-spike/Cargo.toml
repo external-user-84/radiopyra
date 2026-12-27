@@ -9,8 +9,8 @@ repository.workspace = true
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 crossbeam-channel = "0.5"
-radiopyra-engine = { version = "0.1.0", path = "../../crates/radiopyra-engine" }
-radiopyra-stations = { version = "0.1.0", path = "../../crates/radiopyra-stations" }
+radiopyra-engine = { path = "../../crates/radiopyra-engine" }
+radiopyra-stations = { path = "../../crates/radiopyra-stations" }
 
 [features]
 ffmpeg-inproc = ["radiopyra-engine/ffmpeg-inproc"]

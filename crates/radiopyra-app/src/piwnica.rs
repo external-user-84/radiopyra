@@ -767,6 +767,13 @@ fn items(sec: &str) -> Vec<Station> {
 fn backup(path: &Path) -> Result<(), PiwnicaError> {
     let dir = path.parent().unwrap_or(Path::new(".")).join("backups");
     std::fs::create_dir_all(&dir)?;
+    // A session cut short (power loss, system shutdown) leaves its latest
+    // changes in the log beside the file; move them in, or the copy misses
+    // them. A damaged file is copied as it is.
+    if path.with_extension("pyra-wal").exists() {
+        let _ = Connection::open(path)
+            .and_then(|c| c.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(())));
+    }
     std::fs::copy(path, dir.join(format!("piwnica-{}.pyra", now())))?;
     let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)?
         .filter_map(|e| e.ok().map(|e| e.path()))
@@ -891,6 +898,34 @@ mod tests {
         // reopening makes a backup
         let _p = Piwnica::open(&dir.join(FILE)).unwrap();
         assert!(dir.join("backups").read_dir().unwrap().count() >= 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn backup_after_a_crash_has_the_latest_changes() {
+        let dir = std::env::temp_dir().join(format!("radiopyra-crash-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let after = dir.join("after");
+        std::fs::create_dir_all(&after).unwrap();
+        let p = Piwnica::open(&dir.join(FILE)).unwrap();
+        p.set("volume", "0.7").unwrap();
+        // the files as they are while the program still runs
+        for ext in ["", "-wal"] {
+            let name = format!("{FILE}{ext}");
+            std::fs::copy(dir.join(&name), after.join(&name)).unwrap();
+        }
+        drop(p);
+        let _p = Piwnica::open(&after.join(FILE)).unwrap();
+        let copy = after.join("backups").read_dir().unwrap().next().unwrap();
+        let c = Connection::open(copy.unwrap().path()).unwrap();
+        let v: String = c
+            .query_row("SELECT value FROM settings WHERE key = 'volume'", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(v, "0.7");
+        drop(c);
+        drop(_p);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

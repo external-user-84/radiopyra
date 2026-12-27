@@ -17,7 +17,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Plakietka kodeka „MP3, 192 kbps” | ✅ |
 | Plakietka jako przycisk „Wybierz źródło” (lista adresów stacji) | ✅ |
 | Lista: Tytuł 262 / Kraj 63 / Typ 63 / Język 63, wiersz 17 px, zaznaczenie na niebiesko | ✅ |
-| Zmiana szerokości kolumn i sortowanie po kliknięciu nagłówka | ⏳ M2 |
+| Zmiana szerokości kolumn i sortowanie po kliknięciu nagłówka | ✅ |
 | Klawiatura: ↑/↓/PgUp/PgDn w polu wyszukiwania, Enter = graj | ✅ |
 | „Bufor: N%” + zielony pasek, status „Odtwarzanie (mm:ss)” | ✅ |
 | Spektrum 200×56 (24 pasma, opadające szczyty, szklany efekt) | ✅ |
@@ -51,12 +51,12 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Pozycja | Stan |
 |---|---|
 | Włącz radiostację | ✅ |
-| Wybierz źródło ▸ (adres główny / alternatywny) | ✅ (wszystkie źródła stacji użytkownika ⏳ M2) |
+| Wybierz źródło ▸ (adres główny / alternatywny) | ✅ (wszystkie źródła własnej stacji: plakietka kodeka) |
 | Szczegóły, Dodaj nową radiostację | ✅ |
 | Dodaj do ulubionych / Usuń z ulubionych | ✅ |
 | Usuń radiostację (tylko własne) | ✅ |
 
-## Okno „Opcje” (drzewko po lewej, przyciski OK / Anuluj / Zastosuj / Pomoc) – ✅ Ogólne, Wygląd, Nagrywanie (folder, podział), Zaawansowane/Ulubione, Info; reszta ⏳ M4
+## Okno „Opcje” (drzewko po lewej, przyciski OK / Anuluj / Zastosuj / Pomoc) – ✅
 
 | Strona | Zawartość (jak w RadioSure, z naszymi uzupełnieniami) |
 |---|---|
@@ -81,19 +81,19 @@ Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Deko
 
 | Element | Opis z oryginału | Stan |
 |---|---|---|
-| **Szczegóły radiostacji** (okno) | pola: *Tytuł, Opis radiostacji, Typ, Kraj; **6 × Źródłowy URL**, przy każdym 2 listy rozwijane (format i bitrate); Save / Cancel. Stacje z bazy – tylko do odczytu, własne – edytowalne | ⏳ M2 |
-| **Dodawanie nowej radiostacji** | ten sam formularz, pusty | ⏳ M2 |
-| **Songs History** (osobne okno ~300×400) | lista „Song / Time”, zamykane krzyżykiem | ⏳ M3 |
-| Przycisk ❤ (Ulubione) | menu z listą ulubionych (✓ przy granej), separator, „Usuń z ulubionych”; to samo w menu głównym Ulubione ▸ | ⏳ M2 |
-| Plakietka kodeka (klik) | menu z adresami źródeł stacji, ✓ przy używanym | ⏳ M2 |
-| Pole wyszukiwania (strzałka) | lista ostatnich fraz (raute, eldo, fest, jarre…) | ⏳ M2 |
-| Okno ▸ | Zawsze na wierzchu · Rozwiń/Zwiń listę radiostacji · Ukryj w Tray'u | ✅ (Ukryj w zasobniku ⏳ M4) |
+| **Szczegóły radiostacji** (okno) | pola: *Tytuł, Opis radiostacji, Typ, Kraj; **6 × Źródłowy URL**, przy każdym 2 listy rozwijane (format i bitrate); Save / Cancel. Stacje z bazy – tylko do odczytu, własne – edytowalne | ✅ (bez list formatu i bitrate: program rozpoznaje je sam) |
+| **Dodawanie nowej radiostacji** | ten sam formularz, pusty | ✅ |
+| **Songs History** (osobne okno ~300×400) | lista „Song / Time”, zamykane krzyżykiem | ✅ (z datami i wyszukiwaniem) |
+| Przycisk ❤ (Ulubione) | menu z listą ulubionych (✓ przy granej), separator, „Usuń z ulubionych”; to samo w menu głównym Ulubione ▸ | ✅ |
+| Plakietka kodeka (klik) | menu z adresami źródeł stacji, ✓ przy używanym | ✅ |
+| Pole wyszukiwania (strzałka) | lista ostatnich fraz (raute, eldo, fest, jarre…) | ✅ |
+| Okno ▸ | Zawsze na wierzchu · Rozwiń/Zwiń listę radiostacji · Ukryj w Tray'u | ✅ |
 | Schowek ▸ | Skopiuj URL do schowka · Kopiuj tytuł aktualnie granego utworu · Włącz radiostację z adresu URL w schowku | ✅ |
-| Equalizer ▸ | Off ✓ · Jazz · Pop · Rock · Classic | menu ✅, działanie ⏳ M4 |
-| Sleep timer ▸ | wył. · 5/10/15/20/30/60/90/120 min | menu ✅, działanie ⏳ M3 |
+| Equalizer ▸ | Off ✓ · Jazz · Pop · Rock · Classic | ✅ |
+| Sleep timer ▸ | wył. · 5/10/15/20/30/60/90/120 min | ✅ |
 | Język ▸ | lista języków z flagami (42 w oryginale) | ✅ PL + EN (bez flag); kolejne języki = nowy plik `translations/<kod>/LC_MESSAGES/radiopyra.po` |
 | Opcje → Skórki | wybór skórki z podglądem, upuszczanie paczki ZIP, link „Więcej skórek” | 💡 u nas „Wygląd” (motyw); skórki później |
-| Opcje → Sieć | „Użyj proxy” (Serwer, Port), „Zezwól na użycie serwera proxy” (Nazwa, Hasło) – pola nieaktywne do zaznaczenia | ⏳ M2 (hasło w systemowym magazynie haseł) |
+| Opcje → Sieć | „Użyj proxy” (Serwer, Port), „Zezwól na użycie serwera proxy” (Nazwa, Hasło) – pola nieaktywne do zaznaczenia | ✅ (D18, hasło w systemowym magazynie haseł) |
 
 Uwaga: część etykiet oryginału była nieprzetłumaczona (Played Songs, Equalizer, Sleep timer, Save/Cancel) – u nas wszystko po polsku: Historia utworów, Korektor, Wyłącznik czasowy, Zapisz/Anuluj.
 

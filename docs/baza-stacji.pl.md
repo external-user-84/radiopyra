@@ -85,6 +85,4 @@ Działa codziennie (cron na Hostido, 4:17): `https://radiopyra.com/db/manifest.j
 
 ## Do zrobienia
 
-* Wbudowanie w aplikację adresu manifestu i dwóch kluczy publicznych (serwerowy `31f44a7e…1103` i domowy `40229826…1805`).
-* `piwnica.pyra`: dane użytkownika (ulubione, historia, własne stacje) i import z `RadioSure.xml`.
 * Aktualizacje różnicowe (później).
