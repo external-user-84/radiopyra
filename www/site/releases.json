@@ -1,39 +1,39 @@
 [
  {
-  "tag_name": "v1.0.0-beta.2",
+  "tag_name": "v1.0.0-beta.3",
   "draft": false,
   "prerelease": true,
-  "published_at": "2026-12-27T23:57:08Z",
+  "published_at": "2026-12-30T21:34:53Z",
   "assets": [
    {
-    "name": "RadioPyra-1.0.0-beta.2-macos-arm64.dmg",
-    "size": 13221066,
-    "digest": "sha256:b71fcc13622d712cc8aceaf6001c153055db90db5c9e8d3592215c8233ae37c3",
-    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.2/RadioPyra-1.0.0-beta.2-macos-arm64.dmg"
+    "name": "RadioPyra-1.0.0-beta.3-macos-arm64.dmg",
+    "size": 13192080,
+    "digest": "sha256:56c54cd27db7323e12c83f32be6ff0d9cb389d2ce2670364c2b90d4c80815946",
+    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.3/RadioPyra-1.0.0-beta.3-macos-arm64.dmg"
    },
    {
-    "name": "RadioPyra-1.0.0-beta.2-portable-win64.zip",
-    "size": 12132099,
-    "digest": "sha256:f433d9eee000a749ced261cec2add03c81834ae75fe6e9cb4a57f9c4506e1c93",
-    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.2/RadioPyra-1.0.0-beta.2-portable-win64.zip"
+    "name": "RadioPyra-1.0.0-beta.3-portable-win64.zip",
+    "size": 12339377,
+    "digest": "sha256:7300c715edf42f09a438d6593388346b4a81ad61fa10803c21739d29f7f81c7e",
+    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.3/RadioPyra-1.0.0-beta.3-portable-win64.zip"
    },
    {
-    "name": "RadioPyra-1.0.0-beta.2-setup.exe",
-    "size": 10892875,
-    "digest": "sha256:40ca2e9bef63d14eafe95f45bce345828ba0b11ddd36550567eddc26c88d2db6",
-    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.2/RadioPyra-1.0.0-beta.2-setup.exe"
+    "name": "RadioPyra-1.0.0-beta.3-setup.exe",
+    "size": 11087250,
+    "digest": "sha256:c88aa5521877f04afbe82371687389215640659b40fa406536e3d46ac9ee98ab",
+    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.3/RadioPyra-1.0.0-beta.3-setup.exe"
    },
    {
-    "name": "RadioPyra-1.0.0-beta.2-x86_64.AppImage",
-    "size": 13871608,
-    "digest": "sha256:6be671da8c67fe7671217cbc92cdc29c64f099bdc4a8e1ce5e49d86e636bb703",
-    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.2/RadioPyra-1.0.0-beta.2-x86_64.AppImage"
+    "name": "RadioPyra-1.0.0-beta.3-x86_64.AppImage",
+    "size": 14055928,
+    "digest": "sha256:e3ca4ebb31d1ace681b40c80acae289b8f340545b03ae5946e0ba577c5c31b49",
+    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.3/RadioPyra-1.0.0-beta.3-x86_64.AppImage"
    },
    {
     "name": "SHA256SUMS.txt",
     "size": 417,
-    "digest": "sha256:fb202c9ebdc4da448da3fb435bf960542faaf38154be24d8119dc44da146d837",
-    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.2/SHA256SUMS.txt"
+    "digest": "sha256:c9089eeca08c9f6dfce4183b6b4226294fa90f00238e4f082faaebd230e4de5f",
+    "browser_download_url": "https://github.com/external-user-84/radiopyra/releases/download/v1.0.0-beta.3/SHA256SUMS.txt"
    }
   ]
  }
