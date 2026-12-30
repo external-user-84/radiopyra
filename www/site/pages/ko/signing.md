@@ -7,7 +7,7 @@
 ## 서명 대상
 
 * 프로젝트의 릴리스 페이지에 게시되는 Windows용 프로그램 `radiopyra.exe`와 Windows용 설치 프로그램 `RadioPyra-<버전>-setup.exe`.
-* 이 저장소의 공개 소스 코드로 프로젝트의 GitHub Actions 워크플로(`.github/workflows/release.yml`)가 빌드한 파일만 서명을 신청합니다. 프로그램과 함께 배포되는 타사 라이브러리(FFmpeg DLL)에는 이 프로젝트가 서명하지 않습니다.
+* 이 저장소의 공개 소스 코드로 프로젝트의 GitHub Actions 워크플로(`.github/workflows/release.yml`)가 빌드한 파일만 서명을 신청합니다. FFmpeg는 같은 워크플로에서 소스 코드로 빌드되어 `radiopyra.exe`에 포함됩니다. 설치 프로그램 안에 있는 제거 프로그램에도 서명합니다.
 
 ## 팀과 역할
 

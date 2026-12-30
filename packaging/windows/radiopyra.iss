@@ -67,6 +67,13 @@ WizardSmallImageFile=wizard-small-100.png,wizard-small-125.png,wizard-small-150.
 WizardImageStretch=no
 WizardImageBackColor=$040E34
 DisableWelcomePage=no
+#ifdef UninstallerDir
+; signed releases: Setup unpacks and runs this file and leaves it behind as
+; the uninstaller. The first run of ISCC makes it and stops, the second one,
+; after it was signed, uses it (build-release.ps1).
+SignedUninstaller=yes
+SignedUninstallerDir={#UninstallerDir}
+#endif
 #ifdef TestInstall
 Compression=zip/1
 #else
@@ -141,9 +148,15 @@ ko.ShortcutComment=전 세계 인터넷 라디오 듣기 및 녹음
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[InstallDelete]
+; FFmpeg was in separate files up to 1.0.0-beta.3; now radiopyra.exe has it
+Type: files; Name: "{app}\avcodec-63.dll"
+Type: files; Name: "{app}\avformat-63.dll"
+Type: files; Name: "{app}\avutil-61.dll"
+Type: files; Name: "{app}\swresample-7.dll"
+
 [Files]
 Source: "{#SourceDir}\radiopyra.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
 #ifdef TestInstall

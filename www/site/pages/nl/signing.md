@@ -7,7 +7,7 @@ Gratis codeondertekening verzorgd door [SignPath.io](https://about.signpath.io/)
 ## Wat er wordt ondertekend
 
 * Het Windows-programma `radiopyra.exe` en het Windows-installatieprogramma `RadioPyra-<versie>-setup.exe` die op de releasepagina van het project worden gepubliceerd.
-* Alleen bestanden die door de GitHub Actions-workflow van het project (`.github/workflows/release.yml`) zijn gebouwd uit de openbare broncode in deze repository, worden ter ondertekening aangeboden. Bibliotheken van derden die bij het programma worden geleverd (de DLL’s van FFmpeg) ondertekent dit project niet.
+* Alleen bestanden die door de GitHub Actions-workflow van het project (`.github/workflows/release.yml`) zijn gebouwd uit de openbare broncode in deze repository, worden ter ondertekening aangeboden. FFmpeg wordt in dezelfde workflow uit de broncode gebouwd en is een onderdeel van `radiopyra.exe`. Ook het verwijderprogramma dat in het installatieprogramma zit, wordt ondertekend.
 
 ## Team en rollen
 

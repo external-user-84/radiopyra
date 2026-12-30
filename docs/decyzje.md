@@ -12,7 +12,7 @@ Rust, aplikacja na Windows, Linux i macOS.
 
 ## D3. Dekoder audio: FFmpeg wbudowany w proces (2026-11-30)
 
-`ffmpeg-next` + biblioteki współdzielone FFmpeg (LGPL, linkowane dynamicznie), z minimalną kompilacją „tylko audio”. Własna warstwa HTTP/ICY, nagrywanie i playlisty po stronie Rust.
+`ffmpeg-next` + biblioteki współdzielone FFmpeg (LGPL, linkowane dynamicznie; od 2026-12-30 w Windows wkompilowane w program, D21), z minimalną kompilacją „tylko audio”. Własna warstwa HTTP/ICY, nagrywanie i playlisty po stronie Rust.
 
 Uzasadnienie (spike, 307 stacji): FFmpeg odtwarza 98–99% stacji. Czysty Rust (symphonia) traci HE-AAC (16%), Opus i HLS. FFmpeg w procesie zużywa mniej zasobów niż podproces przy tej samej skuteczności. Szczegóły: `spike-raport.pl.md`.
 
@@ -137,3 +137,10 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Własne tłumaczenia:** plik `<kod>.po` w folderze `translations` w danych użytkownika dodaje pozycję w menu Język. Nie zastępuje wbudowanej.
 * **Plik od obcej osoby to tylko dane.** Czytnik (`crates/radiopyra-app/src/po.rs`) odrzuca cały plik, gdy coś się nie zgadza: składnia, znaczniki `{}`, znaki sterujące i niewidoczne, zmiana kierunku pisma, adres WWW lub e-mail, którego nie ma w oryginale, tekst wielokrotnie dłuższy od oryginału. Taki plik ma w menu dopisek „(!)”, a po wybraniu program pokazuje wiersze z błędami i zostaje przy dotychczasowym języku. Żaden przetłumaczony tekst nie służy jako ścieżka, adres ani polecenie. Te same reguły sprawdzają pliki wbudowane.
 * **Czcionki:** dla japońskiego, chińskiego i koreańskiego program wskazuje czcionkę systemową danego języka, bo te same znaki mają w nich inne kształty. Reszta używa zwykłej czcionki systemu. System podaje dla znaków chińskich tylko jedną czcionkę zastępczą, zwykle japońską, bez części znaków uproszczonych, więc program dokłada pozostałe (funkcja `unstable-fontique-012` w Slint). Dotyczy to też nazw stacji i utworów.
+
+## D21. Windows: jeden plik programu, bez osobnych bibliotek (2026-12-30)
+
+* **Powód:** beta 3 nie uruchamiała się w Windows Sandbox. Po pierwsze, `radiopyra.exe` potrzebował `VCRUNTIME140.dll`, którego świeży Windows nie ma (zwykle przynoszą go inne programy). Po drugie, Smart App Control nie wpuszcza niepodpisanych plików, także bibliotek DLL, a SignPath podpisuje tylko pliki projektu, nie cudze biblioteki.
+* **Rozwiązanie:** biblioteka C (`crt-static`) i FFmpeg (`--features ffmpeg-static`, biblioteki statyczne z `tools/ffmpeg-min/build.sh`, kompilator Microsoftu) są w środku `radiopyra.exe`, tak jak wcześniej LAME. Jeden podpis obejmuje cały program. `build-release.ps1` przerywa pracę, gdy program potrzebuje biblioteki spoza Windows.
+* **Licencja:** LGPL pozwala na to, bo cały kod RadioPyra jest publiczny i program można zbudować ze zmienionym FFmpeg. Linux i macOS zostają przy osobnych bibliotekach.
+* **Deinstalator też jest podpisywany** (`SignedUninstaller` w Inno Setup): instalator rozpakowuje i uruchamia ten sam plik.

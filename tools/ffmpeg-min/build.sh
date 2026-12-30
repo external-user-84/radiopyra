@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Minimal FFmpeg for RadioPyra: shared libavcodec, libavformat, libavutil and
+# Minimal FFmpeg for RadioPyra: libavcodec, libavformat, libavutil and
 # libswresample with only what internet radio needs (audio decoders, stream
 # formats, HTTP(S)/HLS). A full FFmpeg build is ~150 MB, this one a few MB.
 #
 #   tools/ffmpeg-min/build.sh [output-dir]
 #
-# Windows: run in an MSYS2 UCRT64 shell (gcc, nasm, make, pkgconf); the
-# result has import libraries (.lib) for the MSVC Rust toolchain.
-# Linux/macOS: needs a C compiler, nasm, make; TLS via GnuTLS/OpenSSL
-# (Linux) or Secure Transport (macOS).
+# Windows: static libraries, which become a part of radiopyra.exe (cargo
+# feature "ffmpeg-static"), so that one signature covers everything we ship.
+# Run in an MSYS2 UCRT64 shell (nasm, make, diffutils); the compiler is
+# Microsoft's, the same that Rust needs (Visual Studio Build Tools).
+# Linux/macOS: shared libraries; needs a C compiler, nasm, make; TLS via
+# GnuTLS/OpenSSL (Linux) or Secure Transport (macOS).
 # Point FFMPEG_DIR at the output directory when building RadioPyra.
 set -euo pipefail
 
@@ -57,7 +59,6 @@ PROTOCOLS="file,pipe,http,https,httpproxy,tcp,tls,hls,crypto,data"
 FLAGS=(
     --disable-everything --disable-autodetect
     --extra-version=radiopyra
-    --enable-shared --disable-static
     --disable-programs --disable-doc --disable-debug
     --disable-avdevice --disable-avfilter --disable-swscale
     --enable-avcodec --enable-avformat --enable-swresample
@@ -71,15 +72,30 @@ FLAGS=(
 
 case "$(uname -s)" in
     MINGW*|MSYS*)
-        # Windows TLS (schannel) and threads; no MinGW runtime DLLs needed.
-        FLAGS+=(--enable-schannel --enable-w32threads
-                --extra-ldflags="-static-libgcc -static")
+        # Microsoft's compiler, wherever Visual Studio or its Build Tools are
+        vswhere="$(cygpath -u "$(printenv 'ProgramFiles(x86)' || echo 'C:\Program Files (x86)')")/Microsoft Visual Studio/Installer/vswhere.exe"
+        vs="$("$vswhere" -latest -products '*' -property installationPath \
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 | tr -d '\r')"
+        [ -n "$vs" ] || { echo "no Visual Studio C++ tools found" >&2; exit 1; }
+        printf '%s\r\n' "@call \"$vs\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul" \
+            '@echo INCLUDE=%INCLUDE%' '@echo LIB=%LIB%' '@echo TOOLS=%VCToolsInstallDir%' > "$WORK/vc.bat"
+        vars="$(MSYS2_ARG_CONV_EXCL='*' "$(cygpath -S)/cmd.exe" /d /c "$(cygpath -w "$WORK/vc.bat")" | tr -d '\r')"
+        INCLUDE="$(sed -n 's/^INCLUDE=//p' <<<"$vars")"
+        LIB="$(sed -n 's/^LIB=//p' <<<"$vars")"
+        tools="$(cygpath -u "$(sed -n 's/^TOOLS=//p' <<<"$vars")")"
+        # before /usr/bin, which has another "link"
+        PATH="${tools%/}/bin/Hostx64/x64:$PATH"
+        export INCLUDE LIB PATH VSLANG=1033 # messages in English
+        # Windows TLS (schannel) and threads. -MT: the C runtime inside too,
+        # like in the program (packaging/windows/build-release.ps1)
+        FLAGS+=(--toolchain=msvc --arch=x86_64 --enable-static --disable-shared
+                --extra-cflags=-MT --enable-schannel --enable-w32threads)
         ;;
     Darwin)
-        FLAGS+=(--enable-securetransport --enable-pthreads)
+        FLAGS+=(--enable-shared --disable-static --enable-securetransport --enable-pthreads)
         ;;
     *)
-        FLAGS+=(--enable-pthreads)
+        FLAGS+=(--enable-shared --disable-static --enable-pthreads)
         if pkg-config --exists gnutls; then FLAGS+=(--enable-gnutls)
         elif pkg-config --exists openssl; then FLAGS+=(--enable-openssl)
         else echo "warning: no TLS library, HLS over https will not work" >&2

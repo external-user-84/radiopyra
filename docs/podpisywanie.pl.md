@@ -1,12 +1,29 @@
 # Podpisywanie programu na Windows (SignPath Foundation)
 
-Decyzja D13: instalator i `radiopyra.exe` podpisuje bezpłatnie SignPath Foundation (program dla projektów open source). Wydawca w okienkach Windows: „SignPath Foundation”. Polityka podpisywania: [`CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md).
+Decyzja D13: program, deinstalator i instalator podpisuje bezpłatnie SignPath Foundation (program dla projektów open source). Wydawca w okienkach Windows: „SignPath Foundation”. Polityka podpisywania: [`CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md).
+
+## Co daje podpis, a czego nie
+
+Sprawdzone 2026-12-30 w Windows Sandbox (Windows 11 24H2):
+
+* **Inteligentna kontrola aplikacji (Smart App Control)** jest tam włączona i nie wpuszcza niepodpisanych plików, których Microsoft nie zna: ani programów, ani bibliotek DLL („Zasady kontroli aplikacji zablokowały ten plik”, błąd 4551, zdarzenie 3077 w dzienniku CodeIntegrity). Nie ma przy tym przycisku „Uruchom mimo to”. Tak samo może być na świeżo zainstalowanym Windows 11. Podpis zaufanego urzędu rozwiązuje to od razu.
+* **SmartScreen i Edge** („Windows ochronił ten komputer”, „rzadko pobierany plik”) patrzą na reputację. Podpis jej nie zastępuje, ale sprawia, że zbiera się na konto wydawcy i przechodzi na kolejne wersje. Przy pierwszych podpisanych wydaniach ostrzeżenie może się jeszcze pojawiać. Certyfikat EV od 2024 r. tego nie omija.
+
+Podpis musi mieć **każdy** plik wykonywalny, który uruchamia się u użytkownika:
+
+| Plik | Skąd |
+|---|---|
+| `radiopyra.exe` | nasz program; FFmpeg i biblioteka C są w środku (D21), więc nie ma osobnych DLL |
+| `uninst-*.exe` | deinstalator z Inno Setup. Instalator rozpakowuje ten sam plik do folderu tymczasowego i z niego działa, więc bez podpisu zatrzyma się zaraz po starcie |
+| `RadioPyra-<wersja>-setup.exe` | instalator |
 
 ## Warunki SignPath Foundation
 
 * Publiczne repozytorium na licencji OSI (GPL-3.0 ✓) ✓ (od 2026-12-27, D19).
 * Pliki budowane wyłącznie przez GitHub Actions na maszynach GitHuba ✓ (`release.yml`).
-* Brak kodu zamkniętego ✓. Biblioteki innych autorów (FFmpeg) nie są podpisywane przez nas.
+* Brak kodu zamkniętego ✓. Podpisujemy tylko to, co sami budujemy ze źródeł.
+* Program był już wydany w takiej postaci, w jakiej ma być podpisywany (publiczne bety na GitHubie) ✓.
+* Strona pobierania wspomina o SignPath Foundation ✓ (https://radiopyra.com/en/download).
 * Uwierzytelnianie dwuskładnikowe (2FA) na GitHubie i w SignPath dla wszystkich członków zespołu.
 * Strona „Code signing policy” podlinkowana na stronie projektu i przy pobieraniu ✓ (README i https://radiopyra.com/en/code-signing).
 
@@ -24,7 +41,7 @@ Decyzja D13: instalator i `radiopyra.exe` podpisuje bezpłatnie SignPath Foundat
    * zmienna `SIGNPATH_ORGANIZATION_ID`,
    * opcjonalnie zmienne `SIGNPATH_PROJECT_SLUG` (domyślnie `radiopyra`) i `SIGNPATH_POLICY_SLUG` (domyślnie `release-signing`).
 
-Od tej chwili każde wydanie (tag `v*` lub ręczne uruchomienie Release dla Windows) wysyła do SignPath najpierw program, potem instalator. Zasada `release-signing` wymaga zatwierdzenia każdego żądania w SignPath (e-mail od SignPath → „Approve”); przebieg czeka na to do godziny. Bez zmiennej `SIGNPATH_ORGANIZATION_ID` pliki budują się bez podpisu, jak dotąd.
+Od tej chwili każde wydanie (tag `v*` lub ręczne uruchomienie Release dla Windows) wysyła do SignPath najpierw program z deinstalatorem, potem instalator: dwa żądania na wydanie. Zasada `release-signing` wymaga zatwierdzenia każdego żądania w SignPath (e-mail od SignPath → „Approve”); przebieg czeka na to do godziny. Bez zmiennej `SIGNPATH_ORGANIZATION_ID` pliki budują się bez podpisu, jak dotąd.
 
 ## Teksty do wniosku
 
@@ -34,15 +51,18 @@ Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 |---|---|
 | Project Name * | `RadioPyra` |
 | Repository URL * | `https://github.com/external-user-84/radiopyra` |
-| Homepage URL | `https://radiopyra.com/en/` |
+| Homepage URL * | `https://radiopyra.com/en/` |
 | Download URL | `https://radiopyra.com/en/download` |
 | Privacy Policy URL | `https://radiopyra.com/en/privacy` |
 | Wikipedia URL | puste |
 | Category * | `Audio` |
 | Maintainer Type | osoba prywatna (najbliższa pozycja z listy) |
 | Build System * | `GitHub Actions` |
+| First Name, Last Name * | imię i nazwisko; na nie powstanie konto w SignPath |
+| Email * | adres do konta i powiadomień, np. adres kontaktowy projektu |
 | Company Name | puste |
-| Primary Discovery Channel * | zgodnie z prawdą, np. wyszukiwarka |
+| Primary Discovery Channel * | zgodnie z prawdą, np. wyszukiwarka albo asystent AI |
+| Please specify the exact source | można zostawić puste |
 
 **Tagline \***
 
@@ -50,27 +70,34 @@ Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 
 **Description \***
 
-> RadioPyra is a small desktop program for listening to internet radio. It keeps a list of tens of thousands of stations from the community project Radio-Browser.info, finds them as you type, plays them, records them and remembers favourites and history. It is written in Rust, licensed under GPL-3.0-or-later, has no ads, accounts or telemetry, and works in English and Polish. It is an independent successor to RadioSure, a Windows player that is no longer developed, and can import its favourites and settings.
+> RadioPyra is a small desktop program for listening to internet radio. It keeps a list of tens of thousands of stations from the community project Radio-Browser.info, finds them as you type, plays them, records them and remembers favourites and history. It is written in Rust, licensed under GPL-3.0-or-later, has no ads, accounts or telemetry, and speaks 17 languages. It is an independent successor to RadioSure, a Windows player that is no longer developed, and can import its favourites and settings.
 
 **Reputation \***
 
-> RadioPyra is a new project: its first public beta was released in December 2026, so there is no press coverage yet. All releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS, and with published checksums. Download counts: https://github.com/external-user-84/radiopyra/releases
+> RadioPyra is a young project: the first public beta came out on 27 December 2026 and two more followed the same week, so there is no press coverage yet. Everything can be verified: the whole development history is public, all releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS and with published checksums, and the station database is rebuilt and signed every night. The program and its website are available in 17 languages. Download statistics: https://github.com/external-user-84/radiopyra/releases. We apply this early because Smart App Control in Windows 11 blocks unsigned programs completely, so without a signature some users cannot even try it.
 
-To pole jest naszym słabym punktem: SignPath pyta w nim o popularność. Przed wysłaniem dopisz to, co już jest: liczbę pobrań, gwiazdki, wątki na forach, artykuły.
+To pole jest naszym słabym punktem: SignPath pyta w nim o popularność, a projekt ma parę dni. Warto dopisać to, co przybędzie: gwiazdki, wątki na forach, artykuły (np. wpis na LinkedInie). Liczb pobrań lepiej nie podawać wprost, bo część to nasze własne testy i automaty.
 
 Zaznacz zgodę na „Code of Conduct” i na przetwarzanie danych; zgoda na inne wiadomości („other communications”) nie jest potrzebna.
 
 ## Konfiguracje artefaktów
 
-`app` – folder programu (ZIP z artefaktu GitHuba), podpisywany jest tylko nasz plik wykonywalny:
+`app` – ZIP z artefaktu GitHuba: program i deinstalator:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
-    <pe-file path="radiopyra.exe" product-name="RadioPyra">
-      <authenticode-sign />
-    </pe-file>
+    <directory path="RadioPyra">
+      <pe-file path="radiopyra.exe" product-name="RadioPyra">
+        <authenticode-sign />
+      </pe-file>
+    </directory>
+    <directory path="uninstaller">
+      <pe-file path="uninst-*.exe" product-name="RadioPyra">
+        <authenticode-sign />
+      </pe-file>
+    </directory>
   </zip-file>
 </artifact-configuration>
 ```
@@ -91,8 +118,14 @@ Zaznacz zgodę na „Code of Conduct” i na przetwarzanie danych; zgoda na inne
 </artifact-configuration>
 ```
 
+## Gdyby SignPath odmówił
+
+* **Certum Open Source Code Signing w chmurze** (polski urząd, 49 € za rok, stan na 2026-12-30): dla osób prywatnych z projektem open source. Potrzebne: potwierdzenie tożsamości (zdjęcia dokumentu albo weryfikacja automatyczna), rachunek za media na swoje nazwisko i publiczna strona projektu, z której wynika związek z tą osobą. Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Podpisuje się na własnym komputerze przez SimplySign (kod z telefonu), więc wydanie dla Windows wymagałoby ręcznego kroku: `RADIOPYRA_SIGN` w `build-release.ps1`.
+* **Azure Artifact Signing** (ok. 10 $ miesięcznie): osoby prywatne tylko z USA i Kanady, w UE wyłącznie firmy i organizacje.
+* **Microsoft Store (MSIX)**: podpis Microsoftu za darmo i bez ostrzeżeń, ale to osobna paczka i osobny sposób aktualizacji. Do rozważenia jako dodatek po 1.0.
+
 ## Ograniczenia
 
-* Deinstalator (`unins000.exe`) zostaje niepodpisany – Inno Setup podpisuje go w trakcie kompilacji, a SignPath działa dopiero na gotowych plikach.
-* SmartScreen i tak może ostrzegać przy pierwszych wydaniach, dopóki program nie zbierze „reputacji” pobrań; podpis znacznie to skraca.
+* Podpisanych plików nie da się sprawdzić w całości przed pierwszym podpisanym wydaniem: Smart App Control uznaje tylko certyfikaty zaufanych urzędów. Pierwsze takie wydanie trzeba przejść w Windows Sandbox.
+* Deinstalator to gotowy plik Inno Setup z naszą ikoną i danymi wersji, tak samo jak sam instalator. Gdyby SignPath nie chciał go podpisywać, instalator nie ruszy na komputerach ze Smart App Control i zostanie tam wersja przenośna (jeden podpisany `radiopyra.exe`).
 * macOS: podpis Apple później (D13).

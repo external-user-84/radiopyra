@@ -7,7 +7,7 @@
 ## 署名の対象
 
 * プロジェクトのリリースページで公開している、Windows用アプリ`radiopyra.exe`とWindows用インストーラー`RadioPyra-<バージョン>-setup.exe`。
-* 署名を申請するのは、このリポジトリの公開ソースコードから、プロジェクトのGitHub Actionsワークフロー（`.github/workflows/release.yml`）でビルドしたファイルだけです。アプリに同梱するサードパーティ製ライブラリ（FFmpegのDLL）には、このプロジェクトは署名しません。
+* 署名を申請するのは、このリポジトリの公開ソースコードから、プロジェクトのGitHub Actionsワークフロー（`.github/workflows/release.yml`）でビルドしたファイルだけです。FFmpegは同じワークフローでソースコードからビルドし、`radiopyra.exe`に組み込まれます。インストーラーに含まれるアンインストーラーにも署名します。
 
 ## チームと役割
 

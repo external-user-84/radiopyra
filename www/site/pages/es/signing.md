@@ -7,7 +7,7 @@ Firma de código gratuita proporcionada por [SignPath.io](https://about.signpath
 ## Qué se firma
 
 * El programa para Windows `radiopyra.exe` y el instalador para Windows `RadioPyra-<versión>-setup.exe`, publicados en la página de versiones del proyecto.
-* Solo se envían a firmar los archivos creados por el flujo de trabajo de GitHub Actions del proyecto (`.github/workflows/release.yml`) a partir del código fuente público de este repositorio. Este proyecto no firma las bibliotecas de terceros que acompañan al programa (las DLL de FFmpeg).
+* Solo se envían a firmar los archivos creados por el flujo de trabajo de GitHub Actions del proyecto (`.github/workflows/release.yml`) a partir del código fuente público de este repositorio. FFmpeg se compila a partir de su código fuente en el mismo flujo de trabajo y forma parte de `radiopyra.exe`. También se firma el desinstalador que contiene el instalador.
 
 ## Equipo y funciones
 

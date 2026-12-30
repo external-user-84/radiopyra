@@ -14,9 +14,11 @@ It contains or uses, among others:
   and stream formats enabled and one change of 2026-12-28 in
   libavformat/hls.c: a fix taken from FFmpeg itself (commit d7c5c6b82d3f).
   Build script with the change and the exact options:
-  tools/ffmpeg-min/build.sh in the RadioPyra source code. The libraries
-  are separate DLL/.so/.dylib files and can be replaced with your own
-  build.
+  tools/ffmpeg-min/build.sh in the RadioPyra source code. On Windows
+  FFmpeg is a part of radiopyra.exe; the complete RadioPyra source code is
+  available, so it can be rebuilt with a modified FFmpeg. On Linux and
+  macOS the libraries are separate .so/.dylib files and can be replaced
+  with your own build.
 * LAME (libmp3lame), for the optional re-encoding of recordings to MP3
   https://lame.sourceforge.io – LGPL 2 or later (licenses/LAME-LGPL-2.txt).
   Compiled from the unmodified source bundled with the Rust crate

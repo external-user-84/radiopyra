@@ -5,9 +5,11 @@
 Jednorazowo:
 
 1. **MSYS2** (`winget install MSYS2.MSYS2`), a w nim:
-   `pacman -S --needed make diffutils tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-pkgconf`
+   `pacman -S --needed make diffutils tar xz mingw-w64-ucrt-x86_64-nasm`
+   (kompilator to Visual Studio Build Tools, te same, których wymaga Rust)
 2. **Inno Setup 6**, co najmniej 6.5.2 (`winget install JRSoftware.InnoSetup`).
-3. Minimalny FFmpeg (ok. 2,5 MB zamiast ~150 MB; kilka minut):
+3. Minimalny FFmpeg, który staje się częścią `radiopyra.exe` (ok. 2,5 MB
+   zamiast ~150 MB; ok. 10 minut):
    w powłoce *MSYS2 UCRT64* w katalogu repozytorium `bash tools/ffmpeg-min/build.sh`
    → `tools/ffmpeg-min/out`.
 
@@ -25,9 +27,15 @@ W `target\dist` powstaje:
   → dane w folderze `data` obok programu),
 * `SHA256SUMS-win64.txt`.
 
+Skrypt pilnuje, by `radiopyra.exe` nie potrzebował plików, których nie ma
+w świeżo zainstalowanym Windowsie (np. `VCRUNTIME140.dll`).
+
 Podpisywanie: zmienna `RADIOPYRA_SIGN` z poleceniem podpisu (np. `signtool
 sign /fd sha256 /a /tr <serwer znacznika czasu> /td sha256`); skrypt dopisuje
-ścieżkę pliku na końcu.
+ścieżkę pliku na końcu. Podpis dostają trzy pliki: program, deinstalator
+(instalator rozpakowuje i uruchamia ten sam plik) i instalator. Bez podpisu na
+którymkolwiek z nich zatrzyma go inteligentna kontrola aplikacji Windows
+(Smart App Control). Więcej w `docs/podpisywanie.pl.md`.
 
 ## Linux i macOS
 

@@ -9,7 +9,7 @@ Bezpłatny podpis kodu zapewnia [SignPath.io](https://about.signpath.io/), a cer
 ## Co jest podpisywane
 
 * Program dla Windows `radiopyra.exe` i instalator `RadioPyra-<wersja>-setup.exe` ze strony wydań projektu.
-* Do podpisu trafiają wyłącznie pliki zbudowane przez GitHub Actions (`.github/workflows/release.yml`) z publicznego kodu źródłowego w tym repozytorium. Bibliotek innych autorów, dołączonych do programu (pliki DLL FFmpeg), projekt nie podpisuje.
+* Do podpisu trafiają wyłącznie pliki zbudowane przez GitHub Actions (`.github/workflows/release.yml`) z publicznego kodu źródłowego w tym repozytorium. FFmpeg jest kompilowany ze źródeł w tym samym przebiegu i jest częścią `radiopyra.exe`. Podpis dostaje też deinstalator, który siedzi w instalatorze.
 
 ## Zespół i role
 

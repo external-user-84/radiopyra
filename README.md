@@ -129,7 +129,7 @@ bash tools/ffmpeg-min/build.sh          # small audio-only FFmpeg -> tools/ffmpe
 FFMPEG_DIR=tools/ffmpeg-min/out cargo run --release -p radiopyra
 ```
 
-System packages, the repository layout and making installers are described in [docs/building.en.md](docs/building.en.md).
+That is for Linux and macOS; Windows needs two more settings. They, the system packages, the repository layout and making installers are described in [docs/building.en.md](docs/building.en.md).
 
 ## Help and contributing
 
@@ -143,4 +143,4 @@ RadioPyra is free software under the **GNU General Public License, version 3 or 
 
 The name **RadioPyra** and its logo are not covered by the GPL; forks must use a different name.
 
-Third-party components keep their own licenses: FFmpeg (LGPL, linked dynamically), LAME (LGPL), Slint (GPL), Symphonia (MPL-2.0), rustls, SQLite (public domain) and other libraries under MIT, Apache-2.0, BSD, ISC or Zlib. Station data comes from Radio-Browser.info (public domain).
+Third-party components keep their own licenses: FFmpeg (LGPL), LAME (LGPL), Slint (GPL), Symphonia (MPL-2.0), rustls, SQLite (public domain) and other libraries under MIT, Apache-2.0, BSD, ISC or Zlib. Station data comes from Radio-Browser.info (public domain).

@@ -7,7 +7,7 @@ Kostenlose Codesignatur bereitgestellt von [SignPath.io](https://about.signpath.
 ## Was signiert wird
 
 * Das Windows-Programm `radiopyra.exe` und das Windows-Installationsprogramm `RadioPyra-<Version>-setup.exe`, die auf der Release-Seite des Projekts veröffentlicht werden.
-* Zur Signatur eingereicht werden nur Dateien, die der GitHub-Actions-Workflow des Projekts (`.github/workflows/release.yml`) aus dem öffentlichen Quellcode in diesem Repository gebaut hat. Bibliotheken Dritter, die dem Programm beiliegen (die FFmpeg-DLLs), signiert dieses Projekt nicht.
+* Zur Signatur eingereicht werden nur Dateien, die der GitHub-Actions-Workflow des Projekts (`.github/workflows/release.yml`) aus dem öffentlichen Quellcode in diesem Repository gebaut hat. FFmpeg wird im selben Workflow aus dem Quellcode gebaut und ist Teil von `radiopyra.exe`. Auch das Deinstallationsprogramm, das im Installationsprogramm steckt, wird signiert.
 
 ## Team und Rollen
 

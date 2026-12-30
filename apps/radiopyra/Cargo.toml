@@ -31,6 +31,10 @@ sys-locale = "0.3.2"
 # the packed translations; the station database uses it as well
 zstd = "0.14"
 
+[features]
+# Windows releases: FFmpeg inside radiopyra.exe instead of separate DLLs
+ffmpeg-static = ["radiopyra-engine/ffmpeg-static"]
+
 [build-dependencies]
 slint-build = "1.19"
 zstd = "0.14"

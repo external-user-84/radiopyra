@@ -12,8 +12,9 @@ certificat de [SignPath Foundation](https://signpath.org/).
   `RadioPyra-<version>-setup.exe`, publiés sur la page des versions du projet.
 * Seuls les fichiers compilés par le workflow GitHub Actions du projet
   (`.github/workflows/release.yml`) à partir du code source public de ce
-  dépôt sont soumis à la signature. Les bibliothèques tierces livrées avec
-  le programme (les DLL de FFmpeg) ne sont pas signées par ce projet.
+  dépôt sont soumis à la signature. FFmpeg est compilé à partir de son code source
+  dans le même workflow et fait partie de `radiopyra.exe`. Le programme de
+  désinstallation contenu dans l’installateur est signé lui aussi.
 
 ## Équipe et rôles
 

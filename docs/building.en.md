@@ -4,7 +4,7 @@
 
 * stable Rust ([rustup](https://rustup.rs)),
 * libclang (Windows: LLVM, with `LIBCLANG_PATH` pointing at its `bin` folder),
-* FFmpeg development files: headers and libraries. RadioPyra links FFmpeg's shared libraries and calls them in its own process.
+* FFmpeg development files: headers and libraries. RadioPyra calls FFmpeg in its own process; on Linux and macOS it uses shared libraries, the Windows releases have FFmpeg inside `radiopyra.exe`.
 
 `FFMPEG_DIR` tells the build where FFmpeg is; it expects `include/`, `lib/` and `bin/` there. On Linux and macOS the system packages found through pkg-config work too.
 
@@ -15,7 +15,7 @@ sudo apt install nasm pkg-config libclang-dev libgnutls28-dev libasound2-dev \
   libfontconfig-dev libxkbcommon-dev libgtk-3-dev libxdo-dev libayatana-appindicator3-dev
 ```
 
-On macOS: `brew install nasm pkg-config`. On Windows: Visual Studio Build Tools, and MSYS2 (UCRT64) if you want to build the small FFmpeg yourself.
+On macOS: `brew install nasm pkg-config`. On Windows: Visual Studio Build Tools, and MSYS2 (UCRT64, with `make diffutils tar xz mingw-w64-ucrt-x86_64-nasm`) if you want to build the small FFmpeg yourself.
 
 ## Building and testing
 
@@ -27,6 +27,16 @@ export FFMPEG_DIR=$PWD/tools/ffmpeg-min/out
 cargo run --release -p radiopyra
 cargo test --workspace
 ```
+
+On Windows that FFmpeg is a set of static libraries. It becomes a part of the program, together with the C runtime, so the build needs a feature and a flag (PowerShell):
+
+```powershell
+$env:FFMPEG_DIR = "$PWD\tools\ffmpeg-min\out"
+$env:RUSTFLAGS = "-C target-feature=+crt-static"
+cargo run --release -p radiopyra --features ffmpeg-static
+```
+
+Without them you can use any FFmpeg with DLLs, such as a ready-made "shared" package.
 
 Useful while developing:
 

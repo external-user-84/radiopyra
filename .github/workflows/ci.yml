@@ -63,7 +63,7 @@ jobs:
         with:
           msystem: UCRT64
           update: false
-          install: make diffutils tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-pkgconf
+          install: make diffutils tar xz mingw-w64-ucrt-x86_64-nasm
 
       - name: Cache minimal FFmpeg
         id: ffmpeg-cache
@@ -85,7 +85,9 @@ jobs:
           echo "FFMPEG_DIR=$GITHUB_WORKSPACE/tools/ffmpeg-min/out" >> "$GITHUB_ENV"
           echo "PKG_CONFIG_PATH=$GITHUB_WORKSPACE/tools/ffmpeg-min/out/lib/pkgconfig" >> "$GITHUB_ENV"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            echo "$GITHUB_WORKSPACE/tools/ffmpeg-min/out/bin" >> "$GITHUB_PATH"
+            # FFmpeg and the C runtime inside the program, like in the releases
+            echo "FEATURES=--features radiopyra/ffmpeg-static" >> "$GITHUB_ENV"
+            echo "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
             echo "LIBCLANG_PATH=C:\\Program Files\\LLVM\\bin" >> "$GITHUB_ENV"
           elif [ "$RUNNER_OS" = "Linux" ]; then
             echo "LD_LIBRARY_PATH=$GITHUB_WORKSPACE/tools/ffmpeg-min/out/lib" >> "$GITHUB_ENV"
@@ -93,8 +95,10 @@ jobs:
             echo "DYLD_LIBRARY_PATH=$GITHUB_WORKSPACE/tools/ffmpeg-min/out/lib" >> "$GITHUB_ENV"
           fi
 
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked $FEATURES -- -D warnings
+        shell: bash
+      - run: cargo test --workspace --locked $FEATURES
+        shell: bash
 
       # menus must not be cut off at the edge of the window (X11)
       - name: Menus on a virtual screen

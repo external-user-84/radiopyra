@@ -12,8 +12,9 @@ certifikat från [SignPath Foundation](https://signpath.org/).
   `RadioPyra-<version>-setup.exe`, som publiceras på projektets sida med utgåvor.
 * Bara filer som har byggts av projektets arbetsflöde i GitHub Actions
   (`.github/workflows/release.yml`) från den öppna källkoden i det här
-  kodförrådet skickas för signering. Tredjepartsbibliotek som följer med
-  programmet (FFmpegs DLL-filer) signeras inte av det här projektet.
+  kodförrådet skickas för signering. FFmpeg byggs från källkoden i samma arbetsflöde
+  och är en del av `radiopyra.exe`. Även avinstallationsprogrammet inuti
+  installationsprogrammet signeras.
 
 ## Team och roller
 

@@ -7,7 +7,7 @@ Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.i
 ## Co se podepisuje
 
 * Program pro Windows `radiopyra.exe` a instalátor pro Windows `RadioPyra-<verze>-setup.exe`, zveřejněné na stránce s vydáními projektu.
-* K podpisu se předávají jen soubory, které z veřejného zdrojového kódu v tomto repozitáři sestavil pracovní postup projektu v GitHub Actions (`.github/workflows/release.yml`). Knihovny třetích stran dodávané s programem (soubory DLL FFmpeg) tento projekt nepodepisuje.
+* K podpisu se předávají jen soubory, které z veřejného zdrojového kódu v tomto repozitáři sestavil pracovní postup projektu v GitHub Actions (`.github/workflows/release.yml`). FFmpeg se ve stejném pracovním postupu sestavuje ze zdrojového kódu a je součástí `radiopyra.exe`. Podepisuje se i odinstalátor, který je uvnitř instalátoru.
 
 ## Tým a role
 

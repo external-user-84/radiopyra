@@ -62,6 +62,8 @@ jobs:
     timeout-minutes: 120
     env:
       SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      # build-release.ps1: make the uninstaller that has to be signed
+      RADIOPYRA_SIGNED: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -70,7 +72,7 @@ jobs:
         with:
           msystem: UCRT64
           update: false
-          install: make diffutils tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-pkgconf
+          install: make diffutils tar xz mingw-w64-ucrt-x86_64-nasm
 
       - name: Cache minimal FFmpeg
         id: ffmpeg-cache
@@ -100,7 +102,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-app
-          path: target/dist/RadioPyra
+          path: |
+            target/dist/RadioPyra/radiopyra.exe
+            target/dist/uninstaller/*.exe
       - name: Sign the program (SignPath)
         if: env.SIGN == 'true'
         uses: signpath/github-action-submit-signing-request@v3
@@ -115,7 +119,7 @@ jobs:
           output-artifact-directory: target/dist/signed-app
       - name: Use the signed program
         if: env.SIGN == 'true'
-        run: Copy-Item target\dist\signed-app\* target\dist\RadioPyra -Recurse -Force
+        run: Copy-Item target\dist\signed-app\* target\dist -Recurse -Force
 
       - name: Build installer and portable ZIP
         run: packaging\windows\build-release.ps1 -Stage package

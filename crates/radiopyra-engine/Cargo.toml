@@ -26,3 +26,6 @@ cpal = { version = "0.18", features = ["pulseaudio"] }
 
 [features]
 ffmpeg-inproc = ["dep:ffmpeg-next"]
+# FFmpeg as a part of the program (Windows releases), from static libraries
+# in FFMPEG_DIR (tools/ffmpeg-min/build.sh)
+ffmpeg-static = ["ffmpeg-inproc", "ffmpeg-next/static"]

@@ -7,7 +7,7 @@
 ## 哪些文件会签名
 
 * 在项目发布页面上发布的 Windows 程序 `radiopyra.exe` 和 Windows 安装程序 `RadioPyra-<版本>-setup.exe`。
-* 只有由项目的 GitHub Actions 工作流（`.github/workflows/release.yml`）使用本仓库的公开源代码构建的文件，才会提交签名。随程序提供的第三方库（FFmpeg 的 DLL 文件）不由本项目签名。
+* 只有由项目的 GitHub Actions 工作流（`.github/workflows/release.yml`）使用本仓库的公开源代码构建的文件，才会提交签名。FFmpeg 在同一工作流中从源代码构建，并包含在 `radiopyra.exe` 中。安装程序内的卸载程序也会签名。
 
 ## 团队和职责
 
