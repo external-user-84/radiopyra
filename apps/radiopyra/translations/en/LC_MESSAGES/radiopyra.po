@@ -1,12 +1,21 @@
-# RadioPyra – English translation (source language: Polish).
-# Regenerate the list of texts with translations/update-po.py.
+# RadioPyra - English (the source language is Polish). All other
+# translations are made from this one, so it has to be complete.
+# The list of texts comes from translations/update-po.py.
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: RadioPyra\n"
+"Report-Msgid-Bugs-To: https://github.com/external-user-84/radiopyra/issues\n"
 "Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: pl\n"
 
 msgid "Źródłowy URL:"
 msgstr "Source URL:"
+
+msgid "Dodawanie nowej radiostacji"
+msgstr "Add a new station"
 
 msgid "Szczegóły radiostacji"
 msgstr "Station details"
@@ -16,6 +25,9 @@ msgstr "Station logo"
 
 msgid "brak strony WWW"
 msgstr "no website"
+
+msgid "Ostatnio działała: {}"
+msgstr "Last worked: {}"
 
 msgid "* Tytuł:"
 msgstr "* Title:"
@@ -526,6 +538,9 @@ msgstr "Stop after 120 min"
 msgid "Wyłącz po bieżącym utworze"
 msgstr "Stop after the current song"
 
+msgid "Folder tłumaczeń…"
+msgstr "Translations folder…"
+
 msgid "O programie"
 msgstr "About"
 
@@ -619,12 +634,6 @@ msgstr "Do you really want to delete the station “{name}”?"
 msgid "Usunąć całą historię utworów?"
 msgstr "Delete the whole song history?"
 
-msgid "Ostatnio działała: {date}"
-msgstr "Last worked: {date}"
-
-msgid "Dodawanie nowej radiostacji"
-msgstr "Add a new station"
-
 msgid "Podaj tytuł radiostacji."
 msgstr "Enter the station title."
 
@@ -703,8 +712,8 @@ msgstr "Station database: {count} stations, updated {date}"
 msgid "Sprawdzanie…"
 msgstr "Checking…"
 
-msgid "Błąd: {e}"
-msgstr "Error: {e}"
+msgid "Nie udało się przygotować folderu tłumaczeń: {e}"
+msgstr "Could not prepare the translations folder: {e}"
 
 msgid "Schowek nie zawiera adresu http(s)"
 msgstr "The clipboard does not contain an http(s) address"
@@ -732,9 +741,6 @@ msgstr "New RadioPyra version {v} is available – click to see it"
 
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – internet radio"
-
-msgid "Błąd bazy stacji: {e}"
-msgstr "Station database error: {e}"
 
 msgid "Dostępna nowa wersja RadioPyra {v}"
 msgstr "RadioPyra {v} is available"
@@ -771,6 +777,9 @@ msgstr "Playing (00:00)"
 
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "Stopped after the song (sleep timer)"
+
+msgid "Błąd: {e}"
+msgstr "Error: {e}"
 
 msgid "Błąd"
 msgstr "Error"
@@ -860,7 +869,7 @@ msgid ""
 "--station \"nazwa\"  – włącz stację o tej nazwie\n"
 "--compact  – uruchom w widoku zwiniętym\n"
 "--theme auto|light|dark  – motyw\n"
-"--lang pl|en  – język interfejsu\n"
+"--lang KOD  – język interfejsu, np. pl, en, de\n"
 "--eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n"
 "--record  – nagrywaj od razu po włączeniu stacji\n"
 "--record-track  – nagraj tylko bieżący utwór\n"
@@ -880,7 +889,7 @@ msgstr ""
 "  --station \"name\"  – play the station with this name\n"
 "  --compact  – start in the collapsed view\n"
 "  --theme auto|light|dark  – theme\n"
-"  --lang pl|en  – interface language\n"
+"  --lang CODE  – interface language, e.g. pl, en, de\n"
 "  --eq 0..6  – equalizer (0 off, 1 jazz, 2 pop, 3 rock, 4 classical, 5 bass, 6 speech)\n"
 "  --record  – record as soon as a station plays\n"
 "  --record-track  – record the current song only\n"

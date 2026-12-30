@@ -42,7 +42,7 @@ Legenda: ✅ zrobione · ⏳ zaplanowane (kamień milowy) · 💡 do decyzji
 | Okno ▸ Zwiń/Rozwiń, Ukryj w zasobniku, Zawsze na wierzchu, Motyw | ✅ |
 | Schowek ▸ Kopiuj adres, Kopiuj tytuł, Odtwórz adres ze schowka | ✅ |
 | Wyłącznik czasowy ▸ | ✅ (5–120 min, ściszanie w ostatniej minucie, `--sleep N`) |
-| Język ▸ (Polski/English) | ✅ przełączanie na żywo, `--lang pl|en`, domyślnie wg języka systemu |
+| Język ▸ (17 języków i własne pliki) | ✅ przełączanie na żywo, `--lang KOD`, domyślnie wg języka systemu |
 | Opcje, O programie | ✅ |
 | Zamknij | ✅ |
 
@@ -91,7 +91,7 @@ Ikona pyry, „RadioPyra, wersja X”, prawa autorskie i licencja GPL-3, „Deko
 | Schowek ▸ | Skopiuj URL do schowka · Kopiuj tytuł aktualnie granego utworu · Włącz radiostację z adresu URL w schowku | ✅ |
 | Equalizer ▸ | Off ✓ · Jazz · Pop · Rock · Classic | ✅ |
 | Sleep timer ▸ | wył. · 5/10/15/20/30/60/90/120 min | ✅ |
-| Język ▸ | lista języków z flagami (42 w oryginale) | ✅ PL + EN (bez flag); kolejne języki = nowy plik `translations/<kod>/LC_MESSAGES/radiopyra.po` |
+| Język ▸ | lista języków z flagami (42 w oryginale) | ✅ 17 języków (bez flag) i własne pliki z folderu tłumaczeń (D20) |
 | Opcje → Skórki | wybór skórki z podglądem, upuszczanie paczki ZIP, link „Więcej skórek” | 💡 u nas „Wygląd” (motyw); skórki później |
 | Opcje → Sieć | „Użyj proxy” (Serwer, Port), „Zezwól na użycie serwera proxy” (Nazwa, Hasło) – pola nieaktywne do zaznaczenia | ✅ (D18, hasło w systemowym magazynie haseł) |
 

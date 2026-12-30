@@ -7,7 +7,7 @@
 import { ListView, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 export { Theme }
-export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow, GroupDialog, WelcomeDialog, EqDialog, UpdateDialog } from "dialogs.slint";
+export { StationDialog, OptionsDialog, AboutDialog, SongsDialog, SongRow, GroupDialog, WelcomeDialog, EqDialog, UpdateDialog, DamagedDialog, DamagedLine } from "dialogs.slint";
 
 export struct StationRow {
     name: string,
@@ -33,6 +33,13 @@ export struct FilterEntry {
 
 // A favourites group: a submenu; `first` is the index of its first station
 // in the flat favourites list (ungrouped ones first, then the groups).
+// A language in the menu; `value` goes to set-language.
+export struct LanguageEntry {
+    title: string,
+    value: string,
+    checked: bool,
+}
+
 export struct FavGroup {
     title: string,
     first: int,
@@ -115,8 +122,6 @@ component PyraButton inherits Rectangle {
     in property <string> tip;
     callback clicked;
 
-    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
-
     // 31 px on a 33 px pitch: a thin gap of window background between buttons,
     // like the classic player
     width: 31px;
@@ -147,6 +152,9 @@ component PyraButton inherits Rectangle {
     touch := TouchArea {
         clicked => { root.clicked(); }
     }
+
+    // last: under the TouchArea it would never see the pointer
+    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 }
 
 // List header cell: click sorts, the right edge can be dragged to resize.
@@ -365,7 +373,7 @@ export component MainWindow inherits Window {
     icon: @image-url("radiopyra.svg");
     background: Theme.bg;
     default-font-size: 12px;
-    default-font-family: "Segoe UI";
+    default-font-family: Theme.font-family;
     always-on-top: root.on-top;
 
     // Fixed size, like the classic player: no maximise, no resizing.
@@ -392,7 +400,9 @@ export component MainWindow inherits Window {
     in property <string> track-title;
     in property <string> rotated-text;
     in property <bool> rotated-is-link;
-    in property <string> ui-language: "pl";
+    // built-in ones, and the files in the user's translations folder
+    in property <[LanguageEntry]> languages;
+    in property <[LanguageEntry]> own-languages;
     in property <int> eq-preset: 0;
     // station list: sort column (-1 = best match) and column widths (sum 445px)
     in-out property <int> sort-column: 0;
@@ -421,6 +431,7 @@ export component MainWindow inherits Window {
     callback set-eq(int);
     callback open-eq();
     callback set-language(string);
+    callback open-translations-folder();
     in property <string> status-text: @tr("Zatrzymano");
     in property <string> badge-text;
     in property <int> buffer-percent;
@@ -682,8 +693,20 @@ export component MainWindow inherits Window {
             MenuSeparator { }
             Menu {
                 title: @tr("Język");
-                MenuItem { title: "Polski"; checkable: true; checked: root.ui-language == "pl"; activated => { root.set-language("pl"); } }
-                MenuItem { title: "English"; checkable: true; checked: root.ui-language == "en"; activated => { root.set-language("en"); } }
+                for l in root.languages: MenuItem {
+                    title: l.title;
+                    checkable: true;
+                    checked: l.checked;
+                    activated => { root.set-language(l.value); }
+                }
+                MenuSeparator { }
+                for l in root.own-languages: MenuItem {
+                    title: l.title;
+                    checkable: true;
+                    checked: l.checked;
+                    activated => { root.set-language(l.value); }
+                }
+                MenuItem { title: @tr("Folder tłumaczeń…"); activated => { root.open-translations-folder(); } }
             }
             MenuItem { title: @tr("Opcje"); activated => { root.open-options(); } }
             MenuItem { title: @tr("O programie"); activated => { root.open-about(); } }
@@ -787,8 +810,10 @@ export component MainWindow inherits Window {
                 }
                 if root.search-text == "": Text {
                     x: 4px;
+                    width: parent.width - 22px;
                     height: parent.height;
                     vertical-alignment: center;
+                    overflow: elide;
                     text: @tr("szukaj…");
                     color: Theme.text-dim;
                 }
@@ -885,7 +910,7 @@ export component MainWindow inherits Window {
                 }
             }
 
-            if !root.compact: Text {
+            if !root.compact: found := Text {
                 x: 168px; y: 30px;
                 width: 175px; height: 15px;
                 text: root.filter-label == ""
@@ -894,6 +919,7 @@ export component MainWindow inherits Window {
                 color: root.filter-label == "" ? Theme.text : Theme.link;
                 vertical-alignment: center;
                 overflow: elide;
+                if found.preferred-width > found.width: Tooltip { text: @markdown("\{found.text}"); }
             }
 
             Rectangle {
@@ -1135,6 +1161,7 @@ export component MainWindow inherits Window {
                 text: @tr("Bufor: {}%", root.buffer-percent);
                 color: Theme.text;
                 vertical-alignment: center;
+                overflow: elide;
             }
             Rectangle {
                 x: 11px; y: 280px + root.dy;
@@ -1150,7 +1177,7 @@ export component MainWindow inherits Window {
                 }
             }
 
-            Text {
+            status := Text {
                 x: 147px; y: 261px + root.dy;
                 width: 200px; height: 15px;
                 text: root.status-text;
@@ -1158,6 +1185,7 @@ export component MainWindow inherits Window {
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 overflow: elide;
+                if status.preferred-width > status.width: Tooltip { text: @markdown("\{status.text}"); }
             }
 
             Spectrum {

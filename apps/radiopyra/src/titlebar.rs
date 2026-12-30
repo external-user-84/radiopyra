@@ -148,7 +148,13 @@ pub fn tray_notify(title: &str, text: &str) {
 pub fn tray_notify(title: &str, text: &str) {
     use std::sync::atomic::{AtomicU32, Ordering};
     static LAST: AtomicU32 = AtomicU32::new(0);
-    let (title, text) = (title.to_string(), text.to_string());
+    // the text (not the title) may hold markup such as links there: song
+    // titles and translations are only text
+    let text = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
+    let title = title.to_string();
     // D-Bus calls block: off the UI thread
     std::thread::spawn(move || {
         let Ok(conn) = zbus::blocking::Connection::session() else {

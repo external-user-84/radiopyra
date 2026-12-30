@@ -1,0 +1,8 @@
+Trzecia wersja beta RadioPyra 1.0. Program mówi teraz w 17 językach.
+
+- program i instalator same wybierają język systemu, a zmienisz go w menu Język
+- własne tłumaczenie dodasz przez Język, Folder tłumaczeń: program sprawdzi plik i pokaże, w którym wierszu jest błąd
+- nazwy stacji i utworów po japońsku, chińsku i koreańsku pokazują się w całości
+- zamknięcie programu w chwili pobierania bazy stacji nie psuje już listy
+
+To wersja próbna: instalator dla Windows i program dla macOS nie mają jeszcze podpisu wydawcy, więc system może o nie zapytać przy pierwszym uruchomieniu.

@@ -1,0 +1,1208 @@
+# RadioPyra - Italiano. The source language is Polish,
+# the English version of every text is in the comment "#." above it.
+# How to translate: CONTRIBUTING.md. What is in braces stays as it is.
+msgid ""
+msgstr ""
+"Project-Id-Version: RadioPyra\n"
+"Report-Msgid-Bugs-To: https://github.com/external-user-84/radiopyra/issues\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: pl\n"
+
+#. Source URL:
+msgid "Źródłowy URL:"
+msgstr "URL dello stream:"
+
+#. Add a new station
+msgid "Dodawanie nowej radiostacji"
+msgstr "Nuova stazione"
+
+#. Station details
+msgid "Szczegóły radiostacji"
+msgstr "Dettagli della stazione"
+
+#. Station logo
+msgid "Logo stacji"
+msgstr "Logo della stazione"
+
+#. no website
+msgid "brak strony WWW"
+msgstr "nessun sito web"
+
+#. Last worked: {}
+msgid "Ostatnio działała: {}"
+msgstr "Ultima verifica riuscita: {}"
+
+#. * Title:
+msgid "* Tytuł:"
+msgstr "* Nome:"
+
+#. Description:
+msgid "Opis radiostacji:"
+msgstr "Descrizione:"
+
+#. Genre:
+msgid "Typ:"
+msgstr "Genere:"
+
+#. Country:
+msgid "Kraj:"
+msgstr "Paese:"
+
+#. Stations from the database are read-only.
+msgid "Stację z bazy można tylko podejrzeć."
+msgstr "Le stazioni del database sono di sola lettura."
+
+#. Delete
+msgid "Usuń"
+msgstr "Elimina"
+
+#. Save
+msgid "Zapisz"
+msgstr "Salva"
+
+#. Close
+msgid "Zamknij"
+msgstr "Chiudi"
+
+#. Cancel
+msgid "Anuluj"
+msgstr "Annulla"
+
+#. Options
+msgid "Opcje"
+msgstr "Opzioni"
+
+#. General
+msgid "Ogólne"
+msgstr "Generale"
+
+#. Appearance
+msgid "Wygląd"
+msgstr "Aspetto"
+
+#. Recording
+msgid "Nagrywanie"
+msgstr "Registrazione"
+
+#. Advanced
+msgid "Zaawansowane"
+msgstr "Avanzate"
+
+#.     Audio
+msgid "    Audio"
+msgstr "    Audio"
+
+#.     Network
+msgid "    Sieć"
+msgstr "    Rete"
+
+#.     Hotkeys
+msgid "    Klawisze skrótu"
+msgstr "    Scorciatoie"
+
+#.     Info
+msgid "    Info"
+msgstr "    Info"
+
+#. Start with the system
+msgid "Uruchom wraz z systemem"
+msgstr "Avvia insieme al sistema"
+
+#. Play the last station when the program starts
+msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
+msgstr "Riproduci l’ultima stazione all’avvio del programma"
+
+#. Smooth transition between stations, seconds:
+msgid "Płynne przejście między stacjami, sekundy:"
+msgstr "Dissolvenza tra le stazioni, in secondi:"
+
+#. Transition length in seconds
+msgid "Długość przejścia w sekundach"
+msgstr "Durata della dissolvenza in secondi"
+
+#. Update the station database automatically
+msgid "Automatycznie aktualizuj bazę stacji"
+msgstr "Aggiorna automaticamente il database delle stazioni"
+
+#. Check for new versions of the program
+msgid "Sprawdzaj, czy jest nowa wersja programu"
+msgstr "Controlla se ci sono nuove versioni del programma"
+
+#. Minimize to the system tray
+msgid "Minimalizuj do zasobnika systemowego"
+msgstr "Riduci nell’area di notifica"
+
+#. Show a notification when the song changes
+msgid "Pokazuj powiadomienie przy zmianie utworu"
+msgstr "Mostra una notifica quando cambia il brano"
+
+#. Download song covers and station logos
+msgid "Pobieraj okładki utworów i logo stacji"
+msgstr "Scarica le copertine dei brani e i loghi delle stazioni"
+
+#. Clear search history
+msgid "Usuń historię wyszukiwania"
+msgstr "Cancella cronologia ricerche"
+
+#. Theme:
+msgid "Motyw:"
+msgstr "Tema:"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak w systemie)"
+msgstr "Automatico (come il sistema)"
+
+#. Light
+msgid "Jasny"
+msgstr "Chiaro"
+
+#. Dark
+msgid "Ciemny"
+msgstr "Scuro"
+
+#. Start in the collapsed view
+msgid "Uruchamiaj w widoku zwiniętym"
+msgstr "Avvia in vista compatta"
+
+#. Recordings folder:
+msgid "Folder nagrań:"
+msgstr "Cartella delle registrazioni:"
+
+#. Choose…
+msgid "Wybierz…"
+msgstr "Sfoglia…"
+
+#. Open
+msgid "Otwórz"
+msgstr "Apri"
+
+#. Split recordings into files by song title
+msgid "Dziel nagranie na pliki według tytułów utworów"
+msgstr "Dividi in file in base ai titoli dei brani"
+
+#. Skip tracks shorter than 90 s (ads, announcements)
+msgid "Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"
+msgstr "Salta i brani più brevi di 90 s (pubblicità, annunci)"
+
+#. Do not record songs already in the folder
+msgid "Nie nagrywaj utworów, które już są w folderze"
+msgstr "Non registrare i brani già presenti nella cartella"
+
+#. Record from the start of the current song (up to 5 min in memory)
+msgid "Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"
+msgstr "Registra dall’inizio del brano in corso (fino a 5 min in memoria)"
+
+#. Re-encode to MP3, quality (kb/s):
+msgid "Przekoduj do MP3, jakość (kb/s):"
+msgstr "Ricodifica in MP3, qualità (kbps):"
+
+#. The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality.
+msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
+msgstr "L’audio viene codificato in MP3 con i tag (artista, titolo, stazione). Funziona con tutte le stazioni, anche HLS, ma costa un po’ di CPU e di qualità."
+
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
+msgstr "Lo stream viene salvato senza ricodifica (MP3/AAC/OGG, come lo trasmette la stazione): qualità massima, nessun carico per la CPU. Le stazioni HLS non si possono registrare così: attiva la ricodifica in MP3."
+
+#. Sleep timer: fade out over the last 30 s
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
+msgstr "Timer di spegnimento: abbassa il volume negli ultimi 30 s"
+
+#. Mute while the user session is locked
+msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
+msgstr "Disattiva l’audio quando la sessione è bloccata"
+
+#. Allow only one copy of the program to run
+msgid "Zezwalaj na uruchomienie tylko jednej kopii programu"
+msgstr "Consenti una sola copia del programma alla volta"
+
+#. Favorites
+msgid "Ulubione"
+msgstr "Preferiti"
+
+#. Sort alphabetically
+msgid "Sortuj alfabetycznie"
+msgstr "Ordina alfabeticamente"
+
+#. Export
+msgid "Eksport"
+msgstr "Esporta"
+
+#. Import
+msgid "Import"
+msgstr "Importa"
+
+#. Delete all
+msgid "Usuń wszystkie"
+msgstr "Elimina tutti"
+
+#. Audio
+msgid "Audio"
+msgstr "Audio"
+
+#. Output device:
+msgid "Urządzenie wyjściowe:"
+msgstr "Dispositivo di uscita:"
+
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
+msgstr "Il nuovo dispositivo viene usato dal prossimo avvio di una stazione. Se quello scelto viene scollegato, si usa il dispositivo predefinito del sistema."
+
+#. Network
+msgid "Sieć"
+msgstr "Rete"
+
+#. Same proxy as the system (recommended)
+msgid "Proxy takie jak w systemie (zalecane)"
+msgstr "Stesso proxy del sistema (consigliato)"
+
+#. No proxy, always connect directly
+msgid "Bez proxy, zawsze bezpośrednio"
+msgstr "Nessun proxy, connessione sempre diretta"
+
+#. Own proxy server:
+msgid "Własny serwer proxy:"
+msgstr "Server proxy personalizzato:"
+
+#. Type:
+msgid "Rodzaj:"
+msgstr "Tipo:"
+
+#. Server:
+msgid "Serwer:"
+msgstr "Server:"
+
+#. Port:
+msgid "Port:"
+msgstr "Porta:"
+
+#. User name:
+msgid "Nazwa użytkownika:"
+msgstr "Nome utente:"
+
+#. Password:
+msgid "Hasło:"
+msgstr "Password:"
+
+#. stored by the system
+msgid "zapisane w systemie"
+msgstr "salvata nel sistema"
+
+#. The user name and password are needed only if the proxy server asks for them. The system stores the password. Changes apply from the next connection.
+msgid "Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."
+msgstr "Nome utente e password servono solo se il server proxy li richiede. La password è conservata dal sistema. Le modifiche valgono dalla prossima connessione."
+
+#. Hotkeys
+msgid "Klawisze skrótu"
+msgstr "Scorciatoie"
+
+#. Media keys and the system's “Now playing” panel
+msgid "Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"
+msgstr "Tasti multimediali e pannello di sistema “In riproduzione”"
+
+#. Global keyboard shortcuts
+msgid "Globalne skróty klawiszowe"
+msgstr "Scorciatoie da tastiera globali"
+
+#. Shift+Alt+P – play/stop the station
+#. Shift+Alt+M – mute
+#. Shift+Alt+R – record
+#. Shift+Alt+N – next station
+#. Shift+Alt+B – previous station
+#. Shift+Alt+H – show/hide the window
+#. Shift+Alt+Num+ / Num− – volume up / down
+msgid ""
+"Shift+Alt+P – włącz/wyłącz radiostację\n"
+"Shift+Alt+M – wycisz\n"
+"Shift+Alt+R – nagrywanie\n"
+"Shift+Alt+N – następna radiostacja\n"
+"Shift+Alt+B – poprzednia radiostacja\n"
+"Shift+Alt+H – pokaż/ukryj okno\n"
+"Shift+Alt+Num+ / Num− – głośniej / ciszej"
+msgstr ""
+"Shift+Alt+P – ascolta/ferma la stazione\n"
+"Shift+Alt+M – disattiva audio\n"
+"Shift+Alt+R – registra\n"
+"Shift+Alt+N – stazione successiva\n"
+"Shift+Alt+B – stazione precedente\n"
+"Shift+Alt+H – mostra/nascondi la finestra\n"
+"Shift+Alt+Num+ / Num− – alza / abbassa il volume"
+
+#. The shortcuts also work while the window is hidden or another program is active.
+msgid "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."
+msgstr "Le scorciatoie funzionano anche quando la finestra è nascosta o è attivo un altro programma."
+
+#. Info
+msgid "Info"
+msgstr "Info"
+
+#. Apply
+msgid "Zastosuj"
+msgstr "Applica"
+
+#. About RadioPyra
+msgid "O programie RadioPyra"
+msgstr "Informazioni su RadioPyra"
+
+#. A smiling potato (pyra)
+msgid "Uśmiechnięta pyra"
+msgstr "Una patata sorridente (pyra)"
+
+#. RadioPyra, version {}
+msgid "RadioPyra, wersja {}"
+msgstr "RadioPyra, versione {}"
+
+#. © 2026 Jakub Górny and contributors
+msgid "© 2026 Jakub Górny i współtwórcy"
+msgstr "© 2026 Jakub Górny e collaboratori"
+
+#. License: GNU GPL 3.0 or later
+msgid "Licencja: GNU GPL 3.0 lub nowsza"
+msgstr "Licenza: GNU GPL 3.0 o successiva"
+
+#. Audio decoding: FFmpeg 9.1 (LGPL), Symphonia (MPL)
+msgid "Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+msgstr "Decodifica audio: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+
+#. MP3 recordings: LAME (LGPL)
+msgid "Nagrania MP3: LAME (LGPL)"
+msgstr "Registrazioni MP3: LAME (LGPL)"
+
+#. Interface: Slint · Station data: Radio-Browser.info
+msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
+msgstr "Interfaccia: Slint · Dati delle stazioni: Radio-Browser.info"
+
+#. Check for a new version
+msgid "Sprawdź, czy jest nowa wersja"
+msgstr "Controlla se c’è una nuova versione"
+
+#. Components and licenses
+msgid "Składniki i licencje"
+msgstr "Componenti e licenze"
+
+#. New favorites group
+msgid "Nowa grupa ulubionych"
+msgstr "Nuovo gruppo di preferiti"
+
+#. Group name:
+msgid "Nazwa grupy:"
+msgstr "Nome del gruppo:"
+
+#. Song history
+msgid "Historia utworów"
+msgstr "Cronologia dei brani"
+
+#. Search:
+msgid "Szukaj:"
+msgstr "Cerca:"
+
+#. title, artist or station
+msgid "tytuł, wykonawca lub radiostacja"
+msgstr "titolo, artista o stazione"
+
+#. Search the song history
+msgid "Szukaj w historii utworów"
+msgstr "Cerca nella cronologia dei brani"
+
+#. Time
+msgid "Czas"
+msgstr "Ora"
+
+#. Song
+msgid "Utwór"
+msgstr "Brano"
+
+#. Station
+msgid "Radiostacja"
+msgstr "Stazione"
+
+#. Copy
+msgid "Kopiuj"
+msgstr "Copia"
+
+#. Search on:
+msgid "Szukaj w:"
+msgstr "Cerca su:"
+
+#. Where to search for the song
+msgid "Gdzie szukać utworu"
+msgstr "Dove cercare il brano"
+
+#. Clear
+msgid "Wyczyść"
+msgstr "Cancella"
+
+#. Welcome to RadioPyra
+msgid "Witaj w RadioPyra"
+msgstr "Ti diamo il benvenuto in RadioPyra"
+
+#. A few settings to start with. You can change any of them later in Options.
+msgid "Kilka ustawień na początek. Każde zmienisz później w Opcjach."
+msgstr "Alcune impostazioni per iniziare. Potrai cambiarle in seguito nelle Opzioni."
+
+#. Language
+msgid "Język"
+msgstr "Lingua"
+
+#. Move over from RadioSure
+msgid "Przenieś z RadioSure"
+msgstr "Importa da RadioSure"
+
+#. Settings too (autoplay, tray, notifications, splitting recordings…)
+msgid "Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)"
+msgstr "Anche le impostazioni (riproduzione automatica, area di notifica, notifiche, divisione delle registrazioni…)"
+
+#. Recordings folder
+msgid "Folder nagrań"
+msgstr "Cartella delle registrazioni"
+
+#. Privacy
+msgid "Prywatność"
+msgstr "Privacy"
+
+#. RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:
+msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
+msgstr "RadioPyra non raccoglie statistiche e non dice a nessuno cosa ascolti. Oltre alle stazioni, si collega solo a ciò che autorizzi:"
+
+#. Download song covers (MusicBrainz, Cover Art Archive) and station logos
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "Scarica le copertine dei brani (MusicBrainz, Cover Art Archive) e i loghi delle stazioni"
+
+#. Let's go
+msgid "Zaczynamy"
+msgstr "Iniziamo"
+
+#. Equalizer – custom settings
+msgid "Korektor – ustawienia własne"
+msgstr "Equalizzatore – impostazioni personalizzate"
+
+#. Reset
+msgid "Wyzeruj"
+msgstr "Azzera"
+
+#. New version of RadioPyra
+msgid "Nowa wersja RadioPyra"
+msgstr "Nuova versione di RadioPyra"
+
+#. RadioPyra {}
+msgid "RadioPyra {}"
+msgstr "RadioPyra {}"
+
+#. You have version {}.
+msgid "Masz wersję {}."
+msgstr "Hai la versione {}."
+
+#. Released {}. You have version {}.
+msgid "Wydana {}. Masz wersję {}."
+msgstr "Data di uscita: {}. Hai la versione {}."
+
+#. What's new:
+msgid "Co nowego:"
+msgstr "Novità:"
+
+#. Download progress
+msgid "Postęp pobierania"
+msgstr "Avanzamento del download"
+
+#. Download page
+msgid "Strona pobierania"
+msgstr "Pagina di download"
+
+#. Update now
+msgid "Zaktualizuj teraz"
+msgstr "Aggiorna ora"
+
+#. Later
+msgid "Później"
+msgstr "Più tardi"
+
+#. Stopped
+msgid "Zatrzymano"
+msgstr "Fermato"
+
+#. Stop the station
+msgid "Wyłącz radiostację"
+msgstr "Ferma la stazione"
+
+#. Play the station
+msgid "Włącz radiostację"
+msgstr "Ascolta la stazione"
+
+#. Unmute
+msgid "Włącz dźwięk"
+msgstr "Riattiva audio"
+
+#. Mute
+msgid "Wycisz"
+msgstr "Disattiva audio"
+
+#. Stop recording
+msgid "Zatrzymaj nagrywanie"
+msgstr "Ferma la registrazione"
+
+#. Start recording
+msgid "Rozpocznij nagrywanie"
+msgstr "Avvia la registrazione"
+
+#. Stop recording the song
+msgid "Zatrzymaj nagrywanie utworu"
+msgstr "Ferma la registrazione del brano"
+
+#. Record the current song only
+msgid "Nagraj tylko bieżący utwór"
+msgstr "Registra solo questo brano"
+
+#. Details
+msgid "Szczegóły"
+msgstr "Dettagli"
+
+#. Add a new station
+msgid "Dodaj nową radiostację"
+msgstr "Aggiungi una stazione"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "Rimuovi dai preferiti"
+
+#. Add to favorites
+msgid "Dodaj do ulubionych"
+msgstr "Aggiungi ai preferiti"
+
+#. Move up
+msgid "Przenieś wyżej"
+msgstr "Sposta su"
+
+#. Move down
+msgid "Przenieś niżej"
+msgstr "Sposta giù"
+
+#. Move to group
+msgid "Przenieś do grupy"
+msgstr "Sposta nel gruppo"
+
+#. No group
+msgid "Bez grupy"
+msgstr "Nessun gruppo"
+
+#. New group…
+msgid "Nowa grupa…"
+msgstr "Nuovo gruppo…"
+
+#. Previous station
+msgid "Poprzednia radiostacja"
+msgstr "Stazione precedente"
+
+#. Clear history
+msgid "Wyczyść historię"
+msgstr "Cancella cronologia"
+
+#. Equalizer
+msgid "Korektor"
+msgstr "Equalizzatore"
+
+#. Off
+msgid "Wyłączony"
+msgstr "Disattivato"
+
+#. Classical
+msgid "Klasyka"
+msgstr "Classica"
+
+#. Bass boost
+msgid "Więcej basu"
+msgstr "Più bassi"
+
+#. Speech
+msgid "Mowa"
+msgstr "Voce"
+
+#. Custom
+msgid "Własny"
+msgstr "Personalizzato"
+
+#. Custom settings…
+msgid "Ustawienia własne…"
+msgstr "Personalizza…"
+
+#. Window
+msgid "Okno"
+msgstr "Finestra"
+
+#. Expand/collapse the station list
+msgid "Rozwiń/Zwiń listę radiostacji"
+msgstr "Mostra/Nascondi l’elenco delle stazioni"
+
+#. Hide in the tray
+msgid "Ukryj w zasobniku"
+msgstr "Nascondi nell’area di notifica"
+
+#. Always on top
+msgid "Zawsze na wierzchu"
+msgstr "Sempre in primo piano"
+
+#. Theme
+msgid "Motyw"
+msgstr "Tema"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak system)"
+msgstr "Automatico (come il sistema)"
+
+#. Clipboard
+msgid "Schowek"
+msgstr "Appunti"
+
+#. Copy the URL to the clipboard
+msgid "Skopiuj URL do schowka"
+msgstr "Copia l’URL negli appunti"
+
+#. Copy the current song title to the clipboard
+msgid "Kopiuj tytuł aktualnie granego utworu do schowka"
+msgstr "Copia il titolo del brano negli appunti"
+
+#. Play the stream URL from the clipboard
+msgid "Włącz radiostację z adresu URL w schowku"
+msgstr "Ascolta l’URL dagli appunti"
+
+#. Sleep timer
+msgid "Wyłącznik czasowy"
+msgstr "Timer di spegnimento"
+
+#. Sleep timer off
+msgid "Wyłącznik czasowy wył."
+msgstr "Timer disattivato"
+
+#. Stop after 5 min
+msgid "Wyłącz po 5 min"
+msgstr "Ferma dopo 5 min"
+
+#. Stop after 10 min
+msgid "Wyłącz po 10 min"
+msgstr "Ferma dopo 10 min"
+
+#. Stop after 15 min
+msgid "Wyłącz po 15 min"
+msgstr "Ferma dopo 15 min"
+
+#. Stop after 20 min
+msgid "Wyłącz po 20 min"
+msgstr "Ferma dopo 20 min"
+
+#. Stop after 30 min
+msgid "Wyłącz po 30 min"
+msgstr "Ferma dopo 30 min"
+
+#. Stop after 45 min
+msgid "Wyłącz po 45 min"
+msgstr "Ferma dopo 45 min"
+
+#. Stop after 60 min
+msgid "Wyłącz po 60 min"
+msgstr "Ferma dopo 60 min"
+
+#. Stop after 90 min
+msgid "Wyłącz po 90 min"
+msgstr "Ferma dopo 90 min"
+
+#. Stop after 120 min
+msgid "Wyłącz po 120 min"
+msgstr "Ferma dopo 120 min"
+
+#. Stop after the current song
+msgid "Wyłącz po bieżącym utworze"
+msgstr "Ferma dopo questo brano"
+
+#. Translations folder…
+msgid "Folder tłumaczeń…"
+msgstr "Cartella delle traduzioni…"
+
+#. About
+msgid "O programie"
+msgstr "Informazioni"
+
+#. Quit RadioPyra
+msgid "Zamknij RadioPyra"
+msgstr "Esci da RadioPyra"
+
+#. search…
+msgid "szukaj…"
+msgstr "cerca…"
+
+#. Country
+msgid "Kraj"
+msgstr "Paese"
+
+#. Genre
+msgid "Gatunek"
+msgstr "Genere"
+
+#. Codec
+msgid "Kodek"
+msgstr "Codec"
+
+#. Only favorites
+msgid "Tylko ulubione"
+msgstr "Solo preferiti"
+
+#. Only my stations
+msgid "Tylko moje stacje"
+msgstr "Solo le mie stazioni"
+
+#. Clear filters
+msgid "Wyczyść filtry"
+msgstr "Rimuovi filtri"
+
+#. Filters
+msgid "Filtry"
+msgstr "Filtri"
+
+#. Stations found: {}
+msgid "Znaleziono radiostacji: {}"
+msgstr "Stazioni trovate: {}"
+
+#. Found: {} · {}
+msgid "Znaleziono: {} · {}"
+msgstr "Stazioni: {} · {}"
+
+#. Title
+msgid "Tytuł"
+msgstr "Nome"
+
+#.   Country
+msgid "  Kraj"
+msgstr "  Paese"
+
+#.   Genre
+msgid "  Typ"
+msgstr "  Genere"
+
+#.   Language
+msgid "  Język"
+msgstr "  Lingua"
+
+#. Choose source
+msgid "Wybierz źródło"
+msgstr "Scegli la sorgente"
+
+#. Main address
+msgid "Adres główny"
+msgstr "Indirizzo principale"
+
+#. Alternative address
+msgid "Adres alternatywny"
+msgstr "Altro indirizzo"
+
+#. Delete the station
+msgid "Usuń radiostację"
+msgstr "Elimina la stazione"
+
+#. Buffer: {}%
+msgid "Bufor: {}%"
+msgstr "Buffer: {}%"
+
+#. Next station
+msgid "Następna radiostacja"
+msgstr "Stazione successiva"
+
+#. Hide window
+msgid "Ukryj okno"
+msgstr "Nascondi finestra"
+
+#. Show window
+msgid "Pokaż okno"
+msgstr "Mostra finestra"
+
+#. no access to the registry
+msgid "brak dostępu do rejestru"
+msgstr "nessun accesso al registro"
+
+#. unknown program path
+msgid "nieznana ścieżka programu"
+msgstr "percorso del programma sconosciuto"
+
+#. registry error {rc}
+msgid "błąd rejestru {rc}"
+msgstr "errore del registro {rc}"
+
+#. no configuration folder
+msgid "brak katalogu konfiguracji"
+msgstr "nessuna cartella di configurazione"
+
+#. no home folder
+msgid "brak katalogu domowego"
+msgstr "nessuna cartella utente"
+
+#. Do you really want to delete the station “{name}”?
+msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
+msgstr "Vuoi davvero eliminare la stazione “{name}”?"
+
+#. Delete the whole song history?
+msgid "Usunąć całą historię utworów?"
+msgstr "Cancellare tutta la cronologia dei brani?"
+
+#. Enter the station title.
+msgid "Podaj tytuł radiostacji."
+msgstr "Inserisci il nome della stazione."
+
+#. Enter at least one address starting with http:// or https://
+msgid "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+msgstr "Inserisci almeno un indirizzo che inizi con http:// o https://"
+
+#. You already have a station with this address.
+msgid "Masz już stację z tym adresem."
+msgstr "Hai già una stazione con questo indirizzo."
+
+#. User data is not available.
+msgid "Brak dostępu do danych użytkownika."
+msgstr "I dati utente non sono accessibili."
+
+#. Default system device
+msgid "Domyślne urządzenie systemowe"
+msgstr "Dispositivo predefinito del sistema"
+
+#. Data folder: {dir}
+msgid "Folder danych: {dir}"
+msgstr "Cartella dei dati: {dir}"
+
+#. {taken} shortcuts are taken by another program.
+msgid "{taken} skrótów zajmuje inny program."
+msgstr "Scorciatoie già usate da un altro programma: {taken}."
+
+#. Saved.
+msgid "Zapisano."
+msgstr "Salvato."
+
+#. The search history has been cleared.
+msgid "Historia wyszukiwania została usunięta."
+msgstr "La cronologia delle ricerche è stata cancellata."
+
+#. Do you really want to delete all favorite stations?
+msgid "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+msgstr "Vuoi davvero eliminare tutte le stazioni preferite?"
+
+#. All favorites have been deleted.
+msgid "Usunięto wszystkie ulubione."
+msgstr "Tutti i preferiti sono stati eliminati."
+
+#. Export favorites
+msgid "Eksport ulubionych"
+msgstr "Esporta i preferiti"
+
+#. RadioPyra favorites (JSON)
+msgid "Ulubione RadioPyra (JSON)"
+msgstr "Preferiti di RadioPyra (JSON)"
+
+#. M3U playlist
+msgid "Lista odtwarzania M3U"
+msgstr "Playlist M3U"
+
+#. PLS playlist
+msgid "Lista odtwarzania PLS"
+msgstr "Playlist PLS"
+
+#. Exported {n} favorites.
+msgid "Wyeksportowano {n} ulubionych."
+msgstr "Preferiti esportati: {n}."
+
+#. Export error: {e}
+msgid "Błąd eksportu: {e}"
+msgstr "Errore di esportazione: {e}"
+
+#. Import favorites
+msgid "Import ulubionych"
+msgstr "Importa preferiti"
+
+#. RadioPyra or RadioSure favorites, or a playlist
+msgid "Ulubione RadioPyra, RadioSure lub lista odtwarzania"
+msgstr "Preferiti di RadioPyra o RadioSure, oppure playlist"
+
+#. The file cannot be read.
+msgid "Nie można odczytać pliku."
+msgstr "Impossibile leggere il file."
+
+#. Import error: {e}
+msgid "Błąd importu: {e}"
+msgstr "Errore di importazione: {e}"
+
+#. Imported {n} favorites.
+msgid "Zaimportowano {n} ulubionych."
+msgstr "Preferiti importati: {n}."
+
+#. This is not a RadioPyra favorites file.
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "Questo non è un file di preferiti di RadioPyra."
+
+#. Favorites ({f}), station history ({h}) and search phrases ({q})
+msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
+msgstr "Preferiti ({f}), cronologia delle stazioni ({h}) e ricerche ({q})"
+
+#. Station database: {count} stations, updated {date}
+msgid "Baza stacji: {count} stacji, aktualizacja {date}"
+msgstr "Database delle stazioni: {count} stazioni, aggiornato il {date}"
+
+#. Checking…
+msgid "Sprawdzanie…"
+msgstr "Verifica…"
+
+#. Could not prepare the translations folder: {e}
+msgid "Nie udało się przygotować folderu tłumaczeń: {e}"
+msgstr "Impossibile preparare la cartella delle traduzioni: {e}"
+
+#. The clipboard does not contain an http(s) address
+msgid "Schowek nie zawiera adresu http(s)"
+msgstr "Nessun indirizzo http(s) negli appunti"
+
+#. User data error: {e}
+msgid "Błąd danych użytkownika: {e}"
+msgstr "Errore dei dati utente: {e}"
+
+#. Updated to version {v}.
+msgid "Zaktualizowano do wersji {v}."
+msgstr "Aggiornato alla versione {v}."
+
+#. Imported from RadioSure: {f} favorites, {h} history entries
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
+msgstr "Importati da RadioSure: {f} preferiti, {h} nella cronologia"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
+msgstr "Importati da RadioSure: {f} preferiti, {h} nella cronologia, {o} stazioni personali"
+
+#. not in the database
+msgid "poza bazą"
+msgstr "fuori dal database"
+
+#. Playing
+msgid "Odtwarzanie"
+msgstr "In riproduzione"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "È disponibile RadioPyra {v} – fai clic per saperne di più"
+
+#. RadioPyra – internet radio
+msgid "RadioPyra – radio internetowe"
+msgstr "RadioPyra – radio Internet"
+
+#. RadioPyra {v} is available
+msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr "È disponibile RadioPyra {v}"
+
+#. Downloading the station database…
+msgid "Pobieranie bazy stacji…"
+msgstr "Download database stazioni…"
+
+#. No station database
+msgid "Brak bazy stacji"
+msgstr "Nessun database delle stazioni"
+
+#. Could not download the station database – check your internet connection.
+#.
+#. RadioPyra will try again in 30 seconds.
+msgid ""
+"Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n"
+"\n"
+"RadioPyra spróbuje ponownie za 30 sekund."
+msgstr ""
+"Impossibile scaricare il database delle stazioni – controlla la connessione a Internet.\n"
+"\n"
+"RadioPyra riproverà tra 30 secondi."
+
+#. favorites
+msgid "ulubione"
+msgstr "preferiti"
+
+#. my stations
+msgid "moje stacje"
+msgstr "le mie stazioni"
+
+#. Connecting…
+msgid "Łączenie…"
+msgstr "Connessione…"
+
+#. Buffering…
+msgid "Buforowanie…"
+msgstr "Caricamento…"
+
+#. Playing (00:00)
+msgid "Odtwarzanie (00:00)"
+msgstr "In riproduzione (00:00)"
+
+#. Stopped after the song (sleep timer)
+msgid "Zatrzymano po utworze (wyłącznik czasowy)"
+msgstr "Fermato dopo il brano (timer)"
+
+#. Error: {e}
+msgid "Błąd: {e}"
+msgstr "Errore: {e}"
+
+#. Error
+msgid "Błąd"
+msgstr "Errore"
+
+#. Nothing is playing.
+msgid "Nic nie jest odtwarzane."
+msgstr "Nessuna stazione in riproduzione."
+
+#. Recording: {e}
+msgid "Nagrywanie: {e}"
+msgstr "Registrazione: {e}"
+
+#. Saved: {name}
+msgid "Zapisano: {name}"
+msgstr "Salvato: {name}"
+
+#. Stopped (sleep timer)
+msgid "Zatrzymano (wyłącznik czasowy)"
+msgstr "Fermato (timer)"
+
+#. Reconnecting ({attempt}/{max})…
+msgid "Ponowne łączenie ({attempt}/{max})…"
+msgstr "Riconnessione ({attempt}/{max})…"
+
+#. Station “{name}” not found
+msgid "Nie znaleziono stacji „{name}”"
+msgstr "Stazione “{name}” non trovata"
+
+#. No station address in the file: {name}
+msgid "W pliku nie ma adresu radiostacji: {name}"
+msgstr "Nessun indirizzo di stazione nel file: {name}"
+
+#. Proxy: enter the server and port.
+msgid "Proxy: podaj serwer i port."
+msgstr "Proxy: inserisci server e porta."
+
+#. The system could not store the proxy password. It will work until you close the program.
+msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
+msgstr "Il sistema non ha potuto salvare la password del proxy. Funzionerà fino alla chiusura del programma."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Errore: il server proxy non ha accettato il nome utente o la password. Controlla Opzioni → Rete."
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Errore: server proxy non raggiungibile. Controlla Opzioni → Rete."
+
+#. No proxy is set in the system now.
+msgid "Teraz w systemie nie ma ustawionego proxy."
+msgstr "Al momento nel sistema non è impostato alcun proxy."
+
+#. configuration script (PAC)
+msgid "skrypt konfiguracji (PAC)"
+msgstr "script di configurazione (PAC)"
+
+#. The system uses a configuration script (PAC), which RadioPyra does not support here. Enter the proxy below.
+msgid "System używa skryptu konfiguracji (PAC), którego RadioPyra tu nie obsługuje. Wpisz proxy poniżej."
+msgstr "Il sistema usa uno script di configurazione (PAC), che qui RadioPyra non supporta. Inserisci il proxy qui sotto."
+
+#. In the system now: {proxy}
+msgid "Teraz w systemie: {proxy}"
+msgstr "Al momento nel sistema: {proxy}"
+
+#. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
+msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
+msgstr "RadioPyra scaricherà il programma di installazione, ne verificherà l’autenticità e si riavvierà nella nuova versione. Preferiti e impostazioni restano al loro posto."
+
+#. This copy was not set up by the installer, so download the new version from the website. Your favorites and settings stay.
+msgid "Ta kopia nie pochodzi z instalatora, więc pobierz nową wersję ze strony. Ulubione i ustawienia zostają."
+msgstr "Questa copia non viene dal programma di installazione, quindi scarica la nuova versione dal sito. Preferiti e impostazioni restano al loro posto."
+
+#. Downloading the installer…
+msgid "Pobieranie instalatora…"
+msgstr "Download del programma di installazione…"
+
+#. The update could not be downloaded: {e}
+msgid "Nie udało się pobrać aktualizacji: {e}"
+msgstr "Impossibile scaricare l’aggiornamento: {e}"
+
+#. The downloaded file is not the announced installer, so it was not started. Try again later or get it from the website.
+msgid "Pobrany plik nie jest zapowiedzianym instalatorem, więc nie został uruchomiony. Spróbuj później albo pobierz go ze strony."
+msgstr "Il file scaricato non è il programma di installazione annunciato, quindi non è stato avviato. Riprova più tardi o scaricalo dal sito."
+
+#. The installer could not be started: {e}
+msgid "Nie udało się uruchomić instalatora: {e}"
+msgstr "Impossibile avviare il programma di installazione: {e}"
+
+#. Installing… RadioPyra will restart in a moment.
+msgid "Instalowanie… RadioPyra zaraz uruchomi się ponownie."
+msgstr "Installazione… RadioPyra si riavvierà tra un attimo."
+
+#. The installation did not take place. You still have the previous version.
+msgid "Instalacja nie doszła do skutku. Masz nadal dotychczasową wersję."
+msgstr "L’installazione non è avvenuta. Hai ancora la versione precedente."
+
+#. There is a new version: {v}
+msgid "Jest nowa wersja: {v}"
+msgstr "Nuova versione disponibile: {v}"
+
+#. You have the latest version.
+msgid "Masz najnowszą wersję."
+msgstr "Hai la versione più recente."
+
+#. Could not check, try again later.
+msgid "Nie udało się sprawdzić, spróbuj później."
+msgstr "Controllo non riuscito, riprova più tardi."
+
+#. Command line parameters:
+#.   --play  – play a station (the first search result or the last one)
+#.   --search "phrase"  – put a phrase in the search box
+#.   --station "name"  – play the station with this name
+#.   --compact  – start in the collapsed view
+#.   --theme auto|light|dark  – theme
+#.   --lang CODE  – interface language, e.g. pl, en, de
+#.   --eq 0..6  – equalizer (0 off, 1 jazz, 2 pop, 3 rock, 4 classical, 5 bass, 6 speech)
+#.   --record  – record as soon as a station plays
+#.   --record-track  – record the current song only
+#.   --sleep N  – sleep timer after N minutes
+#.   --url address  – play a stream that is not in the database
+#.   --hidden  – start hidden in the tray
+#. To the running program (control from other applications):
+#.   --toggle, --stop, --mute, --next, --prev, --record, --show, --quit
+#.   --new-instance  – start a separate copy
+#.
+#. User data (favorites, history, settings): piwnica.pyra
+#. Station database: fresh.pyra (updated daily from radiopyra.com)
+msgid ""
+"Parametry wiersza poleceń:\n"
+"--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
+"--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--station \"nazwa\"  – włącz stację o tej nazwie\n"
+"--compact  – uruchom w widoku zwiniętym\n"
+"--theme auto|light|dark  – motyw\n"
+"--lang KOD  – język interfejsu, np. pl, en, de\n"
+"--eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n"
+"--record  – nagrywaj od razu po włączeniu stacji\n"
+"--record-track  – nagraj tylko bieżący utwór\n"
+"--sleep N  – wyłącznik czasowy po N minutach\n"
+"--url adres  – włącz strumień spoza bazy\n"
+"--hidden  – uruchom ukryty w zasobniku\n"
+"Do działającego programu (sterowanie z innych aplikacji):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – uruchom osobną kopię\n"
+"\n"
+"Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n"
+"Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)"
+msgstr ""
+"Parametri della riga di comando:\n"
+"--play  – ascolta una stazione (il primo risultato o l’ultima ascoltata)\n"
+"--search \"testo\"  – scrivi un testo nel campo di ricerca\n"
+"--station \"nome\"  – ascolta la stazione con questo nome\n"
+"--compact  – avvia in vista compatta\n"
+"--theme auto|light|dark  – tema\n"
+"--lang CODICE  – lingua dell’interfaccia, ad es. pl, en, de\n"
+"--eq 0..6  – equalizzatore (0 disattivato, 1 jazz, 2 pop, 3 rock, 4 classica, 5 bassi, 6 voce)\n"
+"--record  – registra appena parte una stazione\n"
+"--record-track  – registra solo il brano in corso\n"
+"--sleep N  – ferma dopo N minuti\n"
+"--url indirizzo  – ascolta uno stream che non è nel database\n"
+"--hidden  – avvia nascosto nell’area di notifica\n"
+"Per il programma già aperto (comandi da altre applicazioni):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – avvia una copia separata\n"
+"\n"
+"Dati utente (preferiti, cronologia, impostazioni): piwnica.pyra\n"
+"Database delle stazioni: fresh.pyra (aggiornato ogni giorno da radiopyra.com)"

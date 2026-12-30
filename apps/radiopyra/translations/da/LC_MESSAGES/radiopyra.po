@@ -1,0 +1,1208 @@
+# RadioPyra - Dansk. The source language is Polish,
+# the English version of every text is in the comment "#." above it.
+# How to translate: CONTRIBUTING.md. What is in braces stays as it is.
+msgid ""
+msgstr ""
+"Project-Id-Version: RadioPyra\n"
+"Report-Msgid-Bugs-To: https://github.com/external-user-84/radiopyra/issues\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: pl\n"
+
+#. Source URL:
+msgid "Źródłowy URL:"
+msgstr "Kilde-URL:"
+
+#. Add a new station
+msgid "Dodawanie nowej radiostacji"
+msgstr "Tilføj ny station"
+
+#. Station details
+msgid "Szczegóły radiostacji"
+msgstr "Stationsdetaljer"
+
+#. Station logo
+msgid "Logo stacji"
+msgstr "Stationens logo"
+
+#. no website
+msgid "brak strony WWW"
+msgstr "ingen hjemmeside"
+
+#. Last worked: {}
+msgid "Ostatnio działała: {}"
+msgstr "Virkede sidst: {}"
+
+#. * Title:
+msgid "* Tytuł:"
+msgstr "* Titel:"
+
+#. Description:
+msgid "Opis radiostacji:"
+msgstr "Beskrivelse:"
+
+#. Genre:
+msgid "Typ:"
+msgstr "Genre:"
+
+#. Country:
+msgid "Kraj:"
+msgstr "Land:"
+
+#. Stations from the database are read-only.
+msgid "Stację z bazy można tylko podejrzeć."
+msgstr "Stationer fra databasen kan ikke redigeres."
+
+#. Delete
+msgid "Usuń"
+msgstr "Slet"
+
+#. Save
+msgid "Zapisz"
+msgstr "Gem"
+
+#. Close
+msgid "Zamknij"
+msgstr "Luk"
+
+#. Cancel
+msgid "Anuluj"
+msgstr "Annuller"
+
+#. Options
+msgid "Opcje"
+msgstr "Indstillinger"
+
+#. General
+msgid "Ogólne"
+msgstr "Generelt"
+
+#. Appearance
+msgid "Wygląd"
+msgstr "Udseende"
+
+#. Recording
+msgid "Nagrywanie"
+msgstr "Optagelse"
+
+#. Advanced
+msgid "Zaawansowane"
+msgstr "Avanceret"
+
+#.     Audio
+msgid "    Audio"
+msgstr "    Lyd"
+
+#.     Network
+msgid "    Sieć"
+msgstr "    Netværk"
+
+#.     Hotkeys
+msgid "    Klawisze skrótu"
+msgstr "    Genvejstaster"
+
+#.     Info
+msgid "    Info"
+msgstr "    Info"
+
+#. Start with the system
+msgid "Uruchom wraz z systemem"
+msgstr "Start sammen med systemet"
+
+#. Play the last station when the program starts
+msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
+msgstr "Afspil den seneste station, når programmet starter"
+
+#. Smooth transition between stations, seconds:
+msgid "Płynne przejście między stacjami, sekundy:"
+msgstr "Blød overgang mellem stationer, sekunder:"
+
+#. Transition length in seconds
+msgid "Długość przejścia w sekundach"
+msgstr "Overgangens længde i sekunder"
+
+#. Update the station database automatically
+msgid "Automatycznie aktualizuj bazę stacji"
+msgstr "Opdater stationsdatabasen automatisk"
+
+#. Check for new versions of the program
+msgid "Sprawdzaj, czy jest nowa wersja programu"
+msgstr "Søg efter nye versioner af programmet"
+
+#. Minimize to the system tray
+msgid "Minimalizuj do zasobnika systemowego"
+msgstr "Minimer til systembakken"
+
+#. Show a notification when the song changes
+msgid "Pokazuj powiadomienie przy zmianie utworu"
+msgstr "Vis en notifikation, når sangen skifter"
+
+#. Download song covers and station logos
+msgid "Pobieraj okładki utworów i logo stacji"
+msgstr "Hent albumcovere og stationslogoer"
+
+#. Clear search history
+msgid "Usuń historię wyszukiwania"
+msgstr "Ryd søgehistorikken"
+
+#. Theme:
+msgid "Motyw:"
+msgstr "Tema:"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak w systemie)"
+msgstr "Automatisk (følg systemet)"
+
+#. Light
+msgid "Jasny"
+msgstr "Lyst"
+
+#. Dark
+msgid "Ciemny"
+msgstr "Mørkt"
+
+#. Start in the collapsed view
+msgid "Uruchamiaj w widoku zwiniętym"
+msgstr "Start i kompakt visning"
+
+#. Recordings folder:
+msgid "Folder nagrań:"
+msgstr "Mappe til optagelser:"
+
+#. Choose…
+msgid "Wybierz…"
+msgstr "Vælg…"
+
+#. Open
+msgid "Otwórz"
+msgstr "Åbn"
+
+#. Split recordings into files by song title
+msgid "Dziel nagranie na pliki według tytułów utworów"
+msgstr "Del optagelsen op i filer efter sangtitel"
+
+#. Skip tracks shorter than 90 s (ads, announcements)
+msgid "Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"
+msgstr "Udelad numre på under 90 s (reklamer, speak)"
+
+#. Do not record songs already in the folder
+msgid "Nie nagrywaj utworów, które już są w folderze"
+msgstr "Optag ikke sange, der allerede er i mappen"
+
+#. Record from the start of the current song (up to 5 min in memory)
+msgid "Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"
+msgstr "Optag fra begyndelsen af den aktuelle sang (op til 5 min i hukommelsen)"
+
+#. Re-encode to MP3, quality (kb/s):
+msgid "Przekoduj do MP3, jakość (kb/s):"
+msgstr "Omkod til MP3, kvalitet (kbit/s):"
+
+#. The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality.
+msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
+msgstr "Lyden kodes til MP3 med tags (kunstner, titel, station). Virker med alle stationer, også HLS, men koster lidt CPU-kraft og kvalitet."
+
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
+msgstr "Streamen gemmes uden omkodning (MP3/AAC/OGG – som stationen sender den): bedste kvalitet, ingen CPU-belastning. HLS-stationer kan ikke optages på denne måde – vælg omkodning til MP3."
+
+#. Sleep timer: fade out over the last 30 s
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
+msgstr "Sleeptimer: dæmp lyden gradvist de sidste 30 s"
+
+#. Mute while the user session is locked
+msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
+msgstr "Slå lyden fra, mens computeren er låst"
+
+#. Allow only one copy of the program to run
+msgid "Zezwalaj na uruchomienie tylko jednej kopii programu"
+msgstr "Tillad kun én kørende kopi af programmet"
+
+#. Favorites
+msgid "Ulubione"
+msgstr "Favoritter"
+
+#. Sort alphabetically
+msgid "Sortuj alfabetycznie"
+msgstr "Sortér alfabetisk"
+
+#. Export
+msgid "Eksport"
+msgstr "Eksportér"
+
+#. Import
+msgid "Import"
+msgstr "Importér"
+
+#. Delete all
+msgid "Usuń wszystkie"
+msgstr "Slet alle"
+
+#. Audio
+msgid "Audio"
+msgstr "Lyd"
+
+#. Output device:
+msgid "Urządzenie wyjściowe:"
+msgstr "Outputenhed:"
+
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
+msgstr "En ny enhed tages i brug, næste gang en station startes. Hvis den valgte enhed frakobles, bruges systemets standardenhed."
+
+#. Network
+msgid "Sieć"
+msgstr "Netværk"
+
+#. Same proxy as the system (recommended)
+msgid "Proxy takie jak w systemie (zalecane)"
+msgstr "Samme proxy som systemet (anbefales)"
+
+#. No proxy, always connect directly
+msgid "Bez proxy, zawsze bezpośrednio"
+msgstr "Ingen proxy, altid direkte forbindelse"
+
+#. Own proxy server:
+msgid "Własny serwer proxy:"
+msgstr "Egen proxyserver:"
+
+#. Type:
+msgid "Rodzaj:"
+msgstr "Type:"
+
+#. Server:
+msgid "Serwer:"
+msgstr "Server:"
+
+#. Port:
+msgid "Port:"
+msgstr "Port:"
+
+#. User name:
+msgid "Nazwa użytkownika:"
+msgstr "Brugernavn:"
+
+#. Password:
+msgid "Hasło:"
+msgstr "Adgangskode:"
+
+#. stored by the system
+msgid "zapisane w systemie"
+msgstr "gemt i systemet"
+
+#. The user name and password are needed only if the proxy server asks for them. The system stores the password. Changes apply from the next connection.
+msgid "Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."
+msgstr "Brugernavn og adgangskode er kun nødvendige, hvis proxyserveren kræver dem. Systemet opbevarer adgangskoden. Ændringer gælder fra næste forbindelse."
+
+#. Hotkeys
+msgid "Klawisze skrótu"
+msgstr "Genvejstaster"
+
+#. Media keys and the system's “Now playing” panel
+msgid "Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"
+msgstr "Medietaster og systemets panel ”Afspilles nu”"
+
+#. Global keyboard shortcuts
+msgid "Globalne skróty klawiszowe"
+msgstr "Globale genvejstaster"
+
+#. Shift+Alt+P – play/stop the station
+#. Shift+Alt+M – mute
+#. Shift+Alt+R – record
+#. Shift+Alt+N – next station
+#. Shift+Alt+B – previous station
+#. Shift+Alt+H – show/hide the window
+#. Shift+Alt+Num+ / Num− – volume up / down
+msgid ""
+"Shift+Alt+P – włącz/wyłącz radiostację\n"
+"Shift+Alt+M – wycisz\n"
+"Shift+Alt+R – nagrywanie\n"
+"Shift+Alt+N – następna radiostacja\n"
+"Shift+Alt+B – poprzednia radiostacja\n"
+"Shift+Alt+H – pokaż/ukryj okno\n"
+"Shift+Alt+Num+ / Num− – głośniej / ciszej"
+msgstr ""
+"Shift+Alt+P – afspil/stop stationen\n"
+"Shift+Alt+M – slå lyden fra\n"
+"Shift+Alt+R – optag\n"
+"Shift+Alt+N – næste station\n"
+"Shift+Alt+B – forrige station\n"
+"Shift+Alt+H – vis/skjul vinduet\n"
+"Shift+Alt+Num+ / Num− – skru op / ned"
+
+#. The shortcuts also work while the window is hidden or another program is active.
+msgid "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."
+msgstr "Genvejene virker også, når vinduet er skjult, eller et andet program er aktivt."
+
+#. Info
+msgid "Info"
+msgstr "Info"
+
+#. Apply
+msgid "Zastosuj"
+msgstr "Anvend"
+
+#. About RadioPyra
+msgid "O programie RadioPyra"
+msgstr "Om RadioPyra"
+
+#. A smiling potato (pyra)
+msgid "Uśmiechnięta pyra"
+msgstr "En smilende kartoffel (pyra)"
+
+#. RadioPyra, version {}
+msgid "RadioPyra, wersja {}"
+msgstr "RadioPyra, version {}"
+
+#. © 2026 Jakub Górny and contributors
+msgid "© 2026 Jakub Górny i współtwórcy"
+msgstr "© 2026 Jakub Górny og bidragydere"
+
+#. License: GNU GPL 3.0 or later
+msgid "Licencja: GNU GPL 3.0 lub nowsza"
+msgstr "Licens: GNU GPL 3.0 eller nyere"
+
+#. Audio decoding: FFmpeg 9.1 (LGPL), Symphonia (MPL)
+msgid "Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+msgstr "Lydafkodning: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+
+#. MP3 recordings: LAME (LGPL)
+msgid "Nagrania MP3: LAME (LGPL)"
+msgstr "MP3-optagelser: LAME (LGPL)"
+
+#. Interface: Slint · Station data: Radio-Browser.info
+msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
+msgstr "Brugerflade: Slint · Stationsdata: Radio-Browser.info"
+
+#. Check for a new version
+msgid "Sprawdź, czy jest nowa wersja"
+msgstr "Søg efter en ny version"
+
+#. Components and licenses
+msgid "Składniki i licencje"
+msgstr "Komponenter og licenser"
+
+#. New favorites group
+msgid "Nowa grupa ulubionych"
+msgstr "Ny favoritgruppe"
+
+#. Group name:
+msgid "Nazwa grupy:"
+msgstr "Gruppens navn:"
+
+#. Song history
+msgid "Historia utworów"
+msgstr "Sanghistorik"
+
+#. Search:
+msgid "Szukaj:"
+msgstr "Søg:"
+
+#. title, artist or station
+msgid "tytuł, wykonawca lub radiostacja"
+msgstr "titel, kunstner eller station"
+
+#. Search the song history
+msgid "Szukaj w historii utworów"
+msgstr "Søg i sanghistorikken"
+
+#. Time
+msgid "Czas"
+msgstr "Tid"
+
+#. Song
+msgid "Utwór"
+msgstr "Sang"
+
+#. Station
+msgid "Radiostacja"
+msgstr "Station"
+
+#. Copy
+msgid "Kopiuj"
+msgstr "Kopiér"
+
+#. Search on:
+msgid "Szukaj w:"
+msgstr "Søg på:"
+
+#. Where to search for the song
+msgid "Gdzie szukać utworu"
+msgstr "Hvor der skal søges efter sangen"
+
+#. Clear
+msgid "Wyczyść"
+msgstr "Ryd"
+
+#. Welcome to RadioPyra
+msgid "Witaj w RadioPyra"
+msgstr "Velkommen til RadioPyra"
+
+#. A few settings to start with. You can change any of them later in Options.
+msgid "Kilka ustawień na początek. Każde zmienisz później w Opcjach."
+msgstr "Et par valg til at begynde med. Du kan ændre det hele senere i Indstillinger."
+
+#. Language
+msgid "Język"
+msgstr "Sprog"
+
+#. Move over from RadioSure
+msgid "Przenieś z RadioSure"
+msgstr "Overfør fra RadioSure"
+
+#. Settings too (autoplay, tray, notifications, splitting recordings…)
+msgid "Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)"
+msgstr "Også indstillinger (automatisk afspilning, systembakke, notifikationer, opdeling af optagelser…)"
+
+#. Recordings folder
+msgid "Folder nagrań"
+msgstr "Mappe til optagelser"
+
+#. Privacy
+msgid "Prywatność"
+msgstr "Privatliv"
+
+#. RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:
+msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
+msgstr "RadioPyra indsamler ingen statistik og fortæller ingen, hvad du lytter til. Ud over stationerne opretter programmet kun forbindelse til det, du tillader:"
+
+#. Download song covers (MusicBrainz, Cover Art Archive) and station logos
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "Hent albumcovere (MusicBrainz, Cover Art Archive) og stationslogoer"
+
+#. Let's go
+msgid "Zaczynamy"
+msgstr "Kom i gang"
+
+#. Equalizer – custom settings
+msgid "Korektor – ustawienia własne"
+msgstr "Equalizer – egne indstillinger"
+
+#. Reset
+msgid "Wyzeruj"
+msgstr "Nulstil"
+
+#. New version of RadioPyra
+msgid "Nowa wersja RadioPyra"
+msgstr "Ny version af RadioPyra"
+
+#. RadioPyra {}
+msgid "RadioPyra {}"
+msgstr "RadioPyra {}"
+
+#. You have version {}.
+msgid "Masz wersję {}."
+msgstr "Du har version {}."
+
+#. Released {}. You have version {}.
+msgid "Wydana {}. Masz wersję {}."
+msgstr "Udgivet {}. Du har version {}."
+
+#. What's new:
+msgid "Co nowego:"
+msgstr "Nyheder:"
+
+#. Download progress
+msgid "Postęp pobierania"
+msgstr "Status for download"
+
+#. Download page
+msgid "Strona pobierania"
+msgstr "Downloadside"
+
+#. Update now
+msgid "Zaktualizuj teraz"
+msgstr "Opdater nu"
+
+#. Later
+msgid "Później"
+msgstr "Senere"
+
+#. Stopped
+msgid "Zatrzymano"
+msgstr "Stoppet"
+
+#. Stop the station
+msgid "Wyłącz radiostację"
+msgstr "Stop stationen"
+
+#. Play the station
+msgid "Włącz radiostację"
+msgstr "Afspil stationen"
+
+#. Unmute
+msgid "Włącz dźwięk"
+msgstr "Slå lyden til"
+
+#. Mute
+msgid "Wycisz"
+msgstr "Slå lyden fra"
+
+#. Stop recording
+msgid "Zatrzymaj nagrywanie"
+msgstr "Stop optagelsen"
+
+#. Start recording
+msgid "Rozpocznij nagrywanie"
+msgstr "Start optagelse"
+
+#. Stop recording the song
+msgid "Zatrzymaj nagrywanie utworu"
+msgstr "Stop optagelsen af sangen"
+
+#. Record the current song only
+msgid "Nagraj tylko bieżący utwór"
+msgstr "Optag kun denne sang"
+
+#. Details
+msgid "Szczegóły"
+msgstr "Detaljer"
+
+#. Add a new station
+msgid "Dodaj nową radiostację"
+msgstr "Tilføj ny station"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "Fjern fra favoritter"
+
+#. Add to favorites
+msgid "Dodaj do ulubionych"
+msgstr "Føj til favoritter"
+
+#. Move up
+msgid "Przenieś wyżej"
+msgstr "Flyt op"
+
+#. Move down
+msgid "Przenieś niżej"
+msgstr "Flyt ned"
+
+#. Move to group
+msgid "Przenieś do grupy"
+msgstr "Flyt til gruppe"
+
+#. No group
+msgid "Bez grupy"
+msgstr "Ingen gruppe"
+
+#. New group…
+msgid "Nowa grupa…"
+msgstr "Ny gruppe…"
+
+#. Previous station
+msgid "Poprzednia radiostacja"
+msgstr "Forrige station"
+
+#. Clear history
+msgid "Wyczyść historię"
+msgstr "Ryd historikken"
+
+#. Equalizer
+msgid "Korektor"
+msgstr "Equalizer"
+
+#. Off
+msgid "Wyłączony"
+msgstr "Fra"
+
+#. Classical
+msgid "Klasyka"
+msgstr "Klassisk"
+
+#. Bass boost
+msgid "Więcej basu"
+msgstr "Mere bas"
+
+#. Speech
+msgid "Mowa"
+msgstr "Tale"
+
+#. Custom
+msgid "Własny"
+msgstr "Tilpasset"
+
+#. Custom settings…
+msgid "Ustawienia własne…"
+msgstr "Tilpas…"
+
+#. Window
+msgid "Okno"
+msgstr "Vindue"
+
+#. Expand/collapse the station list
+msgid "Rozwiń/Zwiń listę radiostacji"
+msgstr "Vis/skjul stationslisten"
+
+#. Hide in the tray
+msgid "Ukryj w zasobniku"
+msgstr "Skjul i systembakken"
+
+#. Always on top
+msgid "Zawsze na wierzchu"
+msgstr "Altid øverst"
+
+#. Theme
+msgid "Motyw"
+msgstr "Tema"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak system)"
+msgstr "Automatisk (følg systemet)"
+
+#. Clipboard
+msgid "Schowek"
+msgstr "Udklipsholder"
+
+#. Copy the URL to the clipboard
+msgid "Skopiuj URL do schowka"
+msgstr "Kopiér URL til udklipsholderen"
+
+#. Copy the current song title to the clipboard
+msgid "Kopiuj tytuł aktualnie granego utworu do schowka"
+msgstr "Kopiér sangens titel til udklipsholderen"
+
+#. Play the stream URL from the clipboard
+msgid "Włącz radiostację z adresu URL w schowku"
+msgstr "Afspil URL fra udklipsholderen"
+
+#. Sleep timer
+msgid "Wyłącznik czasowy"
+msgstr "Sleeptimer"
+
+#. Sleep timer off
+msgid "Wyłącznik czasowy wył."
+msgstr "Sleeptimer fra"
+
+#. Stop after 5 min
+msgid "Wyłącz po 5 min"
+msgstr "Stop efter 5 min"
+
+#. Stop after 10 min
+msgid "Wyłącz po 10 min"
+msgstr "Stop efter 10 min"
+
+#. Stop after 15 min
+msgid "Wyłącz po 15 min"
+msgstr "Stop efter 15 min"
+
+#. Stop after 20 min
+msgid "Wyłącz po 20 min"
+msgstr "Stop efter 20 min"
+
+#. Stop after 30 min
+msgid "Wyłącz po 30 min"
+msgstr "Stop efter 30 min"
+
+#. Stop after 45 min
+msgid "Wyłącz po 45 min"
+msgstr "Stop efter 45 min"
+
+#. Stop after 60 min
+msgid "Wyłącz po 60 min"
+msgstr "Stop efter 60 min"
+
+#. Stop after 90 min
+msgid "Wyłącz po 90 min"
+msgstr "Stop efter 90 min"
+
+#. Stop after 120 min
+msgid "Wyłącz po 120 min"
+msgstr "Stop efter 120 min"
+
+#. Stop after the current song
+msgid "Wyłącz po bieżącym utworze"
+msgstr "Stop efter denne sang"
+
+#. Translations folder…
+msgid "Folder tłumaczeń…"
+msgstr "Mappe med oversættelser…"
+
+#. About
+msgid "O programie"
+msgstr "Om RadioPyra"
+
+#. Quit RadioPyra
+msgid "Zamknij RadioPyra"
+msgstr "Afslut RadioPyra"
+
+#. search…
+msgid "szukaj…"
+msgstr "søg…"
+
+#. Country
+msgid "Kraj"
+msgstr "Land"
+
+#. Genre
+msgid "Gatunek"
+msgstr "Genre"
+
+#. Codec
+msgid "Kodek"
+msgstr "Codec"
+
+#. Only favorites
+msgid "Tylko ulubione"
+msgstr "Kun favoritter"
+
+#. Only my stations
+msgid "Tylko moje stacje"
+msgstr "Kun mine stationer"
+
+#. Clear filters
+msgid "Wyczyść filtry"
+msgstr "Ryd filtre"
+
+#. Filters
+msgid "Filtry"
+msgstr "Filtre"
+
+#. Stations found: {}
+msgid "Znaleziono radiostacji: {}"
+msgstr "Fundne stationer: {}"
+
+#. Found: {} · {}
+msgid "Znaleziono: {} · {}"
+msgstr "Fundet: {} · {}"
+
+#. Title
+msgid "Tytuł"
+msgstr "Titel"
+
+#.   Country
+msgid "  Kraj"
+msgstr "  Land"
+
+#.   Genre
+msgid "  Typ"
+msgstr "  Genre"
+
+#.   Language
+msgid "  Język"
+msgstr "  Sprog"
+
+#. Choose source
+msgid "Wybierz źródło"
+msgstr "Vælg kilde"
+
+#. Main address
+msgid "Adres główny"
+msgstr "Hovedadresse"
+
+#. Alternative address
+msgid "Adres alternatywny"
+msgstr "Alternativ adresse"
+
+#. Delete the station
+msgid "Usuń radiostację"
+msgstr "Slet stationen"
+
+#. Buffer: {}%
+msgid "Bufor: {}%"
+msgstr "Buffer: {} %"
+
+#. Next station
+msgid "Następna radiostacja"
+msgstr "Næste station"
+
+#. Hide window
+msgid "Ukryj okno"
+msgstr "Skjul vinduet"
+
+#. Show window
+msgid "Pokaż okno"
+msgstr "Vis vinduet"
+
+#. no access to the registry
+msgid "brak dostępu do rejestru"
+msgstr "ingen adgang til registreringsdatabasen"
+
+#. unknown program path
+msgid "nieznana ścieżka programu"
+msgstr "programmets sti er ukendt"
+
+#. registry error {rc}
+msgid "błąd rejestru {rc}"
+msgstr "fejl {rc} i registreringsdatabasen"
+
+#. no configuration folder
+msgid "brak katalogu konfiguracji"
+msgstr "ingen konfigurationsmappe"
+
+#. no home folder
+msgid "brak katalogu domowego"
+msgstr "ingen hjemmemappe"
+
+#. Do you really want to delete the station “{name}”?
+msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
+msgstr "Er du sikker på, at du vil slette stationen ”{name}”?"
+
+#. Delete the whole song history?
+msgid "Usunąć całą historię utworów?"
+msgstr "Vil du slette hele sanghistorikken?"
+
+#. Enter the station title.
+msgid "Podaj tytuł radiostacji."
+msgstr "Angiv stationens titel."
+
+#. Enter at least one address starting with http:// or https://
+msgid "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+msgstr "Angiv mindst én adresse med http:// eller https://"
+
+#. You already have a station with this address.
+msgid "Masz już stację z tym adresem."
+msgstr "Du har allerede en station med denne adresse."
+
+#. User data is not available.
+msgid "Brak dostępu do danych użytkownika."
+msgstr "Brugerdata er ikke tilgængelige."
+
+#. Default system device
+msgid "Domyślne urządzenie systemowe"
+msgstr "Systemets standardenhed"
+
+#. Data folder: {dir}
+msgid "Folder danych: {dir}"
+msgstr "Datamappe: {dir}"
+
+#. {taken} shortcuts are taken by another program.
+msgid "{taken} skrótów zajmuje inny program."
+msgstr "Genveje, der bruges af et andet program: {taken}."
+
+#. Saved.
+msgid "Zapisano."
+msgstr "Gemt."
+
+#. The search history has been cleared.
+msgid "Historia wyszukiwania została usunięta."
+msgstr "Søgehistorikken er ryddet."
+
+#. Do you really want to delete all favorite stations?
+msgid "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+msgstr "Er du sikker på, at du vil slette alle favoritstationer?"
+
+#. All favorites have been deleted.
+msgid "Usunięto wszystkie ulubione."
+msgstr "Alle favoritter er slettet."
+
+#. Export favorites
+msgid "Eksport ulubionych"
+msgstr "Eksportér favoritter"
+
+#. RadioPyra favorites (JSON)
+msgid "Ulubione RadioPyra (JSON)"
+msgstr "RadioPyra-favoritter (JSON)"
+
+#. M3U playlist
+msgid "Lista odtwarzania M3U"
+msgstr "M3U-playliste"
+
+#. PLS playlist
+msgid "Lista odtwarzania PLS"
+msgstr "PLS-playliste"
+
+#. Exported {n} favorites.
+msgid "Wyeksportowano {n} ulubionych."
+msgstr "Eksporterede favoritter: {n}."
+
+#. Export error: {e}
+msgid "Błąd eksportu: {e}"
+msgstr "Fejl ved eksport: {e}"
+
+#. Import favorites
+msgid "Import ulubionych"
+msgstr "Importér favoritter"
+
+#. RadioPyra or RadioSure favorites, or a playlist
+msgid "Ulubione RadioPyra, RadioSure lub lista odtwarzania"
+msgstr "Favoritter fra RadioPyra eller RadioSure, eller en playliste"
+
+#. The file cannot be read.
+msgid "Nie można odczytać pliku."
+msgstr "Filen kan ikke læses."
+
+#. Import error: {e}
+msgid "Błąd importu: {e}"
+msgstr "Fejl ved import: {e}"
+
+#. Imported {n} favorites.
+msgid "Zaimportowano {n} ulubionych."
+msgstr "Importerede favoritter: {n}."
+
+#. This is not a RadioPyra favorites file.
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "Filen indeholder ikke RadioPyra-favoritter."
+
+#. Favorites ({f}), station history ({h}) and search phrases ({q})
+msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
+msgstr "Favoritter ({f}), stationshistorik ({h}) og søgninger ({q})"
+
+#. Station database: {count} stations, updated {date}
+msgid "Baza stacji: {count} stacji, aktualizacja {date}"
+msgstr "Stationsdatabase: {count} stationer, opdateret {date}"
+
+#. Checking…
+msgid "Sprawdzanie…"
+msgstr "Søger…"
+
+#. Could not prepare the translations folder: {e}
+msgid "Nie udało się przygotować folderu tłumaczeń: {e}"
+msgstr "Mappen med oversættelser kunne ikke klargøres: {e}"
+
+#. The clipboard does not contain an http(s) address
+msgid "Schowek nie zawiera adresu http(s)"
+msgstr "Der er ingen http(s)-adresse i udklipsholderen"
+
+#. User data error: {e}
+msgid "Błąd danych użytkownika: {e}"
+msgstr "Fejl i brugerdata: {e}"
+
+#. Updated to version {v}.
+msgid "Zaktualizowano do wersji {v}."
+msgstr "Opdateret til version {v}."
+
+#. Imported from RadioSure: {f} favorites, {h} history entries
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
+msgstr "Overført fra RadioSure – favoritter: {f}, historik: {h}"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
+msgstr "Overført fra RadioSure – favoritter: {f}, historik: {h}, egne stationer: {o}"
+
+#. not in the database
+msgid "poza bazą"
+msgstr "ikke i databasen"
+
+#. Playing
+msgid "Odtwarzanie"
+msgstr "Afspiller"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "Ny version: RadioPyra {v} – klik for at se den"
+
+#. RadioPyra – internet radio
+msgid "RadioPyra – radio internetowe"
+msgstr "RadioPyra – internetradio"
+
+#. RadioPyra {v} is available
+msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr "Ny version: RadioPyra {v}"
+
+#. Downloading the station database…
+msgid "Pobieranie bazy stacji…"
+msgstr "Henter stationsdatabasen…"
+
+#. No station database
+msgid "Brak bazy stacji"
+msgstr "Ingen stationsdatabase"
+
+#. Could not download the station database – check your internet connection.
+#.
+#. RadioPyra will try again in 30 seconds.
+msgid ""
+"Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n"
+"\n"
+"RadioPyra spróbuje ponownie za 30 sekund."
+msgstr ""
+"Stationsdatabasen kunne ikke hentes – kontrollér internetforbindelsen.\n"
+"\n"
+"RadioPyra prøver igen om 30 sekunder."
+
+#. favorites
+msgid "ulubione"
+msgstr "favoritter"
+
+#. my stations
+msgid "moje stacje"
+msgstr "mine stationer"
+
+#. Connecting…
+msgid "Łączenie…"
+msgstr "Forbinder…"
+
+#. Buffering…
+msgid "Buforowanie…"
+msgstr "Bufferlagrer…"
+
+#. Playing (00:00)
+msgid "Odtwarzanie (00:00)"
+msgstr "Afspiller (00:00)"
+
+#. Stopped after the song (sleep timer)
+msgid "Zatrzymano po utworze (wyłącznik czasowy)"
+msgstr "Stoppet efter sangen (sleeptimer)"
+
+#. Error: {e}
+msgid "Błąd: {e}"
+msgstr "Fejl: {e}"
+
+#. Error
+msgid "Błąd"
+msgstr "Fejl"
+
+#. Nothing is playing.
+msgid "Nic nie jest odtwarzane."
+msgstr "Der afspilles ikke noget."
+
+#. Recording: {e}
+msgid "Nagrywanie: {e}"
+msgstr "Optagelse: {e}"
+
+#. Saved: {name}
+msgid "Zapisano: {name}"
+msgstr "Gemt: {name}"
+
+#. Stopped (sleep timer)
+msgid "Zatrzymano (wyłącznik czasowy)"
+msgstr "Stoppet (sleeptimer)"
+
+#. Reconnecting ({attempt}/{max})…
+msgid "Ponowne łączenie ({attempt}/{max})…"
+msgstr "Forbinder igen ({attempt}/{max})…"
+
+#. Station “{name}” not found
+msgid "Nie znaleziono stacji „{name}”"
+msgstr "Stationen ”{name}” blev ikke fundet"
+
+#. No station address in the file: {name}
+msgid "W pliku nie ma adresu radiostacji: {name}"
+msgstr "Ingen stationsadresse i filen: {name}"
+
+#. Proxy: enter the server and port.
+msgid "Proxy: podaj serwer i port."
+msgstr "Proxy: angiv server og port."
+
+#. The system could not store the proxy password. It will work until you close the program.
+msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
+msgstr "Systemet kunne ikke gemme adgangskoden til proxyen. Den virker, indtil du lukker programmet."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Fejl: Proxyserveren afviste brugernavnet eller adgangskoden. Se Indstillinger → Netværk."
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Fejl: Ingen forbindelse til proxyserveren. Se Indstillinger → Netværk."
+
+#. No proxy is set in the system now.
+msgid "Teraz w systemie nie ma ustawionego proxy."
+msgstr "Ingen proxy i systemet lige nu."
+
+#. configuration script (PAC)
+msgid "skrypt konfiguracji (PAC)"
+msgstr "konfigurationsscript (PAC)"
+
+#. The system uses a configuration script (PAC), which RadioPyra does not support here. Enter the proxy below.
+msgid "System używa skryptu konfiguracji (PAC), którego RadioPyra tu nie obsługuje. Wpisz proxy poniżej."
+msgstr "Systemet bruger et konfigurationsscript (PAC), som RadioPyra ikke understøtter her. Angiv proxyen nedenfor."
+
+#. In the system now: {proxy}
+msgid "Teraz w systemie: {proxy}"
+msgstr "I systemet lige nu: {proxy}"
+
+#. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
+msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
+msgstr "RadioPyra henter installationsprogrammet, kontrollerer, at det er ægte, og genstarter i den nye version. Dine favoritter og indstillinger bliver, hvor de er."
+
+#. This copy was not set up by the installer, so download the new version from the website. Your favorites and settings stay.
+msgid "Ta kopia nie pochodzi z instalatora, więc pobierz nową wersję ze strony. Ulubione i ustawienia zostają."
+msgstr "Denne kopi er ikke installeret med installationsprogrammet, så hent den nye version fra hjemmesiden. Dine favoritter og indstillinger bliver, hvor de er."
+
+#. Downloading the installer…
+msgid "Pobieranie instalatora…"
+msgstr "Henter installationsprogrammet…"
+
+#. The update could not be downloaded: {e}
+msgid "Nie udało się pobrać aktualizacji: {e}"
+msgstr "Opdateringen kunne ikke hentes: {e}"
+
+#. The downloaded file is not the announced installer, so it was not started. Try again later or get it from the website.
+msgid "Pobrany plik nie jest zapowiedzianym instalatorem, więc nie został uruchomiony. Spróbuj później albo pobierz go ze strony."
+msgstr "Den hentede fil er ikke det forventede installationsprogram og blev derfor ikke startet. Prøv igen senere, eller hent det fra hjemmesiden."
+
+#. The installer could not be started: {e}
+msgid "Nie udało się uruchomić instalatora: {e}"
+msgstr "Installationsprogrammet kunne ikke startes: {e}"
+
+#. Installing… RadioPyra will restart in a moment.
+msgid "Instalowanie… RadioPyra zaraz uruchomi się ponownie."
+msgstr "Installerer… RadioPyra starter igen om et øjeblik."
+
+#. The installation did not take place. You still have the previous version.
+msgid "Instalacja nie doszła do skutku. Masz nadal dotychczasową wersję."
+msgstr "Installationen blev ikke gennemført. Du har stadig den tidligere version."
+
+#. There is a new version: {v}
+msgid "Jest nowa wersja: {v}"
+msgstr "Der er en ny version: {v}"
+
+#. You have the latest version.
+msgid "Masz najnowszą wersję."
+msgstr "Du har den nyeste version."
+
+#. Could not check, try again later.
+msgid "Nie udało się sprawdzić, spróbuj później."
+msgstr "Søgningen mislykkedes, prøv igen senere."
+
+#. Command line parameters:
+#.   --play  – play a station (the first search result or the last one)
+#.   --search "phrase"  – put a phrase in the search box
+#.   --station "name"  – play the station with this name
+#.   --compact  – start in the collapsed view
+#.   --theme auto|light|dark  – theme
+#.   --lang CODE  – interface language, e.g. pl, en, de
+#.   --eq 0..6  – equalizer (0 off, 1 jazz, 2 pop, 3 rock, 4 classical, 5 bass, 6 speech)
+#.   --record  – record as soon as a station plays
+#.   --record-track  – record the current song only
+#.   --sleep N  – sleep timer after N minutes
+#.   --url address  – play a stream that is not in the database
+#.   --hidden  – start hidden in the tray
+#. To the running program (control from other applications):
+#.   --toggle, --stop, --mute, --next, --prev, --record, --show, --quit
+#.   --new-instance  – start a separate copy
+#.
+#. User data (favorites, history, settings): piwnica.pyra
+#. Station database: fresh.pyra (updated daily from radiopyra.com)
+msgid ""
+"Parametry wiersza poleceń:\n"
+"--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
+"--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--station \"nazwa\"  – włącz stację o tej nazwie\n"
+"--compact  – uruchom w widoku zwiniętym\n"
+"--theme auto|light|dark  – motyw\n"
+"--lang KOD  – język interfejsu, np. pl, en, de\n"
+"--eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n"
+"--record  – nagrywaj od razu po włączeniu stacji\n"
+"--record-track  – nagraj tylko bieżący utwór\n"
+"--sleep N  – wyłącznik czasowy po N minutach\n"
+"--url adres  – włącz strumień spoza bazy\n"
+"--hidden  – uruchom ukryty w zasobniku\n"
+"Do działającego programu (sterowanie z innych aplikacji):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – uruchom osobną kopię\n"
+"\n"
+"Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n"
+"Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)"
+msgstr ""
+"Kommandolinjeparametre:\n"
+"--play  – afspil en station (det første søgeresultat eller den seneste)\n"
+"--search \"tekst\"  – skriv en tekst i søgefeltet\n"
+"--station \"navn\"  – afspil stationen med dette navn\n"
+"--compact  – start i kompakt visning\n"
+"--theme auto|light|dark  – tema\n"
+"--lang KODE  – programmets sprog, f.eks. da, en, de\n"
+"--eq 0..6  – equalizer (0 fra, 1 jazz, 2 pop, 3 rock, 4 klassisk, 5 bas, 6 tale)\n"
+"--record  – optag, så snart en station afspilles\n"
+"--record-track  – optag kun den aktuelle sang\n"
+"--sleep N  – sleeptimer efter N minutter\n"
+"--url adresse  – afspil en stream, der ikke er i databasen\n"
+"--hidden  – start skjult i systembakken\n"
+"Til det kørende program (styring fra andre programmer):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – start en særskilt kopi\n"
+"\n"
+"Brugerdata (favoritter, historik, indstillinger): piwnica.pyra\n"
+"Stationsdatabase: fresh.pyra (opdateres dagligt fra radiopyra.com)"

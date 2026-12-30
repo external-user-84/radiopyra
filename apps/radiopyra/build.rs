@@ -1,14 +1,92 @@
+use std::collections::HashSet;
+use std::path::Path;
+
+// the list of languages and the reader of .po files, as in the program
+#[allow(dead_code)]
+#[path = "../../crates/radiopyra-app/src/lang.rs"]
+mod lang;
+#[allow(dead_code)]
+#[path = "../../crates/radiopyra-app/src/po.rs"]
+mod po;
+
 fn main() {
-    // English text for the windows lives in translations/en/LC_MESSAGES/radiopyra.po
-    // (Polish is the source language). No per-component context, so the same
-    // file also serves the Rust messages (src/i18n.rs).
+    // No per-component context, so that the same texts also serve the Rust
+    // messages (src/i18n.rs).
     let config = slint_build::CompilerConfiguration::new()
-        .with_bundled_translations("translations")
         .with_default_translation_context(slint_build::DefaultTranslationContext::None);
     slint_build::compile_with_config("ui/main.slint", config).expect("Slint UI must compile");
-    println!("cargo:rerun-if-changed=translations");
+    own_translate_function();
+    pack_translations();
     copy_ffmpeg_dlls();
     windows_resources();
+}
+
+/// `@tr()` asks `crate::i18n` for its text.
+///
+/// Slint can bundle translations, but then no language can be added while
+/// the program runs, and its interface for other translators needs a crate
+/// that we do not have (decision D20). So the one function that the generated
+/// code calls for every `@tr()` is replaced by ours, which takes the same
+/// arguments. If a new Slint generates something else, the build stops here.
+fn own_translate_function() {
+    const SLINTS: &str = "slint::private_unstable_api::translate";
+    let out = std::env::var("OUT_DIR").expect("set by Cargo");
+    let path = Path::new(&out).join("main.rs");
+    let code = std::fs::read_to_string(&path).expect("written by slint_build");
+    // the tokens are separated by spaces
+    let spaced = SLINTS.replace("::", " :: ");
+    let calls = code.matches(&format!("{spaced} (")).count();
+    let code = code.replace(&format!("{spaced} ("), "crate :: i18n :: slint_translate (");
+    let marked = std::fs::read_dir("ui")
+        .expect("the ui folder")
+        .flatten()
+        .filter_map(|f| std::fs::read_to_string(f.path()).ok())
+        .any(|text| text.contains("@tr("));
+    assert!(
+        marked && calls > 100 && !code.contains("translate_from_bundle") && !code.contains(&spaced),
+        "Slint no longer calls {SLINTS} for @tr() ({calls} calls found): \
+         see own_translate_function in build.rs and src/i18n.rs"
+    );
+    std::fs::write(&path, code).expect("OUT_DIR is writable");
+}
+
+/// Pack the `.po` files into `translations.zst`. Its parts are separated by
+/// U+0002, and a part's name and its texts by U+0001; no text contains these.
+/// There is the template, the source texts, which are those of the template,
+/// and for each language its texts in the same order.
+fn pack_translations() {
+    println!("cargo:rerun-if-changed=translations");
+    println!("cargo:rerun-if-changed=../../crates/radiopyra-app/src/lang.rs");
+    println!("cargo:rerun-if-changed=../../crates/radiopyra-app/src/po.rs");
+    let template = std::fs::read_to_string("translations/radiopyra.pot")
+        .expect("run translations/update-po.py");
+    let sources = po::ids(&template);
+    let known: HashSet<&str> = sources.iter().map(String::as_str).collect();
+    let mut parts = vec![
+        format!("template\u{1}{template}"),
+        format!("sources\u{1}{}", sources.join("\u{1}")),
+    ];
+    for l in lang::LANGUAGES.iter().filter(|l| !l.is_polish()) {
+        let path = format!("translations/{}/LC_MESSAGES/radiopyra.po", l.code);
+        // a missing file is an empty one: everything in English
+        let catalog = po::read(&std::fs::read(&path).unwrap_or_default(), &known);
+        for p in catalog.problems {
+            // the tests refuse such a file, but it can be tried out
+            if p.reason != po::Reason::Empty {
+                let reason = p.reason.describe(false);
+                println!("cargo:warning={path}, line {}, left out: {reason}", p.line);
+            }
+        }
+        let texts: Vec<&str> = sources
+            .iter()
+            .map(|s| catalog.texts.iter().find(|(id, _)| id == s))
+            .map(|t| t.map_or("", |(_, text)| text))
+            .collect();
+        parts.push(format!("{}\u{1}{}", l.code, texts.join("\u{1}")));
+    }
+    let packed = zstd::encode_all(parts.join("\u{2}").as_bytes(), 19).expect("in memory");
+    let dir = std::env::var("OUT_DIR").expect("set by Cargo");
+    std::fs::write(Path::new(&dir).join("translations.zst"), packed).expect("OUT_DIR is writable");
 }
 
 /// Icon, file properties (name, version, author) and manifest of the exe.

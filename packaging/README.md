@@ -6,7 +6,7 @@ Jednorazowo:
 
 1. **MSYS2** (`winget install MSYS2.MSYS2`), a w nim:
    `pacman -S --needed make diffutils tar xz mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-pkgconf`
-2. **Inno Setup 6** (`winget install JRSoftware.InnoSetup`).
+2. **Inno Setup 6**, co najmniej 6.5.2 (`winget install JRSoftware.InnoSetup`).
 3. Minimalny FFmpeg (ok. 2,5 MB zamiast ~150 MB; kilka minut):
    w powłoce *MSYS2 UCRT64* w katalogu repozytorium `bash tools/ffmpeg-min/build.sh`
    → `tools/ffmpeg-min/out`.
@@ -48,6 +48,32 @@ Budują się w GitHub Actions (`release.yml`), ale skrypty działają też lokal
 Ograniczenia: we Flatpaku „Uruchom wraz z systemem” nie działa (wymaga portalu
 Background); w wersji przenośnej Windows panel multimediów pokazuje „Nieznana
 aplikacja” (nazwę bierze ze skrótu w menu Start, który tworzy instalator).
+
+## Języki
+
+Instalator, wpisy w menu Linuksa i opis w sklepach z programami są w tych samych
+17 językach co program.
+
+* **Windows** (`packaging/windows/radiopyra.iss`): instalator sam bierze język
+  wyświetlania Windows i o nic nie pyta; gdy takiego języka nie ma, mówi po
+  angielsku (dlatego `en` jest pierwszy na liście `[Languages]`). Odmiany regionalne
+  (de-AT, es-MX, pt-BR, nn-NO) trafiają do swojego języka. Język poprzedniej
+  instalacji się nie liczy (`UsePreviousLanguage=no`), bo pierwsze wersje znały tylko
+  polski i angielski. Inny język na próbę: `RadioPyra-<wersja>-setup.exe /LANG=cs`
+  (kody jak w programie).
+* Komunikaty kreatora pochodzą z plików `.isl` dołączonych do Inno Setup. Chińskiego
+  uproszczonego tam nie ma, więc `packaging/windows/languages/ChineseSimplified.isl`
+  to nasze własne tłumaczenie. Kompilator ostrzega, gdy nowsze Inno Setup ma komunikat,
+  którego tam brakuje (do czasu dopisania będzie po angielsku). Brak któregoś pliku
+  językowego albo za stare Inno Setup przerywa budowę z komunikatem.
+* Licencja zostaje po angielsku: GNU GPL nie ma oficjalnych tłumaczeń.
+* **Linux**: `com.radiopyra.RadioPyra.desktop` i `.metainfo.xml` (tu `zh` i `pt` bez
+  kraju, żeby pasowały do wszystkich odmian).
+* **macOS**: lista `CFBundleLocalizations` w `build-dmg.sh`; dzięki niej menu i okna
+  dodawane przez system są w języku użytkownika.
+
+Nowy język dopisuje się w `[Languages]` i `[CustomMessages]` skryptu instalatora,
+w obu plikach dla Linuksa i na liście dla macOS.
 
 ## GitHub Actions
 

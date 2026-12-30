@@ -5,17 +5,20 @@
 //!    signature with the public key(s) built into the app.
 //! 2. If the version is newer than ours, download the database file, checking
 //!    size and SHA-256 while it streams.
-//! 3. Decompress to `fresh.pyra.new`, check SHA-256 again, open it, run
+//! 3. Decompress to `fresh.pyra.unpacked`, check SHA-256 again, open it, run
 //!    `PRAGMA quick_check` and compare the station count with the manifest.
+//!    Only then does it become `fresh.pyra.new`: the program may be closed
+//!    at any moment, and what has that name is installed on the next start.
 //! 4. [`install_pending`] swaps it in. On Windows an open database cannot be
 //!    replaced, so the app calls it when the database is closed (at start-up
 //!    or after closing its connection). The previous file is kept as
 //!    `fresh.pyra.bak`.
 //!
-//! Any failure leaves the current database untouched.
+//! Any failure leaves the current database untouched. [`repair`] gets rid of
+//! an incomplete one, which versions up to 1.0.0-beta.2 could install.
 
 use std::fs::{self, File};
-use std::io::{BufReader, BufWriter, Read, Write};
+use std::io::{BufReader, BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -124,9 +127,10 @@ pub fn check_and_download(
     }
     // already downloaded and waiting for the next start: nothing to fetch
     let new_db = cfg.dir.join(format!("{DB_FILE}.new"));
-    if StationDb::open(&new_db)
-        .and_then(|db| db.version())
-        .is_ok_and(|v| v >= m.version)
+    if is_whole(&new_db).unwrap_or(false)
+        && StationDb::open(&new_db)
+            .and_then(|db| db.version())
+            .is_ok_and(|v| v >= m.version)
     {
         return Ok(UpdateOutcome::Downloaded {
             version: m.version,
@@ -147,10 +151,12 @@ pub fn check_and_download(
 
     fs::create_dir_all(&cfg.dir)?;
     let part = cfg.dir.join(format!("{DB_FILE}.zst.part"));
-    let result = download_and_verify(&m, file_url.as_str(), &part, &new_db, cancel);
+    let unpacked = cfg.dir.join(format!("{DB_FILE}.unpacked"));
+    let result = download_and_verify(&m, file_url.as_str(), &part, &unpacked, cancel)
+        .and_then(|()| Ok(fs::rename(&unpacked, &new_db)?));
     let _ = fs::remove_file(&part);
     if result.is_err() {
-        let _ = fs::remove_file(&new_db);
+        let _ = fs::remove_file(&unpacked);
     }
     result?;
     Ok(UpdateOutcome::Downloaded {
@@ -164,7 +170,7 @@ fn download_and_verify(
     m: &Manifest,
     url: &str,
     part: &Path,
-    new_db: &Path,
+    unpacked: &Path,
     cancel: Option<&Arc<Cancel>>,
 ) -> Result<(), UpdateError> {
     // 1. Download with size limit and running hash.
@@ -203,7 +209,7 @@ fn download_and_verify(
         let input = BufReader::new(File::open(part)?);
         let dec = zstd::Decoder::new(input)?;
         let mut dec = dec.take(m.db_size + 1);
-        let mut out = BufWriter::new(File::create(new_db)?);
+        let mut out = BufWriter::new(File::create(unpacked)?);
         let mut h = Sha256::new();
         let mut buf = vec![0u8; 1 << 16];
         let mut total = 0u64;
@@ -220,12 +226,14 @@ fn download_and_verify(
             out.write_all(&buf[..n])?;
         }
         out.flush()?;
+        // on the disk before it gets its final name
+        out.get_ref().sync_all()?;
         if total != m.db_size || hex::encode(h.finalize()) != m.db_sha256 {
             return Err(UpdateError::Mismatch("db sha256"));
         }
     }
     // 3. Open and sanity-check.
-    let db = StationDb::open(new_db)?;
+    let db = StationDb::open(unpacked)?;
     if !db.quick_check()? {
         return Err(UpdateError::Mismatch("quick_check"));
     }
@@ -235,11 +243,56 @@ fn download_and_verify(
     Ok(())
 }
 
+/// Is there a database, and is it complete? The header of an SQLite file
+/// tells how many pages it has; one that was not written to its end has fewer.
+fn is_whole(path: &Path) -> std::io::Result<bool> {
+    let mut head = [0u8; 32];
+    let size = match File::open(path).and_then(|mut f| {
+        let size = f.metadata()?.len();
+        f.read_exact(&mut head)?;
+        Ok(size)
+    }) {
+        Ok(size) => size,
+        Err(e) if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::UnexpectedEof) => {
+            return Ok(false);
+        }
+        Err(e) => return Err(e),
+    };
+    let page = match u16::from_be_bytes([head[16], head[17]]) {
+        1 => 65536,
+        n => u64::from(n),
+    };
+    let pages = u32::from_be_bytes([head[28], head[29], head[30], head[31]]);
+    Ok(head.starts_with(b"SQLite format 3\0") && size == page * u64::from(pages))
+}
+
+/// Replace an incomplete `fresh.pyra` by the previous one, or remove it when
+/// there is none, so that it is downloaded anew. Returns `true` if it did.
+/// Call only while no connection to `fresh.pyra` is open.
+pub fn repair(dir: &Path) -> std::io::Result<bool> {
+    let current = dir.join(DB_FILE);
+    if !current.exists() || is_whole(&current)? {
+        return Ok(false);
+    }
+    let backup = dir.join(format!("{DB_FILE}.bak"));
+    if is_whole(&backup)? {
+        fs::rename(&backup, &current)?;
+    } else {
+        fs::remove_file(&current)?;
+    }
+    Ok(true)
+}
+
 /// Activate a verified `fresh.pyra.new`. Returns `true` if one was installed.
 /// Call only while no connection to `fresh.pyra` is open.
 pub fn install_pending(dir: &Path) -> std::io::Result<bool> {
     let new_db = dir.join(format!("{DB_FILE}.new"));
     if !new_db.exists() {
+        return Ok(false);
+    }
+    if !is_whole(&new_db)? {
+        // left by a version that unpacked under this name and was closed
+        fs::remove_file(&new_db)?;
         return Ok(false);
     }
     let current = dir.join(DB_FILE);
@@ -256,4 +309,151 @@ pub fn install_pending(dir: &Path) -> std::io::Result<bool> {
         return Err(e);
     }
     Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::BufRead;
+    use std::net::TcpListener;
+
+    use super::*;
+    use crate::build::{clean, write_db_with_min};
+    use crate::model::RbStation;
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("radiopyra-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn write_db(path: &Path, version: &str) {
+        let raw = (0..200)
+            .map(|n| RbStation {
+                stationuuid: n.to_string(),
+                name: format!("Radio {n}"),
+                url: format!("https://stream.example/{n}"),
+                lastcheckok: 1,
+                ..Default::default()
+            })
+            .collect();
+        write_db_with_min(path, &clean(raw).0, "test", 0).unwrap();
+        let conn = rusqlite::Connection::open(path).unwrap();
+        let sql = "UPDATE meta SET value = ?1 WHERE key = 'generated_at'";
+        assert_eq!(conn.execute(sql, [version]).unwrap(), 1);
+    }
+
+    fn cut(path: &Path) {
+        let bytes = fs::read(path).unwrap();
+        fs::write(path, &bytes[..bytes.len() / 2]).unwrap();
+    }
+
+    #[test]
+    fn an_unfinished_database_is_not_used() {
+        let dir = folder("whole");
+        let file = |end: &str| dir.join(format!("{DB_FILE}{end}"));
+        write_db(&file(""), "1");
+        assert!(is_whole(&file("")).unwrap());
+        assert!(!is_whole(&file(".none")).unwrap());
+        assert!(!repair(&dir).unwrap(), "nothing to repair");
+
+        // the program was closed while it unpacked an update
+        write_db(&file(".new"), "2");
+        cut(&file(".new"));
+        assert!(!install_pending(&dir).unwrap());
+        assert!(!file(".new").exists());
+        assert_eq!(installed_version(&dir).as_deref(), Some("1"));
+
+        // a whole one is installed, and the old one is kept
+        write_db(&file(".new"), "2");
+        assert!(install_pending(&dir).unwrap());
+        assert_eq!(installed_version(&dir).as_deref(), Some("2"));
+
+        // beta.2 has installed an incomplete one: back to the one before
+        cut(&file(""));
+        assert!(repair(&dir).unwrap());
+        assert_eq!(installed_version(&dir).as_deref(), Some("1"));
+
+        // and without one before: as on the first start
+        for damage in [&b"SQLite format 3\0"[..], b"", &[0; 5000]] {
+            fs::write(file(""), damage).unwrap();
+            assert!(repair(&dir).unwrap());
+            assert!(!file("").exists());
+        }
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Serves the files of a folder.
+    fn serve(dir: PathBuf) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+                let first = lines.next().unwrap().unwrap();
+                while lines.next().is_some_and(|l| l.is_ok_and(|l| !l.is_empty())) {}
+                let name = first.split(' ').nth(1).unwrap().trim_start_matches('/');
+                let body = fs::read(dir.join(name)).unwrap();
+                let size = body.len();
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {size}\r\nConnection: close\r\n\r\n"
+                );
+                let _ = stream.write_all(&[head.as_bytes(), &body].concat());
+            }
+        });
+        format!("http://{address}/manifest.json")
+    }
+
+    #[test]
+    fn downloading_and_installing() {
+        let server = folder("server");
+        let dir = folder("client");
+        write_db(&server.join("source.pyra"), "2");
+        let keys = package::generate_keypair().unwrap();
+        let secret = package::parse_secret(&keys.secret_hex).unwrap();
+        let publish = server.join("publish");
+        let packed = package::pack(&server.join("source.pyra"), &publish, &secret, 3).unwrap();
+        let cfg = UpdateConfig {
+            manifest_url: serve(publish),
+            trusted_keys: vec![package::parse_public(&keys.public_hex).unwrap()],
+            dir: dir.clone(),
+        };
+        let names = || {
+            let files = fs::read_dir(&dir).unwrap().flatten();
+            let mut names: Vec<_> = files
+                .map(|f| f.file_name().into_string().unwrap())
+                .collect();
+            names.sort();
+            names
+        };
+
+        // leftovers of an interrupted download do no harm
+        write_db(&dir.join(DB_FILE), "1");
+        fs::write(dir.join("fresh.pyra.unpacked"), "half").unwrap();
+        write_db(&dir.join("fresh.pyra.new"), "2");
+        cut(&dir.join("fresh.pyra.new"));
+        let done = |o| matches!(o, UpdateOutcome::Downloaded { .. });
+        assert!(done(check_and_download(&cfg, None).unwrap()));
+        assert_eq!(names(), ["fresh.pyra", "fresh.pyra.new"]);
+        assert!(is_whole(&dir.join("fresh.pyra.new")).unwrap());
+
+        // waiting for the next start: not fetched again
+        let stored = fs::read(&packed.file_path).unwrap();
+        fs::write(&packed.file_path, "something else").unwrap();
+        assert!(done(check_and_download(&cfg, None).unwrap()));
+        assert!(install_pending(&dir).unwrap());
+        assert!(matches!(
+            check_and_download(&cfg, None).unwrap(),
+            UpdateOutcome::UpToDate { .. }
+        ));
+
+        // a wrong file changes nothing
+        write_db(&dir.join(DB_FILE), "1");
+        assert!(check_and_download(&cfg, None).is_err());
+        assert_eq!(names(), ["fresh.pyra", "fresh.pyra.bak"]);
+        fs::write(&packed.file_path, stored).unwrap();
+        assert!(done(check_and_download(&cfg, None).unwrap()));
+        fs::remove_dir_all(&dir).unwrap();
+        fs::remove_dir_all(&server).unwrap();
+    }
 }

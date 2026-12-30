@@ -56,6 +56,8 @@ Na życzenie: okno główne odwzorowuje układ RadioSure – stały rozmiar 490�
 
 ## D10. Tłumaczenia w gettext, ustawienia w `piwnica.pyra` (2026-12-02)
 
+> Od 2026-12-30 języków jest 17, a teksty okien nie są już wkompilowane przez Slint: zob. D20. Format `.po` zostaje.
+
 Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 
 * **Tłumaczenia: gettext (`.po`) zamiast Fluent (F8.2).** Slint ma wbudowane tłumaczenia `@tr()` oparte na gettext. Jeden plik `translations/en/LC_MESSAGES/radiopyra.po` obsługuje okna i komunikaty z Rust. Format `.po` jest tak samo przyjazny dla tłumaczy społeczności (Poedit, Weblate), a test `every_message_translated` pilnuje kompletności.
@@ -126,3 +128,12 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Miejsce nie ma znaczenia dla bezpieczeństwa:** zapowiedź jest podpisana kluczem domowym (D5, D17), którego nie ma na żadnym serwerze, a instalator musi zgadzać się z nią rozmiarem i SHA-256.
 * **CI** w publicznym repozytorium nie ma limitu minut, więc każdy push sprawdza Windows, Linux i macOS.
 * **Strona** jest w `www/`: PHP bez frameworka, Bootstrap 5.3 (tylko używane części), wszystko z własnego serwera, bez ciasteczek i statystyk. Instrukcje, listę zmian i zasady podpisywania czyta z plików Markdown w repozytorium.
+
+## D20. Siedemnaście języków i własne tłumaczenia z folderu (2026-12-30)
+
+* **Języki:** czeski, duński, niemiecki, angielski, hiszpański, francuski, włoski, niderlandzki, norweski, polski, portugalski, słowacki, szwedzki, rosyjski, japoński, chiński uproszczony, koreański. Lista jest w jednym miejscu (`crates/radiopyra-app/src/lang.rs`) i korzystają z niej menu, okno powitalne, `--lang` i wykrywanie języka systemu. Czego brak w danym języku, jest po angielsku, nigdy po polsku.
+* **Jeden mechanizm dla okien i komunikatów.** Slint 1.19 umie wkompilować tłumaczenia `@tr()`, ale nie da się wtedy dodać języka po uruchomieniu. Jego drugi sposób (`set_external_translator`) wymaga nowej biblioteki `tr`. Dlatego `build.rs` po wygenerowaniu kodu okien podmienia jedno wywołanie, `translate`, na funkcję z `apps/radiopyra/src/i18n.rs`, która bierze tekst z tej samej tabeli co `tr!`. Gdy po aktualizacji Slint tego wywołania nie będzie, budowanie się zatrzyma i powie dlaczego.
+* **W programie są tylko teksty,** po jednej liście na język w kolejności wspólnej listy polskich źródeł, spakowane zstd (tak jak baza stacji). W pamięci jest wybrany język i angielski.
+* **Własne tłumaczenia:** plik `<kod>.po` w folderze `translations` w danych użytkownika dodaje pozycję w menu Język. Nie zastępuje wbudowanej.
+* **Plik od obcej osoby to tylko dane.** Czytnik (`crates/radiopyra-app/src/po.rs`) odrzuca cały plik, gdy coś się nie zgadza: składnia, znaczniki `{}`, znaki sterujące i niewidoczne, zmiana kierunku pisma, adres WWW lub e-mail, którego nie ma w oryginale, tekst wielokrotnie dłuższy od oryginału. Taki plik ma w menu dopisek „(!)”, a po wybraniu program pokazuje wiersze z błędami i zostaje przy dotychczasowym języku. Żaden przetłumaczony tekst nie służy jako ścieżka, adres ani polecenie. Te same reguły sprawdzają pliki wbudowane.
+* **Czcionki:** dla japońskiego, chińskiego i koreańskiego program wskazuje czcionkę systemową danego języka, bo te same znaki mają w nich inne kształty. Reszta używa zwykłej czcionki systemu. System podaje dla znaków chińskich tylko jedną czcionkę zastępczą, zwykle japońską, bez części znaków uproszczonych, więc program dokłada pozostałe (funkcja `unstable-fontique-012` w Slint). Dotyczy to też nazw stacji i utworów.

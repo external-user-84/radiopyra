@@ -2,6 +2,14 @@
 
 [In English](CHANGELOG.md) · pliki do pobrania: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.3 (2026-12-30)
+
+- Program, instalator i strona w 17 językach: doszły czeski, duński, francuski, hiszpański, japoński, koreański, niderlandzki, niemiecki, norweski, portugalski, rosyjski, słowacki, szwedzki, włoski i chiński uproszczony. Przy pierwszym uruchomieniu program i instalator wybierają język systemu.
+- Własne tłumaczenie bez czekania na nową wersję: menu Język → „Folder tłumaczeń…”. Program sprawdza każdy plik, a uszkodzony oznacza „(!)” i pokazuje, w którym wierszu jest błąd.
+- Nazwy stacji i utworów po japońsku, chińsku i koreańsku pokazują się w całości, bez pustych kwadracików i brakujących liter.
+- Zamknięcie programu w chwili pobierania nowej bazy stacji nie psuje już listy, a uszkodzoną bazę program sam zastępuje dobrą.
+- Przyciski pod listą stacji pokazują podpowiedzi po najechaniu myszką.
+
 ## 1.0.0-beta.2 (2026-12-28)
 
 - Zmiana stacji HLS w chwili pobierania kolejnego fragmentu nie zamyka już programu (błąd w FFmpeg 9.1).

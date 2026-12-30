@@ -14,7 +14,7 @@ Wersja przenośna: rozpakuj `RadioPyra-<wersja>-portable-win64.zip` w dowolnym f
 
 ## Pierwsze uruchomienie
 
-Okno „Witaj w RadioPyra” pyta o język, folder nagrań i to, co program może pobierać. Jeśli masz na komputerze RadioSure, zaproponuje przeniesienie ulubionych, historii i ustawień. Potem pobierze bazę stacji; to chwila.
+Okno „Witaj w RadioPyra” otwiera się w języku systemu i pyta o język, folder nagrań i to, co program może pobierać. Jeśli masz na komputerze RadioSure, zaproponuje przeniesienie ulubionych, historii i ustawień. Potem pobierze bazę stacji; to chwila.
 
 ## Szukanie i słuchanie
 
@@ -51,6 +51,23 @@ Nagrania są do użytku własnego; to, co wolno z nimi zrobić, zależy od prawa
 | klawisze multimedialne | włącz/wyłącz, następna, poprzednia |
 
 W Opcje → Klawisze skrótu włączysz też skróty działające, gdy okno jest ukryte: Shift+Alt+P (włącz/wyłącz), M (wycisz), R (nagrywanie), N i B (następna, poprzednia), H (pokaż/ukryj okno), Num+ i Num− (głośność).
+
+## Język
+
+RadioPyra ma 17 języków i przy pierwszym uruchomieniu wybiera język systemu. Zmienisz go w każdej chwili: kliknij okno prawym przyciskiem myszy i wybierz Język. Teksty, których w danym języku jeszcze brakuje, są po angielsku.
+
+### Własne tłumaczenie
+
+Możesz poprawić tłumaczenie albo dodać swój język bez czekania na nową wersję programu:
+
+* Wybierz Język → „Folder tłumaczeń…”. Otworzy się folder z plikiem `template.po`, w którym są wszystkie teksty.
+* Skopiuj ten plik i nazwij kopię kodem języka, np. `es.po`, `uk.po` albo `pt_BR.po`.
+* Otwórz kopię w bezpłatnym programie [Poedit](https://poedit.net), przetłumacz i zapisz. Przy każdym tekście jest jego wersja angielska. To, co w klamrach, np. `{name}`, zostaw bez zmian.
+* W menu Język wybierz pozycję z nazwą pliku, np. „Español - es.po”. Po następnych poprawkach zapisz plik i wybierz ją jeszcze raz.
+
+Znak „(!)” przy nazwie znaczy, że w pliku jest błąd. Po wybraniu takiej pozycji zobaczysz, co jest nie tak i w którym wierszu, a język programu się nie zmieni. RadioPyra tylko czyta teksty z pliku: niczego z niego nie uruchamia i nie przyjmuje adresów, których nie ma w oryginale.
+
+Gotowe tłumaczenie chętnie dołączymy do programu: prześlij plik w [zgłoszeniu na GitHubie](https://github.com/external-user-84/radiopyra/issues).
 
 ## Aktualizacje
 

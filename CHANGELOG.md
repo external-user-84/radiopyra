@@ -2,6 +2,14 @@
 
 [Po polsku](CHANGELOG.pl.md) · files to download: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.3 (2026-12-30)
+
+- The program, the installer and the website in 17 languages: new are Czech, Danish, Dutch, French, German, Italian, Japanese, Korean, Norwegian, Portuguese, Russian, Simplified Chinese, Slovak, Spanish and Swedish. On first start the program and the installer pick the system's language.
+- Your own translation without waiting for a new version: Language menu → "Translations folder…". The program checks every file, marks a damaged one with "(!)" and shows the line with the error.
+- Names of stations and songs in Japanese, Chinese and Korean are shown in full, without empty boxes or missing letters.
+- Closing the program while it downloads a new station database no longer breaks the list, and a damaged database is replaced by a good one.
+- The buttons under the station list show what they do when the mouse rests on them.
+
 ## 1.0.0-beta.2 (2026-12-28)
 
 - Changing an HLS station while its next piece is being fetched no longer closes the program (a bug in FFmpeg 9.1).

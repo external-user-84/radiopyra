@@ -1,0 +1,8 @@
+The third beta of RadioPyra 1.0. The program now speaks 17 languages.
+
+- the program and the installer pick the system's language; change it in the Language menu
+- add your own translation with Language, Translations folder: the program checks the file and shows the line with an error
+- names of stations and songs in Japanese, Chinese and Korean are shown in full
+- closing the program while it downloads the station database no longer breaks the list
+
+This is a test version: the Windows installer and the macOS app do not carry a publisher's signature yet, so the system may ask about them on first start.

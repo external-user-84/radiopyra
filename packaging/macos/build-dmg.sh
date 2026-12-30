@@ -64,6 +64,9 @@ done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/RadioPyra.icns"
 rm -rf "$ICONSET"
 
+# CFBundleLocalizations: the languages of the program, so that the menus and
+# dialogs that macOS adds follow them; the texts are inside the program, no
+# .lproj folders are needed. To macOS "pt" alone is Brazilian: both are listed.
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -77,8 +80,15 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$NUMERIC_VERSION</string>
     <key>CFBundleVersion</key><string>$NUMERIC_VERSION</string>
-    <key>CFBundleDevelopmentRegion</key><string>pl</string>
-    <key>CFBundleLocalizations</key><array><string>pl</string><string>en</string></array>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>cs</string><string>da</string><string>de</string><string>en</string>
+        <string>es</string><string>fr</string><string>it</string><string>nl</string>
+        <string>nb</string><string>pl</string><string>pt</string><string>pt-PT</string>
+        <string>sk</string><string>sv</string><string>ru</string><string>ja</string>
+        <string>zh-Hans</string><string>ko</string>
+    </array>
     <key>LSMinimumSystemVersion</key><string>$MACOSX_DEPLOYMENT_TARGET</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
     <key>NSHighResolutionCapable</key><true/>

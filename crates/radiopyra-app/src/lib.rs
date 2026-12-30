@@ -5,11 +5,14 @@
 //! without a window (spec, chapter 5).
 
 pub mod app_update;
+pub mod lang;
 pub mod library;
 pub mod log;
+pub mod own_translations;
 pub mod paths;
 pub mod piwnica;
 pub mod playlist_files;
+pub mod po;
 
 /// Where the signed station database is published (see `deploy/hostido`).
 pub const DB_MANIFEST_URL: &str = "https://radiopyra.com/db/manifest.json";

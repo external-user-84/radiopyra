@@ -19,7 +19,7 @@ certificate by [SignPath Foundation](https://signpath.org/).
 
 ## Team and roles
 
-* Committers and reviewers: [Jakub Górny i współtwórcy](https://github.com/external-user-84/radiopyra/graphs/contributors).
+* Committers and reviewers: [Jakub Górny and contributors](https://github.com/external-user-84/radiopyra/graphs/contributors).
 * Approvers (approve each signing request in SignPath): Jakub Górny
   ([external-user-84](https://github.com/external-user-84)).
 
@@ -33,7 +33,7 @@ operating it. In particular, RadioPyra:
 
 * connects to the radio station the user chooses to play;
 * downloads the station database and checks for program updates at
-  `radiopyra.com`, or at GitHub when that does not answer (each can be
+  `radiopyra.com`, or at GitHub when that site does not answer (each can be
   turned off in the options); a program update is downloaded from GitHub
   Releases and installed only after the user clicks "Update now";
 * looks up the cover of the song that is playing at MusicBrainz and the

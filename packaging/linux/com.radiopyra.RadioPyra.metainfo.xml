@@ -6,22 +6,168 @@
   <project_license>GPL-3.0-or-later</project_license>
   <name>RadioPyra</name>
   <summary>Lightweight internet radio player</summary>
+  <summary xml:lang="cs">Nenáročný přehrávač internetových rádií</summary>
+  <summary xml:lang="da">Let afspiller til internetradio</summary>
+  <summary xml:lang="de">Schlanker Internetradio-Player</summary>
+  <summary xml:lang="es">Reproductor ligero de radio por internet</summary>
+  <summary xml:lang="fr">Lecteur léger de radios Internet</summary>
+  <summary xml:lang="it">Lettore leggero per radio Internet</summary>
+  <summary xml:lang="nl">Lichtgewicht speler voor internetradio</summary>
+  <summary xml:lang="nb">Lett avspiller for nettradio</summary>
   <summary xml:lang="pl">Lekki odtwarzacz radia internetowego</summary>
+  <summary xml:lang="pt">Programa leve para ouvir rádio online</summary>
+  <summary xml:lang="sk">Nenáročný prehrávač internetových rádií</summary>
+  <summary xml:lang="sv">Resurssnål spelare för internetradio</summary>
+  <summary xml:lang="ru">Лёгкий плеер интернет-радио</summary>
+  <summary xml:lang="ja">軽量なインターネットラジオプレーヤー</summary>
+  <summary xml:lang="zh">轻量级网络电台播放器</summary>
+  <summary xml:lang="ko">가벼운 인터넷 라디오 플레이어</summary>
   <description>
     <p>
-      Search and play over 50,000 internet radio stations from the
+      Search and play over 60,000 internet radio stations from the
       Radio-Browser.info directory. A small, fast window in the spirit of
       the classic RadioSure.
     </p>
+    <p xml:lang="cs">
+      Vyhledávejte a poslouchejte přes 60&#160;000 internetových rádií z
+      katalogu Radio-Browser.info. Malé a rychlé okno v duchu klasického
+      programu RadioSure.
+    </p>
+    <p xml:lang="da">
+      Find og lyt til over 60.000 internetradiostationer fra kataloget
+      Radio-Browser.info. Et lille, hurtigt vindue i samme ånd som det
+      klassiske RadioSure.
+    </p>
+    <p xml:lang="de">
+      Über 60.000 Internetradiosender aus dem Verzeichnis Radio-Browser.info
+      suchen und hören. Ein kleines, schnelles Fenster im Geiste des
+      klassischen RadioSure.
+    </p>
+    <p xml:lang="es">
+      Busca y escucha más de 60.000 emisoras de radio por internet del
+      directorio Radio-Browser.info. Una ventana pequeña y rápida, con el
+      espíritu del clásico RadioSure.
+    </p>
+    <p xml:lang="fr">
+      Recherchez et écoutez plus de 60&#160;000 radios Internet de l’annuaire
+      Radio-Browser.info. Une petite fenêtre rapide, dans l’esprit du
+      RadioSure classique.
+    </p>
+    <p xml:lang="it">
+      Cerca e ascolta oltre 60.000 stazioni radio Internet dal catalogo
+      Radio-Browser.info. Una finestra piccola e veloce, nello spirito del
+      classico RadioSure.
+    </p>
+    <p xml:lang="nl">
+      Zoek en beluister meer dan 60.000 internetradiozenders uit de catalogus
+      van Radio-Browser.info. Een klein, snel venster in de geest van het
+      klassieke RadioSure.
+    </p>
+    <p xml:lang="nb">
+      Søk blant og lytt til over 60&#160;000 nettradiostasjoner fra katalogen
+      Radio-Browser.info. Et lite og raskt vindu i samme ånd som klassiske
+      RadioSure.
+    </p>
     <p xml:lang="pl">
-      Wyszukuj i słuchaj ponad 50 000 stacji radia internetowego z katalogu
-      Radio-Browser.info. Małe, szybkie okno w duchu klasycznego RadioSure.
+      Wyszukuj i słuchaj ponad 60&#160;000 stacji radia internetowego z
+      katalogu Radio-Browser.info. Małe, szybkie okno w duchu klasycznego
+      RadioSure.
+    </p>
+    <p xml:lang="pt">
+      Pesquise e ouça mais de 60&#160;000 estações de rádio online do
+      diretório Radio-Browser.info. Uma janela pequena e rápida, no espírito
+      do clássico RadioSure.
+    </p>
+    <p xml:lang="sk">
+      Vyhľadávajte a počúvajte vyše 60&#160;000 internetových rádií z katalógu
+      Radio-Browser.info. Malé a rýchle okno v duchu klasického programu
+      RadioSure.
+    </p>
+    <p xml:lang="sv">
+      Sök bland och lyssna på över 60&#160;000 internetradiostationer från
+      katalogen Radio-Browser.info. Ett litet och snabbt fönster i samma anda
+      som klassiska RadioSure.
+    </p>
+    <p xml:lang="ru">
+      Ищите и слушайте более 60&#160;000 интернет-радиостанций из каталога
+      Radio-Browser.info. Маленькое быстрое окно в духе классического
+      RadioSure.
+    </p>
+    <p xml:lang="ja">Radio-Browser.infoに登録されている6万以上のインターネットラジオ局を検索して再生できます。往年のRadioSureの流れをくむ、小さくて軽快なウィンドウです。</p>
+    <p xml:lang="zh">搜索并收听 Radio-Browser.info 目录中的 6 万多个网络电台。窗口小巧、反应迅速，延续经典软件 RadioSure 的风格。</p>
+    <p xml:lang="ko">
+      Radio-Browser.info 목록에 있는 6만 개 이상의 인터넷 라디오 방송국을 검색하고 들을 수 있습니다. 추억의
+      RadioSure를 이어받은 작고 빠른 창입니다.
     </p>
     <ul>
       <li>Favourites, history and your own stations</li>
+      <li xml:lang="cs">Oblíbené, historie a vlastní stanice</li>
+      <li xml:lang="da">Favoritter, historik og dine egne stationer</li>
+      <li xml:lang="de">Favoriten, Verlauf und eigene Sender</li>
+      <li xml:lang="es">Favoritos, historial y tus propias emisoras</li>
+      <li xml:lang="fr">Favoris, historique et vos propres stations</li>
+      <li xml:lang="it">Preferiti, cronologia e le tue stazioni</li>
+      <li xml:lang="nl">Favorieten, geschiedenis en je eigen zenders</li>
+      <li xml:lang="nb">Favoritter, historikk og dine egne stasjoner</li>
+      <li xml:lang="pl">Ulubione, historia i własne stacje</li>
+      <li xml:lang="pt">Favoritos, histórico e estações próprias</li>
+      <li xml:lang="sk">Obľúbené, história a vlastné stanice</li>
+      <li xml:lang="sv">Favoriter, historik och egna stationer</li>
+      <li xml:lang="ru">Избранное, история и свои станции</li>
+      <li xml:lang="ja">お気に入り、履歴、自分で追加したラジオ局</li>
+      <li xml:lang="zh">收藏、历史记录和自定义电台</li>
+      <li xml:lang="ko">즐겨찾기, 기록, 직접 추가한 방송국</li>
       <li>Recording to the stream's original format</li>
+      <li xml:lang="cs">Nahrávání v původním formátu streamu</li>
+      <li xml:lang="da">Optagelse i streamens originale format</li>
+      <li xml:lang="de">Aufnahme im Originalformat des Streams</li>
+      <li xml:lang="es">Grabación en el formato original de la transmisión</li>
+      <li xml:lang="fr">Enregistrement dans le format d’origine du flux</li>
+      <li xml:lang="it">Registrazione nel formato originale dello stream</li>
+      <li xml:lang="nl">Opnemen in het oorspronkelijke formaat van de stream</li>
+      <li xml:lang="nb">Opptak i lydstrømmens opprinnelige format</li>
+      <li xml:lang="pl">Nagrywanie w oryginalnym formacie strumienia</li>
+      <li xml:lang="pt">Gravação no formato original da emissão</li>
+      <li xml:lang="sk">Nahrávanie v pôvodnom formáte streamu</li>
+      <li xml:lang="sv">Inspelning i ljudströmmens ursprungliga format</li>
+      <li xml:lang="ru">Запись в исходном формате потока</li>
+      <li xml:lang="ja">ストリームの元の形式のまま録音</li>
+      <li xml:lang="zh">以音频流的原始格式录制</li>
+      <li xml:lang="ko">스트림의 원본 형식 그대로 녹음</li>
       <li>Song titles, cover art and the system's media controls</li>
+      <li xml:lang="cs">Názvy skladeb, obaly alb a systémové ovládání médií</li>
+      <li xml:lang="da">Sangtitler, albumcovere og systemets mediestyring</li>
+      <li xml:lang="de">Songtitel, Cover und die Mediensteuerung des Systems</li>
+      <li xml:lang="es">Títulos de las canciones, carátulas y controles multimedia del sistema</li>
+      <li xml:lang="fr">Titres des morceaux, pochettes et commandes multimédias du système</li>
+      <li xml:lang="it">Titoli dei brani, copertine e controlli multimediali del sistema</li>
+      <li xml:lang="nl">Titels van nummers, albumhoezen en de mediabediening van het systeem</li>
+      <li xml:lang="nb">Sangtitler, albumomslag og systemets mediekontroller</li>
+      <li xml:lang="pl">Tytuły utworów, okładki i systemowe sterowanie multimediami</li>
+      <li xml:lang="pt">Títulos das músicas, capas e controlos multimédia do sistema</li>
+      <li xml:lang="sk">Názvy skladieb, obaly albumov a systémové ovládanie médií</li>
+      <li xml:lang="sv">Låttitlar, skivomslag och systemets mediekontroller</li>
+      <li xml:lang="ru">Названия треков, обложки и мультимедийная панель системы</li>
+      <li xml:lang="ja">曲名、ジャケット画像、システムのメディアコントロール</li>
+      <li xml:lang="zh">歌曲名称、封面和系统媒体控件</li>
+      <li xml:lang="ko">곡 제목, 앨범 커버, 시스템 미디어 컨트롤</li>
       <li>Equaliser, sleep timer, tray icon and global hotkeys</li>
+      <li xml:lang="cs">Ekvalizér, časovač vypnutí, ikona v oznamovací oblasti a globální klávesové zkratky</li>
+      <li xml:lang="da">Equalizer, sleeptimer, ikon i systembakken og globale genvejstaster</li>
+      <li xml:lang="de">Equalizer, Einschlaftimer, Symbol im Infobereich und globale Tastenkürzel</li>
+      <li xml:lang="es">Ecualizador, temporizador de apagado, icono en la bandeja y atajos de teclado globales</li>
+      <li xml:lang="fr">Égaliseur, minuterie d’arrêt, icône dans la zone de notification et raccourcis clavier globaux</li>
+      <li xml:lang="it">Equalizzatore, timer di spegnimento, icona nell’area di notifica e scorciatoie da tastiera globali</li>
+      <li xml:lang="nl">Equalizer, slaaptimer, pictogram in het systeemvak en globale sneltoetsen</li>
+      <li xml:lang="nb">Equalizer, innsovningstimer, ikon i systemstatusfeltet og globale hurtigtaster</li>
+      <li xml:lang="pl">Korektor, wyłącznik czasowy, ikona w zasobniku i globalne skróty klawiszowe</li>
+      <li xml:lang="pt">Equalizador, temporizador para desligar, ícone na área de notificação e atalhos de teclado globais</li>
+      <li xml:lang="sk">Ekvalizér, časovač vypnutia, ikona v oblasti oznámení a globálne klávesové skratky</li>
+      <li xml:lang="sv">Equalizer, insomningstimer, ikon i systemfältet och globala kortkommandon</li>
+      <li xml:lang="ru">Эквалайзер, таймер сна, значок в трее и глобальные горячие клавиши</li>
+      <li xml:lang="ja">イコライザー、スリープタイマー、トレイアイコン、グローバルホットキー</li>
+      <li xml:lang="zh">均衡器、睡眠定时器、托盘图标和全局快捷键</li>
+      <li xml:lang="ko">이퀄라이저, 취침 타이머, 트레이 아이콘, 전역 단축키</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.radiopyra.RadioPyra.desktop</launchable>
@@ -40,6 +186,7 @@
     <internet>always</internet>
   </supports>
   <releases>
+    <release version="1.0.0-beta.3" date="2026-12-30" type="development"/>
     <release version="1.0.0-beta.2" date="2026-12-28" type="development"/>
     <release version="1.0.0-beta.1" date="2026-12-27" type="development"/>
   </releases>

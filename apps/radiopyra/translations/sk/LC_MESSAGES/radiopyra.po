@@ -1,0 +1,1208 @@
+# RadioPyra - Slovenčina. The source language is Polish,
+# the English version of every text is in the comment "#." above it.
+# How to translate: CONTRIBUTING.md. What is in braces stays as it is.
+msgid ""
+msgstr ""
+"Project-Id-Version: RadioPyra\n"
+"Report-Msgid-Bugs-To: https://github.com/external-user-84/radiopyra/issues\n"
+"Language: sk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: pl\n"
+
+#. Source URL:
+msgid "Źródłowy URL:"
+msgstr "URL zdroja:"
+
+#. Add a new station
+msgid "Dodawanie nowej radiostacji"
+msgstr "Pridanie novej stanice"
+
+#. Station details
+msgid "Szczegóły radiostacji"
+msgstr "Podrobnosti o stanici"
+
+#. Station logo
+msgid "Logo stacji"
+msgstr "Logo stanice"
+
+#. no website
+msgid "brak strony WWW"
+msgstr "bez webovej stránky"
+
+#. Last worked: {}
+msgid "Ostatnio działała: {}"
+msgstr "Naposledy fungovala: {}"
+
+#. * Title:
+msgid "* Tytuł:"
+msgstr "* Názov:"
+
+#. Description:
+msgid "Opis radiostacji:"
+msgstr "Popis:"
+
+#. Genre:
+msgid "Typ:"
+msgstr "Žáner:"
+
+#. Country:
+msgid "Kraj:"
+msgstr "Krajina:"
+
+#. Stations from the database are read-only.
+msgid "Stację z bazy można tylko podejrzeć."
+msgstr "Stanice z databázy sa nedajú upravovať."
+
+#. Delete
+msgid "Usuń"
+msgstr "Odstrániť"
+
+#. Save
+msgid "Zapisz"
+msgstr "Uložiť"
+
+#. Close
+msgid "Zamknij"
+msgstr "Zavrieť"
+
+#. Cancel
+msgid "Anuluj"
+msgstr "Zrušiť"
+
+#. Options
+msgid "Opcje"
+msgstr "Možnosti"
+
+#. General
+msgid "Ogólne"
+msgstr "Všeobecné"
+
+#. Appearance
+msgid "Wygląd"
+msgstr "Vzhľad"
+
+#. Recording
+msgid "Nagrywanie"
+msgstr "Nahrávanie"
+
+#. Advanced
+msgid "Zaawansowane"
+msgstr "Rozšírené"
+
+#.     Audio
+msgid "    Audio"
+msgstr "    Zvuk"
+
+#.     Network
+msgid "    Sieć"
+msgstr "    Sieť"
+
+#.     Hotkeys
+msgid "    Klawisze skrótu"
+msgstr "    Klávesové skratky"
+
+#.     Info
+msgid "    Info"
+msgstr "    Info"
+
+#. Start with the system
+msgid "Uruchom wraz z systemem"
+msgstr "Spúšťať pri štarte systému"
+
+#. Play the last station when the program starts
+msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
+msgstr "Po spustení programu prehrať poslednú stanicu"
+
+#. Smooth transition between stations, seconds:
+msgid "Płynne przejście między stacjami, sekundy:"
+msgstr "Plynulý prechod medzi stanicami, sekundy:"
+
+#. Transition length in seconds
+msgid "Długość przejścia w sekundach"
+msgstr "Dĺžka prechodu v sekundách"
+
+#. Update the station database automatically
+msgid "Automatycznie aktualizuj bazę stacji"
+msgstr "Automaticky aktualizovať databázu staníc"
+
+#. Check for new versions of the program
+msgid "Sprawdzaj, czy jest nowa wersja programu"
+msgstr "Kontrolovať nové verzie programu"
+
+#. Minimize to the system tray
+msgid "Minimalizuj do zasobnika systemowego"
+msgstr "Minimalizovať do oblasti oznámení"
+
+#. Show a notification when the song changes
+msgid "Pokazuj powiadomienie przy zmianie utworu"
+msgstr "Zobrazovať oznámenie pri zmene skladby"
+
+#. Download song covers and station logos
+msgid "Pobieraj okładki utworów i logo stacji"
+msgstr "Sťahovať obaly albumov a logá staníc"
+
+#. Clear search history
+msgid "Usuń historię wyszukiwania"
+msgstr "Vymazať históriu vyhľadávania"
+
+#. Theme:
+msgid "Motyw:"
+msgstr "Motív:"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak w systemie)"
+msgstr "Automatický (podľa systému)"
+
+#. Light
+msgid "Jasny"
+msgstr "Svetlý"
+
+#. Dark
+msgid "Ciemny"
+msgstr "Tmavý"
+
+#. Start in the collapsed view
+msgid "Uruchamiaj w widoku zwiniętym"
+msgstr "Spúšťať v zbalenom zobrazení"
+
+#. Recordings folder:
+msgid "Folder nagrań:"
+msgstr "Priečinok na nahrávky:"
+
+#. Choose…
+msgid "Wybierz…"
+msgstr "Vybrať…"
+
+#. Open
+msgid "Otwórz"
+msgstr "Otvoriť"
+
+#. Split recordings into files by song title
+msgid "Dziel nagranie na pliki według tytułów utworów"
+msgstr "Deliť nahrávky do súborov podľa názvov skladieb"
+
+#. Skip tracks shorter than 90 s (ads, announcements)
+msgid "Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"
+msgstr "Vynechávať skladby kratšie ako 90 s (reklamy, upútavky)"
+
+#. Do not record songs already in the folder
+msgid "Nie nagrywaj utworów, które już są w folderze"
+msgstr "Nenahrávať skladby, ktoré už v priečinku sú"
+
+#. Record from the start of the current song (up to 5 min in memory)
+msgid "Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"
+msgstr "Nahrávať od začiatku aktuálnej skladby (až 5 min v pamäti)"
+
+#. Re-encode to MP3, quality (kb/s):
+msgid "Przekoduj do MP3, jakość (kb/s):"
+msgstr "Prekódovať do MP3, kvalita (kb/s):"
+
+#. The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality.
+msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
+msgstr "Zvuk sa kóduje do MP3 s tagmi (interpret, názov, stanica). Funguje pri každej stanici vrátane HLS, za cenu trochy výkonu procesora a kvality."
+
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
+msgstr "Stream sa ukladá bez prekódovania (MP3/AAC/OGG – tak, ako ho stanica vysiela): najlepšia kvalita, žiadna záťaž procesora. Stanice HLS sa takto nahrať nedajú – zapnite prekódovanie do MP3."
+
+#. Sleep timer: fade out over the last 30 s
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
+msgstr "Časovač vypnutia: posledných 30 s postupne stišovať"
+
+#. Mute while the user session is locked
+msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
+msgstr "Stlmiť, keď je počítač uzamknutý"
+
+#. Allow only one copy of the program to run
+msgid "Zezwalaj na uruchomienie tylko jednej kopii programu"
+msgstr "Povoliť len jednu spustenú kópiu programu"
+
+#. Favorites
+msgid "Ulubione"
+msgstr "Obľúbené"
+
+#. Sort alphabetically
+msgid "Sortuj alfabetycznie"
+msgstr "Zoraďovať podľa abecedy"
+
+#. Export
+msgid "Eksport"
+msgstr "Exportovať"
+
+#. Import
+msgid "Import"
+msgstr "Importovať"
+
+#. Delete all
+msgid "Usuń wszystkie"
+msgstr "Odstrániť všetko"
+
+#. Audio
+msgid "Audio"
+msgstr "Zvuk"
+
+#. Output device:
+msgid "Urządzenie wyjściowe:"
+msgstr "Výstupné zariadenie:"
+
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
+msgstr "Nové zariadenie sa použije pri najbližšom spustení stanice. Keď sa vybrané zariadenie odpojí, použije sa predvolené zariadenie systému."
+
+#. Network
+msgid "Sieć"
+msgstr "Sieť"
+
+#. Same proxy as the system (recommended)
+msgid "Proxy takie jak w systemie (zalecane)"
+msgstr "Proxy podľa systému (odporúča sa)"
+
+#. No proxy, always connect directly
+msgid "Bez proxy, zawsze bezpośrednio"
+msgstr "Bez proxy, vždy sa pripájať priamo"
+
+#. Own proxy server:
+msgid "Własny serwer proxy:"
+msgstr "Vlastný server proxy:"
+
+#. Type:
+msgid "Rodzaj:"
+msgstr "Typ:"
+
+#. Server:
+msgid "Serwer:"
+msgstr "Server:"
+
+#. Port:
+msgid "Port:"
+msgstr "Port:"
+
+#. User name:
+msgid "Nazwa użytkownika:"
+msgstr "Používateľské meno:"
+
+#. Password:
+msgid "Hasło:"
+msgstr "Heslo:"
+
+#. stored by the system
+msgid "zapisane w systemie"
+msgstr "uložené v systéme"
+
+#. The user name and password are needed only if the proxy server asks for them. The system stores the password. Changes apply from the next connection.
+msgid "Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."
+msgstr "Meno a heslo sú potrebné, len keď ich server proxy vyžaduje. Heslo ukladá systém. Zmeny sa prejavia pri najbližšom pripojení."
+
+#. Hotkeys
+msgid "Klawisze skrótu"
+msgstr "Klávesové skratky"
+
+#. Media keys and the system's “Now playing” panel
+msgid "Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"
+msgstr "Multimediálne klávesy a systémový panel „Práve hrá“"
+
+#. Global keyboard shortcuts
+msgid "Globalne skróty klawiszowe"
+msgstr "Globálne klávesové skratky"
+
+#. Shift+Alt+P – play/stop the station
+#. Shift+Alt+M – mute
+#. Shift+Alt+R – record
+#. Shift+Alt+N – next station
+#. Shift+Alt+B – previous station
+#. Shift+Alt+H – show/hide the window
+#. Shift+Alt+Num+ / Num− – volume up / down
+msgid ""
+"Shift+Alt+P – włącz/wyłącz radiostację\n"
+"Shift+Alt+M – wycisz\n"
+"Shift+Alt+R – nagrywanie\n"
+"Shift+Alt+N – następna radiostacja\n"
+"Shift+Alt+B – poprzednia radiostacja\n"
+"Shift+Alt+H – pokaż/ukryj okno\n"
+"Shift+Alt+Num+ / Num− – głośniej / ciszej"
+msgstr ""
+"Shift+Alt+P – prehrať/zastaviť stanicu\n"
+"Shift+Alt+M – stlmiť\n"
+"Shift+Alt+R – nahrávať\n"
+"Shift+Alt+N – ďalšia stanica\n"
+"Shift+Alt+B – predošlá stanica\n"
+"Shift+Alt+H – zobraziť/skryť okno\n"
+"Shift+Alt+Num+ / Num− – hlasnejšie / tichšie"
+
+#. The shortcuts also work while the window is hidden or another program is active.
+msgid "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."
+msgstr "Skratky fungujú, aj keď je okno skryté alebo je aktívny iný program."
+
+#. Info
+msgid "Info"
+msgstr "Info"
+
+#. Apply
+msgid "Zastosuj"
+msgstr "Použiť"
+
+#. About RadioPyra
+msgid "O programie RadioPyra"
+msgstr "O programe RadioPyra"
+
+#. A smiling potato (pyra)
+msgid "Uśmiechnięta pyra"
+msgstr "Usmievavý zemiak (pyra)"
+
+#. RadioPyra, version {}
+msgid "RadioPyra, wersja {}"
+msgstr "RadioPyra, verzia {}"
+
+#. © 2026 Jakub Górny and contributors
+msgid "© 2026 Jakub Górny i współtwórcy"
+msgstr "© 2026 Jakub Górny a prispievatelia"
+
+#. License: GNU GPL 3.0 or later
+msgid "Licencja: GNU GPL 3.0 lub nowsza"
+msgstr "Licencia: GNU GPL 3.0 alebo novšia"
+
+#. Audio decoding: FFmpeg 9.1 (LGPL), Symphonia (MPL)
+msgid "Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+msgstr "Dekódovanie zvuku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+
+#. MP3 recordings: LAME (LGPL)
+msgid "Nagrania MP3: LAME (LGPL)"
+msgstr "Nahrávky MP3: LAME (LGPL)"
+
+#. Interface: Slint · Station data: Radio-Browser.info
+msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
+msgstr "Rozhranie: Slint · Údaje o staniciach: Radio-Browser.info"
+
+#. Check for a new version
+msgid "Sprawdź, czy jest nowa wersja"
+msgstr "Vyhľadať novú verziu"
+
+#. Components and licenses
+msgid "Składniki i licencje"
+msgstr "Súčasti a licencie"
+
+#. New favorites group
+msgid "Nowa grupa ulubionych"
+msgstr "Nová skupina obľúbených"
+
+#. Group name:
+msgid "Nazwa grupy:"
+msgstr "Názov skupiny:"
+
+#. Song history
+msgid "Historia utworów"
+msgstr "História skladieb"
+
+#. Search:
+msgid "Szukaj:"
+msgstr "Hľadať:"
+
+#. title, artist or station
+msgid "tytuł, wykonawca lub radiostacja"
+msgstr "názov, interpret alebo stanica"
+
+#. Search the song history
+msgid "Szukaj w historii utworów"
+msgstr "Hľadať v histórii skladieb"
+
+#. Time
+msgid "Czas"
+msgstr "Čas"
+
+#. Song
+msgid "Utwór"
+msgstr "Skladba"
+
+#. Station
+msgid "Radiostacja"
+msgstr "Stanica"
+
+#. Copy
+msgid "Kopiuj"
+msgstr "Kopírovať"
+
+#. Search on:
+msgid "Szukaj w:"
+msgstr "Hľadať na:"
+
+#. Where to search for the song
+msgid "Gdzie szukać utworu"
+msgstr "Kde skladbu hľadať"
+
+#. Clear
+msgid "Wyczyść"
+msgstr "Vymazať"
+
+#. Welcome to RadioPyra
+msgid "Witaj w RadioPyra"
+msgstr "Vitajte v programe RadioPyra"
+
+#. A few settings to start with. You can change any of them later in Options.
+msgid "Kilka ustawień na początek. Każde zmienisz później w Opcjach."
+msgstr "Pár nastavení na začiatok. Všetky môžete neskôr zmeniť v Možnostiach."
+
+#. Language
+msgid "Język"
+msgstr "Jazyk"
+
+#. Move over from RadioSure
+msgid "Przenieś z RadioSure"
+msgstr "Preniesť z RadioSure"
+
+#. Settings too (autoplay, tray, notifications, splitting recordings…)
+msgid "Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)"
+msgstr "Aj nastavenia (automatické prehrávanie, oblasť oznámení, oznámenia, delenie nahrávok…)"
+
+#. Recordings folder
+msgid "Folder nagrań"
+msgstr "Priečinok na nahrávky"
+
+#. Privacy
+msgid "Prywatność"
+msgstr "Súkromie"
+
+#. RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:
+msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
+msgstr "RadioPyra nezbiera štatistiky a nikomu nehovorí, čo počúvate. Okrem staníc sa pripája len tam, kam jej to dovolíte:"
+
+#. Download song covers (MusicBrainz, Cover Art Archive) and station logos
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "Sťahovať obaly albumov (MusicBrainz, Cover Art Archive) a logá staníc"
+
+#. Let's go
+msgid "Zaczynamy"
+msgstr "Začať"
+
+#. Equalizer – custom settings
+msgid "Korektor – ustawienia własne"
+msgstr "Ekvalizér – vlastné nastavenia"
+
+#. Reset
+msgid "Wyzeruj"
+msgstr "Vynulovať"
+
+#. New version of RadioPyra
+msgid "Nowa wersja RadioPyra"
+msgstr "Nová verzia programu RadioPyra"
+
+#. RadioPyra {}
+msgid "RadioPyra {}"
+msgstr "RadioPyra {}"
+
+#. You have version {}.
+msgid "Masz wersję {}."
+msgstr "Máte verziu {}."
+
+#. Released {}. You have version {}.
+msgid "Wydana {}. Masz wersję {}."
+msgstr "Vydané {}. Máte verziu {}."
+
+#. What's new:
+msgid "Co nowego:"
+msgstr "Čo je nové:"
+
+#. Download progress
+msgid "Postęp pobierania"
+msgstr "Priebeh sťahovania"
+
+#. Download page
+msgid "Strona pobierania"
+msgstr "Stiahnuť z webu"
+
+#. Update now
+msgid "Zaktualizuj teraz"
+msgstr "Aktualizovať teraz"
+
+#. Later
+msgid "Później"
+msgstr "Neskôr"
+
+#. Stopped
+msgid "Zatrzymano"
+msgstr "Zastavené"
+
+#. Stop the station
+msgid "Wyłącz radiostację"
+msgstr "Zastaviť prehrávanie"
+
+#. Play the station
+msgid "Włącz radiostację"
+msgstr "Prehrať stanicu"
+
+#. Unmute
+msgid "Włącz dźwięk"
+msgstr "Zapnúť zvuk"
+
+#. Mute
+msgid "Wycisz"
+msgstr "Stlmiť"
+
+#. Stop recording
+msgid "Zatrzymaj nagrywanie"
+msgstr "Zastaviť nahrávanie"
+
+#. Start recording
+msgid "Rozpocznij nagrywanie"
+msgstr "Spustiť nahrávanie"
+
+#. Stop recording the song
+msgid "Zatrzymaj nagrywanie utworu"
+msgstr "Zastaviť nahrávanie skladby"
+
+#. Record the current song only
+msgid "Nagraj tylko bieżący utwór"
+msgstr "Nahrať len aktuálnu skladbu"
+
+#. Details
+msgid "Szczegóły"
+msgstr "Podrobnosti"
+
+#. Add a new station
+msgid "Dodaj nową radiostację"
+msgstr "Pridať novú stanicu"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "Odobrať z obľúbených"
+
+#. Add to favorites
+msgid "Dodaj do ulubionych"
+msgstr "Pridať do obľúbených"
+
+#. Move up
+msgid "Przenieś wyżej"
+msgstr "Posunúť vyššie"
+
+#. Move down
+msgid "Przenieś niżej"
+msgstr "Posunúť nižšie"
+
+#. Move to group
+msgid "Przenieś do grupy"
+msgstr "Presunúť do skupiny"
+
+#. No group
+msgid "Bez grupy"
+msgstr "Bez skupiny"
+
+#. New group…
+msgid "Nowa grupa…"
+msgstr "Nová skupina…"
+
+#. Previous station
+msgid "Poprzednia radiostacja"
+msgstr "Predošlá stanica"
+
+#. Clear history
+msgid "Wyczyść historię"
+msgstr "Vymazať históriu"
+
+#. Equalizer
+msgid "Korektor"
+msgstr "Ekvalizér"
+
+#. Off
+msgid "Wyłączony"
+msgstr "Vypnutý"
+
+#. Classical
+msgid "Klasyka"
+msgstr "Klasika"
+
+#. Bass boost
+msgid "Więcej basu"
+msgstr "Viac basov"
+
+#. Speech
+msgid "Mowa"
+msgstr "Reč"
+
+#. Custom
+msgid "Własny"
+msgstr "Vlastný"
+
+#. Custom settings…
+msgid "Ustawienia własne…"
+msgstr "Vlastné nastavenia…"
+
+#. Window
+msgid "Okno"
+msgstr "Okno"
+
+#. Expand/collapse the station list
+msgid "Rozwiń/Zwiń listę radiostacji"
+msgstr "Rozbaliť/zbaliť zoznam staníc"
+
+#. Hide in the tray
+msgid "Ukryj w zasobniku"
+msgstr "Skryť do oblasti oznámení"
+
+#. Always on top
+msgid "Zawsze na wierzchu"
+msgstr "Vždy navrchu"
+
+#. Theme
+msgid "Motyw"
+msgstr "Motív"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak system)"
+msgstr "Automatický (podľa systému)"
+
+#. Clipboard
+msgid "Schowek"
+msgstr "Schránka"
+
+#. Copy the URL to the clipboard
+msgid "Skopiuj URL do schowka"
+msgstr "Kopírovať URL do schránky"
+
+#. Copy the current song title to the clipboard
+msgid "Kopiuj tytuł aktualnie granego utworu do schowka"
+msgstr "Kopírovať názov skladby do schránky"
+
+#. Play the stream URL from the clipboard
+msgid "Włącz radiostację z adresu URL w schowku"
+msgstr "Prehrať stream z adresy v schránke"
+
+#. Sleep timer
+msgid "Wyłącznik czasowy"
+msgstr "Časovač vypnutia"
+
+#. Sleep timer off
+msgid "Wyłącznik czasowy wył."
+msgstr "Bez časovača"
+
+#. Stop after 5 min
+msgid "Wyłącz po 5 min"
+msgstr "Zastaviť o 5 min"
+
+#. Stop after 10 min
+msgid "Wyłącz po 10 min"
+msgstr "Zastaviť o 10 min"
+
+#. Stop after 15 min
+msgid "Wyłącz po 15 min"
+msgstr "Zastaviť o 15 min"
+
+#. Stop after 20 min
+msgid "Wyłącz po 20 min"
+msgstr "Zastaviť o 20 min"
+
+#. Stop after 30 min
+msgid "Wyłącz po 30 min"
+msgstr "Zastaviť o 30 min"
+
+#. Stop after 45 min
+msgid "Wyłącz po 45 min"
+msgstr "Zastaviť o 45 min"
+
+#. Stop after 60 min
+msgid "Wyłącz po 60 min"
+msgstr "Zastaviť o 60 min"
+
+#. Stop after 90 min
+msgid "Wyłącz po 90 min"
+msgstr "Zastaviť o 90 min"
+
+#. Stop after 120 min
+msgid "Wyłącz po 120 min"
+msgstr "Zastaviť o 120 min"
+
+#. Stop after the current song
+msgid "Wyłącz po bieżącym utworze"
+msgstr "Zastaviť po aktuálnej skladbe"
+
+#. Translations folder…
+msgid "Folder tłumaczeń…"
+msgstr "Priečinok s prekladmi…"
+
+#. About
+msgid "O programie"
+msgstr "O programe"
+
+#. Quit RadioPyra
+msgid "Zamknij RadioPyra"
+msgstr "Ukončiť RadioPyra"
+
+#. search…
+msgid "szukaj…"
+msgstr "hľadať…"
+
+#. Country
+msgid "Kraj"
+msgstr "Krajina"
+
+#. Genre
+msgid "Gatunek"
+msgstr "Žáner"
+
+#. Codec
+msgid "Kodek"
+msgstr "Kodek"
+
+#. Only favorites
+msgid "Tylko ulubione"
+msgstr "Len obľúbené"
+
+#. Only my stations
+msgid "Tylko moje stacje"
+msgstr "Len moje stanice"
+
+#. Clear filters
+msgid "Wyczyść filtry"
+msgstr "Zrušiť filtre"
+
+#. Filters
+msgid "Filtry"
+msgstr "Filtre"
+
+#. Stations found: {}
+msgid "Znaleziono radiostacji: {}"
+msgstr "Nájdené stanice: {}"
+
+#. Found: {} · {}
+msgid "Znaleziono: {} · {}"
+msgstr "Nájdené: {} · {}"
+
+#. Title
+msgid "Tytuł"
+msgstr "Názov"
+
+#.   Country
+msgid "  Kraj"
+msgstr "  Krajina"
+
+#.   Genre
+msgid "  Typ"
+msgstr "  Žáner"
+
+#.   Language
+msgid "  Język"
+msgstr "  Jazyk"
+
+#. Choose source
+msgid "Wybierz źródło"
+msgstr "Vybrať zdroj"
+
+#. Main address
+msgid "Adres główny"
+msgstr "Hlavná adresa"
+
+#. Alternative address
+msgid "Adres alternatywny"
+msgstr "Alternatívna adresa"
+
+#. Delete the station
+msgid "Usuń radiostację"
+msgstr "Odstrániť stanicu"
+
+#. Buffer: {}%
+msgid "Bufor: {}%"
+msgstr "Buffer: {} %"
+
+#. Next station
+msgid "Następna radiostacja"
+msgstr "Ďalšia stanica"
+
+#. Hide window
+msgid "Ukryj okno"
+msgstr "Skryť okno"
+
+#. Show window
+msgid "Pokaż okno"
+msgstr "Zobraziť okno"
+
+#. no access to the registry
+msgid "brak dostępu do rejestru"
+msgstr "chýba prístup k databáze Registry"
+
+#. unknown program path
+msgid "nieznana ścieżka programu"
+msgstr "neznáma cesta k programu"
+
+#. registry error {rc}
+msgid "błąd rejestru {rc}"
+msgstr "chyba databázy Registry {rc}"
+
+#. no configuration folder
+msgid "brak katalogu konfiguracji"
+msgstr "chýba konfiguračný priečinok"
+
+#. no home folder
+msgid "brak katalogu domowego"
+msgstr "chýba domovský priečinok"
+
+#. Do you really want to delete the station “{name}”?
+msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
+msgstr "Naozaj chcete odstrániť stanicu „{name}“?"
+
+#. Delete the whole song history?
+msgid "Usunąć całą historię utworów?"
+msgstr "Vymazať celú históriu skladieb?"
+
+#. Enter the station title.
+msgid "Podaj tytuł radiostacji."
+msgstr "Zadajte názov stanice."
+
+#. Enter at least one address starting with http:// or https://
+msgid "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+msgstr "Zadajte aspoň jednu adresu, ktorá sa začína na http:// alebo https://"
+
+#. You already have a station with this address.
+msgid "Masz już stację z tym adresem."
+msgstr "Stanicu s touto adresou už máte."
+
+#. User data is not available.
+msgid "Brak dostępu do danych użytkownika."
+msgstr "Používateľské dáta nie sú dostupné."
+
+#. Default system device
+msgid "Domyślne urządzenie systemowe"
+msgstr "Predvolené zariadenie systému"
+
+#. Data folder: {dir}
+msgid "Folder danych: {dir}"
+msgstr "Priečinok s dátami: {dir}"
+
+#. {taken} shortcuts are taken by another program.
+msgid "{taken} skrótów zajmuje inny program."
+msgstr "Skratky obsadené iným programom: {taken}."
+
+#. Saved.
+msgid "Zapisano."
+msgstr "Uložené."
+
+#. The search history has been cleared.
+msgid "Historia wyszukiwania została usunięta."
+msgstr "História vyhľadávania bola vymazaná."
+
+#. Do you really want to delete all favorite stations?
+msgid "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+msgstr "Naozaj chcete odstrániť všetky obľúbené stanice?"
+
+#. All favorites have been deleted.
+msgid "Usunięto wszystkie ulubione."
+msgstr "Všetky obľúbené stanice boli odstránené."
+
+#. Export favorites
+msgid "Eksport ulubionych"
+msgstr "Export obľúbených"
+
+#. RadioPyra favorites (JSON)
+msgid "Ulubione RadioPyra (JSON)"
+msgstr "Obľúbené RadioPyra (JSON)"
+
+#. M3U playlist
+msgid "Lista odtwarzania M3U"
+msgstr "Playlist M3U"
+
+#. PLS playlist
+msgid "Lista odtwarzania PLS"
+msgstr "Playlist PLS"
+
+#. Exported {n} favorites.
+msgid "Wyeksportowano {n} ulubionych."
+msgstr "Exportované obľúbené stanice: {n}."
+
+#. Export error: {e}
+msgid "Błąd eksportu: {e}"
+msgstr "Chyba exportu: {e}"
+
+#. Import favorites
+msgid "Import ulubionych"
+msgstr "Import obľúbených"
+
+#. RadioPyra or RadioSure favorites, or a playlist
+msgid "Ulubione RadioPyra, RadioSure lub lista odtwarzania"
+msgstr "Obľúbené z RadioPyra či RadioSure alebo playlist"
+
+#. The file cannot be read.
+msgid "Nie można odczytać pliku."
+msgstr "Súbor sa nedá prečítať."
+
+#. Import error: {e}
+msgid "Błąd importu: {e}"
+msgstr "Chyba importu: {e}"
+
+#. Imported {n} favorites.
+msgid "Zaimportowano {n} ulubionych."
+msgstr "Importované obľúbené stanice: {n}."
+
+#. This is not a RadioPyra favorites file.
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "Toto nie je súbor obľúbených programu RadioPyra."
+
+#. Favorites ({f}), station history ({h}) and search phrases ({q})
+msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
+msgstr "Obľúbené ({f}), históriu staníc ({h}) a hľadané výrazy ({q})"
+
+#. Station database: {count} stations, updated {date}
+msgid "Baza stacji: {count} stacji, aktualizacja {date}"
+msgstr "Databáza staníc: {count} staníc, aktualizácia {date}"
+
+#. Checking…
+msgid "Sprawdzanie…"
+msgstr "Kontrola…"
+
+#. Could not prepare the translations folder: {e}
+msgid "Nie udało się przygotować folderu tłumaczeń: {e}"
+msgstr "Priečinok s prekladmi sa nepodarilo pripraviť: {e}"
+
+#. The clipboard does not contain an http(s) address
+msgid "Schowek nie zawiera adresu http(s)"
+msgstr "V schránke nie je adresa http(s)"
+
+#. User data error: {e}
+msgid "Błąd danych użytkownika: {e}"
+msgstr "Chyba používateľských dát: {e}"
+
+#. Updated to version {v}.
+msgid "Zaktualizowano do wersji {v}."
+msgstr "Aktualizované na verziu {v}."
+
+#. Imported from RadioSure: {f} favorites, {h} history entries
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
+msgstr "Prenesené z RadioSure: obľúbené ({f}), história ({h})"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
+msgstr "Prenesené z RadioSure: obľúbené ({f}), história ({h}), vlastné stanice ({o})"
+
+#. not in the database
+msgid "poza bazą"
+msgstr "mimo databázy"
+
+#. Playing
+msgid "Odtwarzanie"
+msgstr "Prehrávanie"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "Je tu nová verzia RadioPyra {v} – zobrazíte ju kliknutím"
+
+#. RadioPyra – internet radio
+msgid "RadioPyra – radio internetowe"
+msgstr "RadioPyra – internetové rádio"
+
+#. RadioPyra {v} is available
+msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr "K dispozícii je RadioPyra {v}"
+
+#. Downloading the station database…
+msgid "Pobieranie bazy stacji…"
+msgstr "Sťahovanie databázy staníc…"
+
+#. No station database
+msgid "Brak bazy stacji"
+msgstr "Chýba databáza staníc"
+
+#. Could not download the station database – check your internet connection.
+#.
+#. RadioPyra will try again in 30 seconds.
+msgid ""
+"Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n"
+"\n"
+"RadioPyra spróbuje ponownie za 30 sekund."
+msgstr ""
+"Databázu staníc sa nepodarilo stiahnuť – skontrolujte pripojenie na internet.\n"
+"\n"
+"RadioPyra to skúsi znova o 30 sekúnd."
+
+#. favorites
+msgid "ulubione"
+msgstr "obľúbené"
+
+#. my stations
+msgid "moje stacje"
+msgstr "moje stanice"
+
+#. Connecting…
+msgid "Łączenie…"
+msgstr "Pripájanie…"
+
+#. Buffering…
+msgid "Buforowanie…"
+msgstr "Načítavanie…"
+
+#. Playing (00:00)
+msgid "Odtwarzanie (00:00)"
+msgstr "Prehrávanie (00:00)"
+
+#. Stopped after the song (sleep timer)
+msgid "Zatrzymano po utworze (wyłącznik czasowy)"
+msgstr "Zastavené po skladbe (časovač vypnutia)"
+
+#. Error: {e}
+msgid "Błąd: {e}"
+msgstr "Chyba: {e}"
+
+#. Error
+msgid "Błąd"
+msgstr "Chyba"
+
+#. Nothing is playing.
+msgid "Nic nie jest odtwarzane."
+msgstr "Nič sa neprehráva."
+
+#. Recording: {e}
+msgid "Nagrywanie: {e}"
+msgstr "Nahrávanie: {e}"
+
+#. Saved: {name}
+msgid "Zapisano: {name}"
+msgstr "Uložené: {name}"
+
+#. Stopped (sleep timer)
+msgid "Zatrzymano (wyłącznik czasowy)"
+msgstr "Zastavené (časovač vypnutia)"
+
+#. Reconnecting ({attempt}/{max})…
+msgid "Ponowne łączenie ({attempt}/{max})…"
+msgstr "Obnovovanie spojenia ({attempt}/{max})…"
+
+#. Station “{name}” not found
+msgid "Nie znaleziono stacji „{name}”"
+msgstr "Stanica „{name}“ sa nenašla"
+
+#. No station address in the file: {name}
+msgid "W pliku nie ma adresu radiostacji: {name}"
+msgstr "V súbore nie je adresa stanice: {name}"
+
+#. Proxy: enter the server and port.
+msgid "Proxy: podaj serwer i port."
+msgstr "Proxy: zadajte server a port."
+
+#. The system could not store the proxy password. It will work until you close the program.
+msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
+msgstr "Heslo k serveru proxy sa nepodarilo uložiť v systéme. Bude fungovať do ukončenia programu."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Chyba: server proxy neprijal používateľské meno alebo heslo. Skontrolujte Možnosti → Sieť."
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Chyba: nedá sa pripojiť k serveru proxy. Skontrolujte Možnosti → Sieť."
+
+#. No proxy is set in the system now.
+msgid "Teraz w systemie nie ma ustawionego proxy."
+msgstr "V systéme teraz nie je nastavený server proxy."
+
+#. configuration script (PAC)
+msgid "skrypt konfiguracji (PAC)"
+msgstr "konfiguračný skript (PAC)"
+
+#. The system uses a configuration script (PAC), which RadioPyra does not support here. Enter the proxy below.
+msgid "System używa skryptu konfiguracji (PAC), którego RadioPyra tu nie obsługuje. Wpisz proxy poniżej."
+msgstr "Systém používa konfiguračný skript (PAC), ktorý tu RadioPyra nepodporuje. Zadajte server proxy nižšie."
+
+#. In the system now: {proxy}
+msgid "Teraz w systemie: {proxy}"
+msgstr "Teraz v systéme: {proxy}"
+
+#. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
+msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
+msgstr "RadioPyra stiahne inštalátor, overí jeho pravosť a znova sa spustí v novej verzii. Obľúbené a nastavenia zostanú."
+
+#. This copy was not set up by the installer, so download the new version from the website. Your favorites and settings stay.
+msgid "Ta kopia nie pochodzi z instalatora, więc pobierz nową wersję ze strony. Ulubione i ustawienia zostają."
+msgstr "Táto kópia nepochádza z inštalátora, novú verziu si preto stiahnite z webu. Obľúbené a nastavenia zostanú."
+
+#. Downloading the installer…
+msgid "Pobieranie instalatora…"
+msgstr "Sťahovanie inštalátora…"
+
+#. The update could not be downloaded: {e}
+msgid "Nie udało się pobrać aktualizacji: {e}"
+msgstr "Aktualizáciu sa nepodarilo stiahnuť: {e}"
+
+#. The downloaded file is not the announced installer, so it was not started. Try again later or get it from the website.
+msgid "Pobrany plik nie jest zapowiedzianym instalatorem, więc nie został uruchomiony. Spróbuj później albo pobierz go ze strony."
+msgstr "Stiahnutý súbor nezodpovedá ohlásenému inštalátoru, preto nebol spustený. Skúste to neskôr alebo si ho stiahnite z webu."
+
+#. The installer could not be started: {e}
+msgid "Nie udało się uruchomić instalatora: {e}"
+msgstr "Inštalátor sa nepodarilo spustiť: {e}"
+
+#. Installing… RadioPyra will restart in a moment.
+msgid "Instalowanie… RadioPyra zaraz uruchomi się ponownie."
+msgstr "Prebieha inštalácia… RadioPyra sa o chvíľu znova spustí."
+
+#. The installation did not take place. You still have the previous version.
+msgid "Instalacja nie doszła do skutku. Masz nadal dotychczasową wersję."
+msgstr "Inštalácia neprebehla. Stále máte predchádzajúcu verziu."
+
+#. There is a new version: {v}
+msgid "Jest nowa wersja: {v}"
+msgstr "Je tu nová verzia: {v}"
+
+#. You have the latest version.
+msgid "Masz najnowszą wersję."
+msgstr "Máte najnovšiu verziu."
+
+#. Could not check, try again later.
+msgid "Nie udało się sprawdzić, spróbuj później."
+msgstr "Kontrola sa nepodarila, skúste to neskôr."
+
+#. Command line parameters:
+#.   --play  – play a station (the first search result or the last one)
+#.   --search "phrase"  – put a phrase in the search box
+#.   --station "name"  – play the station with this name
+#.   --compact  – start in the collapsed view
+#.   --theme auto|light|dark  – theme
+#.   --lang CODE  – interface language, e.g. pl, en, de
+#.   --eq 0..6  – equalizer (0 off, 1 jazz, 2 pop, 3 rock, 4 classical, 5 bass, 6 speech)
+#.   --record  – record as soon as a station plays
+#.   --record-track  – record the current song only
+#.   --sleep N  – sleep timer after N minutes
+#.   --url address  – play a stream that is not in the database
+#.   --hidden  – start hidden in the tray
+#. To the running program (control from other applications):
+#.   --toggle, --stop, --mute, --next, --prev, --record, --show, --quit
+#.   --new-instance  – start a separate copy
+#.
+#. User data (favorites, history, settings): piwnica.pyra
+#. Station database: fresh.pyra (updated daily from radiopyra.com)
+msgid ""
+"Parametry wiersza poleceń:\n"
+"--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
+"--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--station \"nazwa\"  – włącz stację o tej nazwie\n"
+"--compact  – uruchom w widoku zwiniętym\n"
+"--theme auto|light|dark  – motyw\n"
+"--lang KOD  – język interfejsu, np. pl, en, de\n"
+"--eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n"
+"--record  – nagrywaj od razu po włączeniu stacji\n"
+"--record-track  – nagraj tylko bieżący utwór\n"
+"--sleep N  – wyłącznik czasowy po N minutach\n"
+"--url adres  – włącz strumień spoza bazy\n"
+"--hidden  – uruchom ukryty w zasobniku\n"
+"Do działającego programu (sterowanie z innych aplikacji):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – uruchom osobną kopię\n"
+"\n"
+"Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n"
+"Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)"
+msgstr ""
+"Parametre príkazového riadka:\n"
+"--play  – prehrať stanicu (prvý výsledok hľadania alebo poslednú stanicu)\n"
+"--search \"výraz\"  – vložiť výraz do vyhľadávacieho poľa\n"
+"--station \"názov\"  – prehrať stanicu s týmto názvom\n"
+"--compact  – spustiť v zbalenom zobrazení\n"
+"--theme auto|light|dark  – motív\n"
+"--lang KÓD  – jazyk rozhrania, napr. sk, en, de\n"
+"--eq 0..6  – ekvalizér (0 vypnutý, 1 jazz, 2 pop, 3 rock, 4 klasika, 5 basy, 6 reč)\n"
+"--record  – nahrávať hneď po spustení stanice\n"
+"--record-track  – nahrať len aktuálnu skladbu\n"
+"--sleep N  – časovač vypnutia, o N minút\n"
+"--url adresa  – prehrať stream mimo databázy\n"
+"--hidden  – spustiť skrytý v oblasti oznámení\n"
+"Pre spustený program (ovládanie z iných aplikácií):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – spustiť samostatnú kópiu\n"
+"\n"
+"Používateľské dáta (obľúbené, história, nastavenia): piwnica.pyra\n"
+"Databáza staníc: fresh.pyra (denne aktualizovaná z radiopyra.com)"

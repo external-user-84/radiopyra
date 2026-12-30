@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 
+use radiopyra_app::lang;
 use radiopyra_stations::model::Station;
 use slint::{ComponentHandle, Model, Weak};
 
@@ -28,17 +29,44 @@ pub(crate) fn theme_mode() -> i32 {
     THEME_MODE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Give a dialog the theme and the font of the main window (globals are per
+/// window in Slint).
+macro_rules! dress {
+    ($dialog:expr) => {{
+        use slint::ComponentHandle as _;
+        $dialog.invoke_apply_theme($crate::dialogs::theme_mode());
+        $dialog
+            .global::<$crate::Theme>()
+            .set_font_family($crate::i18n::language().font_family().into());
+    }};
+}
+pub(crate) use dress;
+
 /// The main window's theme changed: remember it and pass it to open dialogs.
 pub fn sync_theme(mode: i32) {
     THEME_MODE.store(mode, std::sync::atomic::Ordering::Relaxed);
-    STATION_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    OPTIONS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    ABOUT_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    SONGS_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    GROUP_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    WELCOME_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    EQ_DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
-    crate::updater::sync_theme(mode);
+    dress_all();
+}
+
+fn dress_all() {
+    STATION_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    OPTIONS_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    ABOUT_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    SONGS_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    GROUP_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    WELCOME_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    EQ_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    crate::updater::sync_theme();
+    crate::languages::sync_theme();
+}
+
+/// The language changed: the font and the texts that Rust has put into open
+/// dialogs (those marked with `@tr()` follow by themselves).
+pub fn sync_language() {
+    dress_all();
+    refresh_songs();
+    OPTIONS_DLG.with_borrow(|d| d.as_ref().map(options_texts));
+    ABOUT_DLG.with_borrow(|d| d.as_ref().map(about_texts));
 }
 
 pub fn wire(ui: &MainWindow) {
@@ -103,7 +131,7 @@ pub fn wire(ui: &MainWindow) {
 /// Ask for a new group name and move the current station into it.
 pub fn open_group_dialog(main: Weak<MainWindow>) {
     let Ok(dlg) = GroupDialog::new() else { return };
-    dlg.invoke_apply_theme(theme_mode());
+    dress!(dlg);
     dlg.on_ok({
         let dw = dlg.as_weak();
         move |name| {
@@ -155,7 +183,7 @@ fn song_rows(filter: &str) -> Vec<SongRow> {
                         if t.date_naive() == today {
                             t.format("%H:%M").to_string()
                         } else {
-                            t.format("%d.%m %H:%M").to_string()
+                            crate::i18n::day_and_time(t)
                         }
                     })
                     .unwrap_or_default();
@@ -187,7 +215,7 @@ fn open_songs() {
         return;
     }
     let Ok(dlg) = SongsDialog::new() else { return };
-    dlg.invoke_apply_theme(theme_mode());
+    dress!(dlg);
     let selected = |d: &SongsDialog| -> Option<String> {
         let i = d.get_current();
         let rows = song_rows(&d.get_filter());
@@ -286,9 +314,8 @@ fn show_station_extras(dlg: &StationDialog, st: &Station) {
         .last_ok
         .as_deref()
         .and_then(|t| t.get(..10))
-        .map(|d| crate::tr!("Ostatnio działała: {date}", date = d))
         .unwrap_or_default();
-    dlg.set_checked_text(checked.into());
+    dlg.set_last_checked(checked.into());
     let images = STATE.with(|s| {
         s.borrow()
             .piwnica
@@ -314,7 +341,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
     let Ok(dlg) = StationDialog::new() else {
         return;
     };
-    dlg.invoke_apply_theme(theme_mode());
+    dress!(dlg);
     let is_new = station.is_none();
     let st = station.clone().unwrap_or_default();
     let own = is_new
@@ -335,14 +362,7 @@ fn open_station_dialog(main: Weak<MainWindow>, station: Option<Station>) {
     } else {
         (String::new(), Vec::new())
     };
-    dlg.set_dialog_title(
-        if is_new {
-            crate::tr!("Dodawanie nowej radiostacji")
-        } else {
-            crate::tr!("Szczegóły radiostacji")
-        }
-        .into(),
-    );
+    dlg.set_is_new(is_new);
     dlg.set_read_only(!own);
     if !own {
         show_station_extras(&dlg, &st);
@@ -483,7 +503,7 @@ const INFO: &str = "Parametry wiersza poleceń:\n\
   --station \"nazwa\"  – włącz stację o tej nazwie\n\
   --compact  – uruchom w widoku zwiniętym\n\
   --theme auto|light|dark  – motyw\n\
-  --lang pl|en  – język interfejsu\n\
+  --lang KOD  – język interfejsu, np. pl, en, de\n\
   --eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n\
   --record  – nagrywaj od razu po włączeniu stacji\n\
   --record-track  – nagraj tylko bieżący utwór\n\
@@ -496,11 +516,61 @@ Do działającego programu (sterowanie z innych aplikacji):\n\
 Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n\
 Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)";
 
+/// [`INFO`] with the switches moved in by two spaces, however a translation
+/// writes them (the Polish text above has lost its spaces to the `\` line ends).
+fn info_text() -> String {
+    let text = crate::i18n::tr(INFO);
+    let lines = text.lines().map(|line| {
+        let switch = line.trim_start();
+        if switch.starts_with("--") {
+            format!("  {switch}")
+        } else {
+            line.to_string()
+        }
+    });
+    lines.collect::<Vec<_>>().join("\n")
+}
+
+/// Lengths of the crossfade to choose from (spec F2.3).
+const CROSSFADE_MS: [i32; 7] = [500, 1000, 1500, 2000, 3000, 4000, 5000];
+
+/// Texts of the options that do not come from `@tr()`, in the current
+/// language. Called again when that changes.
+fn options_texts(dlg: &OptionsDialog) {
+    let seconds = |ms: i32| crate::i18n::decimal(&(ms as f32 / 1000.0).to_string());
+    dlg.set_crossfade_choices(slint::ModelRc::new(slint::VecModel::from(
+        CROSSFADE_MS.map(|ms| seconds(ms).into()).to_vec(),
+    )));
+    // the first output device stands for the system default
+    let devices = dlg.get_devices();
+    let default_chosen = devices.row_data(0).is_some_and(|d| d == dlg.get_device());
+    let default_label = slint::SharedString::from(crate::tr!("Domyślne urządzenie systemowe"));
+    let mut devices: Vec<_> = devices.iter().collect();
+    if let Some(first) = devices.first_mut() {
+        *first = default_label.clone();
+        dlg.set_devices(slint::ModelRc::new(slint::VecModel::from(devices)));
+    }
+    if default_chosen {
+        dlg.set_device(default_label);
+    }
+    dlg.set_proxy_system_text(proxy_settings::system_text().into());
+    let dir = radiopyra_app::paths::data_dir();
+    dlg.set_info_text(
+        format!(
+            "{}\n{}",
+            info_text(),
+            crate::tr!("Folder danych: {dir}", dir = dir.display())
+        )
+        .into(),
+    );
+    dlg.set_message("".into());
+}
+
 fn open_options(main: Weak<MainWindow>) {
     let Ok(dlg) = OptionsDialog::new() else {
         return;
     };
-    dlg.invoke_apply_theme(theme_mode());
+    dress!(dlg);
     // developer aid: --open options:<page number>
     if let Some(page) = std::env::args().find_map(|a| {
         a.strip_prefix("options:")
@@ -530,8 +600,8 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_record_skip_recorded(p.get_bool("record_skip_recorded", false));
             dlg.set_record_from_start(p.get_bool("record_from_start", true));
             let ms = p.get_i32("crossfade_ms", crate::CROSSFADE_DEFAULT_MS);
-            let secs = format!("{}", ms as f32 / 1000.0).replace('.', ",");
-            dlg.set_crossfade_secs(secs.into());
+            let nearest = (0..CROSSFADE_MS.len()).min_by_key(|i| (CROSSFADE_MS[*i] - ms).abs());
+            dlg.set_crossfade_choice(nearest.unwrap_or(0) as i32);
             dlg.set_notify_songs(p.get_bool("notify_songs", false));
             dlg.set_covers(p.get_bool("covers", true));
             dlg.set_tray_minimize(p.get_bool("tray_minimize", false));
@@ -542,26 +612,14 @@ fn open_options(main: Weak<MainWindow>) {
         }
     });
     dlg.set_record_dir(record_dir().display().to_string().into());
-    // output devices: the first entry stands for the system default
-    let default_label = crate::tr!("Domyślne urządzenie systemowe");
-    let mut devices = vec![slint::SharedString::from(default_label.as_str())];
-    devices.extend(
-        radiopyra_engine::output::output_devices()
-            .into_iter()
-            .map(slint::SharedString::from),
-    );
+    // output devices: an empty name stands for the system default, see
+    // `options_texts`
+    let devices = std::iter::once(String::new()).chain(radiopyra_engine::output::output_devices());
+    let devices: Vec<_> = devices.map(slint::SharedString::from).collect();
     dlg.set_devices(slint::ModelRc::new(slint::VecModel::from(devices)));
     STATE.with(|s| {
         if let Some(p) = &s.borrow().piwnica {
-            let dev = p.get("audio_device").unwrap_or_default();
-            dlg.set_device(
-                if dev.is_empty() {
-                    default_label.clone()
-                } else {
-                    dev
-                }
-                .into(),
-            );
+            dlg.set_device(p.get("audio_device").unwrap_or_default().into());
             let c = proxy_settings::Choice::load(p);
             dlg.set_proxy_mode(c.mode);
             dlg.set_proxy_kind(if c.socks { "SOCKS5" } else { "HTTP" }.into());
@@ -571,7 +629,7 @@ fn open_options(main: Weak<MainWindow>) {
             dlg.set_proxy_user(c.user.into());
         }
     });
-    dlg.set_proxy_system_text(proxy_settings::system_text().into());
+    options_texts(&dlg);
     dlg.set_autostart(crate::autostart::is_enabled());
     dlg.on_choose_record_dir({
         let dw = dlg.as_weak();
@@ -596,15 +654,6 @@ fn open_options(main: Weak<MainWindow>) {
         }
     });
     dlg.set_theme_mode(ui.global::<Theme>().get_mode());
-    let dir = radiopyra_app::paths::data_dir();
-    dlg.set_info_text(
-        format!(
-            "{}\n{}",
-            crate::i18n::tr(INFO),
-            crate::tr!("Folder danych: {dir}", dir = dir.display())
-        )
-        .into(),
-    );
 
     let apply = {
         let dw = dlg.as_weak();
@@ -630,8 +679,9 @@ fn open_options(main: Weak<MainWindow>) {
                     let _ = p.set("record_skip_short", b(d.get_record_skip_short()));
                     let _ = p.set("record_skip_recorded", b(d.get_record_skip_recorded()));
                     let _ = p.set("record_from_start", b(d.get_record_from_start()));
-                    if let Ok(secs) = d.get_crossfade_secs().replace(',', ".").parse::<f32>() {
-                        let _ = p.set("crossfade_ms", &((secs * 1000.0) as i32).to_string());
+                    let choice = usize::try_from(d.get_crossfade_choice()).ok();
+                    if let Some(ms) = choice.and_then(|i| CROSSFADE_MS.get(i)) {
+                        let _ = p.set("crossfade_ms", &ms.to_string());
                     }
                     let _ = p.set("notify_songs", b(d.get_notify_songs()));
                     let _ = p.set("covers", b(d.get_covers()));
@@ -963,8 +1013,14 @@ pub fn open_welcome(main: Weak<MainWindow>) {
     let Ok(dlg) = WelcomeDialog::new() else {
         return;
     };
-    dlg.invoke_apply_theme(theme_mode());
-    dlg.set_language(crate::i18n::current().into());
+    dress!(dlg);
+    let languages = lang::LANGUAGES.iter();
+    dlg.set_languages(slint::ModelRc::new(slint::VecModel::from(
+        languages.map(|l| l.name.into()).collect::<Vec<_>>(),
+    )));
+    let current = crate::i18n::language();
+    let index = lang::LANGUAGES.iter().position(|l| l == current);
+    dlg.set_language(index.unwrap_or(0) as i32);
     dlg.set_record_dir(record_dir().display().to_string().into());
     // only the user's own local RadioSure.xml is read
     let radiosure = crate::radiosure_xml_path().and_then(|path| {
@@ -993,9 +1049,12 @@ pub fn open_welcome(main: Weak<MainWindow>) {
     dlg.on_language_chosen({
         let dw = dlg.as_weak();
         let main = main.clone();
-        move |lang| {
-            if let Some(ui) = main.upgrade() {
-                ui.invoke_set_language(lang);
+        move |index| {
+            let language = usize::try_from(index)
+                .ok()
+                .and_then(|i| lang::LANGUAGES.get(i));
+            if let (Some(ui), Some(l)) = (main.upgrade(), language) {
+                ui.invoke_set_language(l.code.into());
             }
             if let Some(d) = dw.upgrade() {
                 // texts made in Rust follow the new language too
@@ -1050,7 +1109,7 @@ pub fn open_welcome(main: Weak<MainWindow>) {
                 let _ = p.set("covers", flag(d.get_covers()));
                 let _ = p.set("check_updates", flag(d.get_check_updates()));
                 let _ = p.set("check_app_updates", flag(d.get_check_app_updates()));
-                let _ = p.set("language", d.get_language().as_str());
+                let _ = p.set("language", &crate::languages::chosen());
                 let _ = p.set("initialized", "1");
                 message
             });
@@ -1094,7 +1153,7 @@ fn open_eq(main: Weak<MainWindow>) {
         return;
     }
     let Ok(dlg) = EqDialog::new() else { return };
-    dlg.invoke_apply_theme(theme_mode());
+    dress!(dlg);
     let show = |d: &EqDialog, g: [f32; 5]| {
         d.set_gains(slint::ModelRc::new(slint::VecModel::from(g.to_vec())));
     };
@@ -1153,10 +1212,8 @@ fn open_eq(main: Weak<MainWindow>) {
 
 // ------------------------------------------------------------------ about
 
-fn open_about(main: Weak<MainWindow>) {
-    let Ok(dlg) = AboutDialog::new() else { return };
-    dlg.invoke_apply_theme(theme_mode());
-    dlg.set_version(radiopyra_app::app_update::app_version().into());
+/// Texts of the about window that do not come from `@tr()`.
+fn about_texts(dlg: &AboutDialog) {
     let info = STATE.with(|s| {
         s.borrow().db.as_ref().map(|db| {
             crate::tr!(
@@ -1167,8 +1224,17 @@ fn open_about(main: Weak<MainWindow>) {
         })
     });
     dlg.set_db_info(info.unwrap_or_default().into());
+    // the answer to a check was in the previous language: offer a new one
+    dlg.set_update_text("".into());
+}
+
+fn open_about(main: Weak<MainWindow>) {
+    let Ok(dlg) = AboutDialog::new() else { return };
+    dress!(dlg);
+    dlg.set_version(radiopyra_app::app_update::app_version().into());
+    about_texts(&dlg);
     dlg.on_open_site(|| {
-        let _ = open::that_detached("https://radiopyra.com");
+        let _ = open::that_detached(crate::i18n::language().home_page());
     });
     let notice = licenses_file();
     dlg.set_has_licenses(notice.is_some());

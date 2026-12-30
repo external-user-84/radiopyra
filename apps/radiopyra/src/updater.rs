@@ -17,6 +17,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use radiopyra_app::app_update::{self, Release};
+use radiopyra_app::lang::Language;
 use radiopyra_engine::cancel::Cancel;
 use slint::{ComponentHandle, Weak};
 
@@ -26,8 +27,8 @@ thread_local! {
     static DLG: RefCell<Option<UpdateDialog>> = const { RefCell::new(None) };
 }
 
-pub fn sync_theme(mode: i32) {
-    DLG.with(|d| d.borrow().as_ref().map(|d| d.invoke_apply_theme(mode)));
+pub fn sync_theme() {
+    DLG.with_borrow(|d| d.as_ref().map(|d| crate::dialogs::dress!(d)));
 }
 
 /// How this copy was installed.
@@ -101,13 +102,13 @@ pub fn open(main: Weak<MainWindow>, release: Release) {
         return;
     }
     let Ok(dlg) = UpdateDialog::new() else { return };
-    dlg.invoke_apply_theme(crate::dialogs::theme_mode());
+    crate::dialogs::dress!(dlg);
     dlg.set_version(release.version.as_str().into());
     dlg.set_current(app_update::app_version().into());
     dlg.set_date(release.date.as_str().into());
     dlg.set_notes(
         release
-            .notes_for(i18n::current())
+            .notes_for(i18n::language().code)
             .unwrap_or_default()
             .into(),
     );
@@ -130,6 +131,7 @@ pub fn open(main: Weak<MainWindow>, release: Release) {
     dlg.on_open_page({
         let page = release.page.clone();
         move || {
+            let page = i18n::language().download_page(&page);
             if page.starts_with("https://") {
                 let _ = open::that_detached(&page);
             }
@@ -171,6 +173,19 @@ pub fn open(main: Weak<MainWindow>, release: Release) {
     });
     let _ = dlg.show();
     DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+/// Developer aid (`--open update-example`): the window with an invented
+/// version, which cannot be installed.
+#[cfg(debug_assertions)]
+pub fn open_example(main: Weak<MainWindow>) {
+    let example = serde_json::json!({
+        "version": "9.9.9", "date": "2030-01-01", "page": "https://radiopyra.com/pobierz",
+        "notes": { "pl": "- Przykład", "en": "- Example" },
+    });
+    if let Ok(release) = serde_json::from_value(example) {
+        open(main, release);
+    }
 }
 
 fn download(
@@ -239,20 +254,8 @@ fn start_installer(
         let _ = std::fs::remove_file(&file);
         return fail(d, broken_file());
     }
-    let mode = if kind == (Install::Setup { all_users: true }) {
-        "/ALLUSERS"
-    } else {
-        "/CURRENTUSER"
-    };
     let started = std::process::Command::new(&file)
-        .args([
-            "/SILENT",
-            "/SUPPRESSMSGBOXES",
-            "/NORESTART",
-            "/CLOSEAPPLICATIONS",
-            "/UPDATE=1",
-            mode,
-        ])
+        .args(installer_arguments(kind, i18n::language()))
         .spawn();
     let mut child = match started {
         Ok(c) => c,
@@ -303,6 +306,29 @@ fn start_installer(
     );
 }
 
+/// The installer has the same languages under the same codes. `language` is
+/// always one of the built-in ones, also when the user's own file is in use,
+/// so nothing from such a file (not even its name) gets here.
+fn installer_arguments(kind: Install, language: &'static Language) -> Vec<String> {
+    let mode = if kind == (Install::Setup { all_users: true }) {
+        "/ALLUSERS"
+    } else {
+        "/CURRENTUSER"
+    };
+    let mut arguments: Vec<String> = [
+        "/SILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CLOSEAPPLICATIONS",
+        "/UPDATE=1",
+        mode,
+    ]
+    .map(String::from)
+    .into();
+    arguments.push(format!("/LANG={}", language.code));
+    arguments
+}
+
 /// At start: `Some(version)` when this is the first start of a newer
 /// version than last time. Also removes installers no longer needed.
 pub fn just_updated(p: &radiopyra_app::piwnica::Piwnica) -> Option<String> {
@@ -337,4 +363,46 @@ pub fn check_now(main: Weak<MainWindow>, done: impl FnOnce(String) + Send + 'sta
             }
         });
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use radiopyra_app::{lang, own_translations::Folder};
+
+    use super::*;
+
+    #[test]
+    fn installer_in_the_language_of_the_program() {
+        let arguments = |l| installer_arguments(Install::Setup { all_users: false }, l);
+        let last = |l| arguments(l).pop().unwrap();
+        assert!(arguments(lang::english()).contains(&"/CURRENTUSER".to_string()));
+        for l in &lang::LANGUAGES {
+            assert_eq!(last(l), format!("/LANG={}", l.code));
+        }
+        // every code is one of the installer's
+        let script = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../packaging/windows/radiopyra.iss"
+        );
+        let script = std::fs::read_to_string(script).unwrap();
+        for l in &lang::LANGUAGES {
+            let line = format!("Name: \"{}\"; MessagesFile:", l.code);
+            assert!(script.contains(&line), "{line}");
+        }
+
+        // a file of the user: the built-in language of its code, else English
+        let data = std::env::temp_dir().join(format!("radiopyra-setup-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&data);
+        let mut folder = Folder::new(&data);
+        std::fs::create_dir_all(folder.dir()).unwrap();
+        for file in ["pt_BR.po", "uk.po", "x y.po"] {
+            std::fs::write(folder.dir().join(file), "msgid \"Zapisz\"\nmsgstr \"Z\"\n").unwrap();
+        }
+        folder.refresh(&i18n::SOURCES);
+        let lang_of = |file: &str| last(folder.find(file).unwrap().nearest);
+        assert_eq!(lang_of("pt_BR.po"), "/LANG=pt");
+        assert_eq!(lang_of("uk.po"), "/LANG=en");
+        assert_eq!(lang_of("x y.po"), "/LANG=en");
+        std::fs::remove_dir_all(&data).unwrap();
+    }
 }

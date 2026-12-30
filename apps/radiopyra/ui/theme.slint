@@ -6,6 +6,8 @@ import { Palette } from "std-widgets.slint";
 // The playback buttons and the spectrum stay dark in both, like the classic look.
 export global Theme {
     in-out property <int> mode: 0;
+    // chosen by language (lang.rs); "" = the system's normal font
+    in-out property <string> font-family;
     out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
     out property <color> bg: dark ? #1f1f1f : #ffffff;
     out property <color> text: dark ? #e6e6e6 : #111111;

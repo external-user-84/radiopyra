@@ -14,7 +14,7 @@ Portable version: unpack `RadioPyra-<version>-portable-win64.zip` into any folde
 
 ## First start
 
-The "Welcome to RadioPyra" window asks for the language, the recordings folder and what the program may download. If RadioSure is on the computer, it offers to move your favorites, history and settings over. Then it downloads the station database, which takes a moment.
+The "Welcome to RadioPyra" window opens in the system's language and asks for the language, the recordings folder and what the program may download. If RadioSure is on the computer, it offers to move your favorites, history and settings over. Then it downloads the station database, which takes a moment.
 
 ## Finding and playing stations
 
@@ -51,6 +51,23 @@ Recordings are for your own use; what else you may do with them depends on the c
 | media keys | play/stop, next, previous |
 
 Options → Hotkeys also turns on shortcuts that work while the window is hidden: Shift+Alt+P (play/stop), M (mute), R (record), N and B (next, previous), H (show/hide the window), Num+ and Num− (volume).
+
+## Language
+
+RadioPyra has 17 languages and picks the system's language on first start. You can change it at any time: right-click the window and choose Language. Texts still missing in a language are shown in English.
+
+### Your own translation
+
+You can improve a translation or add your language without waiting for a new version of the program:
+
+* Choose Language → "Translations folder…". A folder opens with the file `template.po`, which holds all the texts.
+* Copy that file and name the copy with the code of the language, for example `es.po`, `uk.po` or `pt_BR.po`.
+* Open the copy in the free program [Poedit](https://poedit.net), translate it and save. Every text comes with its English version. Leave what is in braces, such as `{name}`, unchanged.
+* In the Language menu choose the entry with the file's name, for example "Español - es.po". After further corrections save the file and choose it again.
+
+The mark "(!)" next to a name means that the file has an error. Choose that entry to see what is wrong and in which line; the program's language does not change. RadioPyra only reads texts from the file: it never runs anything from it and does not accept addresses that are not in the original.
+
+We will gladly add a finished translation to the program: send the file in an [issue on GitHub](https://github.com/external-user-84/radiopyra/issues).
 
 ## Updates
 

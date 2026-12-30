@@ -1,0 +1,1208 @@
+# RadioPyra - Japanese. The source language is Polish,
+# the English version of every text is in the comment "#." above it.
+# How to translate: CONTRIBUTING.md. What is in braces stays as it is.
+msgid ""
+msgstr ""
+"Project-Id-Version: RadioPyra\n"
+"Report-Msgid-Bugs-To: https://github.com/external-user-84/radiopyra/issues\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: pl\n"
+
+#. Source URL:
+msgid "Źródłowy URL:"
+msgstr "ストリームURL:"
+
+#. Add a new station
+msgid "Dodawanie nowej radiostacji"
+msgstr "新しいラジオ局を追加"
+
+#. Station details
+msgid "Szczegóły radiostacji"
+msgstr "ラジオ局の詳細"
+
+#. Station logo
+msgid "Logo stacji"
+msgstr "ラジオ局のロゴ"
+
+#. no website
+msgid "brak strony WWW"
+msgstr "Webサイトなし"
+
+#. Last worked: {}
+msgid "Ostatnio działała: {}"
+msgstr "最終動作確認: {}"
+
+#. * Title:
+msgid "* Tytuł:"
+msgstr "* 局名:"
+
+#. Description:
+msgid "Opis radiostacji:"
+msgstr "説明:"
+
+#. Genre:
+msgid "Typ:"
+msgstr "ジャンル:"
+
+#. Country:
+msgid "Kraj:"
+msgstr "国:"
+
+#. Stations from the database are read-only.
+msgid "Stację z bazy można tylko podejrzeć."
+msgstr "データベースのラジオ局は編集できません。"
+
+#. Delete
+msgid "Usuń"
+msgstr "削除"
+
+#. Save
+msgid "Zapisz"
+msgstr "保存"
+
+#. Close
+msgid "Zamknij"
+msgstr "閉じる"
+
+#. Cancel
+msgid "Anuluj"
+msgstr "キャンセル"
+
+#. Options
+msgid "Opcje"
+msgstr "設定"
+
+#. General
+msgid "Ogólne"
+msgstr "全般"
+
+#. Appearance
+msgid "Wygląd"
+msgstr "外観"
+
+#. Recording
+msgid "Nagrywanie"
+msgstr "録音"
+
+#. Advanced
+msgid "Zaawansowane"
+msgstr "詳細設定"
+
+#.     Audio
+msgid "    Audio"
+msgstr "    オーディオ"
+
+#.     Network
+msgid "    Sieć"
+msgstr "    ネットワーク"
+
+#.     Hotkeys
+msgid "    Klawisze skrótu"
+msgstr "    ホットキー"
+
+#.     Info
+msgid "    Info"
+msgstr "    情報"
+
+#. Start with the system
+msgid "Uruchom wraz z systemem"
+msgstr "システム起動時に自動起動"
+
+#. Play the last station when the program starts
+msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
+msgstr "起動時に最後に聴いたラジオ局を再生"
+
+#. Smooth transition between stations, seconds:
+msgid "Płynne przejście między stacjami, sekundy:"
+msgstr "ラジオ局の切り替え時にクロスフェード（秒）:"
+
+#. Transition length in seconds
+msgid "Długość przejścia w sekundach"
+msgstr "クロスフェードの長さ（秒）"
+
+#. Update the station database automatically
+msgid "Automatycznie aktualizuj bazę stacji"
+msgstr "ラジオ局データベースを自動更新"
+
+#. Check for new versions of the program
+msgid "Sprawdzaj, czy jest nowa wersja programu"
+msgstr "アプリの新しいバージョンを確認"
+
+#. Minimize to the system tray
+msgid "Minimalizuj do zasobnika systemowego"
+msgstr "最小化するとシステムトレイに格納"
+
+#. Show a notification when the song changes
+msgid "Pokazuj powiadomienie przy zmianie utworu"
+msgstr "曲が変わったら通知を表示"
+
+#. Download song covers and station logos
+msgid "Pobieraj okładki utworów i logo stacji"
+msgstr "曲のジャケット画像とラジオ局のロゴをダウンロード"
+
+#. Clear search history
+msgid "Usuń historię wyszukiwania"
+msgstr "検索履歴をクリア"
+
+#. Theme:
+msgid "Motyw:"
+msgstr "テーマ:"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak w systemie)"
+msgstr "自動（システムに合わせる）"
+
+#. Light
+msgid "Jasny"
+msgstr "ライト"
+
+#. Dark
+msgid "Ciemny"
+msgstr "ダーク"
+
+#. Start in the collapsed view
+msgid "Uruchamiaj w widoku zwiniętym"
+msgstr "コンパクト表示で起動"
+
+#. Recordings folder:
+msgid "Folder nagrań:"
+msgstr "録音フォルダー:"
+
+#. Choose…
+msgid "Wybierz…"
+msgstr "参照…"
+
+#. Open
+msgid "Otwórz"
+msgstr "開く"
+
+#. Split recordings into files by song title
+msgid "Dziel nagranie na pliki według tytułów utworów"
+msgstr "録音を曲ごとのファイルに分割"
+
+#. Skip tracks shorter than 90 s (ads, announcements)
+msgid "Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"
+msgstr "90秒未満の曲をスキップ（広告、アナウンス）"
+
+#. Do not record songs already in the folder
+msgid "Nie nagrywaj utworów, które już są w folderze"
+msgstr "フォルダーにすでにある曲は録音しない"
+
+#. Record from the start of the current song (up to 5 min in memory)
+msgid "Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"
+msgstr "現在の曲の冒頭から録音（メモリに最大5分）"
+
+#. Re-encode to MP3, quality (kb/s):
+msgid "Przekoduj do MP3, jakość (kb/s):"
+msgstr "MP3に再エンコード、音質（kbps）:"
+
+#. The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality.
+msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
+msgstr "音声はタグ（アーティスト、曲名、ラジオ局）付きのMP3にエンコードされます。HLSを含むすべてのラジオ局で使えますが、CPUを少し使い、音質もわずかに下がります。"
+
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
+msgstr "ストリームを再エンコードせず、ラジオ局の配信そのまま（MP3/AAC/OGG）で保存します。音質は最高で、CPUも使いません。HLSのラジオ局はこの方法では録音できないため、MP3への再エンコードをオンにしてください。"
+
+#. Sleep timer: fade out over the last 30 s
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
+msgstr "スリープタイマー: 最後の30秒で徐々に音量を下げる"
+
+#. Mute while the user session is locked
+msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
+msgstr "画面のロック中はミュート"
+
+#. Allow only one copy of the program to run
+msgid "Zezwalaj na uruchomienie tylko jednej kopii programu"
+msgstr "アプリの多重起動を防ぐ"
+
+#. Favorites
+msgid "Ulubione"
+msgstr "お気に入り"
+
+#. Sort alphabetically
+msgid "Sortuj alfabetycznie"
+msgstr "名前順に並べ替え"
+
+#. Export
+msgid "Eksport"
+msgstr "エクスポート"
+
+#. Import
+msgid "Import"
+msgstr "インポート"
+
+#. Delete all
+msgid "Usuń wszystkie"
+msgstr "すべて削除"
+
+#. Audio
+msgid "Audio"
+msgstr "オーディオ"
+
+#. Output device:
+msgid "Urządzenie wyjściowe:"
+msgstr "出力デバイス:"
+
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
+msgstr "デバイスの変更は、次にラジオ局を再生したときから有効になります。選択したデバイスが取り外された場合は、システムの既定のデバイスを使用します。"
+
+#. Network
+msgid "Sieć"
+msgstr "ネットワーク"
+
+#. Same proxy as the system (recommended)
+msgid "Proxy takie jak w systemie (zalecane)"
+msgstr "システムと同じプロキシ（推奨）"
+
+#. No proxy, always connect directly
+msgid "Bez proxy, zawsze bezpośrednio"
+msgstr "プロキシなし、常に直接接続"
+
+#. Own proxy server:
+msgid "Własny serwer proxy:"
+msgstr "プロキシサーバーを指定:"
+
+#. Type:
+msgid "Rodzaj:"
+msgstr "種類:"
+
+#. Server:
+msgid "Serwer:"
+msgstr "サーバー:"
+
+#. Port:
+msgid "Port:"
+msgstr "ポート:"
+
+#. User name:
+msgid "Nazwa użytkownika:"
+msgstr "ユーザー名:"
+
+#. Password:
+msgid "Hasło:"
+msgstr "パスワード:"
+
+#. stored by the system
+msgid "zapisane w systemie"
+msgstr "システムに保存済み"
+
+#. The user name and password are needed only if the proxy server asks for them. The system stores the password. Changes apply from the next connection.
+msgid "Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."
+msgstr "ユーザー名とパスワードは、プロキシサーバーが要求する場合にのみ必要です。パスワードはシステムが保管します。変更は次の接続から有効になります。"
+
+#. Hotkeys
+msgid "Klawisze skrótu"
+msgstr "ホットキー"
+
+#. Media keys and the system's “Now playing” panel
+msgid "Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"
+msgstr "メディアキーとシステムの「再生中」パネル"
+
+#. Global keyboard shortcuts
+msgid "Globalne skróty klawiszowe"
+msgstr "グローバルホットキー"
+
+#. Shift+Alt+P – play/stop the station
+#. Shift+Alt+M – mute
+#. Shift+Alt+R – record
+#. Shift+Alt+N – next station
+#. Shift+Alt+B – previous station
+#. Shift+Alt+H – show/hide the window
+#. Shift+Alt+Num+ / Num− – volume up / down
+msgid ""
+"Shift+Alt+P – włącz/wyłącz radiostację\n"
+"Shift+Alt+M – wycisz\n"
+"Shift+Alt+R – nagrywanie\n"
+"Shift+Alt+N – następna radiostacja\n"
+"Shift+Alt+B – poprzednia radiostacja\n"
+"Shift+Alt+H – pokaż/ukryj okno\n"
+"Shift+Alt+Num+ / Num− – głośniej / ciszej"
+msgstr ""
+"Shift+Alt+P – 再生/停止\n"
+"Shift+Alt+M – ミュート\n"
+"Shift+Alt+R – 録音\n"
+"Shift+Alt+N – 次のラジオ局\n"
+"Shift+Alt+B – 前のラジオ局\n"
+"Shift+Alt+H – ウィンドウの表示/非表示\n"
+"Shift+Alt+Num+ / Num− – 音量を上げる / 下げる"
+
+#. The shortcuts also work while the window is hidden or another program is active.
+msgid "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."
+msgstr "ウィンドウが非表示のときや、別のアプリを使っているときも有効です。"
+
+#. Info
+msgid "Info"
+msgstr "情報"
+
+#. Apply
+msgid "Zastosuj"
+msgstr "適用"
+
+#. About RadioPyra
+msgid "O programie RadioPyra"
+msgstr "RadioPyraのバージョン情報"
+
+#. A smiling potato (pyra)
+msgid "Uśmiechnięta pyra"
+msgstr "にっこり笑うじゃがいも（pyra）"
+
+#. RadioPyra, version {}
+msgid "RadioPyra, wersja {}"
+msgstr "RadioPyra バージョン{}"
+
+#. © 2026 Jakub Górny and contributors
+msgid "© 2026 Jakub Górny i współtwórcy"
+msgstr "© 2026 Jakub Górnyとコントリビューター"
+
+#. License: GNU GPL 3.0 or later
+msgid "Licencja: GNU GPL 3.0 lub nowsza"
+msgstr "ライセンス: GNU GPL 3.0以降"
+
+#. Audio decoding: FFmpeg 9.1 (LGPL), Symphonia (MPL)
+msgid "Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+msgstr "音声デコード: FFmpeg 9.1（LGPL）、Symphonia（MPL）"
+
+#. MP3 recordings: LAME (LGPL)
+msgid "Nagrania MP3: LAME (LGPL)"
+msgstr "MP3録音: LAME（LGPL）"
+
+#. Interface: Slint · Station data: Radio-Browser.info
+msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
+msgstr "インターフェイス: Slint · ラジオ局データ: Radio-Browser.info"
+
+#. Check for a new version
+msgid "Sprawdź, czy jest nowa wersja"
+msgstr "新しいバージョンを確認"
+
+#. Components and licenses
+msgid "Składniki i licencje"
+msgstr "コンポーネントとライセンス"
+
+#. New favorites group
+msgid "Nowa grupa ulubionych"
+msgstr "新しいお気に入りグループ"
+
+#. Group name:
+msgid "Nazwa grupy:"
+msgstr "グループ名:"
+
+#. Song history
+msgid "Historia utworów"
+msgstr "曲の履歴"
+
+#. Search:
+msgid "Szukaj:"
+msgstr "検索:"
+
+#. title, artist or station
+msgid "tytuł, wykonawca lub radiostacja"
+msgstr "曲名、アーティスト、ラジオ局"
+
+#. Search the song history
+msgid "Szukaj w historii utworów"
+msgstr "曲の履歴を検索"
+
+#. Time
+msgid "Czas"
+msgstr "時刻"
+
+#. Song
+msgid "Utwór"
+msgstr "曲"
+
+#. Station
+msgid "Radiostacja"
+msgstr "ラジオ局"
+
+#. Copy
+msgid "Kopiuj"
+msgstr "コピー"
+
+#. Search on:
+msgid "Szukaj w:"
+msgstr "次で検索:"
+
+#. Where to search for the song
+msgid "Gdzie szukać utworu"
+msgstr "曲の検索先"
+
+#. Clear
+msgid "Wyczyść"
+msgstr "クリア"
+
+#. Welcome to RadioPyra
+msgid "Witaj w RadioPyra"
+msgstr "RadioPyraへようこそ"
+
+#. A few settings to start with. You can change any of them later in Options.
+msgid "Kilka ustawień na początek. Każde zmienisz później w Opcjach."
+msgstr "はじめに、いくつか設定しておきましょう。どれもあとから「設定」で変更できます。"
+
+#. Language
+msgid "Język"
+msgstr "言語"
+
+#. Move over from RadioSure
+msgid "Przenieś z RadioSure"
+msgstr "RadioSureからの引き継ぎ"
+
+#. Settings too (autoplay, tray, notifications, splitting recordings…)
+msgid "Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)"
+msgstr "設定も引き継ぐ（自動再生、トレイ、通知、録音の分割…）"
+
+#. Recordings folder
+msgid "Folder nagrań"
+msgstr "録音フォルダー"
+
+#. Privacy
+msgid "Prywatność"
+msgstr "プライバシー"
+
+#. RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:
+msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
+msgstr "RadioPyraは統計情報を収集せず、何を聴いているかを誰にも伝えません。ラジオ局以外で接続するのは、ここで許可したものだけです:"
+
+#. Download song covers (MusicBrainz, Cover Art Archive) and station logos
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "曲のジャケット画像（MusicBrainz、Cover Art Archive）とラジオ局のロゴをダウンロード"
+
+#. Let's go
+msgid "Zaczynamy"
+msgstr "始める"
+
+#. Equalizer – custom settings
+msgid "Korektor – ustawienia własne"
+msgstr "イコライザー – カスタム設定"
+
+#. Reset
+msgid "Wyzeruj"
+msgstr "リセット"
+
+#. New version of RadioPyra
+msgid "Nowa wersja RadioPyra"
+msgstr "RadioPyraの新しいバージョン"
+
+#. RadioPyra {}
+msgid "RadioPyra {}"
+msgstr "RadioPyra {}"
+
+#. You have version {}.
+msgid "Masz wersję {}."
+msgstr "現在のバージョン: {}"
+
+#. Released {}. You have version {}.
+msgid "Wydana {}. Masz wersję {}."
+msgstr "公開日: {} / 現在のバージョン: {}"
+
+#. What's new:
+msgid "Co nowego:"
+msgstr "変更点:"
+
+#. Download progress
+msgid "Postęp pobierania"
+msgstr "ダウンロードの進行状況"
+
+#. Download page
+msgid "Strona pobierania"
+msgstr "ダウンロードページ"
+
+#. Update now
+msgid "Zaktualizuj teraz"
+msgstr "今すぐ更新"
+
+#. Later
+msgid "Później"
+msgstr "後で"
+
+#. Stopped
+msgid "Zatrzymano"
+msgstr "停止中"
+
+#. Stop the station
+msgid "Wyłącz radiostację"
+msgstr "再生を停止"
+
+#. Play the station
+msgid "Włącz radiostację"
+msgstr "ラジオ局を再生"
+
+#. Unmute
+msgid "Włącz dźwięk"
+msgstr "ミュート解除"
+
+#. Mute
+msgid "Wycisz"
+msgstr "ミュート"
+
+#. Stop recording
+msgid "Zatrzymaj nagrywanie"
+msgstr "録音を停止"
+
+#. Start recording
+msgid "Rozpocznij nagrywanie"
+msgstr "録音を開始"
+
+#. Stop recording the song
+msgid "Zatrzymaj nagrywanie utworu"
+msgstr "曲の録音を停止"
+
+#. Record the current song only
+msgid "Nagraj tylko bieżący utwór"
+msgstr "現在の曲だけ録音"
+
+#. Details
+msgid "Szczegóły"
+msgstr "詳細"
+
+#. Add a new station
+msgid "Dodaj nową radiostację"
+msgstr "新しいラジオ局を追加"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "お気に入りから削除"
+
+#. Add to favorites
+msgid "Dodaj do ulubionych"
+msgstr "お気に入りに追加"
+
+#. Move up
+msgid "Przenieś wyżej"
+msgstr "上へ移動"
+
+#. Move down
+msgid "Przenieś niżej"
+msgstr "下へ移動"
+
+#. Move to group
+msgid "Przenieś do grupy"
+msgstr "グループへ移動"
+
+#. No group
+msgid "Bez grupy"
+msgstr "グループなし"
+
+#. New group…
+msgid "Nowa grupa…"
+msgstr "新しいグループ…"
+
+#. Previous station
+msgid "Poprzednia radiostacja"
+msgstr "前のラジオ局"
+
+#. Clear history
+msgid "Wyczyść historię"
+msgstr "履歴をクリア"
+
+#. Equalizer
+msgid "Korektor"
+msgstr "イコライザー"
+
+#. Off
+msgid "Wyłączony"
+msgstr "オフ"
+
+#. Classical
+msgid "Klasyka"
+msgstr "クラシック"
+
+#. Bass boost
+msgid "Więcej basu"
+msgstr "低音強調"
+
+#. Speech
+msgid "Mowa"
+msgstr "トーク"
+
+#. Custom
+msgid "Własny"
+msgstr "カスタム"
+
+#. Custom settings…
+msgid "Ustawienia własne…"
+msgstr "カスタム設定…"
+
+#. Window
+msgid "Okno"
+msgstr "ウィンドウ"
+
+#. Expand/collapse the station list
+msgid "Rozwiń/Zwiń listę radiostacji"
+msgstr "ラジオ局リストの展開/折りたたみ"
+
+#. Hide in the tray
+msgid "Ukryj w zasobniku"
+msgstr "トレイに格納"
+
+#. Always on top
+msgid "Zawsze na wierzchu"
+msgstr "常に手前に表示"
+
+#. Theme
+msgid "Motyw"
+msgstr "テーマ"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak system)"
+msgstr "自動（システムに合わせる）"
+
+#. Clipboard
+msgid "Schowek"
+msgstr "クリップボード"
+
+#. Copy the URL to the clipboard
+msgid "Skopiuj URL do schowka"
+msgstr "URLをクリップボードにコピー"
+
+#. Copy the current song title to the clipboard
+msgid "Kopiuj tytuł aktualnie granego utworu do schowka"
+msgstr "現在の曲名をクリップボードにコピー"
+
+#. Play the stream URL from the clipboard
+msgid "Włącz radiostację z adresu URL w schowku"
+msgstr "クリップボードのストリームURLを再生"
+
+#. Sleep timer
+msgid "Wyłącznik czasowy"
+msgstr "スリープタイマー"
+
+#. Sleep timer off
+msgid "Wyłącznik czasowy wył."
+msgstr "タイマーオフ"
+
+#. Stop after 5 min
+msgid "Wyłącz po 5 min"
+msgstr "5分後に停止"
+
+#. Stop after 10 min
+msgid "Wyłącz po 10 min"
+msgstr "10分後に停止"
+
+#. Stop after 15 min
+msgid "Wyłącz po 15 min"
+msgstr "15分後に停止"
+
+#. Stop after 20 min
+msgid "Wyłącz po 20 min"
+msgstr "20分後に停止"
+
+#. Stop after 30 min
+msgid "Wyłącz po 30 min"
+msgstr "30分後に停止"
+
+#. Stop after 45 min
+msgid "Wyłącz po 45 min"
+msgstr "45分後に停止"
+
+#. Stop after 60 min
+msgid "Wyłącz po 60 min"
+msgstr "60分後に停止"
+
+#. Stop after 90 min
+msgid "Wyłącz po 90 min"
+msgstr "90分後に停止"
+
+#. Stop after 120 min
+msgid "Wyłącz po 120 min"
+msgstr "120分後に停止"
+
+#. Stop after the current song
+msgid "Wyłącz po bieżącym utworze"
+msgstr "現在の曲が終わったら停止"
+
+#. Translations folder…
+msgid "Folder tłumaczeń…"
+msgstr "翻訳フォルダー…"
+
+#. About
+msgid "O programie"
+msgstr "バージョン情報"
+
+#. Quit RadioPyra
+msgid "Zamknij RadioPyra"
+msgstr "RadioPyraを終了"
+
+#. search…
+msgid "szukaj…"
+msgstr "検索…"
+
+#. Country
+msgid "Kraj"
+msgstr "国"
+
+#. Genre
+msgid "Gatunek"
+msgstr "ジャンル"
+
+#. Codec
+msgid "Kodek"
+msgstr "コーデック"
+
+#. Only favorites
+msgid "Tylko ulubione"
+msgstr "お気に入りのみ"
+
+#. Only my stations
+msgid "Tylko moje stacje"
+msgstr "追加したラジオ局のみ"
+
+#. Clear filters
+msgid "Wyczyść filtry"
+msgstr "フィルターをクリア"
+
+#. Filters
+msgid "Filtry"
+msgstr "フィルター"
+
+#. Stations found: {}
+msgid "Znaleziono radiostacji: {}"
+msgstr "見つかったラジオ局: {}"
+
+#. Found: {} · {}
+msgid "Znaleziono: {} · {}"
+msgstr "検索結果: {} · {}"
+
+#. Title
+msgid "Tytuł"
+msgstr "局名"
+
+#.   Country
+msgid "  Kraj"
+msgstr "  国"
+
+#.   Genre
+msgid "  Typ"
+msgstr "  ジャンル"
+
+#.   Language
+msgid "  Język"
+msgstr "  言語"
+
+#. Choose source
+msgid "Wybierz źródło"
+msgstr "ソースを選択"
+
+#. Main address
+msgid "Adres główny"
+msgstr "メインアドレス"
+
+#. Alternative address
+msgid "Adres alternatywny"
+msgstr "代替アドレス"
+
+#. Delete the station
+msgid "Usuń radiostację"
+msgstr "ラジオ局を削除"
+
+#. Buffer: {}%
+msgid "Bufor: {}%"
+msgstr "バッファー: {}%"
+
+#. Next station
+msgid "Następna radiostacja"
+msgstr "次のラジオ局"
+
+#. Hide window
+msgid "Ukryj okno"
+msgstr "ウィンドウを隠す"
+
+#. Show window
+msgid "Pokaż okno"
+msgstr "ウィンドウを表示"
+
+#. no access to the registry
+msgid "brak dostępu do rejestru"
+msgstr "レジストリにアクセスできません"
+
+#. unknown program path
+msgid "nieznana ścieżka programu"
+msgstr "アプリのパスが不明です"
+
+#. registry error {rc}
+msgid "błąd rejestru {rc}"
+msgstr "レジストリエラー {rc}"
+
+#. no configuration folder
+msgid "brak katalogu konfiguracji"
+msgstr "設定フォルダーなし"
+
+#. no home folder
+msgid "brak katalogu domowego"
+msgstr "ホームフォルダーなし"
+
+#. Do you really want to delete the station “{name}”?
+msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
+msgstr "ラジオ局「{name}」を削除しますか？"
+
+#. Delete the whole song history?
+msgid "Usunąć całą historię utworów?"
+msgstr "曲の履歴をすべて削除しますか？"
+
+#. Enter the station title.
+msgid "Podaj tytuł radiostacji."
+msgstr "局名を入力してください。"
+
+#. Enter at least one address starting with http:// or https://
+msgid "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+msgstr "http://またはhttps://で始まるアドレスを1つ以上入力してください"
+
+#. You already have a station with this address.
+msgid "Masz już stację z tym adresem."
+msgstr "このアドレスのラジオ局はすでに登録されています。"
+
+#. User data is not available.
+msgid "Brak dostępu do danych użytkownika."
+msgstr "ユーザーデータを利用できません。"
+
+#. Default system device
+msgid "Domyślne urządzenie systemowe"
+msgstr "システムの既定のデバイス"
+
+#. Data folder: {dir}
+msgid "Folder danych: {dir}"
+msgstr "データフォルダー: {dir}"
+
+#. {taken} shortcuts are taken by another program.
+msgid "{taken} skrótów zajmuje inny program."
+msgstr "{taken}個のホットキーは別のアプリで使用されています。"
+
+#. Saved.
+msgid "Zapisano."
+msgstr "保存しました。"
+
+#. The search history has been cleared.
+msgid "Historia wyszukiwania została usunięta."
+msgstr "検索履歴をクリアしました。"
+
+#. Do you really want to delete all favorite stations?
+msgid "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+msgstr "お気に入りのラジオ局をすべて削除しますか？"
+
+#. All favorites have been deleted.
+msgid "Usunięto wszystkie ulubione."
+msgstr "お気に入りをすべて削除しました。"
+
+#. Export favorites
+msgid "Eksport ulubionych"
+msgstr "お気に入りのエクスポート"
+
+#. RadioPyra favorites (JSON)
+msgid "Ulubione RadioPyra (JSON)"
+msgstr "RadioPyraのお気に入り（JSON）"
+
+#. M3U playlist
+msgid "Lista odtwarzania M3U"
+msgstr "M3Uプレイリスト"
+
+#. PLS playlist
+msgid "Lista odtwarzania PLS"
+msgstr "PLSプレイリスト"
+
+#. Exported {n} favorites.
+msgid "Wyeksportowano {n} ulubionych."
+msgstr "{n}件のお気に入りをエクスポートしました。"
+
+#. Export error: {e}
+msgid "Błąd eksportu: {e}"
+msgstr "エクスポートエラー: {e}"
+
+#. Import favorites
+msgid "Import ulubionych"
+msgstr "お気に入りのインポート"
+
+#. RadioPyra or RadioSure favorites, or a playlist
+msgid "Ulubione RadioPyra, RadioSure lub lista odtwarzania"
+msgstr "RadioPyra/RadioSureのお気に入り、プレイリスト"
+
+#. The file cannot be read.
+msgid "Nie można odczytać pliku."
+msgstr "ファイルを読み取れません。"
+
+#. Import error: {e}
+msgid "Błąd importu: {e}"
+msgstr "インポートエラー: {e}"
+
+#. Imported {n} favorites.
+msgid "Zaimportowano {n} ulubionych."
+msgstr "{n}件のお気に入りをインポートしました。"
+
+#. This is not a RadioPyra favorites file.
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "RadioPyraのお気に入りファイルではありません。"
+
+#. Favorites ({f}), station history ({h}) and search phrases ({q})
+msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
+msgstr "お気に入り（{f}件）、ラジオ局の履歴（{h}件）、検索語句（{q}件）"
+
+#. Station database: {count} stations, updated {date}
+msgid "Baza stacji: {count} stacji, aktualizacja {date}"
+msgstr "ラジオ局データベース: {count}局、{date}更新"
+
+#. Checking…
+msgid "Sprawdzanie…"
+msgstr "確認中…"
+
+#. Could not prepare the translations folder: {e}
+msgid "Nie udało się przygotować folderu tłumaczeń: {e}"
+msgstr "翻訳フォルダーを準備できませんでした: {e}"
+
+#. The clipboard does not contain an http(s) address
+msgid "Schowek nie zawiera adresu http(s)"
+msgstr "クリップボードにhttp(s)アドレスがありません"
+
+#. User data error: {e}
+msgid "Błąd danych użytkownika: {e}"
+msgstr "ユーザーデータのエラー: {e}"
+
+#. Updated to version {v}.
+msgid "Zaktualizowano do wersji {v}."
+msgstr "バージョン{v}に更新しました。"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
+msgstr "RadioSureから引き継ぎました: お気に入り{f}件、履歴{h}件"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
+msgstr "RadioSureから引き継ぎました: お気に入り{f}件、履歴{h}件、追加したラジオ局{o}件"
+
+#. not in the database
+msgid "poza bazą"
+msgstr "データベース外"
+
+#. Playing
+msgid "Odtwarzanie"
+msgstr "再生中"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "RadioPyraの新しいバージョン{v}があります – クリックして表示"
+
+#. RadioPyra – internet radio
+msgid "RadioPyra – radio internetowe"
+msgstr "RadioPyra – インターネットラジオ"
+
+#. RadioPyra {v} is available
+msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr "RadioPyra {v}が公開されました"
+
+#. Downloading the station database…
+msgid "Pobieranie bazy stacji…"
+msgstr "ラジオ局データベースをダウンロード中…"
+
+#. No station database
+msgid "Brak bazy stacji"
+msgstr "ラジオ局データベースなし"
+
+#. Could not download the station database – check your internet connection.
+#.
+#. RadioPyra will try again in 30 seconds.
+msgid ""
+"Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n"
+"\n"
+"RadioPyra spróbuje ponownie za 30 sekund."
+msgstr ""
+"ラジオ局データベースをダウンロードできませんでした。インターネット接続を確認してください。\n"
+"\n"
+"30秒後にもう一度試します。"
+
+#. favorites
+msgid "ulubione"
+msgstr "お気に入り"
+
+#. my stations
+msgid "moje stacje"
+msgstr "追加したラジオ局"
+
+#. Connecting…
+msgid "Łączenie…"
+msgstr "接続中…"
+
+#. Buffering…
+msgid "Buforowanie…"
+msgstr "バッファー中…"
+
+#. Playing (00:00)
+msgid "Odtwarzanie (00:00)"
+msgstr "再生中 (00:00)"
+
+#. Stopped after the song (sleep timer)
+msgid "Zatrzymano po utworze (wyłącznik czasowy)"
+msgstr "曲の終わりで停止（タイマー）"
+
+#. Error: {e}
+msgid "Błąd: {e}"
+msgstr "エラー: {e}"
+
+#. Error
+msgid "Błąd"
+msgstr "エラー"
+
+#. Nothing is playing.
+msgid "Nic nie jest odtwarzane."
+msgstr "何も再生していません。"
+
+#. Recording: {e}
+msgid "Nagrywanie: {e}"
+msgstr "録音: {e}"
+
+#. Saved: {name}
+msgid "Zapisano: {name}"
+msgstr "保存しました: {name}"
+
+#. Stopped (sleep timer)
+msgid "Zatrzymano (wyłącznik czasowy)"
+msgstr "スリープタイマーで停止"
+
+#. Reconnecting ({attempt}/{max})…
+msgid "Ponowne łączenie ({attempt}/{max})…"
+msgstr "再接続中（{attempt}/{max}）…"
+
+#. Station “{name}” not found
+msgid "Nie znaleziono stacji „{name}”"
+msgstr "ラジオ局「{name}」が見つかりません"
+
+#. No station address in the file: {name}
+msgid "W pliku nie ma adresu radiostacji: {name}"
+msgstr "ファイルにラジオ局のアドレスがありません: {name}"
+
+#. Proxy: enter the server and port.
+msgid "Proxy: podaj serwer i port."
+msgstr "プロキシ: サーバーとポートを入力してください。"
+
+#. The system could not store the proxy password. It will work until you close the program.
+msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
+msgstr "プロキシのパスワードをシステムに保存できませんでした。RadioPyraを終了するまでは使えます。"
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "エラー: プロキシサーバーがユーザー名またはパスワードを受け付けませんでした。設定 → ネットワークを確認してください。"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "エラー: プロキシサーバーに接続できません。設定 → ネットワークを確認してください。"
+
+#. No proxy is set in the system now.
+msgid "Teraz w systemie nie ma ustawionego proxy."
+msgstr "現在、システムにプロキシは設定されていません。"
+
+#. configuration script (PAC)
+msgid "skrypt konfiguracji (PAC)"
+msgstr "自動構成スクリプト（PAC）"
+
+#. The system uses a configuration script (PAC), which RadioPyra does not support here. Enter the proxy below.
+msgid "System używa skryptu konfiguracji (PAC), którego RadioPyra tu nie obsługuje. Wpisz proxy poniżej."
+msgstr "システムは自動構成スクリプト（PAC）を使用していますが、この環境のRadioPyraは対応していません。プロキシを下に入力してください。"
+
+#. In the system now: {proxy}
+msgid "Teraz w systemie: {proxy}"
+msgstr "現在のシステム設定: {proxy}"
+
+#. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
+msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
+msgstr "インストーラーをダウンロードし、正規のものか確認したうえで、新しいバージョンで再起動します。お気に入りと設定はそのまま残ります。"
+
+#. This copy was not set up by the installer, so download the new version from the website. Your favorites and settings stay.
+msgid "Ta kopia nie pochodzi z instalatora, więc pobierz nową wersję ze strony. Ulubione i ustawienia zostają."
+msgstr "このRadioPyraはインストーラーで導入されたものではないため、新しいバージョンはWebサイトからダウンロードしてください。お気に入りと設定はそのまま残ります。"
+
+#. Downloading the installer…
+msgid "Pobieranie instalatora…"
+msgstr "インストーラーをダウンロード中…"
+
+#. The update could not be downloaded: {e}
+msgid "Nie udało się pobrać aktualizacji: {e}"
+msgstr "更新をダウンロードできませんでした: {e}"
+
+#. The downloaded file is not the announced installer, so it was not started. Try again later or get it from the website.
+msgid "Pobrany plik nie jest zapowiedzianym instalatorem, więc nie został uruchomiony. Spróbuj później albo pobierz go ze strony."
+msgstr "ダウンロードしたファイルが公開されたインストーラーと一致しないため、実行しませんでした。後でもう一度試すか、Webサイトから入手してください。"
+
+#. The installer could not be started: {e}
+msgid "Nie udało się uruchomić instalatora: {e}"
+msgstr "インストーラーを起動できませんでした: {e}"
+
+#. Installing… RadioPyra will restart in a moment.
+msgid "Instalowanie… RadioPyra zaraz uruchomi się ponownie."
+msgstr "インストール中… RadioPyraはまもなく再起動します。"
+
+#. The installation did not take place. You still have the previous version.
+msgid "Instalacja nie doszła do skutku. Masz nadal dotychczasową wersję."
+msgstr "インストールは行われませんでした。これまでのバージョンをそのまま使えます。"
+
+#. There is a new version: {v}
+msgid "Jest nowa wersja: {v}"
+msgstr "新しいバージョンがあります: {v}"
+
+#. You have the latest version.
+msgid "Masz najnowszą wersję."
+msgstr "最新バージョンです。"
+
+#. Could not check, try again later.
+msgid "Nie udało się sprawdzić, spróbuj później."
+msgstr "確認できませんでした。後でもう一度試してください。"
+
+#. Command line parameters:
+#.   --play  – play a station (the first search result or the last one)
+#.   --search "phrase"  – put a phrase in the search box
+#.   --station "name"  – play the station with this name
+#.   --compact  – start in the collapsed view
+#.   --theme auto|light|dark  – theme
+#.   --lang CODE  – interface language, e.g. pl, en, de
+#.   --eq 0..6  – equalizer (0 off, 1 jazz, 2 pop, 3 rock, 4 classical, 5 bass, 6 speech)
+#.   --record  – record as soon as a station plays
+#.   --record-track  – record the current song only
+#.   --sleep N  – sleep timer after N minutes
+#.   --url address  – play a stream that is not in the database
+#.   --hidden  – start hidden in the tray
+#. To the running program (control from other applications):
+#.   --toggle, --stop, --mute, --next, --prev, --record, --show, --quit
+#.   --new-instance  – start a separate copy
+#.
+#. User data (favorites, history, settings): piwnica.pyra
+#. Station database: fresh.pyra (updated daily from radiopyra.com)
+msgid ""
+"Parametry wiersza poleceń:\n"
+"--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
+"--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--station \"nazwa\"  – włącz stację o tej nazwie\n"
+"--compact  – uruchom w widoku zwiniętym\n"
+"--theme auto|light|dark  – motyw\n"
+"--lang KOD  – język interfejsu, np. pl, en, de\n"
+"--eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n"
+"--record  – nagrywaj od razu po włączeniu stacji\n"
+"--record-track  – nagraj tylko bieżący utwór\n"
+"--sleep N  – wyłącznik czasowy po N minutach\n"
+"--url adres  – włącz strumień spoza bazy\n"
+"--hidden  – uruchom ukryty w zasobniku\n"
+"Do działającego programu (sterowanie z innych aplikacji):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – uruchom osobną kopię\n"
+"\n"
+"Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n"
+"Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)"
+msgstr ""
+"コマンドラインパラメーター:\n"
+"  --play  – ラジオ局を再生（検索結果の先頭、または最後に聴いた局）\n"
+"  --search \"語句\"  – 検索ボックスに語句を入力\n"
+"  --station \"局名\"  – その名前のラジオ局を再生\n"
+"  --compact  – コンパクト表示で起動\n"
+"  --theme auto|light|dark  – テーマ\n"
+"  --lang コード  – 表示言語（例: pl、en、de）\n"
+"  --eq 0..6  – イコライザー（0 オフ、1 Jazz、2 Pop、3 Rock、4 クラシック、5 低音強調、6 トーク）\n"
+"  --record  – 再生が始まったらすぐに録音\n"
+"  --record-track  – 現在の曲だけ録音\n"
+"  --sleep N  – スリープタイマー（N分後に停止）\n"
+"  --url アドレス  – データベースにないストリームを再生\n"
+"  --hidden  – トレイに格納した状態で起動\n"
+"実行中のRadioPyraへの指示（他のアプリからの操作）:\n"
+"  --toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"  --new-instance  – もう1つ別に起動\n"
+"\n"
+"ユーザーデータ（お気に入り、履歴、設定）: piwnica.pyra\n"
+"ラジオ局データベース: fresh.pyra（radiopyra.comから毎日更新）"

@@ -11,7 +11,7 @@
   <a href="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml"><img src="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src=".github/img/badge-systems.svg" alt="Windows, Linux, macOS">
   <img src=".github/img/badge-rust.svg" alt="Written in Rust">
-  <img src=".github/img/badge-languages-en.svg" alt="English and Polish">
+  <img src=".github/img/badge-languages-en.svg" alt="17 languages">
   <a href="LICENSE"><img src=".github/img/badge-license-en.svg" alt="License GPL-3.0-or-later"></a>
 </p>
 
@@ -34,7 +34,7 @@ If you miss **RadioSure**, you will feel at home. RadioPyra keeps the small clas
 *Pyra* is what people around Poznań in Poland call a potato. Hence the logo.
 
 > [!NOTE]
-> The current version is **1.0.0-beta.2**. Everything planned for 1.0 is in place and works; what is left is the publisher's signature on the Windows files and feedback from more people. [Tell us](https://github.com/external-user-84/radiopyra/issues/new/choose) what does not work for you.
+> The current version is **1.0.0-beta.3**. Everything planned for 1.0 is in place and works; what is left is the publisher's signature on the Windows files and feedback from more people. [Tell us](https://github.com/external-user-84/radiopyra/issues/new/choose) what does not work for you.
 
 ## What it looks like
 
@@ -84,6 +84,7 @@ If you miss **RadioSure**, you will feel at home. RadioPyra keeps the small clas
 - one native program: about 17 MB of its own memory and around 2% of one processor core in the background,
 - no statistics, no identifiers, nobody learns what you listen to,
 - works through a proxy: the system's, HTTP or SOCKS5, also with a password,
+- speaks 17 languages, and you can add your own translation without waiting for a new version,
 - can be portable: unpack it onto a USB stick and all data stays next to the program.
 
 ## Installing

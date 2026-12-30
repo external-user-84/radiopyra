@@ -7,7 +7,36 @@ component Label inherits Text {
     vertical-alignment: center;
     horizontal-alignment: right;
     color: Theme.text;
-    width: 92px;
+    overflow: elide;
+}
+
+// CheckBox of the widget style with a text that wraps: in many languages it
+// is longer than the window is wide.
+component Check {
+    in property <string> text;
+    in-out property <bool> checked <=> box.checked;
+    in property <bool> enabled <=> box.enabled;
+    callback toggled <=> box.toggled;
+    min-height: max(18px, label.min-height);
+    box := CheckBox {
+        // Without a text of its own it is at most 18 px large. An element with
+        // a position does not pass its limits on to the one around it.
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        accessible-label: root.text;
+    }
+    label := HorizontalLayout {
+        padding-left: 30px;
+        Text {
+            text: root.text;
+            color: root.enabled ? Palette.foreground : Palette.foreground.with-alpha(36%);
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
 }
 
 component UrlRow inherits HorizontalLayout {
@@ -15,9 +44,11 @@ component UrlRow inherits HorizontalLayout {
     in-out property <string> codec;
     in-out property <string> bitrate;
     in property <bool> read-only;
+    in property <length> label-width;
+    out property <length> label-needs: label.preferred-width;
     spacing: 8px;
     height: 26px;
-    Label { text: @tr("Źródłowy URL:"); }
+    label := Label { text: @tr("Źródłowy URL:"); width: root.label-width; }
     LineEdit { text <=> root.url; read-only: root.read-only; horizontal-stretch: 1; }
     ComboBox {
         width: 74px;
@@ -36,7 +67,7 @@ component UrlRow inherits HorizontalLayout {
 // "Szczegóły radiostacji" / "Dodawanie nowej radiostacji": title, description,
 // type (genres), country and up to six source URLs, like the classic dialog.
 export component StationDialog inherits Window {
-    in property <string> dialog-title: @tr("Szczegóły radiostacji");
+    in property <bool> is-new;
     in property <bool> read-only;
     in property <bool> can-delete;
     in property <string> error-text;
@@ -56,18 +87,23 @@ export component StationDialog inherits Window {
     in property <image> logo;
     in property <bool> has-logo;
     in property <string> homepage;
-    in property <string> checked-text;
+    in property <string> last-checked;
     callback open-homepage();
     callback save();
     callback cancel();
     callback delete();
 
-    title: root.dialog-title;
+    // as wide as the longest label needs
+    property <length> label-width: min(190px, max(92px, name-label.preferred-width, description-label.preferred-width,
+        tags-label.preferred-width, country-label.preferred-width, url-row.label-needs));
+
+    title: root.is-new ? @tr("Dodawanie nowej radiostacji") : @tr("Szczegóły radiostacji");
     icon: @image-url("radiopyra.svg");
-    width: 540px;
-    height: root.read-only ? 462px : 400px;
+    width: max(540px, content.min-width);
+    height: max(root.read-only ? 462px : 400px, content.min-height);
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     // Globals are per window in Slint: the main window passes its theme on.
     public function apply-theme(mode: int) {
@@ -75,7 +111,7 @@ export component StationDialog inherits Window {
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 14px;
         spacing: 6px;
 
@@ -115,33 +151,33 @@ export component StationDialog inherits Window {
                         clicked => { if root.homepage != "" { root.open-homepage(); } }
                     }
                 }
-                Text { text: root.checked-text; color: Theme.text-dim; overflow: elide; }
+                Text { text: root.last-checked != "" ? @tr("Ostatnio działała: {}", root.last-checked) : ""; color: Theme.text-dim; overflow: elide; }
             }
         }
 
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: @tr("* Tytuł:"); }
+            name-label := Label { text: @tr("* Tytuł:"); width: root.label-width; }
             LineEdit { text <=> root.name; read-only: root.read-only; }
         }
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: @tr("Opis radiostacji:"); }
+            description-label := Label { text: @tr("Opis radiostacji:"); width: root.label-width; }
             LineEdit { text <=> root.description; read-only: root.read-only; }
         }
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: @tr("Typ:"); }
+            tags-label := Label { text: @tr("Typ:"); width: root.label-width; }
             LineEdit { text <=> root.tags; read-only: root.read-only; }
         }
         HorizontalLayout { spacing: 8px; height: 26px;
-            Label { text: @tr("Kraj:"); }
+            country-label := Label { text: @tr("Kraj:"); width: root.label-width; }
             LineEdit { text <=> root.country; read-only: root.read-only; }
         }
         Rectangle { height: 6px; }
-        UrlRow { url <=> root.url0; codec <=> root.codec0; bitrate <=> root.bitrate0; read-only: root.read-only; }
-        UrlRow { url <=> root.url1; read-only: root.read-only; }
-        UrlRow { url <=> root.url2; read-only: root.read-only; }
-        UrlRow { url <=> root.url3; read-only: root.read-only; }
-        UrlRow { url <=> root.url4; read-only: root.read-only; }
-        UrlRow { url <=> root.url5; read-only: root.read-only; }
+        url-row := UrlRow { url <=> root.url0; codec <=> root.codec0; bitrate <=> root.bitrate0; read-only: root.read-only; label-width: root.label-width; }
+        UrlRow { url <=> root.url1; read-only: root.read-only; label-width: root.label-width; }
+        UrlRow { url <=> root.url2; read-only: root.read-only; label-width: root.label-width; }
+        UrlRow { url <=> root.url3; read-only: root.read-only; label-width: root.label-width; }
+        UrlRow { url <=> root.url4; read-only: root.read-only; label-width: root.label-width; }
+        UrlRow { url <=> root.url5; read-only: root.read-only; label-width: root.label-width; }
 
         HorizontalLayout {
             spacing: 8px;
@@ -176,7 +212,7 @@ component Page inherits VerticalLayout {
 // One of several exclusive choices. A click replaces the binding of a
 // CheckBox's `checked`, so the state is copied by hand afterwards; a click on
 // the chosen one leaves it chosen.
-component Choice inherits CheckBox {
+component Choice inherits Check {
     in property <bool> selected;
     callback chosen();
     checked: root.selected;
@@ -207,7 +243,8 @@ export component OptionsDialog inherits Window {
     in-out property <string> record-mp3-kbps: "192";
     in-out property <bool> sleep-fade;
     in-out property <bool> crossfade;
-    in-out property <string> crossfade-secs: "1,5";
+    in property <[string]> crossfade-choices;
+    in-out property <int> crossfade-choice;
     in-out property <bool> notify-songs;
     in-out property <bool> covers;
     in-out property <bool> tray-minimize;
@@ -242,10 +279,11 @@ export component OptionsDialog inherits Window {
 
     title: @tr("Opcje");
     icon: @image-url("radiopyra.svg");
-    width: 620px;
-    height: 470px;
+    width: max(620px, content.min-width);
+    height: max(470px, content.min-height);
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     // Globals are per window in Slint: the main window passes its theme on.
     public function apply-theme(mode: int) {
@@ -253,7 +291,7 @@ export component OptionsDialog inherits Window {
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 10px;
         spacing: 10px;
         HorizontalLayout {
@@ -274,25 +312,25 @@ export component OptionsDialog inherits Window {
                     padding: 10px;
                     if root.page == 0: Page {
                         heading: @tr("Ogólne");
-                        CheckBox { text: @tr("Uruchom wraz z systemem"); checked <=> root.autostart; }
-                        CheckBox { text: @tr("Włącz ostatnio słuchaną stację po uruchomieniu programu"); checked <=> root.autoplay; }
+                        Check { text: @tr("Uruchom wraz z systemem"); checked <=> root.autostart; }
+                        Check { text: @tr("Włącz ostatnio słuchaną stację po uruchomieniu programu"); checked <=> root.autoplay; }
                         HorizontalLayout {
                             spacing: 6px;
-                            CheckBox { text: @tr("Płynne przejście między stacjami, sekundy:"); checked <=> root.crossfade; }
+                            Check { text: @tr("Płynne przejście między stacjami, sekundy:"); checked <=> root.crossfade; }
                             ComboBox {
                                 width: 70px;
-                                model: ["0,5", "1", "1,5", "2", "3", "4", "5"];
-                                current-value <=> root.crossfade-secs;
+                                model: root.crossfade-choices;
+                                current-index <=> root.crossfade-choice;
                                 enabled: root.crossfade;
                                 accessible-label: @tr("Długość przejścia w sekundach");
                             }
                             Rectangle { horizontal-stretch: 1; }
                         }
-                        CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
-                        CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
-                        CheckBox { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
-                        CheckBox { text: @tr("Pokazuj powiadomienie przy zmianie utworu"); checked <=> root.notify-songs; }
-                        CheckBox { text: @tr("Pobieraj okładki utworów i logo stacji"); checked <=> root.covers; }
+                        Check { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
+                        Check { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
+                        Check { text: @tr("Minimalizuj do zasobnika systemowego"); checked <=> root.tray-minimize; }
+                        Check { text: @tr("Pokazuj powiadomienie przy zmianie utworu"); checked <=> root.notify-songs; }
+                        Check { text: @tr("Pobieraj okładki utworów i logo stacji"); checked <=> root.covers; }
                         Rectangle { height: 12px; }
                         HorizontalLayout { alignment: start; Button { text: @tr("Usuń historię wyszukiwania"); clicked => { root.clear-searches(); } } }
                     }
@@ -303,7 +341,7 @@ export component OptionsDialog inherits Window {
                         Choice { text: @tr("Jasny"); selected: root.theme-mode == 1; chosen => { root.theme-mode = 1; } }
                         Choice { text: @tr("Ciemny"); selected: root.theme-mode == 2; chosen => { root.theme-mode = 2; } }
                         Rectangle { height: 8px; }
-                        CheckBox { text: @tr("Uruchamiaj w widoku zwiniętym"); checked <=> root.start-compact; }
+                        Check { text: @tr("Uruchamiaj w widoku zwiniętym"); checked <=> root.start-compact; }
                     }
                     if root.page == 2: Page {
                         heading: @tr("Nagrywanie");
@@ -314,13 +352,13 @@ export component OptionsDialog inherits Window {
                             Button { text: @tr("Wybierz…"); clicked => { root.choose-record-dir(); } }
                             Button { text: @tr("Otwórz"); clicked => { root.open-record-dir(); } }
                         }
-                        CheckBox { text: @tr("Dziel nagranie na pliki według tytułów utworów"); checked <=> root.record-split; }
-                        CheckBox { text: @tr("Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"); checked <=> root.record-skip-short; enabled: root.record-split; }
-                        CheckBox { text: @tr("Nie nagrywaj utworów, które już są w folderze"); checked <=> root.record-skip-recorded; enabled: root.record-split; }
-                        CheckBox { text: @tr("Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"); checked <=> root.record-from-start; enabled: !root.record-mp3; }
+                        Check { text: @tr("Dziel nagranie na pliki według tytułów utworów"); checked <=> root.record-split; }
+                        Check { text: @tr("Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"); checked <=> root.record-skip-short; enabled: root.record-split; }
+                        Check { text: @tr("Nie nagrywaj utworów, które już są w folderze"); checked <=> root.record-skip-recorded; enabled: root.record-split; }
+                        Check { text: @tr("Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"); checked <=> root.record-from-start; enabled: !root.record-mp3; }
                         HorizontalLayout {
                             spacing: 6px;
-                            CheckBox { text: @tr("Przekoduj do MP3, jakość (kb/s):"); checked <=> root.record-mp3; }
+                            Check { text: @tr("Przekoduj do MP3, jakość (kb/s):"); checked <=> root.record-mp3; }
                             ComboBox {
                                 model: ["128", "160", "192", "256", "320"];
                                 current-value <=> root.record-mp3-kbps;
@@ -334,17 +372,17 @@ export component OptionsDialog inherits Window {
                                 : @tr("Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3.");
                         }
                         Rectangle { height: 8px; }
-                        CheckBox { text: @tr("Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"); checked <=> root.sleep-fade; }
+                        Check { text: @tr("Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"); checked <=> root.sleep-fade; }
                     }
                     if root.page == 3: Page {
                         heading: @tr("Zaawansowane");
-                        CheckBox { text: @tr("Wycisz, gdy sesja użytkownika jest zablokowana"); checked <=> root.mute-on-lock; }
-                        CheckBox { text: @tr("Zezwalaj na uruchomienie tylko jednej kopii programu"); checked <=> root.single-instance; }
+                        Check { text: @tr("Wycisz, gdy sesja użytkownika jest zablokowana"); checked <=> root.mute-on-lock; }
+                        Check { text: @tr("Zezwalaj na uruchomienie tylko jednej kopii programu"); checked <=> root.single-instance; }
                         GroupBox {
                             title: @tr("Ulubione");
                             VerticalLayout {
                                 spacing: 6px;
-                                CheckBox { text: @tr("Sortuj alfabetycznie"); checked <=> root.sort-favorites; }
+                                Check { text: @tr("Sortuj alfabetycznie"); checked <=> root.sort-favorites; }
                                 HorizontalLayout { alignment: start; spacing: 6px;
                                     Button { text: @tr("Eksport"); clicked => { root.export-favorites(); } }
                                     Button { text: @tr("Import"); clicked => { root.import-favorites(); } }
@@ -400,8 +438,8 @@ export component OptionsDialog inherits Window {
                     }
                     if root.page == 6: Page {
                         heading: @tr("Klawisze skrótu");
-                        CheckBox { text: @tr("Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"); checked <=> root.media-keys; }
-                        CheckBox { text: @tr("Globalne skróty klawiszowe"); checked <=> root.global-hotkeys; }
+                        Check { text: @tr("Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"); checked <=> root.media-keys; }
+                        Check { text: @tr("Globalne skróty klawiszowe"); checked <=> root.global-hotkeys; }
                         Text {
                             color: Theme.text;
                             text: @tr("Shift+Alt+P – włącz/wyłącz radiostację\nShift+Alt+M – wycisz\nShift+Alt+R – nagrywanie\nShift+Alt+N – następna radiostacja\nShift+Alt+B – poprzednia radiostacja\nShift+Alt+H – pokaż/ukryj okno\nShift+Alt+Num+ / Num− – głośniej / ciszej");
@@ -478,10 +516,11 @@ export component AboutDialog inherits Window {
 
     title: @tr("O programie RadioPyra");
     icon: @image-url("radiopyra.svg");
-    width: 540px;
+    width: max(540px, content.min-width);
     height: content.preferred-height;
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     // Globals are per window in Slint: the main window passes its theme on.
     public function apply-theme(mode: int) {
@@ -544,17 +583,18 @@ export component GroupDialog inherits Window {
 
     title: @tr("Nowa grupa ulubionych");
     icon: @image-url("radiopyra.svg");
-    width: 320px;
+    width: max(320px, content.min-width);
     height: 120px;
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     public function apply-theme(mode: int) {
         Theme.mode = mode;
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 14px;
         spacing: 8px;
         Text { text: @tr("Nazwa grupy:"); color: Theme.text; }
@@ -595,10 +635,11 @@ export component SongsDialog inherits Window {
 
     title: @tr("Historia utworów");
     icon: @image-url("radiopyra.svg");
-    width: 520px;
-    height: 360px;
+    width: max(520px, content.min-width);
+    height: max(360px, content.min-height);
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     // Globals are per window in Slint: the main window passes its theme on.
     public function apply-theme(mode: int) {
@@ -606,7 +647,7 @@ export component SongsDialog inherits Window {
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 10px;
         spacing: 8px;
         HorizontalLayout {
@@ -681,7 +722,8 @@ component WelcomeSection inherits VerticalLayout {
 // First start: language, moving over from RadioSure, recordings folder and
 // what the program may fetch from the internet (spec F4.7, F11).
 export component WelcomeDialog inherits Window {
-    in-out property <string> language: "pl";
+    in property <[string]> languages;
+    in-out property <int> language;
     in property <bool> has-radiosure;
     in property <string> radiosure-summary;
     in property <string> radiosure-path;
@@ -691,23 +733,24 @@ export component WelcomeDialog inherits Window {
     in-out property <bool> covers: true;
     in-out property <bool> check-updates: true;
     in-out property <bool> check-app-updates: true;
-    callback language-chosen(string);
+    callback language-chosen(int);
     callback choose-record-dir();
     callback begin();
 
     title: @tr("Witaj w RadioPyra");
     icon: @image-url("radiopyra.svg");
-    width: 520px;
+    width: max(520px, content.min-width);
     preferred-height: 10px;
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     public function apply-theme(mode: int) {
         Theme.mode = mode;
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 16px;
         spacing: 14px;
         HorizontalLayout {
@@ -729,21 +772,18 @@ export component WelcomeDialog inherits Window {
             HorizontalLayout {
                 alignment: start;
                 ComboBox {
-                    width: 160px;
+                    width: 230px;
                     accessible-label: @tr("Język");
-                    model: ["Polski", "English"];
-                    current-index: root.language == "en" ? 1 : 0;
-                    selected(value) => {
-                        root.language = value == "English" ? "en" : "pl";
-                        root.language-chosen(root.language);
-                    }
+                    model: root.languages;
+                    current-index <=> root.language;
+                    selected => { root.language-chosen(root.language); }
                 }
             }
         }
         if root.has-radiosure: WelcomeSection {
             heading: @tr("Przenieś z RadioSure");
-            CheckBox { text: root.radiosure-summary; checked <=> root.import-radiosure; }
-            CheckBox {
+            Check { text: root.radiosure-summary; checked <=> root.import-radiosure; }
+            Check {
                 text: @tr("Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)");
                 checked <=> root.import-settings;
                 enabled: root.import-radiosure;
@@ -765,9 +805,9 @@ export component WelcomeDialog inherits Window {
                 color: Theme.text;
                 wrap: word-wrap;
             }
-            CheckBox { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"); checked <=> root.covers; }
-            CheckBox { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
-            CheckBox { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
+            Check { text: @tr("Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"); checked <=> root.covers; }
+            Check { text: @tr("Automatycznie aktualizuj bazę stacji"); checked <=> root.check-updates; }
+            Check { text: @tr("Sprawdzaj, czy jest nowa wersja programu"); checked <=> root.check-app-updates; }
         }
         HorizontalLayout {
             alignment: end;
@@ -787,17 +827,18 @@ export component EqDialog inherits Window {
 
     title: @tr("Korektor – ustawienia własne");
     icon: @image-url("radiopyra.svg");
-    width: 360px;
-    height: 250px;
+    width: max(360px, content.min-width);
+    height: max(250px, content.min-height);
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     public function apply-theme(mode: int) {
         Theme.mode = mode;
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 14px;
         spacing: 10px;
         HorizontalLayout {
@@ -860,17 +901,18 @@ export component UpdateDialog inherits Window {
 
     title: @tr("Nowa wersja RadioPyra");
     icon: @image-url("radiopyra.svg");
-    width: 480px;
-    height: 360px;
+    width: max(480px, content.min-width);
+    height: max(360px, content.min-height);
     background: Theme.bg;
     default-font-size: 12px;
+    default-font-family: Theme.font-family;
 
     public function apply-theme(mode: int) {
         Theme.mode = mode;
         Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
     }
 
-    VerticalLayout {
+    content := VerticalLayout {
         padding: 16px;
         spacing: 10px;
         HorizontalLayout {
@@ -924,6 +966,85 @@ export component UpdateDialog inherits Window {
                 clicked => { root.install(); }
             }
             Button { text: root.stage == 1 ? @tr("Anuluj") : @tr("Później"); enabled: root.stage != 2; clicked => { root.later(); } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ damaged
+
+export struct DamagedLine {
+    place: string,
+    text: string,
+    reason: string,
+}
+
+// A translation file with errors, and where they are. All texts come from
+// languages.rs: they must not depend on the translations.
+export component DamagedDialog inherits Window {
+    in property <string> heading;
+    in property <string> file;
+    in property <string> intro;
+    in property <[DamagedLine]> lines;
+    in property <string> more;
+    in property <string> hint;
+    in property <string> folder-button;
+    callback open-folder();
+    callback close-clicked();
+
+    title: root.heading;
+    icon: @image-url("radiopyra.svg");
+    width: max(520px, content.min-width);
+    height: content.preferred-height;
+    background: Theme.bg;
+    default-font-size: 12px;
+    default-font-family: Theme.font-family;
+
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
+    content := VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 14px;
+            VerticalLayout {
+                alignment: start;
+                Image { source: @image-url("radiopyra.svg"); width: 48px; height: 48px; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                Text { text: root.heading; font-size: 16px; font-weight: 700; color: Theme.text; wrap: word-wrap; }
+                Text { text: root.file; color: Theme.text; font-weight: 700; overflow: elide; }
+                Text { text: root.intro; color: Theme.text; wrap: word-wrap; }
+            }
+        }
+        Rectangle {
+            border-width: 1px;
+            border-color: Theme.list-border;
+            background: Theme.list-bg;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 6px;
+                for l in root.lines: HorizontalLayout {
+                    spacing: 8px;
+                    if l.place != "": Text { text: l.place; width: 80px; color: Theme.text-dim; }
+                    VerticalLayout {
+                        if l.text != "": Text { text: l.text; color: Theme.text-dim; overflow: elide; }
+                        Text { text: l.reason; color: Theme.text; wrap: word-wrap; }
+                    }
+                }
+                if root.more != "": Text { text: root.more; color: Theme.text-dim; }
+            }
+        }
+        Text { text: root.hint; color: Theme.text; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 8px;
+            Button { text: root.folder-button; clicked => { root.open-folder(); } }
+            Rectangle { horizontal-stretch: 1; }
+            Button { text: "OK"; primary: true; clicked => { root.close-clicked(); } }
         }
     }
 }

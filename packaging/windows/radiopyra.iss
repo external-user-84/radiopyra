@@ -3,6 +3,12 @@
 ; and the folder with the files to install:
 ;   ISCC /DAppVersion=1.0.0 /DSourceDir=...\target\dist\RadioPyra radiopyra.iss
 
+; PNG wizard pictures need 6.5.2; every official translation used below is in
+; each release since 6.4.0
+#if Ver < EncodeVer(6, 5, 2)
+  #error This script needs Inno Setup 6.5.2 or newer
+#endif
+
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
@@ -39,7 +45,8 @@ AppCopyright=© 2026 Jakub Górny i współtwórcy
 VersionInfoVersion={#NumericVersion}
 VersionInfoTextVersion={#AppVersion}
 VersionInfoProductTextVersion={#AppVersion}
-VersionInfoDescription=RadioPyra – instalator
+; one text for all languages (Windows shows it before Setup starts)
+VersionInfoDescription=RadioPyra Setup
 DefaultDirName={autopf}\RadioPyra
 DefaultGroupName=RadioPyra
 DisableProgramGroupPage=yes
@@ -73,16 +80,63 @@ OutputBaseFilename=RadioPyra-{#AppVersion}-setup
 ; that was asked to update itself is started again afterwards ([Run])
 CloseApplications=yes
 RestartApplications=no
-ShowLanguageDialog=auto
+; the installer speaks the display language of Windows and never asks; see
+; [Languages] for a language it does not have. A language remembered from an
+; earlier version does not count: the first ones had only Polish and English.
+LanguageDetectionMethod=uilanguage
+ShowLanguageDialog=no
+UsePreviousLanguage=no
 
 [Languages]
-Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+; The names are the language codes of the program (/LANG=cs chooses one by
+; hand). English comes first: Setup takes the first one when Windows speaks a
+; language that is not here. Regional variants (de-AT, es-MX, pt-BR, nn-NO)
+; find their language by themselves.
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "cs"; MessagesFile: "compiler:Languages\Czech.isl"
+Name: "da"; MessagesFile: "compiler:Languages\Danish.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "nl"; MessagesFile: "compiler:Languages\Dutch.isl"
+Name: "nb"; MessagesFile: "compiler:Languages\Norwegian.isl"
+Name: "pl"; MessagesFile: "compiler:Languages\Polish.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "sk"; MessagesFile: "compiler:Languages\Slovak.isl"
+Name: "sv"; MessagesFile: "compiler:Languages\Swedish.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
+; not part of Inno Setup, so it is our own translation
+Name: "zh"; MessagesFile: "languages\ChineseSimplified.isl"
+; Setup keeps Simplified Chinese away from a Traditional Chinese Windows; the
+; program shows it there too, hence the same texts under a second identifier
+Name: "zh_Hant"; MessagesFile: "languages\ChineseSimplified.isl"
+Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
+
+[LangOptions]
+zh_Hant.LanguageID=$0404
 
 [CustomMessages]
 ; shown by Windows when the mouse rests on a shortcut
-pl.ShortcutComment=Radio internetowe z całego świata - słuchaj i nagrywaj
 en.ShortcutComment=Internet radio from all over the world - listen and record
+cs.ShortcutComment=Internetové rádio z celého světa - poslouchejte a nahrávejte
+da.ShortcutComment=Internetradio fra hele verden - lyt og optag
+de.ShortcutComment=Internetradio aus aller Welt - hören und aufnehmen
+es.ShortcutComment=Radio por internet de todo el mundo - escucha y graba
+fr.ShortcutComment=Radios Internet du monde entier - écoutez et enregistrez
+it.ShortcutComment=Radio Internet da tutto il mondo - ascolta e registra
+nl.ShortcutComment=Internetradio uit de hele wereld - luisteren en opnemen
+nb.ShortcutComment=Nettradio fra hele verden - lytt og ta opp
+pl.ShortcutComment=Radio internetowe z całego świata - słuchaj i nagrywaj
+pt.ShortcutComment=Rádio online de todo o mundo - ouvir e gravar
+sk.ShortcutComment=Internetové rádio z celého sveta - počúvajte a nahrávajte
+sv.ShortcutComment=Internetradio från hela världen - lyssna och spela in
+ru.ShortcutComment=Интернет-радио со всего мира - слушайте и записывайте
+ja.ShortcutComment=世界中のインターネットラジオを再生・録音
+zh.ShortcutComment=收听并录制世界各地的网络电台
+zh_Hant.ShortcutComment=收听并录制世界各地的网络电台
+ko.ShortcutComment=전 세계 인터넷 라디오 듣기 및 녹음
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

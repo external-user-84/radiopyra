@@ -25,7 +25,16 @@ pub fn db_path(dir: &Path) -> PathBuf {
 /// open it. `Ok(None)` means there is no database yet.
 pub fn open_installed(dir: &Path) -> Result<Option<StationDb>, LibraryError> {
     std::fs::create_dir_all(dir)?;
-    update::install_pending(dir)?;
+    // Neither may stand in the way of the database that is there: with a
+    // second copy of the program running, files cannot be renamed.
+    if let Err(e) = update::install_pending(dir) {
+        crate::log::error(&format!("station database, installing: {e}"));
+    }
+    match update::repair(dir) {
+        Ok(false) => {}
+        Ok(true) => crate::log::error("the station database was incomplete and was replaced"),
+        Err(e) => crate::log::error(&format!("station database, repairing: {e}")),
+    }
     let path = db_path(dir);
     if !path.exists() {
         return Ok(None);

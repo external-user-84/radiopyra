@@ -11,7 +11,7 @@
   <a href="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml"><img src="https://github.com/external-user-84/radiopyra/actions/workflows/ci.yml/badge.svg" alt="Sprawdzanie kodu"></a>
   <img src=".github/img/badge-systems.svg" alt="Windows, Linux, macOS">
   <img src=".github/img/badge-rust.svg" alt="Napisane w Ruście">
-  <img src=".github/img/badge-languages-pl.svg" alt="Polski i angielski">
+  <img src=".github/img/badge-languages-pl.svg" alt="17 języków">
   <a href="LICENSE"><img src=".github/img/badge-license-pl.svg" alt="Licencja GPL-3.0 lub nowsza"></a>
 </p>
 
@@ -34,7 +34,7 @@ Jeśli brakuje Ci **RadioSure**, poczujesz się jak w domu. RadioPyra ma to samo
 *Pyra* to w Poznaniu i okolicach po prostu ziemniak. Stąd logo.
 
 > [!NOTE]
-> Obecna wersja to **1.0.0-beta.2**. Wszystko, co zaplanowano na 1.0, już jest i działa. Zostały podpis wydawcy na plikach dla Windows i uwagi od większej liczby osób. [Napisz](https://github.com/external-user-84/radiopyra/issues/new/choose), co u Ciebie nie działa.
+> Obecna wersja to **1.0.0-beta.3**. Wszystko, co zaplanowano na 1.0, już jest i działa. Zostały podpis wydawcy na plikach dla Windows i uwagi od większej liczby osób. [Napisz](https://github.com/external-user-84/radiopyra/issues/new/choose), co u Ciebie nie działa.
 
 ## Jak to wygląda
 
@@ -84,6 +84,7 @@ Jeśli brakuje Ci **RadioSure**, poczujesz się jak w domu. RadioPyra ma to samo
 - jeden natywny program: ok. 17 MB własnej pamięci i ok. 2% jednego rdzenia procesora w tle,
 - żadnych statystyk ani identyfikatorów, nikt się nie dowie, czego słuchasz,
 - działa przez proxy: systemowe, HTTP lub SOCKS5, także z hasłem,
+- mówi w 17 językach, a własne tłumaczenie dodasz bez czekania na nową wersję,
 - może być przenośny: rozpakuj go na pendrive, a wszystkie dane zostaną obok programu.
 
 ## Instalacja

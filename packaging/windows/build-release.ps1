@@ -95,8 +95,10 @@ if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip }
 Compress-Archive -Path $portable -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item -LiteralPath "$dist\portable-staging" -Recurse -Force
 
-# 4. installer
-& $Iscc /Q "/DAppVersion=$version" "/DSourceDir=$app" "/DOutputDir=$dist" packaging\windows\radiopyra.iss
+# 4. installer (not /Q: that hides warnings too, such as a message missing
+# in our own translation)
+& $Iscc "/DAppVersion=$version" "/DSourceDir=$app" "/DOutputDir=$dist" packaging\windows\radiopyra.iss |
+    Where-Object { $_ -match "^(Warning|Error)" }
 if ($LASTEXITCODE) { throw "Inno Setup failed" }
 Sign $setup
 }

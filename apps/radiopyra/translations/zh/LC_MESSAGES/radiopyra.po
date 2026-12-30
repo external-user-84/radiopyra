@@ -1,0 +1,1208 @@
+# RadioPyra - Simplified Chinese. The source language is Polish,
+# the English version of every text is in the comment "#." above it.
+# How to translate: CONTRIBUTING.md. What is in braces stays as it is.
+msgid ""
+msgstr ""
+"Project-Id-Version: RadioPyra\n"
+"Report-Msgid-Bugs-To: https://github.com/external-user-84/radiopyra/issues\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: pl\n"
+
+#. Source URL:
+msgid "Źródłowy URL:"
+msgstr "源地址："
+
+#. Add a new station
+msgid "Dodawanie nowej radiostacji"
+msgstr "添加新电台"
+
+#. Station details
+msgid "Szczegóły radiostacji"
+msgstr "电台详细信息"
+
+#. Station logo
+msgid "Logo stacji"
+msgstr "台标"
+
+#. no website
+msgid "brak strony WWW"
+msgstr "没有网站"
+
+#. Last worked: {}
+msgid "Ostatnio działała: {}"
+msgstr "上次可用：{}"
+
+#. * Title:
+msgid "* Tytuł:"
+msgstr "* 名称："
+
+#. Description:
+msgid "Opis radiostacji:"
+msgstr "简介："
+
+#. Genre:
+msgid "Typ:"
+msgstr "类型："
+
+#. Country:
+msgid "Kraj:"
+msgstr "国家/地区："
+
+#. Stations from the database are read-only.
+msgid "Stację z bazy można tylko podejrzeć."
+msgstr "数据库中的电台只能查看，不能修改。"
+
+#. Delete
+msgid "Usuń"
+msgstr "删除"
+
+#. Save
+msgid "Zapisz"
+msgstr "保存"
+
+#. Close
+msgid "Zamknij"
+msgstr "关闭"
+
+#. Cancel
+msgid "Anuluj"
+msgstr "取消"
+
+#. Options
+msgid "Opcje"
+msgstr "选项"
+
+#. General
+msgid "Ogólne"
+msgstr "常规"
+
+#. Appearance
+msgid "Wygląd"
+msgstr "外观"
+
+#. Recording
+msgid "Nagrywanie"
+msgstr "录音"
+
+#. Advanced
+msgid "Zaawansowane"
+msgstr "高级"
+
+#.     Audio
+msgid "    Audio"
+msgstr "    音频"
+
+#.     Network
+msgid "    Sieć"
+msgstr "    网络"
+
+#.     Hotkeys
+msgid "    Klawisze skrótu"
+msgstr "    快捷键"
+
+#.     Info
+msgid "    Info"
+msgstr "    信息"
+
+#. Start with the system
+msgid "Uruchom wraz z systemem"
+msgstr "开机时自动启动"
+
+#. Play the last station when the program starts
+msgid "Włącz ostatnio słuchaną stację po uruchomieniu programu"
+msgstr "启动程序时播放上次收听的电台"
+
+#. Smooth transition between stations, seconds:
+msgid "Płynne przejście między stacjami, sekundy:"
+msgstr "切换电台时淡入淡出（秒）："
+
+#. Transition length in seconds
+msgid "Długość przejścia w sekundach"
+msgstr "淡入淡出时长（秒）"
+
+#. Update the station database automatically
+msgid "Automatycznie aktualizuj bazę stacji"
+msgstr "自动更新电台数据库"
+
+#. Check for new versions of the program
+msgid "Sprawdzaj, czy jest nowa wersja programu"
+msgstr "自动检查程序更新"
+
+#. Minimize to the system tray
+msgid "Minimalizuj do zasobnika systemowego"
+msgstr "最小化到系统托盘"
+
+#. Show a notification when the song changes
+msgid "Pokazuj powiadomienie przy zmianie utworu"
+msgstr "歌曲切换时显示通知"
+
+#. Download song covers and station logos
+msgid "Pobieraj okładki utworów i logo stacji"
+msgstr "下载歌曲封面和台标"
+
+#. Clear search history
+msgid "Usuń historię wyszukiwania"
+msgstr "清除搜索历史记录"
+
+#. Theme:
+msgid "Motyw:"
+msgstr "主题："
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak w systemie)"
+msgstr "自动（跟随系统）"
+
+#. Light
+msgid "Jasny"
+msgstr "浅色"
+
+#. Dark
+msgid "Ciemny"
+msgstr "深色"
+
+#. Start in the collapsed view
+msgid "Uruchamiaj w widoku zwiniętym"
+msgstr "启动时折叠电台列表"
+
+#. Recordings folder:
+msgid "Folder nagrań:"
+msgstr "录音文件夹："
+
+#. Choose…
+msgid "Wybierz…"
+msgstr "浏览…"
+
+#. Open
+msgid "Otwórz"
+msgstr "打开"
+
+#. Split recordings into files by song title
+msgid "Dziel nagranie na pliki według tytułów utworów"
+msgstr "按歌名将录音拆分为多个文件"
+
+#. Skip tracks shorter than 90 s (ads, announcements)
+msgid "Pomijaj utwory krótsze niż 90 s (reklamy, zapowiedzi)"
+msgstr "跳过短于 90 秒的片段（广告、播报）"
+
+#. Do not record songs already in the folder
+msgid "Nie nagrywaj utworów, które już są w folderze"
+msgstr "不录制文件夹中已有的歌曲"
+
+#. Record from the start of the current song (up to 5 min in memory)
+msgid "Nagrywaj od początku bieżącego utworu (do 5 min w pamięci)"
+msgstr "从当前歌曲的开头开始录音（内存中最多保留 5 分钟）"
+
+#. Re-encode to MP3, quality (kb/s):
+msgid "Przekoduj do MP3, jakość (kb/s):"
+msgstr "转码为 MP3，音质 (kb/s)："
+
+#. The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality.
+msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
+msgstr "录音会编码为 MP3，并写入标签（歌手、歌名、电台）。适用于所有电台，包括 HLS 电台，但会占用少量 CPU，音质也略有损失。"
+
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
+msgstr "按电台播出的格式（MP3/AAC/OGG）直接保存音频流，不重新编码：音质最好，不占用 CPU。HLS 电台无法用这种方式录制，请启用“转码为 MP3”。"
+
+#. Sleep timer: fade out over the last 30 s
+msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
+msgstr "睡眠定时器：最后 30 秒逐渐降低音量"
+
+#. Mute while the user session is locked
+msgid "Wycisz, gdy sesja użytkownika jest zablokowana"
+msgstr "电脑锁定时静音"
+
+#. Allow only one copy of the program to run
+msgid "Zezwalaj na uruchomienie tylko jednej kopii programu"
+msgstr "只允许运行一个程序实例"
+
+#. Favorites
+msgid "Ulubione"
+msgstr "收藏"
+
+#. Sort alphabetically
+msgid "Sortuj alfabetycznie"
+msgstr "按字母顺序排序"
+
+#. Export
+msgid "Eksport"
+msgstr "导出"
+
+#. Import
+msgid "Import"
+msgstr "导入"
+
+#. Delete all
+msgid "Usuń wszystkie"
+msgstr "全部删除"
+
+#. Audio
+msgid "Audio"
+msgstr "音频"
+
+#. Output device:
+msgid "Urządzenie wyjściowe:"
+msgstr "输出设备："
+
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
+msgstr "更改设备后，下次播放电台时生效。如果所选设备断开连接，将使用系统默认设备。"
+
+#. Network
+msgid "Sieć"
+msgstr "网络"
+
+#. Same proxy as the system (recommended)
+msgid "Proxy takie jak w systemie (zalecane)"
+msgstr "使用系统代理（推荐）"
+
+#. No proxy, always connect directly
+msgid "Bez proxy, zawsze bezpośrednio"
+msgstr "不使用代理，始终直接连接"
+
+#. Own proxy server:
+msgid "Własny serwer proxy:"
+msgstr "自定义代理服务器："
+
+#. Type:
+msgid "Rodzaj:"
+msgstr "类型："
+
+#. Server:
+msgid "Serwer:"
+msgstr "服务器："
+
+#. Port:
+msgid "Port:"
+msgstr "端口："
+
+#. User name:
+msgid "Nazwa użytkownika:"
+msgstr "用户名："
+
+#. Password:
+msgid "Hasło:"
+msgstr "密码："
+
+#. stored by the system
+msgid "zapisane w systemie"
+msgstr "已由系统保存"
+
+#. The user name and password are needed only if the proxy server asks for them. The system stores the password. Changes apply from the next connection.
+msgid "Nazwa i hasło są potrzebne tylko wtedy, gdy serwer proxy ich wymaga. Hasło przechowuje system. Zmiana obowiązuje od następnego połączenia."
+msgstr "只有代理服务器要求登录时，才需要填写用户名和密码。密码由系统保存。更改从下次连接起生效。"
+
+#. Hotkeys
+msgid "Klawisze skrótu"
+msgstr "快捷键"
+
+#. Media keys and the system's “Now playing” panel
+msgid "Klawisze multimedialne i systemowy panel „Teraz odtwarzane”"
+msgstr "多媒体键和系统的“正在播放”面板"
+
+#. Global keyboard shortcuts
+msgid "Globalne skróty klawiszowe"
+msgstr "全局快捷键"
+
+#. Shift+Alt+P – play/stop the station
+#. Shift+Alt+M – mute
+#. Shift+Alt+R – record
+#. Shift+Alt+N – next station
+#. Shift+Alt+B – previous station
+#. Shift+Alt+H – show/hide the window
+#. Shift+Alt+Num+ / Num− – volume up / down
+msgid ""
+"Shift+Alt+P – włącz/wyłącz radiostację\n"
+"Shift+Alt+M – wycisz\n"
+"Shift+Alt+R – nagrywanie\n"
+"Shift+Alt+N – następna radiostacja\n"
+"Shift+Alt+B – poprzednia radiostacja\n"
+"Shift+Alt+H – pokaż/ukryj okno\n"
+"Shift+Alt+Num+ / Num− – głośniej / ciszej"
+msgstr ""
+"Shift+Alt+P – 播放/停止电台\n"
+"Shift+Alt+M – 静音\n"
+"Shift+Alt+R – 录音\n"
+"Shift+Alt+N – 下一个电台\n"
+"Shift+Alt+B – 上一个电台\n"
+"Shift+Alt+H – 显示/隐藏窗口\n"
+"Shift+Alt+Num+ / Num− – 调高 / 调低音量"
+
+#. The shortcuts also work while the window is hidden or another program is active.
+msgid "Skróty działają także, gdy okno jest ukryte lub inny program jest aktywny."
+msgstr "窗口隐藏或正在使用其他程序时，这些快捷键同样有效。"
+
+#. Info
+msgid "Info"
+msgstr "信息"
+
+#. Apply
+msgid "Zastosuj"
+msgstr "应用"
+
+#. About RadioPyra
+msgid "O programie RadioPyra"
+msgstr "关于 RadioPyra"
+
+#. A smiling potato (pyra)
+msgid "Uśmiechnięta pyra"
+msgstr "微笑的土豆 (pyra)"
+
+#. RadioPyra, version {}
+msgid "RadioPyra, wersja {}"
+msgstr "RadioPyra 版本 {}"
+
+#. © 2026 Jakub Górny and contributors
+msgid "© 2026 Jakub Górny i współtwórcy"
+msgstr "© 2026 Jakub Górny 及贡献者"
+
+#. License: GNU GPL 3.0 or later
+msgid "Licencja: GNU GPL 3.0 lub nowsza"
+msgstr "许可证：GNU GPL 3.0 或更高版本"
+
+#. Audio decoding: FFmpeg 9.1 (LGPL), Symphonia (MPL)
+msgid "Dekodowanie dźwięku: FFmpeg 9.1 (LGPL), Symphonia (MPL)"
+msgstr "音频解码：FFmpeg 9.1 (LGPL)、Symphonia (MPL)"
+
+#. MP3 recordings: LAME (LGPL)
+msgid "Nagrania MP3: LAME (LGPL)"
+msgstr "MP3 录音：LAME (LGPL)"
+
+#. Interface: Slint · Station data: Radio-Browser.info
+msgid "Interfejs: Slint · Dane stacji: Radio-Browser.info"
+msgstr "界面：Slint · 电台数据：Radio-Browser.info"
+
+#. Check for a new version
+msgid "Sprawdź, czy jest nowa wersja"
+msgstr "检查更新"
+
+#. Components and licenses
+msgid "Składniki i licencje"
+msgstr "组件和许可证"
+
+#. New favorites group
+msgid "Nowa grupa ulubionych"
+msgstr "新建收藏分组"
+
+#. Group name:
+msgid "Nazwa grupy:"
+msgstr "分组名称："
+
+#. Song history
+msgid "Historia utworów"
+msgstr "歌曲历史记录"
+
+#. Search:
+msgid "Szukaj:"
+msgstr "搜索："
+
+#. title, artist or station
+msgid "tytuł, wykonawca lub radiostacja"
+msgstr "歌名、歌手或电台"
+
+#. Search the song history
+msgid "Szukaj w historii utworów"
+msgstr "搜索歌曲历史记录"
+
+#. Time
+msgid "Czas"
+msgstr "时间"
+
+#. Song
+msgid "Utwór"
+msgstr "歌曲"
+
+#. Station
+msgid "Radiostacja"
+msgstr "电台"
+
+#. Copy
+msgid "Kopiuj"
+msgstr "复制"
+
+#. Search on:
+msgid "Szukaj w:"
+msgstr "在线搜索："
+
+#. Where to search for the song
+msgid "Gdzie szukać utworu"
+msgstr "用哪个网站搜索歌曲"
+
+#. Clear
+msgid "Wyczyść"
+msgstr "清空"
+
+#. Welcome to RadioPyra
+msgid "Witaj w RadioPyra"
+msgstr "欢迎使用 RadioPyra"
+
+#. A few settings to start with. You can change any of them later in Options.
+msgid "Kilka ustawień na początek. Każde zmienisz później w Opcjach."
+msgstr "先做几项设置，以后随时可以在“选项”中更改。"
+
+#. Language
+msgid "Język"
+msgstr "语言"
+
+#. Move over from RadioSure
+msgid "Przenieś z RadioSure"
+msgstr "从 RadioSure 迁移"
+
+#. Settings too (autoplay, tray, notifications, splitting recordings…)
+msgid "Także ustawienia (autoodtwarzanie, zasobnik, powiadomienia, podział nagrań…)"
+msgstr "同时迁移设置（自动播放、系统托盘、通知、录音拆分等）"
+
+#. Recordings folder
+msgid "Folder nagrań"
+msgstr "录音文件夹"
+
+#. Privacy
+msgid "Prywatność"
+msgstr "隐私"
+
+#. RadioPyra collects no statistics and tells no one what you listen to. Apart from the stations, it connects only to what you allow:
+msgid "RadioPyra nie zbiera statystyk i nikomu nie przekazuje, czego słuchasz. Poza stacjami łączy się tylko z tym, na co pozwolisz:"
+msgstr "RadioPyra 不收集统计数据，也不会向任何人透露收听内容。除播放电台外，只在以下选项允许时联网："
+
+#. Download song covers (MusicBrainz, Cover Art Archive) and station logos
+msgid "Pobieraj okładki utworów (MusicBrainz, Cover Art Archive) i logo stacji"
+msgstr "下载歌曲封面（MusicBrainz、Cover Art Archive）和台标"
+
+#. Let's go
+msgid "Zaczynamy"
+msgstr "开始使用"
+
+#. Equalizer – custom settings
+msgid "Korektor – ustawienia własne"
+msgstr "均衡器 – 自定义设置"
+
+#. Reset
+msgid "Wyzeruj"
+msgstr "重置"
+
+#. New version of RadioPyra
+msgid "Nowa wersja RadioPyra"
+msgstr "RadioPyra 新版本"
+
+#. RadioPyra {}
+msgid "RadioPyra {}"
+msgstr "RadioPyra {}"
+
+#. You have version {}.
+msgid "Masz wersję {}."
+msgstr "当前版本：{}。"
+
+#. Released {}. You have version {}.
+msgid "Wydana {}. Masz wersję {}."
+msgstr "发布日期：{}。当前版本：{}。"
+
+#. What's new:
+msgid "Co nowego:"
+msgstr "更新内容："
+
+#. Download progress
+msgid "Postęp pobierania"
+msgstr "下载进度"
+
+#. Download page
+msgid "Strona pobierania"
+msgstr "下载页面"
+
+#. Update now
+msgid "Zaktualizuj teraz"
+msgstr "立即更新"
+
+#. Later
+msgid "Później"
+msgstr "稍后"
+
+#. Stopped
+msgid "Zatrzymano"
+msgstr "已停止"
+
+#. Stop the station
+msgid "Wyłącz radiostację"
+msgstr "停止播放"
+
+#. Play the station
+msgid "Włącz radiostację"
+msgstr "播放电台"
+
+#. Unmute
+msgid "Włącz dźwięk"
+msgstr "取消静音"
+
+#. Mute
+msgid "Wycisz"
+msgstr "静音"
+
+#. Stop recording
+msgid "Zatrzymaj nagrywanie"
+msgstr "停止录音"
+
+#. Start recording
+msgid "Rozpocznij nagrywanie"
+msgstr "开始录音"
+
+#. Stop recording the song
+msgid "Zatrzymaj nagrywanie utworu"
+msgstr "停止录制歌曲"
+
+#. Record the current song only
+msgid "Nagraj tylko bieżący utwór"
+msgstr "仅录制当前歌曲"
+
+#. Details
+msgid "Szczegóły"
+msgstr "详细信息"
+
+#. Add a new station
+msgid "Dodaj nową radiostację"
+msgstr "添加新电台"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "取消收藏"
+
+#. Add to favorites
+msgid "Dodaj do ulubionych"
+msgstr "添加到收藏"
+
+#. Move up
+msgid "Przenieś wyżej"
+msgstr "上移"
+
+#. Move down
+msgid "Przenieś niżej"
+msgstr "下移"
+
+#. Move to group
+msgid "Przenieś do grupy"
+msgstr "移动到分组"
+
+#. No group
+msgid "Bez grupy"
+msgstr "不分组"
+
+#. New group…
+msgid "Nowa grupa…"
+msgstr "新建分组…"
+
+#. Previous station
+msgid "Poprzednia radiostacja"
+msgstr "上一个电台"
+
+#. Clear history
+msgid "Wyczyść historię"
+msgstr "清除历史记录"
+
+#. Equalizer
+msgid "Korektor"
+msgstr "均衡器"
+
+#. Off
+msgid "Wyłączony"
+msgstr "关闭"
+
+#. Classical
+msgid "Klasyka"
+msgstr "古典"
+
+#. Bass boost
+msgid "Więcej basu"
+msgstr "低音增强"
+
+#. Speech
+msgid "Mowa"
+msgstr "语音"
+
+#. Custom
+msgid "Własny"
+msgstr "自定义"
+
+#. Custom settings…
+msgid "Ustawienia własne…"
+msgstr "自定义设置…"
+
+#. Window
+msgid "Okno"
+msgstr "窗口"
+
+#. Expand/collapse the station list
+msgid "Rozwiń/Zwiń listę radiostacji"
+msgstr "展开/折叠电台列表"
+
+#. Hide in the tray
+msgid "Ukryj w zasobniku"
+msgstr "隐藏到系统托盘"
+
+#. Always on top
+msgid "Zawsze na wierzchu"
+msgstr "始终置顶"
+
+#. Theme
+msgid "Motyw"
+msgstr "主题"
+
+#. Automatic (follow the system)
+msgid "Automatyczny (jak system)"
+msgstr "自动（跟随系统）"
+
+#. Clipboard
+msgid "Schowek"
+msgstr "剪贴板"
+
+#. Copy the URL to the clipboard
+msgid "Skopiuj URL do schowka"
+msgstr "复制电台地址到剪贴板"
+
+#. Copy the current song title to the clipboard
+msgid "Kopiuj tytuł aktualnie granego utworu do schowka"
+msgstr "复制当前歌名到剪贴板"
+
+#. Play the stream URL from the clipboard
+msgid "Włącz radiostację z adresu URL w schowku"
+msgstr "播放剪贴板中的电台地址"
+
+#. Sleep timer
+msgid "Wyłącznik czasowy"
+msgstr "睡眠定时器"
+
+#. Sleep timer off
+msgid "Wyłącznik czasowy wył."
+msgstr "关闭睡眠定时器"
+
+#. Stop after 5 min
+msgid "Wyłącz po 5 min"
+msgstr "5 分钟后停止"
+
+#. Stop after 10 min
+msgid "Wyłącz po 10 min"
+msgstr "10 分钟后停止"
+
+#. Stop after 15 min
+msgid "Wyłącz po 15 min"
+msgstr "15 分钟后停止"
+
+#. Stop after 20 min
+msgid "Wyłącz po 20 min"
+msgstr "20 分钟后停止"
+
+#. Stop after 30 min
+msgid "Wyłącz po 30 min"
+msgstr "30 分钟后停止"
+
+#. Stop after 45 min
+msgid "Wyłącz po 45 min"
+msgstr "45 分钟后停止"
+
+#. Stop after 60 min
+msgid "Wyłącz po 60 min"
+msgstr "60 分钟后停止"
+
+#. Stop after 90 min
+msgid "Wyłącz po 90 min"
+msgstr "90 分钟后停止"
+
+#. Stop after 120 min
+msgid "Wyłącz po 120 min"
+msgstr "120 分钟后停止"
+
+#. Stop after the current song
+msgid "Wyłącz po bieżącym utworze"
+msgstr "当前歌曲结束后停止"
+
+#. Translations folder…
+msgid "Folder tłumaczeń…"
+msgstr "翻译文件夹…"
+
+#. About
+msgid "O programie"
+msgstr "关于"
+
+#. Quit RadioPyra
+msgid "Zamknij RadioPyra"
+msgstr "退出 RadioPyra"
+
+#. search…
+msgid "szukaj…"
+msgstr "搜索…"
+
+#. Country
+msgid "Kraj"
+msgstr "国家/地区"
+
+#. Genre
+msgid "Gatunek"
+msgstr "类型"
+
+#. Codec
+msgid "Kodek"
+msgstr "编码格式"
+
+#. Only favorites
+msgid "Tylko ulubione"
+msgstr "仅显示收藏"
+
+#. Only my stations
+msgid "Tylko moje stacje"
+msgstr "仅显示我的电台"
+
+#. Clear filters
+msgid "Wyczyść filtry"
+msgstr "清除筛选"
+
+#. Filters
+msgid "Filtry"
+msgstr "筛选"
+
+#. Stations found: {}
+msgid "Znaleziono radiostacji: {}"
+msgstr "找到 {} 个电台"
+
+#. Found: {} · {}
+msgid "Znaleziono: {} · {}"
+msgstr "找到 {} 个 · {}"
+
+#. Title
+msgid "Tytuł"
+msgstr "名称"
+
+#.   Country
+msgid "  Kraj"
+msgstr "  国家"
+
+#.   Genre
+msgid "  Typ"
+msgstr "  类型"
+
+#.   Language
+msgid "  Język"
+msgstr "  语言"
+
+#. Choose source
+msgid "Wybierz źródło"
+msgstr "选择播放源"
+
+#. Main address
+msgid "Adres główny"
+msgstr "主地址"
+
+#. Alternative address
+msgid "Adres alternatywny"
+msgstr "备用地址"
+
+#. Delete the station
+msgid "Usuń radiostację"
+msgstr "删除电台"
+
+#. Buffer: {}%
+msgid "Bufor: {}%"
+msgstr "缓冲：{}%"
+
+#. Next station
+msgid "Następna radiostacja"
+msgstr "下一个电台"
+
+#. Hide window
+msgid "Ukryj okno"
+msgstr "隐藏窗口"
+
+#. Show window
+msgid "Pokaż okno"
+msgstr "显示窗口"
+
+#. no access to the registry
+msgid "brak dostępu do rejestru"
+msgstr "无法访问注册表"
+
+#. unknown program path
+msgid "nieznana ścieżka programu"
+msgstr "程序路径未知"
+
+#. registry error {rc}
+msgid "błąd rejestru {rc}"
+msgstr "注册表错误 {rc}"
+
+#. no configuration folder
+msgid "brak katalogu konfiguracji"
+msgstr "找不到配置文件夹"
+
+#. no home folder
+msgid "brak katalogu domowego"
+msgstr "找不到主文件夹"
+
+#. Do you really want to delete the station “{name}”?
+msgid "Czy na pewno chcesz usunąć radiostację „{name}”?"
+msgstr "确定要删除电台“{name}”吗？"
+
+#. Delete the whole song history?
+msgid "Usunąć całą historię utworów?"
+msgstr "确定要清空歌曲历史记录吗？"
+
+#. Enter the station title.
+msgid "Podaj tytuł radiostacji."
+msgstr "请输入电台名称。"
+
+#. Enter at least one address starting with http:// or https://
+msgid "Podaj co najmniej jeden adres zaczynający się od http:// lub https://"
+msgstr "请至少输入一个以 http:// 或 https:// 开头的地址"
+
+#. You already have a station with this address.
+msgid "Masz już stację z tym adresem."
+msgstr "已经添加过这个地址的电台。"
+
+#. User data is not available.
+msgid "Brak dostępu do danych użytkownika."
+msgstr "无法访问用户数据。"
+
+#. Default system device
+msgid "Domyślne urządzenie systemowe"
+msgstr "系统默认设备"
+
+#. Data folder: {dir}
+msgid "Folder danych: {dir}"
+msgstr "数据文件夹：{dir}"
+
+#. {taken} shortcuts are taken by another program.
+msgid "{taken} skrótów zajmuje inny program."
+msgstr "{taken} 个快捷键已被其他程序占用。"
+
+#. Saved.
+msgid "Zapisano."
+msgstr "已保存。"
+
+#. The search history has been cleared.
+msgid "Historia wyszukiwania została usunięta."
+msgstr "搜索历史记录已清除。"
+
+#. Do you really want to delete all favorite stations?
+msgid "Czy na pewno chcesz usunąć wszystkie ulubione stacje?"
+msgstr "确定要删除所有收藏的电台吗？"
+
+#. All favorites have been deleted.
+msgid "Usunięto wszystkie ulubione."
+msgstr "已删除所有收藏。"
+
+#. Export favorites
+msgid "Eksport ulubionych"
+msgstr "导出收藏"
+
+#. RadioPyra favorites (JSON)
+msgid "Ulubione RadioPyra (JSON)"
+msgstr "RadioPyra 收藏 (JSON)"
+
+#. M3U playlist
+msgid "Lista odtwarzania M3U"
+msgstr "M3U 播放列表"
+
+#. PLS playlist
+msgid "Lista odtwarzania PLS"
+msgstr "PLS 播放列表"
+
+#. Exported {n} favorites.
+msgid "Wyeksportowano {n} ulubionych."
+msgstr "已导出 {n} 个收藏。"
+
+#. Export error: {e}
+msgid "Błąd eksportu: {e}"
+msgstr "导出出错：{e}"
+
+#. Import favorites
+msgid "Import ulubionych"
+msgstr "导入收藏"
+
+#. RadioPyra or RadioSure favorites, or a playlist
+msgid "Ulubione RadioPyra, RadioSure lub lista odtwarzania"
+msgstr "RadioPyra 收藏、RadioSure 收藏或播放列表"
+
+#. The file cannot be read.
+msgid "Nie można odczytać pliku."
+msgstr "无法读取文件。"
+
+#. Import error: {e}
+msgid "Błąd importu: {e}"
+msgstr "导入出错：{e}"
+
+#. Imported {n} favorites.
+msgid "Zaimportowano {n} ulubionych."
+msgstr "已导入 {n} 个收藏。"
+
+#. This is not a RadioPyra favorites file.
+msgid "To nie jest plik ulubionych RadioPyra."
+msgstr "这不是 RadioPyra 收藏文件。"
+
+#. Favorites ({f}), station history ({h}) and search phrases ({q})
+msgid "Ulubione ({f}), historię stacji ({h}) i frazy wyszukiwania ({q})"
+msgstr "收藏（{f}）、电台历史记录（{h}）和搜索词（{q}）"
+
+#. Station database: {count} stations, updated {date}
+msgid "Baza stacji: {count} stacji, aktualizacja {date}"
+msgstr "电台数据库：{count} 个电台，更新于 {date}"
+
+#. Checking…
+msgid "Sprawdzanie…"
+msgstr "正在检查…"
+
+#. Could not prepare the translations folder: {e}
+msgid "Nie udało się przygotować folderu tłumaczeń: {e}"
+msgstr "无法准备翻译文件夹：{e}"
+
+#. The clipboard does not contain an http(s) address
+msgid "Schowek nie zawiera adresu http(s)"
+msgstr "剪贴板中没有 http(s) 地址"
+
+#. User data error: {e}
+msgid "Błąd danych użytkownika: {e}"
+msgstr "用户数据出错：{e}"
+
+#. Updated to version {v}.
+msgid "Zaktualizowano do wersji {v}."
+msgstr "已更新到版本 {v}。"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii"
+msgstr "已从 RadioSure 导入：{f} 个收藏、{h} 条历史记录"
+
+#. Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations
+msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
+msgstr "已从 RadioSure 导入：{f} 个收藏、{h} 条历史记录、{o} 个自定义电台"
+
+#. not in the database
+msgid "poza bazą"
+msgstr "不在数据库中"
+
+#. Playing
+msgid "Odtwarzanie"
+msgstr "正在播放"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "RadioPyra 新版本 {v} 已发布，点击查看"
+
+#. RadioPyra – internet radio
+msgid "RadioPyra – radio internetowe"
+msgstr "RadioPyra – 网络电台"
+
+#. RadioPyra {v} is available
+msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr "RadioPyra 新版本 {v} 已发布"
+
+#. Downloading the station database…
+msgid "Pobieranie bazy stacji…"
+msgstr "正在下载电台数据库…"
+
+#. No station database
+msgid "Brak bazy stacji"
+msgstr "没有电台数据库"
+
+#. Could not download the station database – check your internet connection.
+#.
+#. RadioPyra will try again in 30 seconds.
+msgid ""
+"Nie udało się pobrać bazy stacji – sprawdź połączenie z internetem.\n"
+"\n"
+"RadioPyra spróbuje ponownie za 30 sekund."
+msgstr ""
+"无法下载电台数据库，请检查网络连接。\n"
+"\n"
+"RadioPyra 将在 30 秒后重试。"
+
+#. favorites
+msgid "ulubione"
+msgstr "收藏"
+
+#. my stations
+msgid "moje stacje"
+msgstr "我的电台"
+
+#. Connecting…
+msgid "Łączenie…"
+msgstr "正在连接…"
+
+#. Buffering…
+msgid "Buforowanie…"
+msgstr "正在缓冲…"
+
+#. Playing (00:00)
+msgid "Odtwarzanie (00:00)"
+msgstr "正在播放 (00:00)"
+
+#. Stopped after the song (sleep timer)
+msgid "Zatrzymano po utworze (wyłącznik czasowy)"
+msgstr "歌曲结束，已停止（睡眠定时器）"
+
+#. Error: {e}
+msgid "Błąd: {e}"
+msgstr "错误：{e}"
+
+#. Error
+msgid "Błąd"
+msgstr "错误"
+
+#. Nothing is playing.
+msgid "Nic nie jest odtwarzane."
+msgstr "当前没有正在播放的电台。"
+
+#. Recording: {e}
+msgid "Nagrywanie: {e}"
+msgstr "录音：{e}"
+
+#. Saved: {name}
+msgid "Zapisano: {name}"
+msgstr "已保存：{name}"
+
+#. Stopped (sleep timer)
+msgid "Zatrzymano (wyłącznik czasowy)"
+msgstr "已停止（睡眠定时器）"
+
+#. Reconnecting ({attempt}/{max})…
+msgid "Ponowne łączenie ({attempt}/{max})…"
+msgstr "正在重新连接 ({attempt}/{max})…"
+
+#. Station “{name}” not found
+msgid "Nie znaleziono stacji „{name}”"
+msgstr "找不到电台“{name}”"
+
+#. No station address in the file: {name}
+msgid "W pliku nie ma adresu radiostacji: {name}"
+msgstr "文件中没有电台地址：{name}"
+
+#. Proxy: enter the server and port.
+msgid "Proxy: podaj serwer i port."
+msgstr "代理：请输入服务器和端口。"
+
+#. The system could not store the proxy password. It will work until you close the program.
+msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
+msgstr "系统无法保存代理密码。密码仅在退出程序前有效。"
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "错误：代理服务器拒绝了用户名或密码。请检查“选项 → 网络”。"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "错误：无法连接代理服务器。请检查“选项 → 网络”。"
+
+#. No proxy is set in the system now.
+msgid "Teraz w systemie nie ma ustawionego proxy."
+msgstr "系统当前没有设置代理。"
+
+#. configuration script (PAC)
+msgid "skrypt konfiguracji (PAC)"
+msgstr "自动配置脚本 (PAC)"
+
+#. The system uses a configuration script (PAC), which RadioPyra does not support here. Enter the proxy below.
+msgid "System używa skryptu konfiguracji (PAC), którego RadioPyra tu nie obsługuje. Wpisz proxy poniżej."
+msgstr "系统使用自动配置脚本 (PAC)，RadioPyra 在此系统上不支持这种方式。请在下方填写代理服务器。"
+
+#. In the system now: {proxy}
+msgid "Teraz w systemie: {proxy}"
+msgstr "系统当前设置：{proxy}"
+
+#. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
+msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
+msgstr "RadioPyra 将下载安装程序，验证其真实性，然后以新版本重新启动。收藏和设置都会保留。"
+
+#. This copy was not set up by the installer, so download the new version from the website. Your favorites and settings stay.
+msgid "Ta kopia nie pochodzi z instalatora, więc pobierz nową wersję ze strony. Ulubione i ustawienia zostają."
+msgstr "当前程序不是用安装程序安装的，请从网站下载新版本。收藏和设置都会保留。"
+
+#. Downloading the installer…
+msgid "Pobieranie instalatora…"
+msgstr "正在下载安装程序…"
+
+#. The update could not be downloaded: {e}
+msgid "Nie udało się pobrać aktualizacji: {e}"
+msgstr "无法下载更新：{e}"
+
+#. The downloaded file is not the announced installer, so it was not started. Try again later or get it from the website.
+msgid "Pobrany plik nie jest zapowiedzianym instalatorem, więc nie został uruchomiony. Spróbuj później albo pobierz go ze strony."
+msgstr "下载的文件与发布的安装程序不符，因此没有运行。请稍后重试，或从网站下载。"
+
+#. The installer could not be started: {e}
+msgid "Nie udało się uruchomić instalatora: {e}"
+msgstr "无法启动安装程序：{e}"
+
+#. Installing… RadioPyra will restart in a moment.
+msgid "Instalowanie… RadioPyra zaraz uruchomi się ponownie."
+msgstr "正在安装… RadioPyra 即将重新启动。"
+
+#. The installation did not take place. You still have the previous version.
+msgid "Instalacja nie doszła do skutku. Masz nadal dotychczasową wersję."
+msgstr "安装未完成，仍保留原来的版本。"
+
+#. There is a new version: {v}
+msgid "Jest nowa wersja: {v}"
+msgstr "有新版本：{v}"
+
+#. You have the latest version.
+msgid "Masz najnowszą wersję."
+msgstr "已是最新版本。"
+
+#. Could not check, try again later.
+msgid "Nie udało się sprawdzić, spróbuj później."
+msgstr "检查失败，请稍后重试。"
+
+#. Command line parameters:
+#.   --play  – play a station (the first search result or the last one)
+#.   --search "phrase"  – put a phrase in the search box
+#.   --station "name"  – play the station with this name
+#.   --compact  – start in the collapsed view
+#.   --theme auto|light|dark  – theme
+#.   --lang CODE  – interface language, e.g. pl, en, de
+#.   --eq 0..6  – equalizer (0 off, 1 jazz, 2 pop, 3 rock, 4 classical, 5 bass, 6 speech)
+#.   --record  – record as soon as a station plays
+#.   --record-track  – record the current song only
+#.   --sleep N  – sleep timer after N minutes
+#.   --url address  – play a stream that is not in the database
+#.   --hidden  – start hidden in the tray
+#. To the running program (control from other applications):
+#.   --toggle, --stop, --mute, --next, --prev, --record, --show, --quit
+#.   --new-instance  – start a separate copy
+#.
+#. User data (favorites, history, settings): piwnica.pyra
+#. Station database: fresh.pyra (updated daily from radiopyra.com)
+msgid ""
+"Parametry wiersza poleceń:\n"
+"--play  – włącz radiostację (pierwszy wynik wyszukiwania lub ostatnią)\n"
+"--search \"fraza\"  – wpisz frazę w pole wyszukiwania\n"
+"--station \"nazwa\"  – włącz stację o tej nazwie\n"
+"--compact  – uruchom w widoku zwiniętym\n"
+"--theme auto|light|dark  – motyw\n"
+"--lang KOD  – język interfejsu, np. pl, en, de\n"
+"--eq 0..6  – korektor (0 wył., 1 jazz, 2 pop, 3 rock, 4 klasyka, 5 bas, 6 mowa)\n"
+"--record  – nagrywaj od razu po włączeniu stacji\n"
+"--record-track  – nagraj tylko bieżący utwór\n"
+"--sleep N  – wyłącznik czasowy po N minutach\n"
+"--url adres  – włącz strumień spoza bazy\n"
+"--hidden  – uruchom ukryty w zasobniku\n"
+"Do działającego programu (sterowanie z innych aplikacji):\n"
+"--toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"--new-instance  – uruchom osobną kopię\n"
+"\n"
+"Dane użytkownika (ulubione, historia, ustawienia): piwnica.pyra\n"
+"Baza stacji: fresh.pyra (aktualizowana codziennie z radiopyra.com)"
+msgstr ""
+"命令行参数：\n"
+"  --play  – 播放电台（第一个搜索结果或上次的电台）\n"
+"  --search \"关键词\"  – 在搜索框中填入关键词\n"
+"  --station \"名称\"  – 播放指定名称的电台\n"
+"  --compact  – 启动时折叠电台列表\n"
+"  --theme auto|light|dark  – 主题\n"
+"  --lang 代码  – 界面语言，如 pl、en、de\n"
+"  --eq 0..6  – 均衡器（0 关闭，1 Jazz，2 Pop，3 Rock，4 古典，5 低音，6 语音）\n"
+"  --record  – 电台开始播放后立即录音\n"
+"  --record-track  – 仅录制当前歌曲\n"
+"  --sleep N  – 睡眠定时器，N 分钟后停止\n"
+"  --url 地址  – 播放数据库之外的音频流\n"
+"  --hidden  – 启动后隐藏到系统托盘\n"
+"控制正在运行的程序（供其他应用使用）：\n"
+"  --toggle, --stop, --mute, --next, --prev, --record, --show, --quit\n"
+"  --new-instance  – 另外启动一个实例\n"
+"\n"
+"用户数据（收藏、历史记录、设置）：piwnica.pyra\n"
+"电台数据库：fresh.pyra（每天从 radiopyra.com 更新）"

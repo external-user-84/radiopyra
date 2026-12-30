@@ -13,6 +13,7 @@ mod dialogs;
 mod hotkeys;
 mod i18n;
 mod instance;
+mod languages;
 mod logos;
 mod media;
 mod proxy_settings;
@@ -186,6 +187,7 @@ fn main() -> Result<(), slint::PlatformError> {
     // before the first window: the system's media panel names the app by it
     appid::register();
     let ui = MainWindow::new()?;
+    languages::add_fonts();
     let dir = paths::db_dir();
     STATE.with(|s| s.borrow_mut().startup = parse_args());
     // --station <name|uuid>: played instead of the last station
@@ -316,6 +318,8 @@ fn main() -> Result<(), slint::PlatformError> {
             Some("details") => ui.invoke_show_details(0),
             Some("new") => ui.invoke_new_station(),
             Some("songs") => ui.invoke_show_songs(),
+            #[cfg(debug_assertions)]
+            Some("update-example") => updater::open_example(ui.as_weak()),
             Some("update") => updater::check_now(ui.as_weak(), |text| println!("{text}")),
             Some("eq") => ui.invoke_open_eq(),
             Some("favmenu") => ui.invoke_request_menu(0),
@@ -409,6 +413,7 @@ fn hook_context_menus(ui: &MainWindow) {
         let Some(ui) = weak.upgrade() else { return };
         let scale = ui.window().scale_factor();
         let position = slint::LogicalPosition::new(x / scale, y / scale);
+        languages::refresh_menu(&ui);
         open_menu(&ui, move |ui| {
             use slint::platform::{PointerEventButton, WindowEvent};
             let button = PointerEventButton::Right;
@@ -673,14 +678,24 @@ fn wire_callbacks(ui: &MainWindow) {
     });
     ui.on_set_language({
         let weak = ui.as_weak();
-        move |lang| {
+        move |choice| {
             let Some(ui) = weak.upgrade() else { return };
-            set_language(&ui, &lang);
-            STATE.with(|s| {
-                if let Some(p) = &s.borrow().piwnica {
-                    let _ = p.set("language", &lang);
-                }
-            });
+            if languages::choose(&ui, &choice) {
+                language_changed(&ui);
+                STATE.with(|s| {
+                    if let Some(p) = &s.borrow().piwnica {
+                        let _ = p.set("language", &languages::chosen());
+                    }
+                });
+            }
+        }
+    });
+    ui.on_open_translations_folder({
+        let weak = ui.as_weak();
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                languages::open_folder(&ui);
+            }
         }
     });
     ui.on_quit({
@@ -850,15 +865,17 @@ fn open_piwnica(ui: &MainWindow) {
             return;
         }
     };
-    // language: --lang pl|en, else the saved choice, else the system's
     let args: Vec<String> = std::env::args().collect();
-    let lang = args
+    let asked = args
         .iter()
         .position(|a| a == "--lang")
-        .and_then(|i| args.get(i + 1).cloned())
-        .or_else(|| p.get("language"))
-        .unwrap_or_else(|| i18n::system_language().to_string());
-    set_language(ui, &lang);
+        .and_then(|i| args.get(i + 1));
+    let saved = p.get("language");
+    if let Some(instead) = languages::start(asked.map(String::as_str), saved.as_deref()) {
+        let _ = p.set("language", &instead);
+    }
+    languages::fill_menu(ui);
+    language_changed(ui);
     // own equalizer gains, "g1,g2,g3,g4,g5" in dB (F2.9)
     if let Some(text) = p.get("eq_custom") {
         let mut g = [0.0f32; 5];
@@ -964,16 +981,18 @@ fn set_eq(ui: &MainWindow, preset: i32) {
     ui.set_eq_preset(radiopyra_engine::eq::preset() as i32);
 }
 
-/// Switch the interface language (Slint windows follow at once; texts set
-/// from Rust are refreshed where possible).
-fn set_language(ui: &MainWindow, lang: &str) {
-    let lang = if lang == "en" { "en" } else { "pl" };
-    i18n::set_language(lang);
-    ui.set_ui_language(lang.into());
+/// The interface has another language now. `@tr()` texts of the windows
+/// follow by themselves; here are the font and the texts set from Rust.
+fn language_changed(ui: &MainWindow) {
+    ui.global::<Theme>()
+        .set_font_family(i18n::language().font_family().into());
     if !ui.get_playing() {
         ui.set_status_text(tr!("Zatrzymano").into());
     }
     update_info_line(ui);
+    refresh_lists(ui);
+    update_filter_menus(ui);
+    dialogs::sync_language();
 }
 
 fn settings_snapshot(ui: &MainWindow) -> String {
@@ -1197,7 +1216,7 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
                         if t.date_naive() == today {
                             t.format("%H:%M").to_string()
                         } else {
-                            t.format("%d.%m %H:%M").to_string()
+                            i18n::day_and_time(t)
                         }
                     })
                     .unwrap_or_default();
@@ -1377,10 +1396,7 @@ fn on_second(ui: &MainWindow) {
         });
         let text = match recording {
             Some((d, bytes)) if ui.get_recording() => {
-                let mut mb = format!("{:.1}", bytes as f64 / 1_048_576.0);
-                if i18n::current() == "pl" {
-                    mb = mb.replace('.', ",");
-                }
+                let mb = i18n::decimal(&format!("{:.1}", bytes as f64 / 1_048_576.0));
                 format!("{} ({}, {mb} MB)", crate::tr!("Nagrywanie"), clock(d))
             }
             _ => format!("{} ({})", crate::tr!("Odtwarzanie"), clock(t.elapsed())),
@@ -1450,7 +1466,11 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
             watch_database_updates(dir);
         }
         Ok(None) => fetch_first_database(ui, dir),
-        Err(e) => ui.set_status_text(crate::tr!("Błąd bazy stacji: {e}", e = e).into()),
+        // a damaged file, or one of another format: a new one replaces it
+        Err(e) => {
+            radiopyra_app::log::error(&format!("station database: {e}"));
+            fetch_first_database(ui, dir);
+        }
     }
 }
 
@@ -1543,7 +1563,7 @@ pub(crate) fn announce_release(ui: &MainWindow, release: radiopyra_app::app_upda
         !seen
     });
     if first_time {
-        let notes = release.notes_for(i18n::current()).unwrap_or_default();
+        let notes = release.notes_for(i18n::language().code).unwrap_or_default();
         let notes: String = notes.chars().take(200).collect();
         titlebar::tray_notify(
             &crate::tr!("Dostępna nowa wersja RadioPyra {v}", v = release.version),
