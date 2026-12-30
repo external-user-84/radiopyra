@@ -17,7 +17,7 @@ if ($system !== null) {
       <p class="scan"><a href="https://www.virustotal.com/gui/file/<?= e($f['sha256']) ?>">VirusTotal: <?= e(sprintf($d[$f['scan']['bad'] ? 'scan' : 'scan_clean'], $f['scan']['bad'], $f['scan']['of'])) ?></a>, <?= e(day($f['scan']['date'], $lang)) ?></p>
 <?php endif ?>
     </div>
-    <a class="btn <?= $kind === $system ? 'btn-amber' : 'btn-dark' ?>" href="<?= e($f['url']) ?>"><?= icon('download') ?><span><?= e($d['verb']) ?><span class="visually-hidden">: <?= e($name) ?>,</span> <?= number($f['size'] / 1e6, $lang) ?> MB</span></a>
+    <a class="btn <?= $kind === $system ? 'btn-amber' : 'btn-dark' ?>" href="<?= e($f['url']) ?>"><?= icon('download') ?><span><?= e($d['verb']) ?><span class="visually-hidden">: <?= e($name) ?>,</span> <?= str_replace(' ', "\u{a0}", e(sprintf($d['size'], number($f['size'] / 1e6, $lang)))) ?></span></a>
   </li>
 <?php endforeach ?>
 </ul>

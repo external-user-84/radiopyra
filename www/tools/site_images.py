@@ -1,5 +1,6 @@
 """Pictures for the website from the PNG files of tools/images.mjs:
-several widths of each, AVIF, in src/img/ (committed)."""
+several widths of each, AVIF, in src/img/ (committed). Every language that
+is in tools/out/."""
 import os
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
@@ -23,5 +24,6 @@ if __name__ == "__main__":
     jobs = [(n[:-4], w) for n in sorted(os.listdir(src)) if n.split("-")[0] in WIDTHS for w in WIDTHS[n.split("-")[0]]]
     with ProcessPoolExecutor(6) as pool:
         print("\n".join(pool.map(convert, jobs)))
-    for lang in ("pl", "en"):
-        Image.open(os.path.join(src, f"og-{lang}.png")).convert("RGB").save(os.path.join(to, f"og-{lang}.jpg"), quality=86, optimize=True, progressive=True)
+    # the picture people see when somebody shares a link
+    for name in (n[:-4] for n in sorted(os.listdir(src)) if n.startswith("og-")):
+        Image.open(os.path.join(src, name + ".png")).convert("RGB").save(os.path.join(to, name + ".jpg"), quality=86, optimize=True, progressive=True)

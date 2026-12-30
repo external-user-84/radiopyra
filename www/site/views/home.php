@@ -4,10 +4,13 @@ $s = $t['stations'];
 $f = $t['features'];
 $file = $system ? ($release['files'][$system] ?? null) : null;
 $window = [480, 760, 1482];
+// a headline longer than the Polish one is set smaller, in steps
+$long = (int) (max(array_map(mb_strwidth(...), $h['head'])) * ($lang === 'ru' ? 1.25 : 1)); // the system's letters are wider
+$fit = $long > 22 ? ' class="fit-' . min(5, intdiv($long - 19, 4)) . '"' : '';
 ?>
 <section class="hero">
   <div class="container hero-row">
-    <h1><span><?= e($h['head'][0]) ?></span> <span><?= e($h['head'][1]) ?></span></h1>
+    <h1<?= $fit ?>><span><?= e($h['head'][0]) ?></span> <span><?= e($h['head'][1]) ?></span></h1>
     <div class="hero-text">
       <p class="lead"><?= e($h['text']) ?></p>
       <p class="hero-buttons">
@@ -27,7 +30,7 @@ $window = [480, 760, 1482];
   <div class="container">
     <h2><?= e($s['head']) ?></h2>
 <?php if ($db): ?>
-    <p class="lead"><?= e(sprintf($s['text'], number($db['count'], $lang), $db['countries'], date('Ymd') === date('Ymd', $db['built']) ? $s['today'] : ($lang === 'en' ? 'on ' : '') . day(date('c', $db['built']), $lang), date('G:i', $db['built']))) ?></p>
+    <p class="lead"><?= e(sentence($s['text'], number($db['count'], $lang), number($db['countries'], $lang), date('Ymd') === date('Ymd', $db['built']) ? $s['today'] : sprintf($s['earlier'], day(date('c', $db['built']), $lang)), clock($db['built'], $lang))) ?></p>
 <?php endif ?>
     <form class="search" action="<?= url('home', $lang) ?>#stacje" method="get" role="search" data-parts="<?= url('stations', $lang) ?>">
       <label for="q"><?= e($s['label']) ?></label>
@@ -52,19 +55,19 @@ $window = [480, 760, 1482];
     <div class="container strip-row">
       <h2 data-in><?= e($f['head']) ?></h2>
       <div class="strip-text" data-in><h3><?= e($f['compact'][0]) ?></h3><p><?= e($f['compact'][1]) ?></p></div>
-      <div class="strip-picture"><?= picture("compact-$lang-dark", $f['compact'][2], 1482, 408, $window, '(min-width: 1200px) 900px, 96vw') ?></div>
+      <div class="strip-picture"><?= picture('compact-%s-dark', $lang, $f['compact'][2], 1482, 408, $window, '(min-width: 1200px) 900px, 96vw') ?></div>
     </div>
   </div>
   <div class="pair-band"><div class="container pair">
     <div class="pair-a">
-      <div data-in><?= picture("recording-$lang-light", $f['recording'][2], 1248, 1012, [480, 760, 1248], '(min-width: 992px) 620px, 92vw') ?></div>
+      <div data-in><?= picture('recording-%s-light', $lang, $f['recording'][2], 1248, 1012, [480, 760, 1248], '(min-width: 992px) 620px, 92vw') ?></div>
       <h3 data-in><?= e($f['recording'][0]) ?></h3>
       <p data-in><?= e($f['recording'][1]) ?></p>
     </div>
     <div class="pair-b">
       <h3 data-in><?= e($f['equalizer'][0]) ?></h3>
       <p data-in><?= e($f['equalizer'][1]) ?></p>
-      <div data-in><?= picture("equalizer-$lang-light", $f['equalizer'][2], 1092, 858, [400, 700, 1092], '(min-width: 992px) 440px, 86vw') ?></div>
+      <div data-in><?= picture('equalizer-%s-light', $lang, $f['equalizer'][2], 1092, 858, [400, 700, 1092], '(min-width: 992px) 440px, 86vw') ?></div>
     </div>
   </div></div>
   <div class="container themes">
@@ -73,8 +76,8 @@ $window = [480, 760, 1482];
       <p data-in><?= e($f['themes'][1]) ?></p>
     </div>
     <div class="compare" data-in>
-      <?= picture("window-$lang-light", $f['themes'][3], 1482, 1146, $window, '(min-width: 992px) 640px, 92vw') ?>
-      <?= picture("window-$lang-dark", '', 1482, 1146, $window, '(min-width: 992px) 640px, 92vw') ?>
+      <?= picture('window-%s-light', $lang, $f['themes'][3], 1482, 1146, $window, '(min-width: 992px) 640px, 92vw') ?>
+      <?= picture('window-%s-dark', $lang, '', 1482, 1146, $window, '(min-width: 992px) 640px, 92vw') ?>
       <input class="form-range js-only" type="range" min="0" max="100" value="50" data-act="compare" aria-label="<?= e($f['themes'][2]) ?>">
     </div>
   </div>
@@ -139,7 +142,7 @@ $window = [480, 760, 1482];
 <section id="pobierz" class="download">
   <div class="container">
     <h2 data-in><?= e($t['download']['head']) ?></h2>
-    <p class="lead" data-in><?= e($release['version'] ? sprintf($t['download']['text'], $release['version'], day($release['date'], $lang)) : $t['download']['soon']) ?><?= $release['beta'] ? ' ' . e($t['download']['beta']) : '' ?></p>
+    <p class="lead" data-in><?= e($release['version'] ? sentence($t['download']['text'], $release['version'], day($release['date'], $lang)) : $t['download']['soon']) ?><?= $release['beta'] ? ' ' . e($t['download']['beta']) : '' ?></p>
     <?= render('files', get_defined_vars()) ?>
   </div>
 </section>

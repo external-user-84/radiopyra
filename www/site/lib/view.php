@@ -7,14 +7,50 @@ function e(string|int|null $s): string
     return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** The site's texts in a language. */
+/** The site's texts in a language; what is not translated yet stays English. */
 function texts(string $lang): array
 {
-    $t = require SITE . "/text/$lang.php";
-    if ($lang === 'pl') {
-        array_walk_recursive($t, function (&$s): void { $s = is_string($s) ? no_orphans($s) : $s; });
+    $t = require SITE . '/text/en.php';
+    if ($lang !== 'en') {
+        $t = with_english(require SITE . "/text/$lang.php", $t);
     }
-    return with_mail($t);
+    array_walk_recursive($t, function (&$s) use ($lang): void { $s = fill_in(typography($s, $lang), $lang); });
+    return $t;
+}
+
+/** Exactly the structure of the English texts, whatever is in the translation. */
+function with_english(mixed $t, array $english): array
+{
+    foreach ($english as $key => $s) {
+        $own = is_array($t) ? $t[$key] ?? null : null;
+        $english[$key] = is_array($s) ? with_english($own, $s) : (is_string($own) && trim($own) !== '' ? $own : $s);
+    }
+    return $english;
+}
+
+/**
+ * What a text says in braces: {mail}, {repo} (the project on GitHub) and our
+ * own pages, {guide} or {guide#first-start}. The chapter's id is always the
+ * English one; only the Polish guide has ids of its own.
+ */
+function fill_in(string $s, string $lang): string
+{
+    return (string) preg_replace_callback('/\{(mail|repo|' . implode('|', array_keys(PAGES)) . ')(?:#([a-z0-9-]+))?\}/', fn ($m) => match ($m[1]) {
+        'mail' => mail_link(),
+        'repo' => REPO,
+        default => url($m[1], $lang) . (isset($m[2]) ? '#' . chapter($m[1], $m[2], $lang) : ''),
+    }, $s);
+}
+
+/** The id of a chapter, named by its English id, in the page of a language. */
+function chapter(string $page, string $id, string $lang): string
+{
+    if ($lang !== 'pl' || !isset(DOCUMENTS[$page])) {
+        return $id;
+    }
+    $ids = fn ($l) => heading_ids((string) file_get_contents(SITE . '/' . DOCUMENTS[$page][$l]));
+    $place = array_search($id, $ids('en'), true);
+    return $place === false ? $id : $ids('pl')[$place] ?? $id;
 }
 
 /**
@@ -29,16 +65,37 @@ function mail_link(): string
     return '<a class="mail" href="/mail" rel="nofollow">app<b>.spam</b>@radio<b>.invalid </b>pyra.com</a>';
 }
 
-/** Puts the address where a text says {mail}. Only for our own texts. */
-function with_mail(string|array $text): string|array
+/**
+ * Spaces that must not break: after one-letter words (Polish, Czech, Slovak),
+ * before French punctuation, inside large numbers. Tags, code, entities and
+ * {words in braces} are left alone, so it works on plain text and on HTML.
+ */
+function typography(string $s, string $lang): string
 {
-    return is_array($text) ? array_map(fn ($x) => is_string($x) || is_array($x) ? with_mail($x) : $x, $text) : str_replace('{mail}', mail_link(), $text);
-}
-
-/** Polish does not leave a one-letter word at the end of a line. The "a" of `<a href>` is not a word. */
-function no_orphans(string $s): string
-{
-    return (string) preg_replace('/(?<![\p{L}\p{N}&;<])([aiouwzAIOUWZ]) (?=\S)/u', "$1\u{a0}", $s);
+    $rules = ['/(?<=\d) (?=\d{3}(?!\d))/' => "\u{a0}"] + match ($lang) {
+        'pl' => ['/(?<![\p{L}\p{N}])([aiouwz]) (?!\s)/iu' => "$1\u{a0}"],
+        'cs', 'sk' => ['/(?<![\p{L}\p{N}])([aikosuvz]) (?!\s)/iu' => "$1\u{a0}"],
+        'fr' => [
+            '/«[ \x{a0}\x{202f}]*/u' => "«\u{202f}",
+            '/(?<=\S)[ \x{a0}\x{202f}]*»/u' => "\u{202f}»",
+            '/[ \x{a0}\x{202f}]+([;:!?])/u' => "\u{202f}$1",
+            '/(?<=[\p{L}\p{N}%)»])([;:!?])(?=[\s»]|$)/u' => "\u{202f}$1",
+        ],
+        // "6 万" is one number
+        'zh' => ['/(?<=\d) (?=\p{Han})/u' => "\u{a0}"],
+        default => [],
+    };
+    $parts = preg_split('~(<(code|pre)\b.*?</\2>|<[^>]*>|&#?\w+;|\{[^{}]*\})~su', $s, -1, PREG_SPLIT_OFFSET_CAPTURE);
+    if ($parts === false) {
+        return $s;
+    }
+    $done = '';
+    $at = 0;
+    foreach ($parts as [$text, $start]) {
+        $done .= substr($s, $at, $start - $at) . preg_replace(array_keys($rules), array_values($rules), $text);
+        $at = $start + strlen($text);
+    }
+    return $done . substr($s, $at);
 }
 
 /** Structured data for search engines: what this page and the program are. */
@@ -46,7 +103,9 @@ function structured_data(array $view): string
 {
     ['lang' => $lang, 't' => $t, 'page' => $page] = $view;
     $home = BASE . url('home', $lang);
-    $plain = fn (string $html) => str_replace("\u{a0}", ' ', html_entity_decode(strip_tags(str_replace(': ' . mail_link(), '', $html)), ENT_QUOTES));
+    $html = LANGUAGES[$lang]['html'];
+    // the e-mail address stays out of here, see mail_link()
+    $plain = fn (string $s) => str_replace(["\u{a0}", "\u{202f}"], ' ', html_entity_decode(strip_tags(str_replace([': ' . mail_link(), mail_link()], ['', 'radiopyra.com/mail'], $s)), ENT_QUOTES));
     $graph = [];
     if ($page === 'home' || $page === 'download') {
         $release = $view['release'];
@@ -57,10 +116,10 @@ function structured_data(array $view): string
             'description' => $plain($t['description']),
             'url' => $home,
             'image' => BASE . '/icon-512.png',
-            'screenshot' => array_map(fn ($i) => BASE . asset($i), ["window-$lang-light-1482.avif", "window-$lang-dark-1482.avif", "recording-$lang-light-1248.avif"]),
+            'screenshot' => array_map(fn ($i) => BASE . asset_in($i, $lang), ['window-%s-light-1482.avif', 'window-%s-dark-1482.avif', 'recording-%s-light-1248.avif']),
             'applicationCategory' => 'MultimediaApplication',
             'operatingSystem' => 'Windows 10, Windows 11, Linux, macOS',
-            'inLanguage' => ['pl', 'en'],
+            'inLanguage' => array_column(LANGUAGES, 'html'), // the program speaks them all
             'softwareVersion' => $release['version'],
             'datePublished' => substr($release['date'], 0, 10),
             'downloadUrl' => BASE . url('download', $lang),
@@ -69,19 +128,19 @@ function structured_data(array $view): string
             'featureList' => array_map(fn ($f) => $plain($f[0]), $t['features']['list']),
             'license' => 'https://www.gnu.org/licenses/gpl-3.0.html',
             'isAccessibleForFree' => true,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $lang === 'pl' ? 'PLN' : 'USD'],
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => LANGUAGES[$lang]['currency']],
             'author' => ['@type' => 'Person', 'name' => 'Jakub Górny', 'url' => 'https://github.com/external-user-84'],
             'sameAs' => [REPO],
         ]);
     }
     if ($page === 'home') {
-        $graph[] = ['@type' => 'WebSite', '@id' => BASE . '/#website', 'name' => 'RadioPyra', 'url' => $home, 'inLanguage' => $lang, 'about' => ['@id' => BASE . '/#program']];
-        $graph[] = ['@type' => 'FAQPage', 'inLanguage' => $lang, 'mainEntity' => array_map(fn ($q) => [
+        $graph[] = ['@type' => 'WebSite', '@id' => BASE . '/#website', 'name' => 'RadioPyra', 'url' => $home, 'inLanguage' => $html, 'about' => ['@id' => BASE . '/#program']];
+        $graph[] = ['@type' => 'FAQPage', 'inLanguage' => $html, 'mainEntity' => array_map(fn ($q) => [
             '@type' => 'Question', 'name' => $plain($q[0]), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $plain($q[1])],
         ], $t['faq']['list'])];
-    } elseif (isset(ROUTES[$page])) {
+    } elseif (isset(PAGES[$page])) {
         $title = $plain($page === 'download' ? $t['download']['title'] : $t['pages'][$page]['title']);
-        $graph[] = ['@type' => 'WebPage', 'name' => $title, 'description' => $plain($view['description']), 'url' => BASE . url($page, $lang), 'inLanguage' => $lang];
+        $graph[] = ['@type' => 'WebPage', 'name' => $title, 'description' => $plain($view['description']), 'url' => BASE . url($page, $lang), 'inLanguage' => LANGUAGES[$view['written'] ?? $lang]['html']];
         $graph[] = ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'RadioPyra', 'item' => $home],
             ['@type' => 'ListItem', 'position' => 2, 'name' => $title, 'item' => BASE . url($page, $lang)],
@@ -102,17 +161,23 @@ function render(string $name, array $view): string
     })($name, $view);
 }
 
-/** The address of a page in a language. */
-function url(string $page, string $lang): string
+/** @return array<string, string> file name => the same with the hash in it */
+function assets(): array
 {
-    return ROUTES[$page][$lang];
+    static $files = null;
+    return $files ??= json_decode((string) file_get_contents(SITE . '/content/assets.json'), true);
 }
 
 function asset(string $name): string
 {
-    static $files = null;
-    $files ??= json_decode((string) file_get_contents(SITE . '/content/assets.json'), true);
-    return '/assets/' . ($files[$name] ?? $name);
+    return '/assets/' . (assets()[$name] ?? $name);
+}
+
+/** A picture of the program: "window-%s-light-480.avif" in the page's language, or in English until there is one. */
+function asset_in(string $name, string $lang): string
+{
+    $own = sprintf($name, $lang);
+    return asset(isset(assets()[$own]) ? $own : sprintf($name, 'en'));
 }
 
 function icon(string $name): string
@@ -131,11 +196,11 @@ function pyra(string $class, string $mood = ''): string
     return '<svg class="pyra ' . $class . '" viewBox="0 0 1254 1254" aria-hidden="true"><g class="p-all">' . $parts . ($moods[$mood] ?? '') . '</g></svg>';
 }
 
-/** A picture in several widths; `$sizes` as in HTML. */
-function picture(string $name, string $alt, int $w, int $h, array $widths, string $sizes, string $extra = 'loading="lazy"'): string
+/** A picture of the program in several widths; %s in the name stands for the language, `$sizes` as in HTML. */
+function picture(string $name, string $lang, string $alt, int $w, int $h, array $widths, string $sizes, string $extra = 'loading="lazy"'): string
 {
-    $set = implode(', ', array_map(fn ($x) => asset("$name-$x.avif") . " {$x}w", $widths));
-    $last = asset("$name-" . end($widths) . '.avif');
+    $set = implode(', ', array_map(fn ($x) => asset_in("$name-$x.avif", $lang) . " {$x}w", $widths));
+    $last = asset_in("$name-" . end($widths) . '.avif', $lang);
     return "<img src=\"$last\" srcset=\"$set\" sizes=\"$sizes\" width=\"$w\" height=\"$h\" alt=\"" . e($alt) . "\" decoding=\"async\" $extra>";
 }
 
@@ -145,9 +210,9 @@ function picture(string $name, string $alt, int $w, int $h, array $widths, strin
  */
 function themed_picture(string $kind, string $lang, string $alt, int $w, int $h, array $widths, string $sizes, string $extra): string
 {
-    $set = fn ($theme) => implode(', ', array_map(fn ($x) => asset("$kind-$lang-$theme-$x.avif") . " {$x}w", $widths));
+    $set = fn ($theme) => implode(', ', array_map(fn ($x) => asset_in("$kind-%s-$theme-$x.avif", $lang) . " {$x}w", $widths));
     return '<picture><source data-theme="dark" media="(prefers-color-scheme: dark)" srcset="' . $set('dark') . "\" sizes=\"$sizes\">"
-        . '<img src="' . asset("$kind-$lang-light-" . end($widths) . '.avif') . '" srcset="' . $set('light') . "\" sizes=\"$sizes\" width=\"$w\" height=\"$h\" alt=\""
+        . '<img src="' . asset_in("$kind-%s-light-" . end($widths) . '.avif', $lang) . '" srcset="' . $set('light') . "\" sizes=\"$sizes\" width=\"$w\" height=\"$h\" alt=\""
         . e($alt) . "\" $extra></picture>";
 }
 
@@ -157,19 +222,28 @@ function theme_script(): string
     return $js ??= (string) file_get_contents(SITE . '/content/theme.js');
 }
 
-function number(int|float $n, string $lang, int $decimals = 0): string
+function number(int|float $n, string $lang): string
 {
-    return $lang === 'pl' ? number_format($n, $decimals, ',', "\u{a0}") : number_format($n, $decimals, '.', ',');
+    return (string) (new NumberFormatter(LANGUAGES[$lang]['locale'], NumberFormatter::DECIMAL))->format((int) round($n));
 }
 
+/** sprintf() for whole sentences: a date that ends with a dot ("2026 г.") does not get another one. */
+function sentence(string $pattern, string|int ...$values): string
+{
+    return (string) preg_replace('/(?<!\.)\.\.(?!\.)/', '.', sprintf($pattern, ...$values));
+}
+
+/** "28 December 2026" */
 function day(string $iso, string $lang): string
 {
-    $time = strtotime($iso) ?: time();
-    if ($lang === 'en') {
-        return date('j F Y', $time);
-    }
-    $months = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
-    return date('j ', $time) . $months[(int) date('n', $time) - 1] . date(' Y', $time);
+    return (string) (new IntlDateFormatter(LANGUAGES[$lang]['locale'], IntlDateFormatter::LONG, IntlDateFormatter::NONE))->format(strtotime($iso) ?: time());
+}
+
+/** "4:17", without a zero in front */
+function clock(int $time, string $lang): string
+{
+    $s = (string) (new IntlDateFormatter(LANGUAGES[$lang]['locale'], IntlDateFormatter::NONE, IntlDateFormatter::SHORT))->format($time);
+    return (string) preg_replace('/(?<![\d:.])0(?=\d)/', '', $s);
 }
 
 /** windows, linux, macos, or null for phones and anything unknown. */
@@ -183,11 +257,4 @@ function visitor_system(): ?string
         (bool) preg_match('/Linux|X11/', $ua) => 'linux',
         default => null,
     };
-}
-
-/** Does the browser ask for another language than Polish? */
-function prefers_english(): bool
-{
-    $wanted = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
-    return $wanted !== '' && !preg_match('/(^|,)\s*(pl|szl|csb)\b/', $wanted);
 }

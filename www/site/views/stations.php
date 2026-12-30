@@ -11,7 +11,7 @@ $s = $t['stations'];
 <?php else: ?>
     <span class="play off"><?= icon('pc-display') ?></span>
 <?php endif ?>
-    <div><strong><?= e($r['name']) ?></strong><span><?= e(station_facts($r, $lang)) ?><?= $r['plays'] ? '' : ', ' . e($s['only_app']) ?></span></div>
+    <div><strong><?= e($r['name']) ?></strong><span><?= e(station_facts($r, $lang, $s['rate'])) ?><?= $r['plays'] ? '' : ', ' . e($s['only_app']) ?></span></div>
   </li>
 <?php endforeach ?>
 </ul>

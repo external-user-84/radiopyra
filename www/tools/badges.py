@@ -8,8 +8,8 @@ font = ImageFont.truetype("C:/Windows/Fonts/verdana.ttf", 110)
 BADGES = {
     "badge-systems": (None, "Windows | Linux | macOS", "#541700"),
     "badge-rust": (None, "Rust", "#000000"),
-    "badge-languages-en": ("languages", "English | Polski", "#a4531c"),
-    "badge-languages-pl": ("języki", "polski | English", "#a4531c"),
+    "badge-languages-en": ("languages", "17", "#a4531c"),
+    "badge-languages-pl": ("języki", "17", "#a4531c"),
     "badge-license-en": ("license", "GPL-3.0-or-later", "#a4531c"),
     "badge-license-pl": ("licencja", "GPL-3.0-or-later", "#a4531c"),
 }

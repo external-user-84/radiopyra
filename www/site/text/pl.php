@@ -1,7 +1,8 @@
 <?php
 
-$repo = REPO;
-
+// The texts of the website. How to translate them: www/README.md,
+// "How to add a language". %s, %d and {words in braces} are filled in by the
+// program: leave them as they are.
 return [
     'title' => 'RadioPyra - lekkie radio internetowe na Windows, Linux i macOS',
     'description' => 'Darmowy odtwarzacz radia internetowego: ponad 60 000 stacji, szukanie w trakcie pisania, nagrywanie, bez reklam i śledzenia. Następca RadioSure.',
@@ -12,8 +13,8 @@ return [
     'nav_label' => 'Główne menu',
     'guide' => 'Instrukcja',
     'get' => 'Pobierz',
-    'other' => ['label' => 'English', 'short' => 'EN'],
-    'hint' => ['lang' => 'en', 'text' => 'RadioPyra speaks English too.', 'link' => 'Go to the English page'],
+    'language' => 'Język',
+    'hint' => ['text' => 'RadioPyra mówi też po polsku.', 'link' => 'Przejdź na polską stronę'],
     'theme' => 'Ciemny motyw',
     'motion' => 'Zatrzymaj animacje',
 
@@ -26,12 +27,14 @@ return [
         'note_plain' => 'Na Windows, Linux i macOS. Bez konta, reklam i śledzenia.',
         'window' => 'Okno RadioPyra: pole szukania z wpisanym „polskie radio”, lista znalezionych stacji, spektrum dźwięku i przyciski odtwarzania.',
         'poke' => 'Połaskocz pyrę',
+        'card' => 'Darmowy i otwarty odtwarzacz radia na Windows, Linux i macOS',
     ],
 
     'stations' => [
         'head' => 'Jest tu Twoja stacja?',
         'text' => 'To ta sama lista, z której korzysta program: %s stacji z %s krajów, ułożona na nowo %s o %s.',
         'today' => 'dziś',
+        'earlier' => '%s',
         'label' => 'Nazwa, gatunek, miasto albo kraj',
         'search' => 'Szukaj',
         'try' => 'Na przykład:',
@@ -43,6 +46,7 @@ return [
         'offline' => 'Lista stacji jest chwilowo niedostępna. Spróbuj za kilka minut.',
         'play' => 'Włącz: %s',
         'only_app' => 'gra w programie',
+        'rate' => '%s kb/s',
         'note' => 'Przeglądarka łączy się prosto ze stacją. Niektóre nadają w sposób, z którym radzi sobie tylko program.',
     ],
 
@@ -129,6 +133,7 @@ return [
         ],
         'yours' => 'Twój system',
         'verb' => 'Pobierz',
+        'size' => '%s MB',
         'scan' => 'ostrzega %d z %d programów antywirusowych',
         'scan_clean' => 'żaden z %2$d programów antywirusowych nie ostrzega',
         'all' => 'Wszystkie wydania i lista zmian',
@@ -150,10 +155,11 @@ return [
             ['Skąd są stacje? Mojej brakuje.', 'Z otwartego katalogu <a href="https://www.radio-browser.info">Radio-Browser.info</a>, który tworzą słuchacze. Dodaj tam swoją stację, a RadioPyra weźmie ją następnej nocy. W samym programie możesz też dodać dowolny adres tylko dla siebie.'],
             ['Czy te pliki są bezpieczne?', 'Każdy może to sprawdzić. Pliki buduje GitHub, prosto z publicznego kodu, a ich sumy kontrolne są <a href="#pobierz">pod listą plików</a>. Nie mają jeszcze podpisu wydawcy, więc niektóre programy antywirusowe mogą przed nimi ostrzegać. Nowe pliki bez podpisu bywają oznaczane na wyrost: antywirus ocenia je automatycznie, choć nie rozpoznał znanego wirusa. Jeśli instalator Cię niepokoi, weź wersję bez instalacji. To ten sam program.'],
             ['Czy to jest RadioSure?', 'Nie. RadioSure nie jest już rozwijane, a RadioPyra to osobny program napisany od zera. Wygląda znajomo i umie przenieść Twoje ulubione, historię oraz ustawienia.'],
+            ['Czy program zna mój język?', 'Całkiem możliwe, bo zna ich 17. Przy pierwszym uruchomieniu wybiera język systemu, a w menu zmienisz go, kiedy chcesz. Każdy może dodać nowy język albo poprawić tłumaczenie: <a href="{repo}/blob/main/CONTRIBUTING.md#translations">tu piszemy, jak to zrobić</a>.'],
             ['Ile internetu zużywa radio?', 'Stacja nadająca 128 kb/s to ok. 58 MB na godzinę. Lista stacji to ok. 9 MB, pobierane najwyżej raz dziennie.'],
             ['Czy wolno nagrywać radio?', 'Nagrania są do użytku własnego. Co dokładnie wolno, zależy od prawa autorskiego w Twoim kraju.'],
             ['Będzie wersja na telefon?', 'Na razie nie. RadioPyra jest programem na komputer i na tym się skupia.'],
-            ['Coś nie działa. Gdzie to zgłosić?', "<a href=\"$repo/issues/new/choose\">Załóż zgłoszenie na GitHubie</a>, może być po polsku, albo napisz e-mail: {mail}. Często pomaga też <a href=\"/instrukcja#gdy-cos-nie-dziala\">rozdział „Gdy coś nie działa”</a> w instrukcji."],
+            ['Coś nie działa. Gdzie to zgłosić?', '<a href="{repo}/issues/new/choose">Załóż zgłoszenie na GitHubie</a>, może być po polsku, albo napisz e-mail: {mail}. Często pomaga też <a href="{guide#when-something-does-not-work}">rozdział „Gdy coś nie działa”</a> w instrukcji.'],
         ],
     ],
 
@@ -163,6 +169,7 @@ return [
         'privacy' => ['title' => 'Prywatność', 'description' => 'Z czym łączy się program RadioPyra i co zapisuje strona radiopyra.com. Krótko: bez statystyk, ciasteczek i kont.'],
         'signing' => ['title' => 'Podpisywanie plików', 'description' => 'Zasady podpisywania plików RadioPyra: co jest podpisywane, kto to zatwierdza i jak powstają pliki.'],
         'contents' => 'Na tej stronie',
+        'only_english' => 'Ten tekst jest dostępny tylko po angielsku.',
     ],
 
     'missing' => [

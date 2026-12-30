@@ -1,12 +1,21 @@
 <?php
-$other = $lang === 'pl' ? 'en' : 'pl';
-$known = isset(ROUTES[$page]);
+$known = isset(PAGES[$page]);
 $here = $known ? $page : 'home';
 $home = $page === 'home' ? '' : url('home', $lang);
-$banner = $page === 'home' && $lang === 'pl' && prefers_english() ? $t['hint'] : null;
+// an English text in a translated frame is for search engines the English page
+$written = $written ?? $lang;
+$address = BASE . url($here, $written);
+$versions = $known && $written === $lang ? written_in($page) : [];
+$og = fn ($code) => LANGUAGES[$code]['locale'];
+// no automatic switching: a line that says the page exists in the visitor's language
+$visitor = $page === 'home' ? visitor_language() : null;
+$hint = $visitor !== null && $visitor !== $lang ? texts($visitor) : null;
+// long words in the menu: it folds into the button on wider screens too, or on all
+$letters = mb_strwidth(implode('', $t['nav']) . $t['guide'] . $t['get']) * ($lang === 'ru' ? 1.08 : 1);
+$long = $letters > 78 ? ' longest' : ($letters > 54 ? ' long' : '');
 ?>
 <!doctype html>
-<html lang="<?= $lang ?>">
+<html lang="<?= LANGUAGES[$lang]['html'] ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,15 +23,20 @@ $banner = $page === 'home' && $lang === 'pl' && prefers_english() ? $t['hint'] :
 <meta name="description" content="<?= e($description) ?>">
 <script><?= theme_script() ?></script>
 <link rel="preload" href="<?= asset('big-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
+<?php if ($lang !== 'ru'): // Cyrillic is set in the system's typeface, see site.scss ?>
 <link rel="preload" href="<?= asset('text-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
+<?php endif ?>
 <link rel="stylesheet" href="<?= asset('site.css') ?>">
 <script src="<?= asset('site.js') ?>" defer></script>
 <?php if ($known): ?>
 <meta name="robots" content="max-image-preview:large">
-<link rel="canonical" href="<?= BASE . url($page, $lang) ?>">
-<link rel="alternate" hreflang="pl" href="<?= BASE . url($page, 'pl') ?>">
-<link rel="alternate" hreflang="en" href="<?= BASE . url($page, 'en') ?>">
+<link rel="canonical" href="<?= $address ?>">
+<?php foreach ($versions as $code): ?>
+<link rel="alternate" hreflang="<?= LANGUAGES[$code]['html'] ?>" href="<?= BASE . url($page, $code) ?>">
+<?php endforeach ?>
+<?php if ($versions): ?>
 <link rel="alternate" hreflang="x-default" href="<?= BASE . url($page, 'en') ?>">
+<?php endif ?>
 <?php else: ?>
 <meta name="robots" content="noindex">
 <?php endif ?>
@@ -36,22 +50,24 @@ $banner = $page === 'home' && $lang === 'pl' && prefers_english() ? $t['hint'] :
 <meta property="og:site_name" content="RadioPyra">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
-<meta property="og:url" content="<?= BASE . url($here, $lang) ?>">
-<meta property="og:image" content="<?= BASE . asset("og-$lang.jpg") ?>">
+<meta property="og:url" content="<?= $address ?>">
+<meta property="og:image" content="<?= BASE . asset_in('og-%s.jpg', $lang) ?>">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:locale" content="<?= $lang === 'pl' ? 'pl_PL' : 'en_GB' ?>">
-<meta property="og:locale:alternate" content="<?= $lang === 'pl' ? 'en_GB' : 'pl_PL' ?>">
+<meta property="og:locale" content="<?= $og($written) ?>">
+<?php foreach (array_diff($versions, [$lang]) as $code): ?>
+<meta property="og:locale:alternate" content="<?= $og($code) ?>">
+<?php endforeach ?>
 <meta property="og:image:alt" content="<?= e(implode(' ', $t['hero']['head'])) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <?= structured_data(get_defined_vars()) ?>
 </head>
 <body class="page-<?= $page ?>">
 <a class="skip" href="#tresc"><?= e($t['skip']) ?></a>
-<?php if ($banner): ?>
-<aside class="hint" lang="<?= $banner['lang'] ?>" aria-label="Language"><?= e($banner['text']) ?> <a href="<?= url('home', $banner['lang']) ?>" hreflang="<?= $banner['lang'] ?>"><?= e($banner['link']) ?></a></aside>
+<?php if ($hint): ?>
+<aside class="hint" lang="<?= LANGUAGES[$visitor]['html'] ?>" aria-label="<?= e($hint['language']) ?>"><?= e($hint['hint']['text']) ?> <a href="<?= url('home', $visitor) ?>" hreflang="<?= LANGUAGES[$visitor]['html'] ?>"><?= e($hint['hint']['link']) ?></a></aside>
 <?php endif ?>
-<header class="top">
+<header class="top<?= $long ?>">
   <div class="container top-row">
     <a class="brand" href="<?= $home ?: '#tresc' ?>"><?= pyra('small still') ?><span>RadioPyra</span></a>
     <button class="tool menu-button" type="button" aria-expanded="false" aria-controls="menu"><?= icon('list') ?><span class="visually-hidden"><?= e($t['menu']) ?></span></button>
@@ -64,7 +80,14 @@ $banner = $page === 'home' && $lang === 'pl' && prefers_english() ? $t['hint'] :
       </ul>
     </nav>
     <div class="tools">
-      <a class="tool lang" href="<?= url($here, $other) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>" title="<?= e($t['other']['label']) ?>"><span aria-hidden="true"><?= $t['other']['short'] ?></span><span class="visually-hidden"><?= e($t['other']['label']) ?></span></a>
+      <details class="langs">
+        <summary title="<?= e($t['language']) ?>"><i class="flag flag-<?= LANGUAGES[$lang]['flag'] ?>"></i><span class="visually-hidden"><?= e($t['language']) ?> </span><?= strtoupper($lang) ?></summary>
+        <div><ul>
+<?php foreach (languages() as $code): $l = LANGUAGES[$code]; ?>
+          <li><a href="<?= url($here, $code) ?>" hreflang="<?= $l['html'] ?>" lang="<?= $l['html'] ?>"<?= $code === $lang ? ' aria-current="true"' : '' ?>><i class="flag flag-<?= $l['flag'] ?>"></i><?= $l['name'] ?></a></li>
+<?php endforeach ?>
+        </ul></div>
+      </details>
       <button class="tool js-only" type="button" data-act="motion" aria-pressed="false" title="<?= e($t['motion']) ?>"><?= icon('pause-fill') ?><?= icon('play-fill') ?><span class="visually-hidden"><?= e($t['motion']) ?></span></button>
       <button class="tool js-only" type="button" data-act="theme" aria-pressed="false" title="<?= e($t['theme']) ?>"><?= icon('moon-fill') ?><?= icon('sun-fill') ?><span class="visually-hidden"><?= e($t['theme']) ?></span></button>
       <a class="btn btn-dark btn-get" href="<?= $page === 'home' ? '#pobierz' : url('download', $lang) ?>"><?= e($t['get']) ?></a>

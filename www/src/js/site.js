@@ -42,6 +42,27 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu.classList.contains('open')) { openMenu(false); menuButton.focus(); }
 });
 
+// ---- list of languages: a <details>, so it also works without this
+const langs = $('.langs');
+const closeLangs = (back) => {
+  if (!langs.open) return;
+  langs.open = false;
+  if (back) $('summary', langs).focus();
+};
+langs.addEventListener('toggle', () => { if (langs.open) openMenu(false); });
+langs.addEventListener('focusout', (e) => { if (e.relatedTarget && !langs.contains(e.relatedTarget)) closeLangs(); });
+langs.addEventListener('keydown', (e) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const links = $$('a', langs);
+  const i = links.indexOf(document.activeElement);
+  langs.open = true;
+  (i < 0 ? $('[aria-current]', langs) : links[(i + step + links.length) % links.length]).focus();
+});
+document.addEventListener('click', (e) => { if (!langs.contains(e.target)) closeLangs(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLangs(true); });
+
 // ---- parts of a section come in one after another
 const groups = new Map();
 const reveal = new IntersectionObserver((seen) => {

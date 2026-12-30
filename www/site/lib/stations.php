@@ -13,6 +13,8 @@ const RESULTS = 8;
 const IN_BROWSER = "s.url LIKE 'https://%' AND s.hls = 0 AND s.codec IN ('MP3', 'AAC', 'AAC+', 'OGG', 'FLAC')"
     . " AND s.url NOT LIKE '%.m3u%' AND s.url NOT LIKE '%.pls%' AND s.url NOT LIKE '%.asx%'";
 
+const STATION = 's.name, s.url, s.homepage, s.country, s.countrycode, s.codec, s.bitrate, s.tags, (' . IN_BROWSER . ') AS plays';
+
 function stations_db(): ?PDO
 {
     static $db = false;
@@ -22,7 +24,7 @@ function stations_db(): ?PDO
             $db = is_readable($file) ? new PDO('sqlite:' . $file, null, null, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY,
+                Pdo\Sqlite::ATTR_OPEN_FLAGS => Pdo\Sqlite::OPEN_READONLY,
             ]) : null;
         } catch (PDOException) {
             $db = null;
@@ -59,20 +61,95 @@ function fold(string $s): string
     return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', (string) preg_replace('/\p{Mn}/u', '', Normalizer::normalize($s, Normalizer::FORM_D) ?: $s)));
 }
 
+/** Letters of the scripts that write without spaces between words. */
+const CJK = '\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}ー々';
+
 /**
- * Finds a country's name (in the page's language) among the words: "jazz
- * Islandia" -> ["jazz", "IS"].
+ * The words of a question, in small letters: "ŁÓDŹ, jazz日本" -> "łódź",
+ * "jazz", "日本".
+ *
+ * @return list<string>
  */
-function split_country(string $folded, string $lang, PDO $db): array
+function words(string $q): array
 {
-    $best = ['', null];
+    $q = mb_strtolower(Normalizer::normalize($q, Normalizer::FORM_C) ?: $q);
+    preg_match_all('/[' . CJK . ']+|(?:(?![' . CJK . '])[\p{L}\p{N}\p{M}])+/u', $q, $m);
+    return array_slice($m[0], 0, 8);
+}
+
+function is_cjk(string $word): bool
+{
+    return (bool) preg_match('/^[' . CJK . ']/u', $word);
+}
+
+/**
+ * What a country is called in a language, folded: the usual name and the
+ * shorter or older ones (USA, Czech Republic).
+ *
+ * @return array<string, string> name => code
+ */
+function country_names(string $lang, PDO $db): array
+{
+    $locale = LANGUAGES[$lang]['locale'];
+    $more = ResourceBundle::create($lang, 'ICUDATA-region', true);
+    $names = $lang === 'ko' ? ['한국' => 'KR'] : []; // everyday Korean, unlike the official name
     foreach ($db->query("SELECT value FROM facets WHERE kind = 'country'")->fetchAll(PDO::FETCH_COLUMN) as $code) {
-        $name = fold(Locale::getDisplayRegion('-' . $code, $lang) ?: '');
-        if (strlen($name) > max(3, strlen($best[0])) && str_contains(" $folded ", " $name ")) {
-            $best = [$name, $code];
+        $known = [Locale::getDisplayRegion('-' . $code, $locale)];
+        foreach (['Countries%short', 'Countries%variant'] as $kind) {
+            $known[] = $more?->get($kind)?->get($code);
+        }
+        foreach ($known as $name) {
+            $name = is_string($name) ? implode(' ', words($name)) : '';
+            $name = is_cjk($name) ? $name : fold($name);
+            // "UK" or "VS" would be found in too many places
+            if (mb_strlen(str_replace(' ', '', $name)) >= (is_cjk($name) ? 2 : 3)) {
+                $names[$name] ??= $code;
+            }
         }
     }
-    return $best[1] === null ? [$folded, null] : [trim(str_replace(" $best[0] ", ' ', " $folded ")), $best[1]];
+    return $names;
+}
+
+/**
+ * Finds a country (in the page's language) among the words: "jazz Islandia"
+ * -> [["jazz"], "IS"]. The longest name wins: Niger is not Nigeria.
+ *
+ * @param list<string> $words
+ * @return array{list<string>, ?string}
+ */
+function split_country(array $words, string $lang, PDO $db): array
+{
+    $folded = array_map(fold(...), $words);
+    $best = [0, null, $words];
+    foreach (country_names($lang, $db) as $name => $code) {
+        $size = strlen($name);
+        if ($size <= $best[0]) {
+            continue;
+        }
+        if (is_cjk($name)) {
+            // no spaces to go by: 冰岛音乐, 日本のジャズ, 한국의; Korean has them, and puts endings on words
+            foreach ($words as $i => $word) {
+                $at = is_cjk($word) ? mb_strpos($word, $name) : false;
+                if ($at === false || ($at > 0 && preg_match('/^\p{Hangul}/u', $name))) {
+                    continue;
+                }
+                // what is left, without the "of" between the two
+                $left = preg_replace('/[の的]$/u', '', mb_substr($word, 0, $at));
+                $right = preg_replace('/^[の的의]/u', '', mb_substr($word, $at + mb_strlen($name)));
+                $best = [$size, $code, [...array_slice($words, 0, $i), ...words("$left $right"), ...array_slice($words, $i + 1)]];
+                break;
+            }
+            continue;
+        }
+        $parts = explode(' ', $name);
+        for ($i = 0; $i + count($parts) <= count($folded); $i++) {
+            if (array_slice($folded, $i, count($parts)) === $parts) {
+                $best = [$size, $code, [...array_slice($words, 0, $i), ...array_slice($words, $i + count($parts))]];
+                break;
+            }
+        }
+    }
+    return [$best[2], $best[1]];
 }
 
 /** @return array{total: int, rows: list<array<string, mixed>>} */
@@ -82,44 +159,82 @@ function stations_search(string $q, string $lang): array
     if (!$db) {
         return ['total' => 0, 'rows' => []];
     }
-    $columns = 's.name, s.url, s.homepage, s.country, s.countrycode, s.codec, s.bitrate, s.tags, (' . IN_BROWSER . ') AS plays';
-    [$text, $country] = split_country(fold($q), $lang, $db);
-    // the same rules as in the program (crates/radiopyra-stations): every
-    // word must begin some word of the station
-    $words = array_slice(array_filter(explode(' ', $text), fn ($w) => $w !== ''), 0, 8);
+    $words = words($q);
+    if (!$words) {
+        return $q === '' ? stations_popular($lang, $db) : ['total' => 0, 'rows' => []];
+    }
+    [$rest, $country] = split_country($words, $lang, $db);
+    $found = stations_find($rest, $country, $db);
+    // the country may have been a part of a name after all
+    return $found['total'] || $country === null ? $found : stations_find($words, null, $db);
+}
+
+/** What people listen to in the country of the language, or, where that is too little, in the language, or anywhere. */
+function stations_popular(string $lang, PDO $db): array
+{
+    ['country' => $country, 'speech' => $speech] = LANGUAGES[$lang];
+    $rows = [];
+    foreach (array_filter([$country ? "s.countrycode = '$country'" : null, "s.language LIKE '%$speech%'", '1']) as $where) {
+        $rows += stations_rows($db->query('SELECT ' . STATION . ' FROM stations s WHERE ' . IN_BROWSER . " AND $where ORDER BY s.popularity DESC LIMIT 40"));
+        if (count($rows) >= RESULTS) {
+            break;
+        }
+    }
+    return ['total' => count($rows), 'rows' => array_slice(array_values($rows), 0, RESULTS)];
+}
+
+/**
+ * The same rules as in the program (crates/radiopyra-stations): every word
+ * must begin some word of the station. Where words are not separated, the
+ * word may be anywhere in the name.
+ *
+ * @param list<string> $words
+ */
+function stations_find(array $words, ?string $country, PDO $db): array
+{
     $from = 'stations s';
-    $where = [];
-    $args = [];
     $order = 's.popularity DESC';
-    if ($words) {
+    $where = $args = $match = [];
+    foreach ($words as $word) {
+        if (is_cjk($word)) {
+            $where[] = '(s.name LIKE ? OR s.tags LIKE ?)';
+            array_push($args, "%$word%", "%$word%");
+        } else {
+            // also without the letters that are more than an accent: Łódź, Lodz
+            $match[] = '(' . implode(' OR ', array_map(fn ($w) => "\"$w\"*", array_unique([$word, str_replace(' ', '', fold($word))]))) . ')';
+        }
+    }
+    if ($match) {
         $from = 'stations_fts JOIN stations s ON s.id = stations_fts.rowid';
-        $where[] = 'stations_fts MATCH ?';
-        $args[] = implode(' ', array_map(fn ($w) => "\"$w\"*", $words));
+        array_unshift($where, 'stations_fts MATCH ?');
+        array_unshift($args, implode(' AND ', $match));
         $order = 'bm25(stations_fts, 10.0, 4.0, 2.0, 1.0) - s.popularity * 0.3';
     }
     if ($country !== null) {
         $where[] = 's.countrycode = ?';
         $args[] = $country;
     }
-    if (!$where) {
-        // nothing asked: what people listen to, in Poland or in the world
-        $where[] = IN_BROWSER . ($lang === 'pl' ? " AND s.countrycode = 'PL'" : " AND s.language LIKE '%english%'");
-    }
     $w = implode(' AND ', $where);
     try {
-        $st = $db->prepare("SELECT $columns FROM $from WHERE $w ORDER BY $order LIMIT 40");
+        $st = $db->prepare('SELECT ' . STATION . " FROM $from WHERE $w ORDER BY $order LIMIT 40");
         $st->execute($args);
-        $rows = [];
-        foreach ($st as $r) {
-            // one address of each station is enough here
-            $rows[fold($r['name']) . $r['countrycode']] ??= $r;
-        }
+        $rows = stations_rows($st);
         $n = $db->prepare("SELECT COUNT(*) FROM $from WHERE $w");
         $n->execute($args);
         return ['total' => (int) $n->fetchColumn(), 'rows' => array_slice(array_values($rows), 0, RESULTS)];
     } catch (PDOException) {
         return ['total' => 0, 'rows' => []];
     }
+}
+
+/** One address of each station is enough here. */
+function stations_rows(PDOStatement $found): array
+{
+    $rows = [];
+    foreach ($found as $r) {
+        $rows[fold($r['name']) . $r['countrycode']] ??= $r;
+    }
+    return $rows;
 }
 
 /** A station drawn by lot from those with a name for playing well. */
@@ -132,13 +247,14 @@ function stations_random(): ?array
 
 function country_name(array $r, string $lang): string
 {
-    $name = $r['countrycode'] !== '' ? Locale::getDisplayRegion('-' . $r['countrycode'], $lang) : '';
+    $name = $r['countrycode'] !== '' ? Locale::getDisplayRegion('-' . $r['countrycode'], LANGUAGES[$lang]['locale']) : '';
     return $name && $name !== $r['countrycode'] ? $name : $r['country'];
 }
 
-function station_facts(array $r, string $lang): string
+/** "Iceland, Jazz, MP3 128 kbps"; `$rate` is "%s kbps" in the language of the page */
+function station_facts(array $r, string $lang, string $rate): string
 {
-    $sound = trim(($r['codec'] ?? '') . ($r['bitrate'] ? " {$r['bitrate']} " . ($lang === 'pl' ? 'kb/s' : 'kbps') : ''));
+    $sound = trim(($r['codec'] ?? '') . ' ' . ($r['bitrate'] ? sprintf($rate, $r['bitrate']) : ''));
     $facts = array_filter([country_name($r, $lang), ucfirst(current(array_diff(explode(',', $r['tags']), ['misc', 'other', 'radio', 'music', 'various'])) ?: ''), $sound]);
     return implode(', ', $facts);
 }
@@ -152,7 +268,7 @@ function stations_reply(string $lang): void
     if (isset($_GET['los'])) {
         header('Content-Type: application/json');
         $r = stations_random();
-        echo json_encode($r ? ['name' => $r['name'], 'url' => $r['url'], 'facts' => station_facts($r, $lang)] : null, JSON_UNESCAPED_UNICODE);
+        echo json_encode($r ? ['name' => $r['name'], 'url' => $r['url'], 'facts' => station_facts($r, $lang, texts($lang)['stations']['rate'])] : null, JSON_UNESCAPED_UNICODE);
         return;
     }
     if (!isset($_GET['czesc'])) {

@@ -7,8 +7,14 @@
 
 declare(strict_types=1);
 
-/** @return array{title: string, html: string, sections: array<string, string>} */
-function markdown(string $source, string $lang): array
+/**
+ * `$ids` are the ids for the headings, in order; without them (or past their
+ * end) an id is made from the heading itself.
+ *
+ * @param list<string> $ids
+ * @return array{title: string, html: string, sections: array<string, string>}
+ */
+function markdown(string $source, string $lang, array $ids = []): array
 {
     $lines = explode("\n", str_replace("\r", '', $source));
     $title = '';
@@ -21,7 +27,7 @@ function markdown(string $source, string $lang): array
             continue;
         }
         // links between the language versions: the site's header has them
-        if (preg_match('/^\[(In English|Po polsku|English version|Wersja polska|Polska wersja|Polish version)\]\([^)]*\)/', $line)) {
+        if (preg_match('/^\[[^\]]+\]\((?:docs\/)?(?:instrukcja\.pl|user-guide\.en|CHANGELOG(?:\.pl)?|CODE_SIGNING_POLICY(?:\.pl)?)\.md\)(?:\s*·.*)?\s*$/u', $line)) {
             continue;
         }
         if (preg_match('/^(#{1,4}) (.+)$/', $line, $m)) {
@@ -30,7 +36,7 @@ function markdown(string $source, string $lang): array
                 $title = $title ?: $m[2];
                 continue;
             }
-            $id = trim((string) preg_replace('/[^a-z0-9]+/', '-', fold($m[2])), '-');
+            $id = array_shift($ids) ?? heading_id($m[2]);
             if ($level === 2) {
                 $sections[$id] = $m[2];
             }
@@ -82,6 +88,21 @@ function markdown(string $source, string $lang): array
     return ['title' => $title, 'html' => $html, 'sections' => $sections];
 }
 
+/** "First start" -> "first-start" */
+function heading_id(string $heading): string
+{
+    return trim((string) preg_replace('/[^a-z0-9]+/', '-', fold($heading)), '-');
+}
+
+/** @return list<string> ids of the headings below the title, in order */
+function heading_ids(string $source): array
+{
+    // what looks like a heading inside a code block is not one
+    $source = (string) preg_replace('/^```.*?^```/ms', '', str_replace("\r", '', $source));
+    preg_match_all('/^#{2,4} (.+)$/m', $source, $m);
+    return array_map(heading_id(...), $m[1]);
+}
+
 function table(array $rows, string $lang): string
 {
     $cells = fn (string $row): array => array_map('trim', explode('|', trim($row, "| \t")));
@@ -116,17 +137,20 @@ function inline(string $s, string $lang): string
     return (string) preg_replace_callback('/\x01(\d+)\x02/', fn ($m) => $kept[(int) $m[1]], $s);
 }
 
-/** Links between the repository's files lead to the pages made from them. */
+/**
+ * Links between the repository's files lead to the pages made from them: a
+ * link to the English file means the page in the reader's language.
+ */
 function site_link(string $to, string $lang): string
 {
     if (preg_match('/^(https?:|mailto:|#|\/)/', $to)) {
         return $to;
     }
+    [$file, $chapter] = explode('#', $to, 2) + [1 => ''];
     foreach (DOCUMENTS as $page => $files) {
-        foreach ($files as $l => $file) {
-            if (basename($file) === basename(strtok($to, '#'))) {
-                return url($page, $l);
-            }
+        $written = array_search(basename($file), array_map(basename(...), $files), true);
+        if ($written !== false) {
+            return url($page, $written === 'en' && $lang !== 'pl' ? $lang : $written) . ($chapter === '' ? '' : '#' . heading_id($chapter));
         }
     }
     return REPO . '/blob/main/' . ltrim((string) preg_replace('/^(\.\.?\/)+/', '', $to), '/');

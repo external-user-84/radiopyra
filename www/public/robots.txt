@@ -2,6 +2,6 @@ User-agent: *
 Disallow: /db/
 Disallow: /mail
 Disallow: /stacje
-Disallow: /en/stations
+Disallow: /*/stations
 
 Sitemap: https://radiopyra.com/sitemap.xml

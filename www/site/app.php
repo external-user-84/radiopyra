@@ -1,7 +1,7 @@
 <?php
 
 /**
- * radiopyra.com: a few pages in two languages, the live station search and
+ * radiopyra.com: a few pages in many languages, the live station search and
  * the list of files to download. No framework, no cookies, no statistics.
  */
 
@@ -11,6 +11,7 @@ const SITE = __DIR__;
 const BASE = 'https://radiopyra.com';
 const REPO = 'https://github.com/external-user-84/radiopyra';
 
+require SITE . '/lib/languages.php';
 require SITE . '/lib/view.php';
 require SITE . '/lib/markdown.php';
 require SITE . '/lib/releases.php';
@@ -19,18 +20,10 @@ require SITE . '/lib/stations.php';
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Europe/Warsaw');
 
-/** Page => its address in each language. */
-const ROUTES = [
-    'home' => ['pl' => '/', 'en' => '/en/'],
-    'download' => ['pl' => '/pobierz', 'en' => '/en/download'],
-    'guide' => ['pl' => '/instrukcja', 'en' => '/en/guide'],
-    'changelog' => ['pl' => '/zmiany', 'en' => '/en/changelog'],
-    'privacy' => ['pl' => '/prywatnosc', 'en' => '/en/privacy'],
-    'signing' => ['pl' => '/podpisywanie', 'en' => '/en/code-signing'],
-    'stations' => ['pl' => '/stacje', 'en' => '/en/stations'],
-];
-
-/** Markdown behind the plain pages. */
+/**
+ * Markdown behind the plain pages. The translations are in
+ * pages/<code>/<page>.md, see document().
+ */
 const DOCUMENTS = [
     'guide' => ['pl' => 'content/instrukcja.pl.md', 'en' => 'content/user-guide.en.md'],
     'changelog' => ['pl' => 'content/CHANGELOG.pl.md', 'en' => 'content/CHANGELOG.md'],
@@ -62,15 +55,13 @@ const DOCUMENTS = [
         header('X-Robots-Tag: noindex, nofollow');
         return;
     }
-    // one address for each page: no trailing slash, except the two front pages
-    $clean = $path === '/en' ? '/en/' : (in_array($path, ['/', '/en/'], true) ? $path : rtrim($path, '/'));
-    foreach (ROUTES as $page => $addresses) {
-        $lang = array_search($clean, $addresses, true);
-        if ($lang === false) {
-            continue;
-        }
-        if ($clean !== $path) {
-            header('Location: ' . $clean, true, 301);
+    // one address for each page: no trailing slash, except the front pages
+    $clean = rtrim($path, '/');
+    $found = find_page($clean) ?? find_page($clean . '/');
+    if ($found !== null) {
+        [$page, $lang] = $found;
+        if (url($page, $lang) !== $path) {
+            header('Location: ' . url($page, $lang), true, 301);
             return;
         }
         show($page, $lang);
@@ -82,7 +73,7 @@ const DOCUMENTS = [
 function failure(int $code, string $path): void
 {
     http_response_code($code);
-    show('missing', str_starts_with($path, '/en/') || prefers_english() ? 'en' : 'pl', $code);
+    show('missing', address_language($path) ?? visitor_language() ?? 'pl', $code);
 }
 
 function show(string $page, string $lang, int $code = 200): void
@@ -107,9 +98,13 @@ function show(string $page, string $lang, int $code = 200): void
         $view['description'] = $t['download']['description'];
         $view['body'] = render('download-page', $view);
     } elseif (isset(DOCUMENTS[$page])) {
-        $doc = markdown((string) file_get_contents(SITE . '/' . DOCUMENTS[$page][$lang]), $lang);
-        $doc = with_mail($doc);
-        $view['doc'] = $doc;
+        [$file, $written] = document($page, $lang);
+        $source = (string) file_get_contents(SITE . '/' . $file);
+        // translations keep the English ids of the chapters, so that links to
+        // them work in every language and every alphabet
+        $ids = in_array($written, ['pl', 'en'], true) ? [] : heading_ids((string) file_get_contents(SITE . '/' . DOCUMENTS[$page]['en']));
+        $view['doc'] = markdown($source, $lang, $ids);
+        $view['written'] = $written;
         $view['title'] = $t['pages'][$page]['title'] . ' - RadioPyra';
         $view['description'] = $t['pages'][$page]['description'];
         $view['body'] = render('document', $view);
@@ -127,7 +122,7 @@ function page_headers(array $view): void
 {
     $script = base64_encode(hash('sha256', theme_script(), true));
     header('Content-Type: text/html; charset=utf-8');
-    header('Content-Language: ' . $view['lang']);
+    header('Content-Language: ' . LANGUAGES[$view['lang']]['html']);
     header('Cache-Control: no-cache');
     header('Vary: Accept-Language, User-Agent');
     header("Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-$script'; style-src 'self'; img-src 'self'; font-src 'self'; "
@@ -141,7 +136,8 @@ function page_headers(array $view): void
 }
 
 /**
- * Every page in both languages, for search engines (named in robots.txt).
+ * Every page in every language it is written in, for search engines (named in
+ * robots.txt).
  * The language versions are named in the pages themselves; the same links here
  * would only make browsers show the file as one lump of text.
  */
@@ -153,17 +149,17 @@ function sitemap(): void
     $changed = fn (string ...$files) => max(array_map(fn ($f) => (int) @filemtime(SITE . '/' . $f), $files));
     echo '<?xml version="1.0" encoding="UTF-8"?>', "\n",
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">', "\n";
-    foreach (ROUTES as $page => $addresses) {
-        if ($page === 'stations') {
-            continue;
-        }
-        foreach ($addresses as $lang => $address) {
+    foreach (languages() as $lang) {
+        foreach (array_keys(PAGES) as $page) {
+            if ($page === 'stations' || !in_array($lang, written_in($page), true)) {
+                continue;
+            }
             $day = isset(DOCUMENTS[$page])
-                ? $changed(DOCUMENTS[$page][$lang])
+                ? $changed(document($page, $lang)[0])
                 : max($release, $changed("text/$lang.php", $page === 'home' ? 'views/home.php' : 'views/files.php'));
-            echo "<url>\n  <loc>", BASE, $address, "</loc>\n  <lastmod>", date('Y-m-d', $day), "</lastmod>\n";
-            foreach ($page === 'home' ? ["window-$lang-light-1482.avif", "compact-$lang-dark-1482.avif", "recording-$lang-light-1248.avif", "equalizer-$lang-light-1092.avif"] : [] as $image) {
-                echo '  <image:image><image:loc>', BASE, asset($image), "</image:loc></image:image>\n";
+            echo "<url>\n  <loc>", BASE, url($page, $lang), "</loc>\n  <lastmod>", date('Y-m-d', $day), "</lastmod>\n";
+            foreach ($page === 'home' ? ['window-%s-light-1482.avif', 'compact-%s-dark-1482.avif', 'recording-%s-light-1248.avif', 'equalizer-%s-light-1092.avif'] : [] as $image) {
+                echo '  <image:image><image:loc>', BASE, asset_in($image, $lang), "</image:loc></image:image>\n";
             }
             echo "</url>\n";
         }
