@@ -25,7 +25,7 @@ return [
         'source' => 'Código-fonte',
         'note' => 'Versão %s, %s MB. Sem conta, sem anúncios, sem rastreio.',
         'note_plain' => 'Para Windows, Linux e macOS. Sem conta, sem anúncios, sem rastreio.',
-        'window' => 'A janela do RadioPyra: uma caixa de pesquisa com “somafm” escrito, a lista das estações encontradas, o espectro do som e os botões de reprodução.',
+        'window' => 'A janela do RadioPyra: uma caixa de pesquisa com “Antena” escrito, a lista das estações encontradas, o espectro do som e os botões de reprodução.',
         'poke' => 'Fazer cócegas à pyra',
         'card' => 'Um leitor de rádio gratuito e de código aberto para Windows, Linux e macOS',
     ],

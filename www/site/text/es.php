@@ -25,7 +25,7 @@ return [
         'source' => 'Código fuente',
         'note' => 'Versión %s, %s MB. Sin cuenta, sin anuncios, sin rastreo.',
         'note_plain' => 'Para Windows, Linux y macOS. Sin cuenta, sin anuncios, sin rastreo.',
-        'window' => 'La ventana de RadioPyra: un campo de búsqueda con “somafm” escrito, la lista de emisoras encontradas, el espectro del sonido y los botones de reproducción.',
+        'window' => 'La ventana de RadioPyra: un campo de búsqueda con “Madrid” escrito, la lista de emisoras encontradas, el espectro del sonido y los botones de reproducción.',
         'poke' => 'Hazle cosquillas a la pyra',
         'card' => 'Un reproductor de radio gratuito y de código abierto para Windows, Linux y macOS',
     ],

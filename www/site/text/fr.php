@@ -25,7 +25,7 @@ return [
         'source' => 'Code source',
         'note' => 'Version %s, %s Mo. Sans compte, sans pub, sans pistage.',
         'note_plain' => 'Pour Windows, Linux et macOS. Sans compte, sans pub, sans pistage.',
-        'window' => 'La fenêtre de RadioPyra : un champ de recherche où l’on a tapé « somafm », la liste des stations trouvées, le spectre du son et les boutons de lecture.',
+        'window' => 'La fenêtre de RadioPyra : un champ de recherche où l’on a tapé « Paris », la liste des stations trouvées, le spectre du son et les boutons de lecture.',
         'poke' => 'Chatouiller la pyra',
         'card' => 'Un lecteur de radio gratuit et open source pour Windows, Linux et macOS',
     ],

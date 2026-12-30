@@ -25,7 +25,7 @@ return [
         'source' => 'Källkod',
         'note' => 'Version %s, %s MB. Utan konto, reklam och spårning.',
         'note_plain' => 'För Windows, Linux och macOS. Utan konto, reklam och spårning.',
-        'window' => 'RadioPyras fönster: en sökruta med texten ”somafm”, listan över hittade stationer, ett ljudspektrum och uppspelningsknappar.',
+        'window' => 'RadioPyras fönster: en sökruta med texten ”Sveriges”, listan över hittade stationer, ett ljudspektrum och uppspelningsknappar.',
         'poke' => 'Kittla pyran',
         'card' => 'Gratis radiospelare med öppen källkod för Windows, Linux och macOS',
     ],

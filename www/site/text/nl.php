@@ -25,7 +25,7 @@ return [
         'source' => 'Broncode',
         'note' => 'Versie %s, %s MB. Geen account, geen reclame, geen tracking.',
         'note_plain' => 'Voor Windows, Linux en macOS. Geen account, geen reclame, geen tracking.',
-        'window' => 'Het venster van RadioPyra: een zoekveld met daarin ‘somafm’, de lijst met gevonden zenders, een geluidsspectrum en afspeelknoppen.',
+        'window' => 'Het venster van RadioPyra: een zoekveld met daarin ‘Amsterdam’, de lijst met gevonden zenders, een geluidsspectrum en afspeelknoppen.',
         'poke' => 'Kietel de pyra',
         'card' => 'Gratis radiospeler met open broncode voor Windows, Linux en macOS',
     ],

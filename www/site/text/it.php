@@ -25,7 +25,7 @@ return [
         'source' => 'Codice sorgente',
         'note' => 'Versione %s, %s MB. Senza account, pubblicità né tracciamento.',
         'note_plain' => 'Per Windows, Linux e macOS. Senza account, pubblicità né tracciamento.',
-        'window' => 'La finestra di RadioPyra: un campo di ricerca con scritto “somafm”, l’elenco delle stazioni trovate, lo spettro del suono e i pulsanti di riproduzione.',
+        'window' => 'La finestra di RadioPyra: un campo di ricerca con scritto “Napoli”, l’elenco delle stazioni trovate, lo spettro del suono e i pulsanti di riproduzione.',
         'poke' => 'Fai il solletico alla pyra',
         'card' => 'Un lettore di radio gratuito e open source per Windows, Linux e macOS',
     ],

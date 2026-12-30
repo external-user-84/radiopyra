@@ -26,7 +26,7 @@ return [
         'source' => '源代码',
         'note' => '版本 %s，%s MB。不用注册，没有广告，不跟踪你。',
         'note_plain' => '适用于 Windows、Linux 和 macOS。不用注册，没有广告，不跟踪你。',
-        'window' => 'RadioPyra 窗口：搜索框里输入了“somafm”，下面是找到的电台列表、声音频谱和播放按钮。',
+        'window' => 'RadioPyra 窗口：搜索框里输入了“上海”，下面是找到的电台列表、声音频谱和播放按钮。',
         'poke' => '给土豆挠痒痒',
         // under the headline in the picture people see when somebody shares a link
         'card' => '免费开源的电台播放器，支持 Windows、Linux 和 macOS',

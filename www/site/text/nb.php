@@ -25,7 +25,7 @@ return [
         'source' => 'Kildekode',
         'note' => 'Versjon %s, %s MB. Uten konto, reklame og sporing.',
         'note_plain' => 'For Windows, Linux og macOS. Uten konto, reklame og sporing.',
-        'window' => 'Vinduet til RadioPyra: et søkefelt med teksten «somafm», listen over stasjoner som ble funnet, et lydspektrum og avspillingsknapper.',
+        'window' => 'Vinduet til RadioPyra: et søkefelt med teksten «NRK», listen over stasjoner som ble funnet, et lydspektrum og avspillingsknapper.',
         'poke' => 'Kil pyraen',
         'card' => 'Gratis radiospiller med åpen kildekode for Windows, Linux og macOS',
     ],

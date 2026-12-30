@@ -25,7 +25,7 @@ return [
         'source' => 'ソースコード',
         'note' => 'バージョン%s、%s MB。アカウントも広告も追跡もなし。',
         'note_plain' => 'Windows、Linux、macOSに対応。アカウントも広告も追跡もなし。',
-        'window' => 'RadioPyraのウィンドウ。「somafm」と入力した検索ボックス、見つかったラジオ局のリスト、音のスペクトラム、再生ボタンが並んでいます。',
+        'window' => 'RadioPyraのウィンドウ。「NHK」と入力した検索ボックス、見つかったラジオ局のリスト、音のスペクトラム、再生ボタンが並んでいます。',
         'poke' => 'pyraをくすぐる',
         'card' => 'Windows、Linux、macOS対応の無料オープンソース・ラジオプレーヤー',
     ],

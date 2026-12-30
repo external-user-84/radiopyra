@@ -25,7 +25,7 @@ return [
         'source' => 'Kildekode',
         'note' => 'Version %s, %s MB. Uden konto, reklamer og sporing.',
         'note_plain' => 'Til Windows, Linux og macOS. Uden konto, reklamer og sporing.',
-        'window' => 'RadioPyras vindue: et søgefelt med teksten ”somafm”, listen over fundne stationer, et lydspektrum og knapper til afspilning.',
+        'window' => 'RadioPyras vindue: et søgefelt med teksten ”DR P4”, listen over fundne stationer, et lydspektrum og knapper til afspilning.',
         'poke' => 'Kild pyraen',
         'card' => 'Gratis radioafspiller med åben kildekode til Windows, Linux og macOS',
     ],

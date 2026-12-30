@@ -25,7 +25,7 @@ return [
         'source' => 'Zdrojový kód',
         'note' => 'Verze %s, %s MB. Bez účtu, bez reklam, bez sledování.',
         'note_plain' => 'Pro Windows, Linux a macOS. Bez účtu, bez reklam, bez sledování.',
-        'window' => 'Okno programu RadioPyra: vyhledávací pole s napsaným „somafm“, seznam nalezených stanic, zvukové spektrum a tlačítka přehrávání.',
+        'window' => 'Okno programu RadioPyra: vyhledávací pole s napsaným „český rozhlas“, seznam nalezených stanic, zvukové spektrum a tlačítka přehrávání.',
         'poke' => 'Polechtat pyru',
         'card' => 'Bezplatný přehrávač rádia s otevřeným kódem pro Windows, Linux a macOS',
     ],

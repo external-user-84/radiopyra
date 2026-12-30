@@ -25,7 +25,7 @@ return [
         'source' => 'Quellcode',
         'note' => 'Version %s, %s MB. Ohne Konto, ohne Werbung, ohne Tracking.',
         'note_plain' => 'Für Windows, Linux und macOS. Ohne Konto, ohne Werbung, ohne Tracking.',
-        'window' => 'Das Fenster von RadioPyra: ein Suchfeld mit der Eingabe „somafm“, die Liste der gefundenen Sender, ein Klangspektrum und Tasten für die Wiedergabe.',
+        'window' => 'Das Fenster von RadioPyra: ein Suchfeld mit der Eingabe „Hamburg“, die Liste der gefundenen Sender, ein Klangspektrum und Tasten für die Wiedergabe.',
         'poke' => 'Pyra kitzeln',
         'card' => 'Kostenloser Open-Source-Radioplayer für Windows, Linux und macOS',
     ],

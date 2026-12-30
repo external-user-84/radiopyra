@@ -25,7 +25,7 @@ return [
         'source' => '소스 코드',
         'note' => '버전 %s, %s MB. 계정도, 광고도, 추적도 없어요.',
         'note_plain' => 'Windows, Linux, macOS용. 계정도, 광고도, 추적도 없어요.',
-        'window' => 'RadioPyra 창: ‘somafm’을 입력한 검색 상자, 찾은 방송국 목록, 소리 스펙트럼, 재생 버튼.',
+        'window' => 'RadioPyra 창: ‘KBS’를 입력한 검색 상자, 찾은 방송국 목록, 소리 스펙트럼, 재생 버튼.',
         'poke' => 'pyra 간지럽히기',
         'card' => 'Windows, Linux, macOS용 무료 오픈 소스 라디오 플레이어',
     ],
