@@ -1,0 +1,8 @@
+The fourth beta of RadioPyra 1.0. A fix for Windows.
+
+- the program also starts on a freshly installed Windows, without extra Microsoft files
+- the whole Windows program is one file, without separate libraries
+
+On Linux and macOS it works the same as beta 3.
+
+This is a test version: the Windows installer and the macOS app do not carry a publisher's signature yet, so the system may ask about them on first start. Windows with Smart App Control turned on may block them.

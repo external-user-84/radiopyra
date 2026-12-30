@@ -2,6 +2,11 @@
 
 [Po polsku](CHANGELOG.pl.md) · files to download: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.4 (2026-12-31)
+
+- Windows: the program also starts on a freshly installed Windows. It needed a Microsoft file, `VCRUNTIME140.dll`, that usually comes with other programs.
+- Windows: the whole program is one file, `radiopyra.exe`. The separate FFmpeg libraries are gone; the installer removes the old ones.
+
 ## 1.0.0-beta.3 (2026-12-30)
 
 - The program, the installer and the website in 17 languages: new are Czech, Danish, Dutch, French, German, Italian, Japanese, Korean, Norwegian, Portuguese, Russian, Simplified Chinese, Slovak, Spanish and Swedish. On first start the program and the installer pick the system's language.

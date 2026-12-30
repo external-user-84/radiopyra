@@ -1,0 +1,8 @@
+Czwarta wersja beta RadioPyra 1.0. Poprawka dla Windows.
+
+- program uruchamia się też na świeżo zainstalowanym Windowsie, bez dodatkowych plików Microsoftu
+- cały program dla Windows to jeden plik, bez osobnych bibliotek
+
+Na Linuksie i macOS działa tak samo jak beta 3.
+
+To wersja próbna: instalator dla Windows i program dla macOS nie mają jeszcze podpisu wydawcy, więc system może o nie zapytać przy pierwszym uruchomieniu. Windows z włączoną inteligentną kontrolą aplikacji (Smart App Control) może je zablokować.
