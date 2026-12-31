@@ -372,7 +372,10 @@ fn main() -> Result<(), slint::PlatformError> {
             .as_ref()
             .is_some_and(|p| p.get("initialized").is_none())
     }) {
-        dialogs::open_welcome(ui.as_weak());
+        // from the running event loop: windows shown before it starts appear
+        // in reverse order, and the wizard would hide behind this one
+        let weak = ui.as_weak();
+        let _ = slint::invoke_from_event_loop(move || dialogs::open_welcome(weak));
     }
     if args.iter().any(|a| a == "--hidden") {
         hide_to_tray(&ui);

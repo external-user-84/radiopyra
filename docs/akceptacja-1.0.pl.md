@@ -185,4 +185,9 @@ Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i i
 
 Prawdziwa aktualizacja jednym kliknięciem, z podpisaną zapowiedzią z radiopyra.com, zadziałała na zwykłej instalacji autora: z beta.2 na beta.3 (2026-12-30) i z beta.3 na beta.4 (2026-12-31, stare biblioteki FFmpeg zniknęły z folderu programu).
 
-Niesprawdzone: aktualizacja instalacji „dla wszystkich użytkowników” (okno uprawnień Windows).
+Windows Sandbox (2026-12-31, Windows 11 24H2 bez `VCRUNTIME140.dll`, Smart App Control wyłączony na czas próby, bo pliki nie mają jeszcze podpisu), opublikowane pliki 1.0.0-beta.4:
+
+* wersja przenośna i instalator: program startuje, pobiera bazę i gra; odinstalowanie nie zostawia folderu programu, wpisu ani skrótów;
+* aktualizacja jednym kliknięciem z beta.3 w instalacji „dla wszystkich użytkowników”: po kilku sekundach działa beta.4, stare biblioteki FFmpeg zniknęły. Także wtedy, gdy program ma zwykłe prawa użytkownika: instalator dostaje prawa administratora, a nowa wersja startuje znów ze zwykłymi.
+
+Niesprawdzone: samo pytanie Windows o uprawnienia (w Sandboxie prawa przyznawane były bez pytania) i odmowa w nim.
