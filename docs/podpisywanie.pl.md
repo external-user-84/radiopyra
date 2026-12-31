@@ -28,12 +28,33 @@ Potrzebne: potwierdzenie tożsamości (automatyczne, w punkcie, u notariusza alb
 
 Trzy pliki w dwóch krokach, bo podpisany program i deinstalator wchodzą do środka instalatora. Są dwa sposoby:
 
-1. **W GitHub Actions** (zalecany): pliki dalej powstają tylko w `release.yml`, a potwierdzenie pochodzenia (D22) obejmuje podpisane pliki. Certum nie ma na to własnego narzędzia. Robi to `ssign` (https://github.com/Le-Syl21/ssign, MIT, Rust), nieoficjalny klient SimplySign. Wymaga zapisania w GitHubie stałego klucza do kodów jednorazowych: kto ma ten klucz i adres e-mail konta, może podpisywać w imieniu autora. Dlatego:
+1. **Na własnym komputerze** (od tego zaczynamy): `RADIOPYRA_SIGN` w `build-release.ps1` i SimplySign Desktop, oficjalny program Certum. Kod z telefonu przy każdym wydaniu, więc klucz do kodów nie opuszcza telefonu. Wada: pliki dla Windows nie powstają wtedy w GitHubie i nie mają potwierdzenia pochodzenia (D22).
+2. **W GitHub Actions** (dopiero po pisemnej zgodzie Certum): pliki dalej powstają tylko w `release.yml`, a potwierdzenie pochodzenia obejmuje podpisane pliki. Certum nie ma na to własnego narzędzia. Robi to `ssign` (https://github.com/Le-Syl21/ssign, MIT, Rust), nieoficjalny klient SimplySign. Wymaga zapisania w GitHubie stałego klucza do kodów jednorazowych: kto ma ten klucz i adres e-mail konta, może podpisywać w imieniu autora. Dlatego:
    * sekrety tylko w środowisku `signing` z wymaganą zgodą autora (Settings → Environments → Required reviewers), nigdy jako zwykłe sekrety repozytorium. Wpisuje je autor;
    * narzędzie w ustalonej wersji, zbudowane ze źródeł, po przejrzeniu kodu;
-   * przed użyciem sprawdzić w regulaminie Certum, czy wolno podpisywać automatycznie;
    * gdyby klucz wyciekł: nowy kod QR w SimplySign, a w razie nadużycia unieważnienie certyfikatu.
-2. **Na własnym komputerze**: `RADIOPYRA_SIGN` w `build-release.ps1` i SimplySign Desktop, kod z telefonu przy każdym wydaniu. Klucz nie opuszcza telefonu, ale pliki dla Windows nie powstają wtedy w GitHubie i nie mają potwierdzenia pochodzenia.
+
+### Czy Certum pozwala podpisywać automatycznie
+
+Sprawdzone 2026-12-31. Wprost nie ma ani zgody, ani zakazu:
+
+* [Warunki użytkowania certyfikatów niekwalifikowanych](https://files.certum.eu/documents/repo_pl/PL_14_warunki_uzyt_cert_niekw/War_uzyt_certyf_NQ.pdf), 5.2: subskrybent kontroluje używanie klucza, chroni związane z nim informacje, a certyfikatu używa tylko osoba uprawniona. O automatach nic.
+* Kodeks Postępowania Certyfikacyjnego 8.5, 6.4.2 i 6.4.3: dane aktywujące klucz najlepiej pamiętać, a nie zapisywać; zapisane trzeba chronić tak jak sam klucz i trzymać w jednej kopii. Klucz do kodów w GitHubie byłby drugą kopią obok telefonu. O telefonie „pod wyłączną kontrolą” Kodeks mówi przy certyfikatach wystawianych w trakcie podpisywania, czyli przy innej usłudze.
+* [Zasady CA/Browser Forum](https://cabforum.org/working-groups/code-signing/requirements/), 9.6.3: wyłącznej kontroli nad kluczem i hasłami wymagają tam, gdzie klucz jest dostępny poza usługą podpisującą. Przy każdym certyfikacie trzeba zapobiegać nadużyciom.
+
+Osobnego regulaminu SimplySign dla certyfikatów Code Signing nie znaleziono. Za złamanie warunków Certum może unieważnić certyfikat, więc o zgodę trzeba zapytać (infolinia@certum.pl).
+
+### Przegląd kodu `ssign`
+
+Wersja 0.1.13, commit `4b6978436e7c86b0b82542ae2a486a28040316cc`, przeczytane 2026-12-31. Bez modułu `ssign-pkcs11`, którego nie potrzebujemy, i bez kodu bibliotek zewnętrznych. Narzędzie nie było uruchamiane.
+
+* Łączy się tylko z `cloudsign.webnotarius.pl` (SimplySign) i `time.certum.pl` (znacznik czasu). Przekierowania i odnośniki poza serwer Certum odrzuca, więc dane logowania nie wyjdą gdzie indziej.
+* Do Certum wysyła skrót pliku, a nie sam plik. Otrzymany podpis sprawdza z certyfikatem, zanim go wstawi.
+* Kod jednorazowy liczy na miejscu, sekrety czyści z pamięci. Nie uruchamia innych programów.
+* Zostawia na dysku plik sesji (`ssign/session.json`), którym przez około pół godziny można podpisywać bez kodu. Na maszynach GitHuba znika razem z maszyną, na własnym komputerze trzeba go usunąć po podpisaniu.
+* Przedstawia się serwerowi jako SimplySign Desktop, bez umowy z Certum. Zmiana po stronie Certum może je zepsuć z dnia na dzień.
+
+Niczego podejrzanego nie ma. Przy innej wersji przejrzeć różnice od tego commita.
 
 ## Co daje podpis, a czego nie
 
