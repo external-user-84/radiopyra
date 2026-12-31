@@ -6,11 +6,11 @@ $file = $system ? ($release['files'][$system] ?? null) : null;
 $window = [480, 760, 1482];
 // a headline longer than the Polish one is set smaller, in steps
 $long = (int) (max(array_map(mb_strwidth(...), $h['head'])) * ($lang === 'ru' ? 1.25 : 1)); // the system's letters are wider
-$fit = $long > 22 ? ' class="fit-' . min(5, intdiv($long - 19, 4)) . '"' : '';
+$fit = $long > 22 ? ' fit-' . min(5, intdiv($long - 19, 4)) : '';
 ?>
 <section class="hero">
-  <div class="container hero-row">
-    <h1<?= $fit ?>><span><?= e($h['head'][0]) ?></span> <span><?= e($h['head'][1]) ?></span></h1>
+  <div class="container hero-row<?= $fit ?>">
+    <h1><span><?= e($h['head'][0]) ?></span> <span><?= e($h['head'][1]) ?></span></h1>
     <div class="hero-text">
       <p class="lead"><?= e($h['text']) ?></p>
       <p class="hero-buttons">

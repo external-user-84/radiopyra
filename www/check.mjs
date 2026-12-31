@@ -408,6 +408,25 @@ async function announcement() {
   if (!page.includes(release.windows.url) || !page.includes(release.windows.sha256)) bad('/app/latest.json', `announces ${release.version}, the download page offers another file`);
 }
 
+// the first screen ends where the window ends, also under the bar about another language
+async function firstScreen(code) {
+  for (const language of [tag(code), code === 'pl' ? 'en' : 'pl']) {
+    const page = await open(front(code), 1920, 'light', { language });
+    for (const [width, height] of [[1920, 889], [2560, 1300], [1440, 900], [1536, 730], [390, 844]]) {
+      await page.setViewport({ width, height });
+      const { below, lines, bar } = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const h1 = document.querySelector('.hero h1');
+        return { below: Math.round(document.querySelector('.hero').getBoundingClientRect().bottom - innerHeight), lines: Math.round(h1.offsetHeight / parseFloat(getComputedStyle(h1).lineHeight)), bar: !!document.querySelector('.hint') };
+      });
+      const where = `${front(code)} ${width}x${height}${bar ? ' with the bar' : ''}`;
+      if (Math.abs(below) > 1) bad(where, `the first screen ends ${below} px below the window`);
+      if (lines > 2) bad(where, `the headline has ${lines} lines`);
+    }
+    await page.done();
+  }
+}
+
 const jobs = [works, mail, errors, announcement, languages, hints, addresses, () => keyboard('/', 1280), () => keyboard('/', 360), () => keyboard('/instrukcja', 1280)];
 for (const code of ['de', 'ja']) if (offered.includes(code)) jobs.push(() => keyboard(front(code), code === 'de' ? 360 : 1280));
 for (const path of pages) for (const [width, theme] of [[320, 'light'], [768, 'dark'], [1440, 'light'], [1440, 'dark']]) jobs.push(() => accessible(path, width, theme));
@@ -416,7 +435,7 @@ for (const [i, code] of others.entries()) {
   const [light, dark] = i % 2 ? ['dark', 'light'] : ['light', 'dark'];
   jobs.push(() => accessible(front(code), 320, light), () => accessible(front(code), 1440, dark));
 }
-for (const [i, code] of offered.entries()) jobs.push(() => tour(code, i), () => header(code), () => searches(code));
+for (const [i, code] of offered.entries()) jobs.push(() => tour(code, i), () => header(code), () => searches(code), () => firstScreen(code));
 const total = jobs.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); try { await job(); } catch (e) { bad(job.name || 'check', e.message); } } }));
 await browser.close();

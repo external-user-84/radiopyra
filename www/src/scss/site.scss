@@ -105,13 +105,15 @@ $letters: U+0020-007E, U+00C0-00FF, U+0152-0153;
 @font-face { font-family: "RC big"; src: local("Arial Bold"), local("Arial"), local("Liberation Sans Bold"); size-adjust: 92.8%; ascent-override: 107.2%; descent-override: 32.9%; line-gap-override: 0%; }
 
 // --text and --display: what the page is set in; --tight: how much of the
-// close letter-spacing stays; --tall: how much more room lines need.
+// close letter-spacing stays; --tall: how much more room lines need;
+// --glyph: large type, for letters that look bigger at the same size.
 $big: "Radio Canada Big", "RC big", system-ui, sans-serif;
 :root, [lang] {
   --text: "Radio Canada", "RC text", system-ui, sans-serif;
   --display: #{$big};
   --tight: 1;
   --tall: 1;
+  --glyph: 1;
 }
 // Radio Canada has no Cyrillic: all of it from the system, Latin words too
 [lang|="ru"] {
@@ -127,6 +129,7 @@ $big: "Radio Canada Big", "RC big", system-ui, sans-serif;
   --display: "RC big letters", #{$families}, sans-serif;
   --tight: 0;
   --tall: 1.2;
+  --glyph: .88;
 }
 [lang|="ja"] { @include east("Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic"); }
 [lang|="zh"] { @include east("PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei"); }
@@ -173,13 +176,13 @@ body { overflow-x: clip; letter-spacing: calc(-.004em * var(--tight)); }
 main { display: block; outline: 0; }
 .container { @media (max-width: 767.98px) { --bs-gutter-x: 2.25rem; } }
 h1, h2, h3 { text-wrap: balance; letter-spacing: calc(-.03em * var(--tight)); }
-h1, h2 { font-size: clamp(2.2rem, 5.2vw, 4.25rem); }
-h3, .files h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); letter-spacing: calc(-.02em * var(--tight)); line-height: calc(1.1 * var(--tall)); }
+h1, h2 { font-size: calc(var(--glyph) * clamp(2.2rem, 5.2vw, 4.25rem)); }
+h3, .files h2 { font-size: calc(var(--glyph) * clamp(1.45rem, 2.2vw, 1.9rem)); letter-spacing: calc(-.02em * var(--tight)); line-height: calc(1.1 * var(--tall)); }
 p, dd, li { text-wrap: pretty; }
 ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { text-underline-offset: .18em; text-decoration-thickness: .08em; }
-.lead { font-size: clamp(1.15rem, 1.5vw, 1.35rem); line-height: calc(1.45 * var(--tall)); max-width: 38em; }
+.lead { font-size: max(1.0625rem, var(--glyph) * clamp(1.15rem, 1.5vw, 1.35rem)); line-height: calc(1.45 * var(--tall)); max-width: 38em; }
 .aside { max-width: 44em; }
 .icon { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
 img { max-width: 100%; height: auto; display: block; }
@@ -203,7 +206,11 @@ section > .container { padding-block: clamp(4.5rem, 10vw, 9rem); }
 .btn-quiet { @include btn(transparent, inherit, rgba(128, 60, 10, .16)); }
 
 // ---- header --------------------------------------------------------------
-.hint { background: #3d1000; color: #ffe3b3; text-align: center; padding: .7rem 1rem; a { color: inherit; font-weight: 600; } }
+.hint { background: #3d1000; color: #ffe3b3; text-align: center; padding: .7rem 1rem; line-height: 1.65rem; a { color: inherit; font-weight: 600; } }
+// Its height, for the first screen: one line, on phones the link has its own.
+:root { --bar: 0rem; }
+.hint ~ * { --bar: 3.05rem; }
+@media (max-width: 599.98px) { .hint a { display: block; } .hint ~ * { --bar: 4.7rem; } }
 .top { position: sticky; top: 0; z-index: 20; background: var(--field); color: var(--field-ink); }
 .top-row { display: flex; align-items: center; gap: .5rem 1.5rem; padding-block: .7rem; }
 .brand { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; font: 700 1.35rem/1 $big; letter-spacing: -.03em; min-height: 2.75rem;
@@ -301,30 +308,36 @@ html:not(.calm) .pyra:not(.still, .away) {
 html.playing:not(.calm) .pyra:not(.still, .away, .laugh) .p-all { animation: dance .34s cubic-bezier(.4, 0, .3, 1) infinite alternate; }
 
 // ---- hero ----------------------------------------------------------------
-// With the header (4.15rem) it fills the window; what is left over goes around
-// the headline, and the pyra always stands on the lower edge.
-.hero { display: flex; min-height: calc(100vh - 4.15rem); min-height: calc(100svh - 4.15rem); background: var(--field); color: var(--field-ink); overflow: clip; --ring: var(--field-ink); }
-section > .hero-row { display: grid; grid-template: 1fr minmax(min-content, 38rem) / minmax(0, 5fr) minmax(0, 8fr); gap: 0 2.5rem; padding-block: clamp(1rem, 3svh, 3rem) 0; }
-.hero h1 { grid-column: 1 / -1; align-self: center; font-size: clamp(2.05rem, var(--fit, 1) * min(8.1vw, 2rem + 8.6svh), var(--fit, 1) * 8rem); line-height: calc(.96 * var(--tall)); letter-spacing: calc(-.045em * var(--tight)); text-wrap: initial; span { display: block; } }
-@for $i from 1 through 5 { .hero .fit-#{$i} { --fit: #{math.div(22, 22 + 4 * $i)}; text-wrap: balance; } } // see home.php
-.hero-text { padding-block: clamp(1.5rem, 3vw, 2.75rem) 3.5rem; align-self: start; }
-.hero-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.75rem 1.1rem; }
-.hero-scene { position: relative; min-height: clamp(280px, min(34vw, 60svh), 430px); container-type: size; }
+// With the header (4.15rem) and the bar about another language it fills the
+// window: --room is what they leave. The headline (two lines, --head) and the
+// gaps shrink with it, the picture takes the rest up to --most, what is still
+// left goes around the headline, and the pyra always stands on the lower edge.
+.hero { --window: 100vh; @supports (height: 100svh) { --window: 100svh; } --room: calc(var(--window) - 4.15rem - var(--bar)); --most: 38rem; --ring: var(--field-ink);
+  display: flex; min-height: var(--room); background: var(--field); color: var(--field-ink); overflow: clip; }
+.hero-row { --size: clamp(var(--glyph) * 2.05rem, var(--fit, 1) * var(--glyph) * min(8.1vw, .137 * var(--room) - .4rem), var(--fit, 1) * var(--glyph) * 7.7rem); --head: calc(1.92 * var(--tall) * var(--size)); --above: clamp(.5rem, .03 * var(--room), 3rem); }
+section > .hero-row { display: grid; grid-template: 1fr minmax(min-content, clamp(0rem, var(--room) - var(--above) - var(--head), var(--most))) / minmax(0, 5fr) minmax(0, 8fr); gap: 0 2.5rem; padding-block: var(--above) 0; }
+.hero h1 { grid-column: 1 / -1; align-self: center; font-size: var(--size); line-height: calc(.96 * var(--tall)); letter-spacing: calc(-.045em * var(--tight)); text-wrap: initial; span { display: block; } }
+@for $i from 1 through 5 { .fit-#{$i} { --fit: #{math.div(22, 22 + 4 * $i)}; h1 { text-wrap: balance; } } } // see home.php
+.hero-text { padding-block: clamp(.6rem, .045 * var(--room), 2.75rem) clamp(1rem, .16 * var(--room) - 4rem, 3.5rem); align-self: start; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: clamp(.9rem, .032 * var(--room), 1.75rem) clamp(.6rem, .02 * var(--room), 1.1rem); }
+.hero-scene { position: relative; min-height: clamp(240px, min(34vw, .62 * var(--room)), 430px); container-type: size; }
 .hero-window { position: absolute; right: 0; inset-block: 0; margin-block: auto; height: fit-content; width: min(84cqw, 122cqh); }
 .hero .poke { position: absolute; z-index: 1; left: -11%; bottom: -5%; width: 39%; .pyra { width: 100%; } }
 html:not(.calm) .hero-window { animation: rise .9s cubic-bezier(.2, .8, .2, 1); }
 @media (min-width: 1200px) and (min-height: 1060px) {
-  section > .hero-row { grid-template: 1fr 44rem / minmax(0, 4fr) minmax(0, 9fr); }
+  .hero { --most: 44rem; }
+  section > .hero-row { grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); }
   .hero-window { width: 92cqw; }
 }
 // phones, and tablets and screens standing upright
 @media (max-width: 767.98px), (max-aspect-ratio: 1/1) {
-  section > .hero-row { display: flex; flex-direction: column; padding-top: clamp(1.75rem, 5svh, 6rem); }
-  .hero h1 { align-self: start; font-size: clamp(2.05rem, var(--fit, 1) * 8.1vw, var(--fit, 1) * 8rem); }
-  .hero-text { padding-bottom: 1.5rem; max-width: 40rem; }
-  .hero-scene { flex: 1 0 74vw; min-height: 0; margin-inline: 0 -1.2rem; }
+  section > .hero-row { display: flex; flex-direction: column; padding-top: clamp(1rem, .05 * var(--room), 6rem); }
+  .hero h1 { align-self: start; font-size: clamp(var(--glyph) * 2.05rem, var(--fit, 1) * var(--glyph) * 8.1vw, var(--fit, 1) * var(--glyph) * 7.7rem); }
+  .hero-text { padding-block: clamp(1rem, .034 * var(--room), 2.75rem) clamp(1rem, .03 * var(--room), 1.5rem); max-width: 40rem; }
+  // about what the headline and the text need; the scene gets the rest
+  .hero-scene { flex: 1 0 clamp(10rem, var(--room) - 31rem, 74vw); min-height: 0; margin-inline: 0 -1.2rem; }
   .hero-window { width: 112vw; right: auto; left: 21%; margin-block: 0; }
-  .hero .poke { left: -6%; width: 46%; }
+  .hero .poke { left: -6%; width: min(46%, 64cqh); }
 }
 @media (max-width: 767.98px) { .hero-buttons .btn { flex: 1 1 100%; } }
 // a label in two lines keeps the icon next to its first word
@@ -385,7 +398,7 @@ html:not(.calm) .hero-window { animation: rise .9s cubic-bezier(.2, .8, .2, 1); 
 
 // ---- big moments ---------------------------------------------------------
 .radiosure { background: var(--field); color: var(--field-ink); }
-.statement { font: 500 clamp(1.45rem, 3vw, 2.6rem)/calc(1.25 * var(--tall)) $headings-font-family; letter-spacing: calc(-.025em * var(--tight)); max-width: 30em; margin-top: 1.8rem; }
+.statement { font: 500 calc(var(--glyph) * clamp(1.45rem, 3vw, 2.6rem))/calc(1.25 * var(--tall)) $headings-font-family; letter-spacing: calc(-.025em * var(--tight)); max-width: 30em; margin-top: 1.8rem; }
 .light-row { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 0 3rem; h2 { grid-column: 1 / -1; } strong { font-family: $headings-font-family; letter-spacing: -.05em; line-height: .9; display: block; } }
 .light-big { align-self: end; margin-top: clamp(2rem, 5vw, 4.5rem); strong { font-size: clamp(6rem, 24vw, 21rem); margin-left: -.035em; white-space: nowrap; } span { display: block; font-size: 1.35rem; margin-top: 1.4rem; } }
 .light-row ul { align-self: end; display: grid; gap: 1.8rem; strong { font-size: clamp(2.6rem, 4.6vw, 4rem); } span { display: block; margin-top: .5rem; } }

@@ -24,7 +24,7 @@ npm run build                                   # -> public/assets, site/content
 HOST=user@server PORT=22 KEY=key ./deploy.sh preview     # a private copy on the server
 HOST=user@server PORT=22 KEY=key ./deploy.sh live        # radiopyra.com
 HOST=user@server PORT=22 KEY=key ./deploy.sh radiosure   # radiosure.eu
-npm run check -- https://radiopyra.com          # WCAG 2.2 AA (axe), 320 px and up, keyboard, search, player, all languages
+npm run check -- https://radiopyra.com          # WCAG 2.2 AA (axe), 320 px and up, keyboard, search, player, first screen, all languages
 php -n tools/check-texts.php                    # translations compared with the English texts; `check` runs it too
 node tools/speed.mjs https://radiopyra.com/     # Lighthouse
 ```
