@@ -49,7 +49,12 @@ async function open(path, width, theme, more = {}) {
   await page.setExtraHTTPHeaders({ 'Accept-Language': more.language ?? tag(languageOf(path)) });
   const where = `${path} ${width} ${theme}`;
   page.on('pageerror', (e) => bad(where, e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/40[34]|media/i.test(m.text())) bad(where, m.text()); });
+  page.on('console', (m) => {
+    // what the server of a random station answers is not our fault
+    const from = m.location().url ?? '';
+    const station = /^Failed to load resource/.test(m.text()) && /^http/.test(from) && !from.startsWith(base);
+    if (m.type() === 'error' && !station && !/40[34]|media/i.test(m.text())) bad(where, m.text());
+  });
   if (more.script === false) await page.setJavaScriptEnabled(false);
   await page.goto(base + path, { waitUntil: 'load' });
   page.where = where;
