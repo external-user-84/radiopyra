@@ -35,7 +35,9 @@ sign /fd sha256 /a /tr <serwer znacznika czasu> /td sha256`); skrypt dopisuje
 ścieżkę pliku na końcu. Podpis dostają trzy pliki: program, deinstalator
 (instalator rozpakowuje i uruchamia ten sam plik) i instalator. Bez podpisu na
 którymkolwiek z nich zatrzyma go inteligentna kontrola aplikacji Windows
-(Smart App Control). Więcej w `docs/podpisywanie.pl.md`.
+(Smart App Control). Z `-Program <ZIP ze szkicu wydania>` skrypt niczego nie
+kompiluje, tylko podpisuje i pakuje program zbudowany przez GitHub. Kroki
+w `docs/podpisywanie.pl.md`.
 
 ## Linux i macOS
 
@@ -88,8 +90,9 @@ w obu plikach dla Linuksa i na liście dla macOS.
 * `.github/workflows/ci.yml` – formatowanie, clippy i testy na wszystkich trzech
   systemach: przy pushu, w pull requestach i co tydzień (D11). Zmiany samych
   tekstów i strony WWW niczego nie uruchamiają.
-* Podpis Windows: jeszcze go nie ma. SignPath Foundation odmówił (2026-12-31), jego
-  kroki w `release.yml` są wyłączone; dalsze drogi w `docs/podpisywanie.pl.md`.
+* Podpis Windows: jeszcze go nie ma. Będzie z Certum, robiony ręcznie na komputerze
+  autora po zbudowaniu szkicu (D23, kroki w `docs/podpisywanie.pl.md`). Kroki SignPath
+  w `release.yml` są wyłączone (odmowa 2026-12-31).
 * **Numer wersji** jest w jednym miejscu: `version` w głównym `Cargo.toml` (po zmianie
   `cargo update --workspace --offline`). Wersje próbne: `1.0.0-beta.1`; program uznaje
   `1.0.0` za nowszą. Do właściwości plików Windows i `Info.plist`, gdzie wolno wpisać

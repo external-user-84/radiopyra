@@ -81,7 +81,7 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 ## D13. Odpowiedzi na pytania otwarte specyfikacji (2026-12-12)
 
 * **macOS: podpis i notaryzacja Apple później.** 1.0 dla macOS ma podpis ad hoc; przy pierwszym uruchomieniu użytkownik wybiera „Otwórz mimo to” (Ustawienia systemowe → Prywatność i ochrona). Konto Apple Developer (99 USD/rok), gdy będzie więcej użytkowników Maca.
-* **Windows: podpis od 1.0 przez SignPath Foundation** (bezpłatnie dla projektów open source; jako wydawca widnieje „SignPath Foundation”). Azure Artifact Signing przyjmuje osoby prywatne tylko z USA i Kanady, a płatny Certum odrzucono. Wymaga publicznego repozytorium, więc wniosek składamy po upublicznieniu. `release.yml` ma już kroki podpisywania, włączane zmiennymi repozytorium; instrukcja w `docs/podpisywanie.pl.md`, polityka w `CODE_SIGNING_POLICY.md`. **2026-12-31: SignPath odmówił**, bo projekt jest za mało znany; można spróbować ponownie. Następny w kolejce jest Certum w chmurze, czeka na decyzję autora.
+* **Windows: podpis od 1.0 przez SignPath Foundation** (bezpłatnie dla projektów open source; jako wydawca widnieje „SignPath Foundation”). Azure Artifact Signing przyjmuje osoby prywatne tylko z USA i Kanady, a płatny Certum odrzucono. Wymaga publicznego repozytorium, więc wniosek składamy po upublicznieniu. `release.yml` ma już kroki podpisywania, włączane zmiennymi repozytorium; instrukcja w `docs/podpisywanie.pl.md`, polityka w `CODE_SIGNING_POLICY.md`. **2026-12-31: SignPath odmówił**, bo projekt jest za mało znany; można spróbować ponownie. Zamiast tego Certum w chmurze (D23).
 * **Zgłaszanie kliknięć do Radio-Browser: wcale.** F11.2 usunięte; program nie wysyła do Radio-Browser niczego (bazę pobiera nasz serwer, D4).
 * **Nagrania: opcjonalne przekodowanie do MP3.** Domyślnie zapis bezpośredni (F5.2). W Opcjach → Nagrywanie można włączyć MP3 128–320 kb/s: dźwięk po zdekodowaniu (przed korektorem i głośnością) trafia do kodera LAME (`mp3lame-encoder`, LGPL, kompilowany ze źródeł i linkowany statycznie; pełne źródła RadioPyra są dostępne, więc wymogi LGPL są spełnione). Pliki dostają tagi ID3 (wykonawca, tytuł, stacja jako album, rok, komentarz). Tak da się nagrywać też stacje HLS.
 * **Pierwszy widok: rozszerzony** (lista stacji widoczna od razu); tak już działa domyślnie.
@@ -154,3 +154,11 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Dlaczego:** za darmo, bez klucza do pilnowania, dla wszystkich systemów naraz. AppImage i DMG nie mają na razie innego podpisu (`docs/podpisywanie.pl.md`).
 * **Czego nie daje:** nie usuwa ostrzeżeń Windows ani macOS i nie zastępuje podpisu wydawcy.
 * **Przy okazji:** wydanie bierze z przebiegu tylko paczki `radiopyra-*`. Wcześniej brałoby też niepodpisane pliki przekazywane do SignPath, w tym instalator o tej samej nazwie co podpisany.
+
+## D23. Podpis Windows z Certum, ręcznie, na programie z GitHuba (2026-12-31)
+
+* **Co:** certyfikat Certum Open Source Code Signing w chmurze. Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Kupuje go i potwierdza tożsamość autor.
+* **Jak:** `release.yml` buduje szkic wydania jak dotąd. Autor bierze z niego ZIP, a `build-release.ps1 -Program` na jego komputerze podpisuje program, deinstalator i instalator. Podpisane pliki zastępują w szkicu niepodpisane.
+* **Dlaczego nie w GitHub Actions:** Certum tego nie wspiera, każda sesja wymaga kodu z telefonu wpisanego ręcznie. Przy okazji klucz do kodów nigdy nie opuszcza telefonu.
+* **Dlaczego nie cała budowa na komputerze autora:** program ma pochodzić z publicznego kodu i jawnego przebiegu GitHuba, tak jak obiecuje `CODE_SIGNING_POLICY.md`.
+* **Cena:** potwierdzenie z D22 nie pasuje do podpisanych plików dla Windows, bo podpis zmienia ich sumę. Zostaje dla AppImage i DMG.

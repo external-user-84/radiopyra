@@ -2,7 +2,13 @@
 # portable ZIP, both in target\dist.
 #
 #   packaging\windows\build-release.ps1 [-FfmpegDir <dir>] [-Iscc <ISCC.exe>] [-Stage all|app|package|sums]
+#   packaging\windows\build-release.ps1 -Program <portable ZIP of the release>
 #
+# -Program:   do not compile: take the program that GitHub Actions built, from
+#             the unsigned portable ZIP of the (draft) release, with its
+#             SHA256SUMS.txt in the same folder. For signing on the author's
+#             computer (RADIOPYRA_SIGN below); target\dist then also gets the
+#             new SHA256SUMS.txt for the whole release.
 # -FfmpegDir: the minimal FFmpeg (tools\ffmpeg-min\build.sh), default
 #             tools\ffmpeg-min\out.
 # -Stage:     all steps (default) or one of them, so that CI can have the
@@ -15,7 +21,10 @@
 # In CI: RADIOPYRA_SIGNED=true, then "app" makes the uninstaller to sign.
 # Local signing: set RADIOPYRA_SIGN to a command that signs the file given
 # as its last argument, e.g. "signtool sign /fd sha256 /a /tr <url> /td sha256".
+# Every signature is checked at once; RADIOPYRA_SIGN_TEST=true lets a made-up
+# certificate through, to try the steps out.
 param(
+    [string]$Program = "",
     [string]$FfmpegDir = "",
     [string]$Iscc = "",
     [ValidateSet("all", "app", "package", "sums")]
@@ -41,6 +50,14 @@ function Sign($file) {
     if ($env:RADIOPYRA_SIGN) {
         Invoke-Expression "$env:RADIOPYRA_SIGN `"$file`""
         if ($LASTEXITCODE) { throw "signing $file failed" }
+        $signature = Get-AuthenticodeSignature -LiteralPath $file
+        $untrusted = $signature.Status -eq "UnknownError" -and $env:RADIOPYRA_SIGN_TEST -eq "true"
+        if ($signature.Status -ne "Valid" -and -not $untrusted) {
+            throw "the signature of $file is not good: $($signature.StatusMessage)"
+        }
+        # without a timestamp the signature ends together with the certificate
+        if (-not $signature.TimeStamperCertificate) { throw "no timestamp in the signature of $file" }
+        Write-Host "signed: $(Split-Path $file -Leaf), $($signature.SignerCertificate.Subject)"
     }
 }
 
@@ -78,10 +95,21 @@ function Invoke-Iscc {
     & $Iscc @options packaging\windows\radiopyra.iss
 }
 
-if (-not $FfmpegDir) { $FfmpegDir = Join-Path $root "tools\ffmpeg-min\out" }
-$FfmpegDir = (Resolve-Path $FfmpegDir).Path
-if (-not (Test-Path "$FfmpegDir\lib\avcodec.lib") -or (Test-Path "$FfmpegDir\bin\avcodec-*.dll")) {
-    throw "no static FFmpeg in $FfmpegDir - run tools/ffmpeg-min/build.sh first"
+if ($Program) {
+    $Program = (Resolve-Path $Program).Path
+    $releaseSums = Join-Path (Split-Path $Program) "SHA256SUMS.txt"
+    $name = Split-Path $zip -Leaf
+    if ((Split-Path $Program -Leaf) -ne $name) { throw "this is version ${version}: expected $name" }
+    if ((Split-Path $Program) -eq $dist) { throw "keep $name outside $dist, the signed one goes there" }
+    if (-not (Test-Path $releaseSums)) { throw "no SHA256SUMS.txt of the release beside $name" }
+    $sum = (Get-FileHash $Program -Algorithm SHA256).Hash.ToLower()
+    if ((Get-Content $releaseSums) -notcontains "$sum  $name") { throw "$name does not match SHA256SUMS.txt" }
+} else {
+    if (-not $FfmpegDir) { $FfmpegDir = Join-Path $root "tools\ffmpeg-min\out" }
+    $FfmpegDir = (Resolve-Path $FfmpegDir).Path
+    if (-not (Test-Path "$FfmpegDir\lib\avcodec.lib") -or (Test-Path "$FfmpegDir\bin\avcodec-*.dll")) {
+        throw "no static FFmpeg in $FfmpegDir - run tools/ffmpeg-min/build.sh first"
+    }
 }
 $needIscc = $doPackage -or ($doApp -and $signed)
 if ($needIscc -and -not $Iscc) {
@@ -92,9 +120,16 @@ if ($needIscc -and -not $Iscc) {
     ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 if ($needIscc -and -not $Iscc) { throw "Inno Setup 6 (ISCC.exe) not found" }
-Write-Host "RadioPyra $version ($Stage), FFmpeg from $FfmpegDir"
+Write-Host "RadioPyra $version ($Stage), $($Program ? "program from $Program" : "FFmpeg from $FfmpegDir")"
 
 if ($doApp) {
+if (Test-Path -LiteralPath $app) { Remove-Item -LiteralPath $app -Recurse -Force }
+if ($Program) {
+# 1-2. the program folder as GitHub Actions built it; portable.txt is only for
+# the portable ZIP, which gets it again below
+Expand-Archive -LiteralPath $Program -DestinationPath $dist
+Remove-Item -LiteralPath "$app\portable.txt"
+} else {
 # 1. the program with the minimal FFmpeg inside
 $env:FFMPEG_DIR = $FfmpegDir
 # the C runtime goes into the program: a fresh Windows (Windows Sandbox too)
@@ -104,13 +139,13 @@ cargo build --release --locked -p radiopyra --features ffmpeg-static
 if ($LASTEXITCODE) { throw "cargo build failed" }
 
 # 2. the files to ship
-if (Test-Path -LiteralPath $app) { Remove-Item -LiteralPath $app -Recurse -Force }
 New-Item -ItemType Directory -Force "$app\licenses" | Out-Null
 Copy-Item target\release\radiopyra.exe $app
 Copy-Item LICENSE "$app\LICENSE.txt"
 Copy-Item "$FfmpegDir\COPYING.LGPLv2.1" "$app\licenses\FFmpeg-LGPL-2.1.txt"
 Copy-Item "packaging\windows\THIRD-PARTY.txt" "$app\licenses\THIRD-PARTY.txt"
 Copy-Item "packaging\licenses\LAME-LGPL-2.txt" "$app\licenses\LAME-LGPL-2.txt"
+}
 # only DLLs that are a part of Windows (a fresh one has no Visual C++ runtime,
 # although a developer's computer and CI do)
 $foreign = Get-Imports "$app\radiopyra.exe" | Where-Object {
@@ -170,6 +205,14 @@ $sums = Get-ChildItem $setup, $zip | ForEach-Object {
     "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
 }
 Set-Content -Path (Join-Path $dist "SHA256SUMS-win64.txt") -Value $sums -Encoding ascii
+if ($Program) {
+    # the list of the whole release, with the two signed files in it
+    $all = Get-Content $releaseSums | ForEach-Object {
+        $line = $_
+        ($sums | Where-Object { $_.Substring(66) -eq $line.Substring(66) }) ?? $line
+    }
+    Set-Content -Path (Join-Path $dist "SHA256SUMS.txt") -Value (($all -join "`n") + "`n") -Encoding ascii -NoNewline
+}
 Get-ChildItem $setup, $zip | ForEach-Object {
     "{0,-45} {1,6:N2} MB" -f $_.Name, ($_.Length / 1MB)
 }

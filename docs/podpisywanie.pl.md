@@ -19,42 +19,44 @@ Decyzja D13 zakładała bezpłatny podpis od SignPath Foundation. 31 grudnia 202
 
 Polski urząd, certyfikat tylko dla osób prywatnych z projektem open source, na rok. Ceny brutto ze sklepu Certum, stan na 2026-12-31:
 
-* **w chmurze, 244,77 zł rocznie**: podpis przez SimplySign (kod z telefonu), bez sprzętu, do 5000 podpisów miesięcznie. Pierwszy wybór;
+* **w chmurze, 244,77 zł rocznie**: podpis przez SimplySign (kod z telefonu), bez sprzętu, do 5000 podpisów miesięcznie. Wybrany (D23);
 * **zestaw z kartą i czytnikiem, 367,77 zł**, potem sam certyfikat na tę kartę 121,77 zł rocznie. Po dwóch latach wychodzi tyle samo co chmura, taniej dopiero od trzeciego. Karta działa tylko na własnym komputerze.
 
 Potrzebne: potwierdzenie tożsamości (automatyczne, w punkcie, u notariusza albo zdjęcia z dokumentem), rachunek za media na swoje nazwisko i publiczna strona projektu, z której wynika związek z tą osobą (`https://github.com/external-user-84/radiopyra`). Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Programu nie wolno udostępniać komercyjnie, bo Certum unieważni certyfikat.
 
-### Jak podpisywać
+Jednym certyfikatem można podpisywać dowolną liczbę własnych, niekomercyjnych programów open source (odpowiedź Certum, 2026-12-31).
 
-Trzy pliki w dwóch krokach, bo podpisany program i deinstalator wchodzą do środka instalatora. Są dwa sposoby:
+### Tylko ręcznie, nie w GitHub Actions
 
-1. **Na własnym komputerze** (od tego zaczynamy): `RADIOPYRA_SIGN` w `build-release.ps1` i SimplySign Desktop, oficjalny program Certum. Kod z telefonu przy każdym wydaniu, więc klucz do kodów nie opuszcza telefonu. Wada: pliki dla Windows nie powstają wtedy w GitHubie i nie mają potwierdzenia pochodzenia (D22).
-2. **W GitHub Actions** (dopiero po pisemnej zgodzie Certum): pliki dalej powstają tylko w `release.yml`, a potwierdzenie pochodzenia obejmuje podpisane pliki. Certum nie ma na to własnego narzędzia. Robi to `ssign` (https://github.com/Le-Syl21/ssign, MIT, Rust), nieoficjalny klient SimplySign. Wymaga zapisania w GitHubie stałego klucza do kodów jednorazowych: kto ma ten klucz i adres e-mail konta, może podpisywać w imieniu autora. Dlatego:
-   * sekrety tylko w środowisku `signing` z wymaganą zgodą autora (Settings → Environments → Required reviewers), nigdy jako zwykłe sekrety repozytorium. Wpisuje je autor;
-   * narzędzie w ustalonej wersji, zbudowane ze źródeł, po przejrzeniu kodu;
-   * gdyby klucz wyciekł: nowy kod QR w SimplySign, a w razie nadużycia unieważnienie certyfikatu.
+Odpowiedź Certum z 2026-12-31: każda sesja podpisywania wymaga kodu z aplikacji SimplySign w telefonie, wpisanego ręcznie w SimplySign Desktop. Sesja trwa 2 godziny i można w niej podpisać wiele plików. W pełni automatycznego podpisywania, w tym w GitHub Actions, Certum nie wspiera.
 
-### Czy Certum pozwala podpisywać automatycznie
+Dlatego nie używamy `ssign` (https://github.com/Le-Syl21/ssign), nieoficjalnego klienta do automatów. Kod wersji 0.1.13 był przejrzany 2026-12-31 i nic podejrzanego w nim nie było, ale trzeba by mu dać stały klucz do kodów.
 
-Sprawdzone 2026-12-31. Wprost nie ma ani zgody, ani zakazu:
+### Podpisywanie wydania
 
-* [Warunki użytkowania certyfikatów niekwalifikowanych](https://files.certum.eu/documents/repo_pl/PL_14_warunki_uzyt_cert_niekw/War_uzyt_certyf_NQ.pdf), 5.2: subskrybent kontroluje używanie klucza, chroni związane z nim informacje, a certyfikatu używa tylko osoba uprawniona. O automatach nic.
-* Kodeks Postępowania Certyfikacyjnego 8.5, 6.4.2 i 6.4.3: dane aktywujące klucz najlepiej pamiętać, a nie zapisywać; zapisane trzeba chronić tak jak sam klucz i trzymać w jednej kopii. Klucz do kodów w GitHubie byłby drugą kopią obok telefonu. O telefonie „pod wyłączną kontrolą” Kodeks mówi przy certyfikatach wystawianych w trakcie podpisywania, czyli przy innej usłudze.
-* [Zasady CA/Browser Forum](https://cabforum.org/working-groups/code-signing/requirements/), 9.6.3: wyłącznej kontroli nad kluczem i hasłami wymagają tam, gdzie klucz jest dostępny poza usługą podpisującą. Przy każdym certyfikacie trzeba zapobiegać nadużyciom.
+Program dalej buduje GitHub, na komputerze autora jest tylko podpisywany i pakowany (D23). Podpis dostają trzy pliki w dwóch krokach, bo podpisany program i deinstalator wchodzą do środka instalatora. Robi to `build-release.ps1 -Program`.
 
-Osobnego regulaminu SimplySign dla certyfikatów Code Signing nie znaleziono. Za złamanie warunków Certum może unieważnić certyfikat, więc o zgodę trzeba zapytać (infolinia@certum.pl).
+1. Tag `v*` → szkic wydania na GitHubie, jak zawsze (pliki dla Windows jeszcze bez podpisu).
+2. Pobierz ze szkicu `RadioPyra-<wersja>-portable-win64.zip` i `SHA256SUMS.txt` do jednego, pustego folderu (nie `target\dist`).
+3. Uruchom SimplySign Desktop i zaloguj się kodem z telefonu.
+4. W PowerShell 7, w folderze repozytorium na commicie z tagu:
 
-### Przegląd kodu `ssign`
+   ```powershell
+   $env:RADIOPYRA_SIGN = '& "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe" sign /n "Open Source Developer" /fd sha256 /tr http://time.certum.pl /td sha256'
+   packaging\windows\build-release.ps1 -Program <folder>\RadioPyra-<wersja>-portable-win64.zip
+   ```
 
-Wersja 0.1.13, commit `4b6978436e7c86b0b82542ae2a486a28040316cc`, przeczytane 2026-12-31. Bez modułu `ssign-pkcs11`, którego nie potrzebujemy, i bez kodu bibliotek zewnętrznych. Narzędzie nie było uruchamiane.
+   Skrypt porównuje ZIP z `SHA256SUMS.txt`, podpisuje, sprawdza każdy podpis i znacznik czasu, a potem robi nowy ZIP, instalator i sumy.
+5. W szkicu podmień trzy pliki z `target\dist`: instalator, ZIP i `SHA256SUMS.txt`.
+6. Przejdź instalator i wersję przenośną w Windows Sandbox, dopiero potem publikuj i zapowiadaj wersję. Suma w zapowiedzi musi być z podpisanego instalatora.
 
-* Łączy się tylko z `cloudsign.webnotarius.pl` (SimplySign) i `time.certum.pl` (znacznik czasu). Przekierowania i odnośniki poza serwer Certum odrzuca, więc dane logowania nie wyjdą gdzie indziej.
-* Do Certum wysyła skrót pliku, a nie sam plik. Otrzymany podpis sprawdza z certyfikatem, zanim go wstawi.
-* Kod jednorazowy liczy na miejscu, sekrety czyści z pamięci. Nie uruchamia innych programów.
-* Zostawia na dysku plik sesji (`ssign/session.json`), którym przez około pół godziny można podpisywać bez kodu. Na maszynach GitHuba znika razem z maszyną, na własnym komputerze trzeba go usunąć po podpisaniu.
-* Przedstawia się serwerowi jako SimplySign Desktop, bez umowy z Certum. Zmiana po stronie Certum może je zepsuć z dnia na dzień.
+Krok 4 wypróbowany 2026-12-31 na zmyślonym certyfikacie (`RADIOPYRA_SIGN_TEST=true`). Z prawdziwym certyfikatem jeszcze nie.
 
-Niczego podejrzanego nie ma. Przy innej wersji przejrzeć różnice od tego commita.
+### Do zmiany przy pierwszym podpisanym wydaniu
+
+* `CODE_SIGNING_POLICY.md`, `.pl.md` i strony `signing.md` w pozostałych językach: usunąć zdanie, że pliki nie są jeszcze podpisane; dopisać, że program buduje GitHub, a instalator powstaje z niego przy podpisywaniu na komputerze autora.
+* `README.md`, `README.pl.md`: potwierdzenie pochodzenia (D22) nie pasuje do podpisanych plików dla Windows, bo podpis je zmienia. Dla nich jest podpis wydawcy; potwierdzenie zostaje dla AppImage i DMG.
+* Strona pobierania: ostrzeżenie o braku podpisu; wyniki VirusTotal przy plikach (`packaging/README.md`).
 
 ## Co daje podpis, a czego nie
 
