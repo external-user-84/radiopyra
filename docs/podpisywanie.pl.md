@@ -128,6 +128,13 @@ Zaznacz zgodę na „Code of Conduct” i na przetwarzanie danych; zgoda na inne
 * **Azure Artifact Signing** (ok. 10 $ miesięcznie): osoby prywatne tylko z USA i Kanady, w UE wyłącznie firmy i organizacje.
 * **Microsoft Store (MSIX)**: podpis Microsoftu za darmo i bez ostrzeżeń, ale to osobna paczka i osobny sposób aktualizacji. Do rozważenia jako dodatek po 1.0.
 
+## Linux i macOS (sprawdzone 2026-12-31)
+
+Certyfikaty SignPath Foundation i Certum przydają się tylko na Windowsie.
+
+* **Linux (AppImage):** podpis nie jest potrzebny, system o niego nie pyta. AppImage może mieć w środku podpis kluczem GPG (darmowym, robionym samemu), ale przy uruchomieniu nikt go nie sprawdza, trzeba do tego osobnego narzędzia. Dziś wystarcza `SHA256SUMS.txt`.
+* **macOS (DMG):** Gatekeeper ufa tylko certyfikatowi Developer ID od Apple, a notaryzacja go wymaga. `codesign` przyjmie też obcy certyfikat, ale blokada przy pierwszym uruchomieniu zostaje. Potrzebne konto Apple Developer (99 USD rocznie); zwolnienie z opłaty jest dla organizacji non-profit, szkół i urzędów, nie dla osób prywatnych. Po wygaśnięciu konta podpisane wcześniej wersje działają dalej. `build-dmg.sh` podpisze program, gdy dostanie `RADIOPYRA_SIGN_ID`; notaryzację trzeba by dopisać do `release.yml`.
+
 ## Ograniczenia
 
 * Podpisanych plików nie da się sprawdzić w całości przed pierwszym podpisanym wydaniem: Smart App Control uznaje tylko certyfikaty zaufanych urzędów. Pierwsze takie wydanie trzeba przejść w Windows Sandbox.

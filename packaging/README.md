@@ -50,7 +50,7 @@ Budują się w GitHub Actions (`release.yml`), ale skrypty działają też lokal
   Cargo pobiera skrzynki w trakcie budowy; Flathub wymagałby źródeł offline.
 * `packaging/macos/build-dmg.sh` – `RadioPyra.app` w obrazie DMG, podpis ad hoc
   (bez konta Apple Developer macOS przy pierwszym uruchomieniu pyta o zgodę:
-  prawy klik → Otwórz). Z kontem: `RADIOPYRA_SIGN_ID="Developer ID Application: …"`,
+  Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to”). Z kontem: `RADIOPYRA_SIGN_ID="Developer ID Application: …"`,
   potem notaryzacja (`xcrun notarytool`). Na razie tylko Apple Silicon (arm64).
 
 Ograniczenia: we Flatpaku „Uruchom wraz z systemem” nie działa (wymaga portalu
