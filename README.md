@@ -103,6 +103,12 @@ Take the file for your system from the [Releases](https://github.com/external-us
 
 "Source code" on the release page is only the source, not the program.
 
+Releases newer than 1.0.0-beta.5 also carry GitHub's signed statement that each file was built from the public source code, by which commit and which workflow. To check a downloaded file with [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify RadioPyra-…-setup.exe --repo external-user-84/radiopyra
+```
+
 ## Updates
 
 The station list refreshes by itself. When a new version of the program is out, RadioPyra tells you; on Windows one click downloads and installs it. The announcement is signed (Ed25519), and the installer starts only if its size and SHA-256 match the signed ones. Both checks can be turned off in the options.

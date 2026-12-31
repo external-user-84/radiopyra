@@ -98,6 +98,8 @@ w obu plikach dla Linuksa i na liście dla macOS.
 * `.github/workflows/release.yml` – po tagu `v*` (musi zgadzać się z `Cargo.toml`)
   szkic wydania, z „-” w wersji oznaczony jako wydanie próbne, z instalatorem
   i ZIP-em dla Windows, AppImage, DMG oraz `SHA256SUMS.txt`.
+  Każdy z tych plików dostaje potwierdzenie pochodzenia (D22), a przebieg sprawdza
+  je, zanim powstanie szkic.
   Uruchomienie ręczne buduje te same pliki jako artefakty przebiegu (wybór
   platformy); opcja `flatpak` buduje tylko Flatpaka, do dalszych prób.
 

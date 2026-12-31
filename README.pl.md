@@ -103,6 +103,12 @@ Pobierz plik dla swojego systemu ze strony [Releases](https://github.com/externa
 
 „Source code” na stronie wydania to same źródła, nie program.
 
+Wydania nowsze niż 1.0.0-beta.5 mają też podpisane potwierdzenie GitHuba, że każdy plik powstał z publicznego kodu, z podaniem commita i przebiegu budowania. Pobrany plik sprawdzisz programem [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify RadioPyra-…-setup.exe --repo external-user-84/radiopyra
+```
+
 ## Aktualizacje
 
 Lista stacji odświeża się sama. Gdy wyjdzie nowa wersja programu, RadioPyra o tym powie, a na Windowsie pobierze ją i zainstaluje po jednym kliknięciu. Zapowiedź jest podpisana (Ed25519), a instalator rusza tylko wtedy, gdy jego rozmiar i SHA-256 zgadzają się z podpisanymi. Oba sprawdzenia można wyłączyć w opcjach.

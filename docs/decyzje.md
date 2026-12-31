@@ -147,3 +147,10 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Licencja:** LGPL pozwala na to, bo cały kod RadioPyra jest publiczny i program można zbudować ze zmienionym FFmpeg. Linux i macOS zostają przy osobnych bibliotekach.
 * **Sprawdzone:** 1.0.0-beta.4 startuje i gra w Windows Sandbox bez `VCRUNTIME140.dll` (2026-12-31, przy wyłączonym Smart App Control, bo bez podpisu).
 * **Deinstalator też jest podpisywany** (`SignedUninstaller` w Inno Setup): instalator rozpakowuje i uruchamia ten sam plik.
+
+## D22. Potwierdzenie pochodzenia plików z GitHuba (2026-12-31)
+
+* **Co:** `release.yml` dołącza do każdego pliku wydania podpisane potwierdzenie (`actions/attest`, Sigstore), że zbudował go ten przebieg z tego commita. Od pierwszego wydania po 1.0.0-beta.5. Sprawdza się je przez `gh attestation verify`, opis jest w README.
+* **Dlaczego:** za darmo, bez klucza do pilnowania, dla wszystkich systemów naraz. AppImage i DMG nie mają na razie innego podpisu (`docs/podpisywanie.pl.md`).
+* **Czego nie daje:** nie usuwa ostrzeżeń Windows ani macOS i nie zastępuje podpisu wydawcy.
+* **Przy okazji:** wydanie bierze z przebiegu tylko paczki `radiopyra-*`. Wcześniej brałoby też niepodpisane pliki przekazywane do SignPath, w tym instalator o tej samej nazwie co podpisany.
