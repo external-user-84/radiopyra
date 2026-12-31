@@ -1,0 +1,9 @@
+The fifth beta of RadioPyra 1.0. A new version is now harder to miss.
+
+- when there is a new version, an orange "Update" button appears in the top line of the window
+- on Windows, a click on the notification about a new version opens the update window
+- on first start the welcome window no longer hides behind the main one
+
+You will see the button and the clickable notification with the next update, because they have to be in the installed version first.
+
+This is a test version: the Windows installer and the macOS app do not carry a publisher's signature yet, so the system may ask about them on first start. Windows with Smart App Control turned on may block them.

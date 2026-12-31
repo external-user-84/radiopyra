@@ -1,0 +1,9 @@
+Piąta wersja beta RadioPyra 1.0. Nową wersję trudniej teraz przeoczyć.
+
+- gdy jest nowa wersja, w górnej linii okna pojawia się pomarańczowy przycisk „Aktualizacja”
+- na Windowsie kliknięcie powiadomienia o nowej wersji otwiera okno aktualizacji
+- przy pierwszym uruchomieniu okno powitalne nie chowa się już za głównym
+
+Przycisk i klikane powiadomienie zobaczysz przy następnej aktualizacji, bo muszą być już w zainstalowanej wersji.
+
+To wersja próbna: instalator dla Windows i program dla macOS nie mają jeszcze podpisu wydawcy, więc system może o nie zapytać przy pierwszym uruchomieniu. Windows z włączoną inteligentną kontrolą aplikacji (Smart App Control) może je zablokować.

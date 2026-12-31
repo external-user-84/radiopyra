@@ -10,7 +10,7 @@ exclude = ["third_party"]
 i-slint-backend-winit = { path = "third_party/i-slint-backend-winit" }
 
 [workspace.package]
-version = "1.0.0-beta.4"
+version = "1.0.0-beta.5"
 edition = "2024"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/external-user-84/radiopyra"

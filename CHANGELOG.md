@@ -2,6 +2,12 @@
 
 [Po polsku](CHANGELOG.pl.md) · files to download: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.5 (2026-12-31)
+
+- When there is a new version, an orange "Update" button appears in the top line of the window. It opens the window with the list of changes. Before, it was a small link that was easy to miss.
+- Windows: a click on the notification about a new version opens the update window, and a click on any other one shows the program's window.
+- On first start the welcome window no longer hides behind the main one.
+
 ## 1.0.0-beta.4 (2026-12-31)
 
 - Windows: the program also starts on a freshly installed Windows. It needed a Microsoft file, `VCRUNTIME140.dll`, that usually comes with other programs.

@@ -2,6 +2,12 @@
 
 [In English](CHANGELOG.md) · pliki do pobrania: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.5 (2026-12-31)
+
+- Gdy jest nowa wersja, w górnej linii okna pojawia się pomarańczowy przycisk „Aktualizacja”. Otwiera okno z opisem zmian. Wcześniej był tam mały link, który łatwo było przeoczyć.
+- Windows: kliknięcie powiadomienia o nowej wersji otwiera okno aktualizacji, a kliknięcie każdego innego pokazuje okno programu.
+- Przy pierwszym uruchomieniu okno powitalne nie chowa się już za głównym.
+
 ## 1.0.0-beta.4 (2026-12-31)
 
 - Windows: program uruchamia się też na świeżo zainstalowanym systemie. Potrzebował pliku Microsoftu, `VCRUNTIME140.dll`, który zwykle przynoszą inne programy.

@@ -28,7 +28,7 @@ body:
     attributes:
       label: RadioPyra version / Wersja RadioPyra
       description: Right-click the window → About / Prawy przycisk na oknie → O programie
-      placeholder: 1.0.0-beta.4
+      placeholder: 1.0.0-beta.5
     validations:
       required: true
   - type: dropdown

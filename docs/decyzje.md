@@ -111,7 +111,7 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Program zamyka instalator, nie na odwrót:** gdy instalacja nie ruszy (np. odmowa uprawnień), RadioPyra działa dalej w starej wersji.
 * **Kopia przenośna, Linux, macOS:** informacja i link do strony (jak w F9.3).
 * **Przycisk zamiast linku (2026-12-31):** o nowej wersji mówi stały przycisk „Aktualizacja” w kolorze pyry, obok strzałki zwijania. Wcześniej był to link w górnej linii, na zmianę ze stroną i nazwą stacji, łatwy do przeoczenia. To jedyny kolorowy element klasycznego okna (por. D15) i znika po aktualizacji. Pasek tytułu należy do systemu, więc przycisku tam nie ma.
-* **Kliknięcie powiadomienia (Windows)** o nowej wersji otwiera okno aktualizacji, a każdego innego pokazuje okno programu, także schowane w zasobniku.
+* **Kliknięcie powiadomienia (Windows)** o nowej wersji otwiera okno aktualizacji, a każdego innego pokazuje okno programu, także schowane w zasobniku. Sprawdzone przez autora na prawdziwym powiadomieniu (2026-12-31).
 
 ## D18. Proxy (F6.8, 2026-12-23)
 
