@@ -168,7 +168,7 @@ Obraz DMG z commitu `239c1e2` uruchomiony 2026-12-27 na Macu z procesorem Apple 
 
 ## Kryterium 6: podpisane instalatory i automatyczna aktualizacja
 
-**Aktualizacja: spełniona na próbie** (2026-12-23, Windows 11). **Podpis kodu: czeka** na SignPath, czyli na publiczne repozytorium (`podpisywanie.pl.md`).
+**Aktualizacja: spełniona na próbie** (2026-12-23, Windows 11). **Podpis kodu: czeka** na odpowiedź SignPath, wniosek wysłany 2026-12-31 (`podpisywanie.pl.md`).
 
 Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i instalatorem „0.2.0” podpisana testowym kluczem, instalator budowany tym samym `radiopyra.iss`.
 

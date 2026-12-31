@@ -30,7 +30,7 @@ Podpis musi mieć **każdy** plik wykonywalny, który uruchamia się u użytkown
 ## Kroki (do zrobienia przez autora)
 
 1. ~~Upublicznić repozytorium~~ (zrobione 2026-12-27, D19).
-2. Złożyć wniosek: https://signpath.org/apply (gotowe teksty niżej).
+2. ~~Złożyć wniosek: https://signpath.org/apply~~ (wysłany 2026-12-31, teksty niżej; czekamy na odpowiedź).
 3. Po akceptacji, w SignPath:
    * w organizacji dodać zaufany system budowania **GitHub.com** i połączyć go z projektem `radiopyra`;
    * opcjonalnie zainstalować aplikację GitHub **SignPath** (https://github.com/apps/signpath) dla repozytorium;
