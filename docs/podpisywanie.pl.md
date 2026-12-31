@@ -120,7 +120,11 @@ Zaznacz zgodę na „Code of Conduct” i na przetwarzanie danych; zgoda na inne
 
 ## Gdyby SignPath odmówił
 
-* **Certum Open Source Code Signing w chmurze** (polski urząd, 49 € za rok, stan na 2026-12-30): dla osób prywatnych z projektem open source. Potrzebne: potwierdzenie tożsamości (zdjęcia dokumentu albo weryfikacja automatyczna), rachunek za media na swoje nazwisko i publiczna strona projektu, z której wynika związek z tą osobą. Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Podpisuje się na własnym komputerze przez SimplySign (kod z telefonu), więc wydanie dla Windows wymagałoby ręcznego kroku: `RADIOPYRA_SIGN` w `build-release.ps1`.
+* **Certum Open Source Code Signing** (polski urząd): tylko dla osób prywatnych z projektem open source, na rok. Ceny brutto ze sklepu Certum, stan na 2026-12-31:
+  * **w chmurze, 244,77 zł rocznie**: podpis przez SimplySign (kod z telefonu), bez sprzętu, do 5000 podpisów miesięcznie. Pierwszy wybór, gdy podpis ma być tylko do czasu przyjęcia przez SignPath;
+  * **zestaw z kartą i czytnikiem, 367,77 zł**, potem sam certyfikat na tę kartę 121,77 zł rocznie. Po dwóch latach wychodzi tyle samo co chmura, taniej dopiero od trzeciego.
+
+  Potrzebne: potwierdzenie tożsamości (automatyczne, w punkcie, u notariusza albo zdjęcia z dokumentem), rachunek za media na swoje nazwisko i publiczna strona projektu, z której wynika związek z tą osobą. Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Programu nie wolno udostępniać komercyjnie, bo Certum unieważni certyfikat. Podpisuje się na własnym komputerze, więc każde wydanie dla Windows wymagałoby ręcznego kroku: `RADIOPYRA_SIGN` w `build-release.ps1`.
 * **Azure Artifact Signing** (ok. 10 $ miesięcznie): osoby prywatne tylko z USA i Kanady, w UE wyłącznie firmy i organizacje.
 * **Microsoft Store (MSIX)**: podpis Microsoftu za darmo i bez ostrzeżeń, ale to osobna paczka i osobny sposób aktualizacji. Do rozważenia jako dodatek po 1.0.
 
