@@ -183,4 +183,6 @@ Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i i
 
 **Z 1.0.0-beta.1 na 1.0.0** (2026-12-27, ta sama metoda: osobna instalacja, lokalny serwer, klucz testowy, wersje udawane przez kompilację `dev`): zapowiedź pokazana, „Zaktualizuj teraz” podczas grania, po 11 s działa 1.0.0, stacja gra dalej, pobrany instalator usunięty.
 
-Niesprawdzone: instalacja „dla wszystkich użytkowników” (okno uprawnień Windows) i prawdziwa zapowiedź na radiopyra.com. Obie wejdą w próbę z wydanej wersji 1.0.0-beta.1 na 1.0.0.
+Prawdziwa aktualizacja jednym kliknięciem, z podpisaną zapowiedzią z radiopyra.com, zadziałała na zwykłej instalacji autora: z beta.2 na beta.3 (2026-12-30) i z beta.3 na beta.4 (2026-12-31, stare biblioteki FFmpeg zniknęły z folderu programu).
+
+Niesprawdzone: aktualizacja instalacji „dla wszystkich użytkowników” (okno uprawnień Windows).
