@@ -183,7 +183,7 @@ Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i i
 
 **Z 1.0.0-beta.1 na 1.0.0** (2026-12-27, ta sama metoda: osobna instalacja, lokalny serwer, klucz testowy, wersje udawane przez kompilację `dev`): zapowiedź pokazana, „Zaktualizuj teraz” podczas grania, po 11 s działa 1.0.0, stacja gra dalej, pobrany instalator usunięty.
 
-Prawdziwa aktualizacja jednym kliknięciem, z podpisaną zapowiedzią z radiopyra.com, zadziałała na zwykłej instalacji autora: z beta.2 na beta.3 (2026-12-30) i z beta.3 na beta.4 (2026-12-31, stare biblioteki FFmpeg zniknęły z folderu programu).
+Prawdziwa aktualizacja jednym kliknięciem, z podpisaną zapowiedzią z radiopyra.com, zadziałała na zwykłej instalacji autora: z beta.2 na beta.3 (2026-12-30), z beta.3 na beta.4 (2026-12-31, stare biblioteki FFmpeg zniknęły z folderu programu) i z beta.4 na beta.5 (2026-12-31).
 
 Windows Sandbox (2026-12-31, Windows 11 24H2 bez `VCRUNTIME140.dll`, Smart App Control wyłączony na czas próby, bo pliki nie mają jeszcze podpisu), opublikowane pliki 1.0.0-beta.4:
 
