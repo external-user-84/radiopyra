@@ -727,6 +727,10 @@ msgstr "Om RadioPyra"
 msgid "Zamknij RadioPyra"
 msgstr "Avsluta RadioPyra"
 
+#. Update
+msgid "Aktualizacja"
+msgstr "Uppdatering"
+
 #. search…
 msgid "szukaj…"
 msgstr "sök…"
@@ -979,10 +983,6 @@ msgstr "inte i databasen"
 msgid "Odtwarzanie"
 msgstr "Spelar"
 
-#. New RadioPyra version {v} is available – click to see it
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
-msgstr "Ny version: RadioPyra {v} – klicka för att se den"
-
 #. RadioPyra – internet radio
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – internetradio"
@@ -990,6 +990,10 @@ msgstr "RadioPyra – internetradio"
 #. RadioPyra {v} is available
 msgid "Dostępna nowa wersja RadioPyra {v}"
 msgstr "Ny version: RadioPyra {v}"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "Ny version: RadioPyra {v} – klicka för att se den"
 
 #. Downloading the station database…
 msgid "Pobieranie bazy stacji…"

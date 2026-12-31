@@ -108,24 +108,127 @@ pub fn session_locked() -> bool {
     false
 }
 
+/// Restore this window and bring it in front of other programs.
+#[cfg(windows)]
+pub fn to_front(window: &slint::Window) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SW_RESTORE, SetForegroundWindow, ShowWindow,
+    };
+    window.set_minimized(false);
+    if let Some(hwnd) = hwnd_of(window) {
+        unsafe {
+            ShowWindow(hwnd, SW_RESTORE);
+            SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub fn to_front(window: &slint::Window) {
+    window.set_minimized(false);
+    let _ = window.show();
+}
+
+#[cfg(windows)]
+fn hwnd_of(window: &slint::Window) -> Option<windows_sys::Win32::Foundation::HWND> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match window.window_handle().window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(h) => Some(h.hwnd.get() as _),
+        _ => None,
+    }
+}
+
+/// What a notification is about, and so what a click on it opens.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Notice {
+    /// A newer version of the program.
+    Update,
+    /// A song, or that the program was updated.
+    Other,
+}
+
+/// Slint's hidden window that owns the tray icon.
+#[cfg(windows)]
+fn tray_window() -> Option<windows_sys::Win32::Foundation::HWND> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetClassNameW;
+    imp::thread_windows().into_iter().find(|&h| {
+        let mut buf = [0u16; 64];
+        let n = unsafe { GetClassNameW(h, buf.as_mut_ptr(), buf.len() as i32) };
+        String::from_utf16_lossy(&buf[..n.max(0) as usize]) == "SlintSystemTrayWindow"
+    })
+}
+
+#[cfg(windows)]
+type NoticeHandler = std::rc::Rc<dyn Fn(Notice)>;
+
+#[cfg(windows)]
+thread_local! {
+    /// What the notification on the screen is about.
+    static SHOWN: std::cell::Cell<Notice> = const { std::cell::Cell::new(Notice::Other) };
+    static CLICKED: std::cell::RefCell<Option<NoticeHandler>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Call `clicked` when the user clicks a notification from `tray_notify`.
+#[cfg(windows)]
+pub fn on_notice_click(clicked: impl Fn(Notice) + 'static) {
+    CLICKED.with(|c| *c.borrow_mut() = Some(std::rc::Rc::new(clicked)));
+}
+
+/// Windows tells the tray icon's window about a click on a notification, and
+/// Slint only looks for clicks on the icon there, so our procedure gets the
+/// messages first. (Slint creates that window once the event loop runs.)
+#[cfg(windows)]
+fn watch_notices(tray: windows_sys::Win32::Foundation::HWND) {
+    use std::cell::Cell;
+    use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows_sys::Win32::UI::Shell::NIN_BALLOONUSERCLICK;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallWindowProcW, GWLP_WNDPROC, SetWindowLongPtrW, WM_APP, WNDPROC,
+    };
+
+    /// `WM_TRAYICON` in Slint's items/system_tray/windows.rs
+    const FROM_TRAY_ICON: u32 = WM_APP + 1;
+    thread_local! {
+        /// The window with our procedure, and the procedure it had.
+        static WATCHED: Cell<(isize, WNDPROC)> = const { Cell::new((0, None)) };
+    }
+    unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+        if msg == FROM_TRAY_ICON && (lp as u32 & 0xffff) == NIN_BALLOONUSERCLICK {
+            if let Some(clicked) = CLICKED.with(|c| c.borrow().clone()) {
+                clicked(SHOWN.get());
+            }
+            return 0;
+        }
+        unsafe { CallWindowProcW(WATCHED.get().1, hwnd, msg, wp, lp) }
+    }
+
+    if WATCHED.get().0 == tray as isize {
+        return;
+    }
+    let ours: unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT = proc;
+    let old = unsafe { SetWindowLongPtrW(tray, GWLP_WNDPROC, ours as usize as isize) };
+    WATCHED.set((tray as isize, unsafe {
+        std::mem::transmute::<isize, WNDPROC>(old)
+    }));
+}
+
+#[cfg(not(windows))]
+pub fn on_notice_click(_clicked: impl Fn(Notice) + 'static) {}
+
 /// Show a notification (a toast on Windows 10/11) from the tray icon:
 /// station name as the title, song as the text. Silent, and kept back by
 /// Windows during focus assist / quiet hours.
 #[cfg(windows)]
-pub fn tray_notify(title: &str, text: &str) {
+pub fn tray_notify(title: &str, text: &str, about: Notice) {
     use windows_sys::Win32::UI::Shell::{
         NIF_INFO, NIIF_NONE, NIIF_NOSOUND, NIIF_RESPECT_QUIET_TIME, NIM_MODIFY, NOTIFYICONDATAW,
         Shell_NotifyIconW,
     };
-    use windows_sys::Win32::UI::WindowsAndMessaging::GetClassNameW;
 
-    let Some(tray) = imp_windows().into_iter().find(|&h| {
-        let mut buf = [0u16; 64];
-        let n = unsafe { GetClassNameW(h, buf.as_mut_ptr(), buf.len() as i32) };
-        String::from_utf16_lossy(&buf[..n.max(0) as usize]) == "SlintSystemTrayWindow"
-    }) else {
-        return;
-    };
+    let Some(tray) = tray_window() else { return };
+    watch_notices(tray);
+    SHOWN.set(about);
     fn copy(dst: &mut [u16], s: &str) {
         let w: Vec<u16> = s.encode_utf16().take(dst.len() - 1).collect();
         dst[..w.len()].copy_from_slice(&w);
@@ -145,7 +248,7 @@ pub fn tray_notify(title: &str, text: &str) {
 /// (`org.freedesktop.Notifications` on the session bus). Each one replaces
 /// the previous, so song changes do not pile up.
 #[cfg(target_os = "linux")]
-pub fn tray_notify(title: &str, text: &str) {
+pub fn tray_notify(title: &str, text: &str, _about: Notice) {
     use std::sync::atomic::{AtomicU32, Ordering};
     static LAST: AtomicU32 = AtomicU32::new(0);
     // the text (not the title) may hold markup such as links there: song
@@ -186,12 +289,7 @@ pub fn tray_notify(title: &str, text: &str) {
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
-pub fn tray_notify(_title: &str, _text: &str) {}
-
-#[cfg(windows)]
-fn imp_windows() -> Vec<windows_sys::Win32::Foundation::HWND> {
-    imp::thread_windows()
-}
+pub fn tray_notify(_title: &str, _text: &str, _about: Notice) {}
 
 /// Whether a screen point lies on one of the connected monitors, so a saved
 /// window position from a since-removed second screen is not restored
@@ -275,7 +373,6 @@ pub fn run_outside_event_after(_ms: u32, f: impl FnOnce() + 'static) {
 /// Returns `false` while the native window does not exist yet.
 #[cfg(windows)]
 pub fn hook_right_click(window: &slint::Window, on_right: std::rc::Rc<dyn Fn(f32, f32)>) -> bool {
-    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use std::cell::RefCell;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -305,14 +402,9 @@ pub fn hook_right_click(window: &slint::Window, on_right: std::rc::Rc<dyn Fn(f32
         }
     }
 
-    let slint_handle = window.window_handle();
-    let Ok(handle) = slint_handle.window_handle() else {
+    let Some(hwnd) = hwnd_of(window) else {
         return false;
     };
-    let RawWindowHandle::Win32(h) = handle.as_raw() else {
-        return false;
-    };
-    let hwnd = h.hwnd.get() as HWND;
     if OLD.with(|o| o.borrow().is_some()) {
         return true;
     }

@@ -727,6 +727,10 @@ msgstr "バージョン情報"
 msgid "Zamknij RadioPyra"
 msgstr "RadioPyraを終了"
 
+#. Update
+msgid "Aktualizacja"
+msgstr "更新"
+
 #. search…
 msgid "szukaj…"
 msgstr "検索…"
@@ -979,10 +983,6 @@ msgstr "データベース外"
 msgid "Odtwarzanie"
 msgstr "再生中"
 
-#. New RadioPyra version {v} is available – click to see it
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
-msgstr "RadioPyraの新しいバージョン{v}があります – クリックして表示"
-
 #. RadioPyra – internet radio
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – インターネットラジオ"
@@ -990,6 +990,10 @@ msgstr "RadioPyra – インターネットラジオ"
 #. RadioPyra {v} is available
 msgid "Dostępna nowa wersja RadioPyra {v}"
 msgstr "RadioPyra {v}が公開されました"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "RadioPyraの新しいバージョン{v}があります – クリックして表示"
 
 #. Downloading the station database…
 msgid "Pobieranie bazy stacji…"

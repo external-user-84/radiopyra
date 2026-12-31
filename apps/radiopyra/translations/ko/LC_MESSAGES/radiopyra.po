@@ -727,6 +727,10 @@ msgstr "RadioPyra 정보"
 msgid "Zamknij RadioPyra"
 msgstr "RadioPyra 종료"
 
+#. Update
+msgid "Aktualizacja"
+msgstr "업데이트"
+
 #. search…
 msgid "szukaj…"
 msgstr "검색…"
@@ -979,10 +983,6 @@ msgstr "데이터베이스에 없음"
 msgid "Odtwarzanie"
 msgstr "재생 중"
 
-#. New RadioPyra version {v} is available – click to see it
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
-msgstr "RadioPyra 새 버전 {v} 출시 – 클릭하여 보기"
-
 #. RadioPyra – internet radio
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – 인터넷 라디오"
@@ -990,6 +990,10 @@ msgstr "RadioPyra – 인터넷 라디오"
 #. RadioPyra {v} is available
 msgid "Dostępna nowa wersja RadioPyra {v}"
 msgstr "RadioPyra {v} 출시"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "RadioPyra 새 버전 {v} 출시 – 클릭하여 보기"
 
 #. Downloading the station database…
 msgid "Pobieranie bazy stacji…"

@@ -98,7 +98,7 @@ pub fn open(main: Weak<MainWindow>, release: Release) {
         && let Some(d) = d.upgrade()
         && d.window().is_visible()
     {
-        let _ = d.show();
+        crate::titlebar::to_front(d.window());
         return;
     }
     let Ok(dlg) = UpdateDialog::new() else { return };
@@ -172,6 +172,13 @@ pub fn open(main: Weak<MainWindow>, release: Release) {
         }
     });
     let _ = dlg.show();
+    // also when a click on the notification opens it behind other programs
+    let dw = dlg.as_weak();
+    slint::Timer::single_shot(Duration::from_millis(50), move || {
+        if let Some(d) = dw.upgrade() {
+            crate::titlebar::to_front(d.window());
+        }
+    });
     DLG.with(|d| *d.borrow_mut() = Some(dlg));
 }
 
@@ -179,13 +186,27 @@ pub fn open(main: Weak<MainWindow>, release: Release) {
 /// version, which cannot be installed.
 #[cfg(debug_assertions)]
 pub fn open_example(main: Weak<MainWindow>) {
+    open(main, example());
+}
+
+/// `--open update-notice`: its button and notification, once the tray icon
+/// is there.
+#[cfg(debug_assertions)]
+pub fn announce_example(main: Weak<MainWindow>) {
+    slint::Timer::single_shot(Duration::from_secs(2), move || {
+        if let Some(ui) = main.upgrade() {
+            crate::announce_release(&ui, example());
+        }
+    });
+}
+
+#[cfg(debug_assertions)]
+fn example() -> Release {
     let example = serde_json::json!({
         "version": "9.9.9", "date": "2030-01-01", "page": "https://radiopyra.com/pobierz",
         "notes": { "pl": "- Przykład", "en": "- Example" },
     });
-    if let Ok(release) = serde_json::from_value(example) {
-        open(main, release);
-    }
+    serde_json::from_value(example).expect("the example is a release")
 }
 
 fn download(

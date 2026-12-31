@@ -71,7 +71,7 @@ Gotowe tłumaczenie chętnie dołączymy do programu: prześlij plik w [zgłosze
 
 ## Aktualizacje
 
-Baza stacji odświeża się sama. Gdy wyjdzie nowa wersja programu, RadioPyra ją zapowie. Na Windowsie, w kopii z instalatora, wystarczy „Zaktualizuj teraz”; w pozostałych przypadkach okno prowadzi do strony pobierania. Ulubione i ustawienia zostają. Oba sprawdzenia wyłączysz w Opcje → Ogólne.
+Baza stacji odświeża się sama. Gdy wyjdzie nowa wersja programu, w prawym górnym rogu okna pojawi się pomarańczowy przycisk „Aktualizacja”, a raz także powiadomienie. Na Windowsie, w kopii z instalatora, wystarczy „Zaktualizuj teraz”; w pozostałych przypadkach okno prowadzi do strony pobierania. Ulubione i ustawienia zostają. Oba sprawdzenia wyłączysz w Opcje → Ogólne.
 
 ## Gdy coś nie działa
 

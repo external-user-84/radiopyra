@@ -71,7 +71,7 @@ We will gladly add a finished translation to the program: send the file in an [i
 
 ## Updates
 
-The station database refreshes by itself. When a new version of the program is out, RadioPyra tells you. On Windows, in a copy set up by the installer, "Update now" does the rest; otherwise the window leads to the download page. Favorites and settings stay. Both checks can be turned off in Options → General.
+The station database refreshes by itself. When a new version of the program is out, an orange "Update" button appears in the top right corner of the window, and once also a notification. On Windows, in a copy set up by the installer, "Update now" does the rest; otherwise the window leads to the download page. Favorites and settings stay. Both checks can be turned off in Options → General.
 
 ## When something does not work
 

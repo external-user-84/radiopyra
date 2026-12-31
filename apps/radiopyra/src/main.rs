@@ -40,6 +40,7 @@ use radiopyra_stations::model::Station;
 use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 
 use stations_model::StationsModel;
+use titlebar::Notice;
 
 slint::include_modules!();
 
@@ -320,6 +321,8 @@ fn main() -> Result<(), slint::PlatformError> {
             Some("songs") => ui.invoke_show_songs(),
             #[cfg(debug_assertions)]
             Some("update-example") => updater::open_example(ui.as_weak()),
+            #[cfg(debug_assertions)]
+            Some("update-notice") => updater::announce_example(ui.as_weak()),
             Some("update") => updater::check_now(ui.as_weak(), |text| println!("{text}")),
             Some("eq") => ui.invoke_open_eq(),
             Some("favmenu") => ui.invoke_request_menu(0),
@@ -561,16 +564,15 @@ fn wire_callbacks(ui: &MainWindow) {
     });
 
     let weak = ui.as_weak();
-    ui.on_open_link(move || {
-        let link = STATE.with(|s| s.borrow().rotated_link.clone());
-        if link.as_deref() == Some(UPDATE_LINK) {
-            let release = STATE.with(|s| s.borrow().new_release.clone());
-            if let (Some(ui), Some(release)) = (weak.upgrade(), release) {
-                updater::open(ui.as_weak(), release);
-            }
-            return;
+    ui.on_open_update(move || {
+        let release = STATE.with(|s| s.borrow().new_release.clone());
+        if let Some(release) = release {
+            updater::open(weak.clone(), release);
         }
-        if let Some(url) = link
+    });
+
+    ui.on_open_link(|| {
+        if let Some(url) = STATE.with(|s| s.borrow().rotated_link.clone())
             && (url.starts_with("http://") || url.starts_with("https://"))
         {
             let _ = open::that_detached(url);
@@ -909,6 +911,7 @@ fn open_piwnica(ui: &MainWindow) {
             titlebar::tray_notify(
                 "RadioPyra",
                 &tr!("Zaktualizowano do wersji {v}.", v = version),
+                Notice::Other,
             );
         });
     }
@@ -993,6 +996,7 @@ fn language_changed(ui: &MainWindow) {
         ui.set_status_text(tr!("Zatrzymano").into());
     }
     update_info_line(ui);
+    show_update_button(ui);
     refresh_lists(ui);
     update_filter_menus(ui);
     dialogs::sync_language();
@@ -1417,9 +1421,6 @@ fn on_second(ui: &MainWindow) {
     }
 }
 
-/// The top line's link to the window with the new version.
-const UPDATE_LINK: &str = "radiopyra:update";
-
 /// The top line cycles through the station's home page (as a link), the
 /// station name and the current track.
 fn update_info_line(ui: &MainWindow) {
@@ -1431,18 +1432,8 @@ fn update_info_line(ui: &MainWindow) {
         )
     });
     let track = ui.get_track_title().to_string();
-    let release = STATE.with(|s| s.borrow().new_release.clone());
     // (text, link)
     let mut items: Vec<(String, Option<String>)> = Vec::new();
-    if let Some(r) = release {
-        items.push((
-            crate::tr!(
-                "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć",
-                v = r.version
-            ),
-            Some(UPDATE_LINK.to_string()),
-        ));
-    }
     if let Some(h) = home {
         items.push((h.clone(), Some(h)));
     }
@@ -1553,8 +1544,8 @@ fn watch_app_updates(ui: &MainWindow) {
     std::mem::forget(timer);
 }
 
-/// Show a newer release in the top line, and once per version as a
-/// notification with what is new.
+/// Show the button for a newer release, and once per version a notification
+/// with what is new. A click on either opens the window with the update.
 pub(crate) fn announce_release(ui: &MainWindow, release: radiopyra_app::app_update::Release) {
     let first_time = STATE.with(|s| {
         let s = s.borrow();
@@ -1571,15 +1562,34 @@ pub(crate) fn announce_release(ui: &MainWindow, release: radiopyra_app::app_upda
         titlebar::tray_notify(
             &crate::tr!("Dostępna nowa wersja RadioPyra {v}", v = release.version),
             &notes,
+            Notice::Update,
         );
     }
-    STATE.with(|s| {
-        let mut s = s.borrow_mut();
-        s.new_release = Some(release);
-        // show it right away
-        s.rotate_step = 0;
-    });
-    update_info_line(ui);
+    STATE.with(|s| s.borrow_mut().new_release = Some(release));
+    show_update_button(ui);
+}
+
+fn show_update_button(ui: &MainWindow) {
+    if let Some(version) = STATE.with(|s| Some(s.borrow().new_release.as_ref()?.version.clone())) {
+        ui.set_update_tip(
+            crate::tr!(
+                "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć",
+                v = version
+            )
+            .into(),
+        );
+    }
+}
+
+/// A click on one of our notifications (Windows).
+fn notice_clicked(ui: &MainWindow, about: Notice) {
+    match about {
+        Notice::Update => ui.invoke_open_update(),
+        Notice::Other => {
+            show_window(ui);
+            sync_tray(ui);
+        }
+    }
 }
 
 /// First start: there is no station database yet, so download it. Without
@@ -2492,7 +2502,7 @@ fn add_song(title: &str) {
         } else {
             &station
         };
-        titlebar::tray_notify(heading, title);
+        titlebar::tray_notify(heading, title, Notice::Other);
     }
     dialogs::refresh_songs();
 }
@@ -2808,6 +2818,12 @@ fn create_tray(ui: &MainWindow) {
     tray.set_fav_groups(ui.get_fav_groups());
     TRAY.with(|t| *t.borrow_mut() = Some(tray));
     sync_tray(ui);
+    let w = ui.as_weak();
+    titlebar::on_notice_click(move |about| {
+        if let Some(ui) = w.upgrade() {
+            notice_clicked(&ui, about);
+        }
+    });
 }
 
 fn hide_to_tray(ui: &MainWindow) {

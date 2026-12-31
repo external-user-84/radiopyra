@@ -721,6 +721,10 @@ msgstr ""
 msgid "Zamknij RadioPyra"
 msgstr ""
 
+#. Update
+msgid "Aktualizacja"
+msgstr ""
+
 #. search…
 msgid "szukaj…"
 msgstr ""
@@ -973,16 +977,16 @@ msgstr ""
 msgid "Odtwarzanie"
 msgstr ""
 
-#. New RadioPyra version {v} is available – click to see it
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
-msgstr ""
-
 #. RadioPyra – internet radio
 msgid "RadioPyra – radio internetowe"
 msgstr ""
 
 #. RadioPyra {v} is available
 msgid "Dostępna nowa wersja RadioPyra {v}"
+msgstr ""
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
 msgstr ""
 
 #. Downloading the station database…

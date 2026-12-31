@@ -727,6 +727,10 @@ msgstr "关于"
 msgid "Zamknij RadioPyra"
 msgstr "退出 RadioPyra"
 
+#. Update
+msgid "Aktualizacja"
+msgstr "更新"
+
 #. search…
 msgid "szukaj…"
 msgstr "搜索…"
@@ -979,10 +983,6 @@ msgstr "不在数据库中"
 msgid "Odtwarzanie"
 msgstr "正在播放"
 
-#. New RadioPyra version {v} is available – click to see it
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
-msgstr "RadioPyra 新版本 {v} 已发布，点击查看"
-
 #. RadioPyra – internet radio
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – 网络电台"
@@ -990,6 +990,10 @@ msgstr "RadioPyra – 网络电台"
 #. RadioPyra {v} is available
 msgid "Dostępna nowa wersja RadioPyra {v}"
 msgstr "RadioPyra 新版本 {v} 已发布"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "RadioPyra 新版本 {v} 已发布，点击查看"
 
 #. Downloading the station database…
 msgid "Pobieranie bazy stacji…"

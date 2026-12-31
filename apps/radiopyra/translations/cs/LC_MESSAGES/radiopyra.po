@@ -727,6 +727,10 @@ msgstr "O programu"
 msgid "Zamknij RadioPyra"
 msgstr "Ukončit RadioPyra"
 
+#. Update
+msgid "Aktualizacja"
+msgstr "Aktualizace"
+
 #. search…
 msgid "szukaj…"
 msgstr "hledat…"
@@ -979,10 +983,6 @@ msgstr "mimo databázi"
 msgid "Odtwarzanie"
 msgstr "Přehrávání"
 
-#. New RadioPyra version {v} is available – click to see it
-msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
-msgstr "Je tu nová verze RadioPyra {v} – zobrazíte ji kliknutím"
-
 #. RadioPyra – internet radio
 msgid "RadioPyra – radio internetowe"
 msgstr "RadioPyra – internetové rádio"
@@ -990,6 +990,10 @@ msgstr "RadioPyra – internetové rádio"
 #. RadioPyra {v} is available
 msgid "Dostępna nowa wersja RadioPyra {v}"
 msgstr "K dispozici je RadioPyra {v}"
+
+#. New RadioPyra version {v} is available – click to see it
+msgid "Dostępna nowa wersja RadioPyra {v} – kliknij, aby zobaczyć"
+msgstr "Je tu nová verze RadioPyra {v} – zobrazíte ji kliknutím"
 
 #. Downloading the station database…
 msgid "Pobieranie bazy stacji…"

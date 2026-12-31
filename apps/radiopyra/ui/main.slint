@@ -363,6 +363,38 @@ component SmallIconButton inherits Rectangle {
     touch := TouchArea { clicked => { root.clicked(); } }
 }
 
+// A newer version is out: the amber of the pyra, unlike anything else here.
+component UpdateButton inherits Rectangle {
+    in property <string> text;
+    in property <string> tip;
+    callback clicked;
+    width: label.preferred-width + 20px;
+    height: 19px;
+    border-radius: 9.5px;
+    border-width: 1px;
+    border-color: #b06a10;
+    background: touch.pressed ? #e39a2b : touch.has-hover ? #ffcb73 : #f7b54b;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-description: root.tip;
+    accessible-action-default => { root.clicked(); }
+
+    label := Text {
+        text: root.text;
+        color: #3d1000;
+        font-size: 11px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Tooltip { text: @markdown("\{root.tip}"); }
+}
+
 // ------------------------------------------------------------------ window
 
 export component MainWindow inherits Window {
@@ -400,6 +432,9 @@ export component MainWindow inherits Window {
     in property <string> track-title;
     in property <string> rotated-text;
     in property <bool> rotated-is-link;
+    // a newer version is out: what its button says when pointed at
+    in property <string> update-tip;
+    callback open-update();
     // built-in ones, and the files in the user's translations folder
     in property <[LanguageEntry]> languages;
     in property <[LanguageEntry]> own-languages;
@@ -720,7 +755,7 @@ export component MainWindow inherits Window {
             // ---------------------------------------------- top info line
             info := Text {
                 x: 11px; y: 5px;
-                width: 430px; height: 15px;
+                width: (update.visible ? update.x - 8px : 441px) - self.x; height: 15px;
                 text: root.rotated-text;
                 color: root.rotated-is-link ? Theme.link : Theme.text;
                 vertical-alignment: center;
@@ -728,19 +763,27 @@ export component MainWindow inherits Window {
             }
             if root.rotated-is-link: Rectangle {
                 x: 11px; y: 19px;
-                width: min(info.preferred-width, 430px);
+                width: min(info.preferred-width, info.width);
                 height: 1px;
                 background: Theme.link;
             }
             TouchArea {
                 x: 11px; y: 5px;
-                width: min(info.preferred-width, 430px); height: 15px;
+                width: min(info.preferred-width, info.width); height: 15px;
                 mouse-cursor: root.rotated-is-link ? MouseCursor.pointer : MouseCursor.default;
                 clicked => {
                     if root.rotated-is-link {
                         root.open-link();
                     }
                 }
+            }
+
+            update := UpdateButton {
+                x: 458px - self.width; y: 3px;
+                visible: root.update-tip != "";
+                text: @tr("Aktualizacja");
+                tip: root.update-tip;
+                clicked => { root.open-update(); }
             }
 
             SmallIconButton {
