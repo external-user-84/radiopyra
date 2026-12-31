@@ -56,7 +56,7 @@ Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 | Privacy Policy URL | `https://radiopyra.com/en/privacy` |
 | Wikipedia URL | puste |
 | Category * | `Audio` |
-| Maintainer Type | osoba prywatna (najbliższa pozycja z listy) |
+| Maintainer Type | `Individual maintainer(s)` |
 | Build System * | `GitHub Actions` |
 | First Name, Last Name * | imię i nazwisko; na nie powstanie konto w SignPath |
 | Email * | adres do konta i powiadomień, np. adres kontaktowy projektu |
@@ -74,7 +74,7 @@ Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 
 **Reputation \***
 
-> RadioPyra is a young project: the first public beta came out on 27 December 2026 and two more followed the same week, so there is no press coverage yet. Everything can be verified: the whole development history is public, all releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS and with published checksums, and the station database is rebuilt and signed every night. The program and its website are available in 17 languages. Download statistics: https://github.com/external-user-84/radiopyra/releases. We apply this early because Smart App Control in Windows 11 blocks unsigned programs completely, so without a signature some users cannot even try it.
+> RadioPyra is a young project: the first public beta came out on 27 December 2026 and three more followed by 31 December, so there is no press coverage yet. Everything can be verified: the whole development history is public, all releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS and with published checksums, and the station database is rebuilt and signed every night. The program and its website are available in 17 languages. Download statistics: https://github.com/external-user-84/radiopyra/releases. We apply this early because Smart App Control in Windows 11 blocks unsigned programs completely, so without a signature some users cannot even try it.
 
 To pole jest naszym słabym punktem: SignPath pyta w nim o popularność, a projekt ma parę dni. Warto dopisać to, co przybędzie: gwiazdki, wątki na forach, artykuły (np. wpis na LinkedInie). Liczb pobrań lepiej nie podawać wprost, bo część to nasze własne testy i automaty.
 
