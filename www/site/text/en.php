@@ -143,7 +143,6 @@ return [
             'head' => 'Windows or macOS warns you on the first start',
             'text' => [
                 'The files do not have a publisher’s signature yet, and then the systems ask if you are sure. On Windows click “More info”, then “Run anyway”. On a Mac open System Settings, Privacy & Security, and click “Open Anyway”.',
-                'We are applying to SignPath Foundation, which signs open source projects free of charge.',
             ],
             'link' => 'Code signing policy',
         ],

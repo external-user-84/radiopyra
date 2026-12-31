@@ -141,7 +141,6 @@ return [
             'head' => 'Windows eller macOS advarer deg ved første oppstart',
             'text' => [
                 'Filene har ikke noen utgiversignatur ennå, og da spør systemet om du er sikker. I Windows klikker du på «Mer informasjon» og deretter på «Kjør likevel». På en Mac åpner du Systeminnstillinger, Personvern og sikkerhet, og klikker på «Åpne likevel».',
-                'Vi søker om signering hos SignPath Foundation, som signerer prosjekter med åpen kildekode gratis.',
             ],
             'link' => 'Retningslinjer for kodesignering',
         ],

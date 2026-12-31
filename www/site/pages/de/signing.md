@@ -1,8 +1,6 @@
 # Richtlinie zur Codesignatur
 
-Die Dateien sind noch nicht signiert: Diese Richtlinie gilt, sobald die SignPath Foundation das Projekt angenommen hat.
-
-Kostenlose Codesignatur bereitgestellt von [SignPath.io](https://about.signpath.io/), Zertifikat von der [SignPath Foundation](https://signpath.org/).
+Die Dateien sind noch nicht signiert: Diese Richtlinie gilt ab der ersten signierten Version.
 
 ## Was signiert wird
 
@@ -12,9 +10,9 @@ Kostenlose Codesignatur bereitgestellt von [SignPath.io](https://about.signpath.
 ## Team und Rollen
 
 * Committer und Reviewer: [Jakub Górny und Mitwirkende](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Freigabe (jeder einzelnen Signaturanfrage in SignPath): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
+* Freigabe (jeder einzelnen Signaturanfrage): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
 
-Alle Mitglieder des Teams verwenden für GitHub und SignPath eine Multi-Faktor-Authentifizierung.
+Alle Mitglieder des Teams verwenden für GitHub eine Multi-Faktor-Authentifizierung.
 
 ## Datenschutz
 

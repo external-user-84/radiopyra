@@ -1,8 +1,6 @@
 # 코드 서명 정책
 
-파일에는 아직 서명이 없습니다. 이 정책은 SignPath Foundation이 프로젝트를 승인하는 즉시 적용됩니다.
-
-무료 코드 서명은 [SignPath.io](https://about.signpath.io/)에서, 인증서는 [SignPath Foundation](https://signpath.org/)에서 제공합니다.
+파일에는 아직 서명이 없습니다. 이 정책은 서명된 첫 번째 릴리스부터 적용됩니다.
 
 ## 서명 대상
 
@@ -12,9 +10,9 @@
 ## 팀과 역할
 
 * 커미터 및 검토자: [Jakub Górny 및 기여자](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* 승인자(SignPath에서 서명 요청을 하나하나 승인): Jakub Górny([external-user-84](https://github.com/external-user-84)).
+* 승인자(서명 요청을 하나하나 승인): Jakub Górny([external-user-84](https://github.com/external-user-84)).
 
-모든 팀원은 GitHub와 SignPath에서 다단계 인증을 사용합니다.
+모든 팀원은 GitHub에서 다단계 인증을 사용합니다.
 
 ## 개인정보 처리방침
 

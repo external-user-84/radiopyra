@@ -1,6 +1,39 @@
-# Podpisywanie programu na Windows (SignPath Foundation)
+# Podpisywanie programu na Windows
 
-Decyzja D13: program, deinstalator i instalator podpisuje bezpłatnie SignPath Foundation (program dla projektów open source). Wydawca w okienkach Windows: „SignPath Foundation”. Polityka podpisywania: [`CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md).
+Pliki nie są jeszcze podpisane. Polityka podpisywania: [`CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md).
+
+## Stan po odmowie SignPath (2026-12-31)
+
+Decyzja D13 zakładała bezpłatny podpis od SignPath Foundation. 31 grudnia 2026 przyszła odmowa: projekt jest za mało znany. Zastrzeżeń do programu ani do sposobu budowania nie ma. SignPath patrzy na gwiazdki, forki i współtwórców na GitHubie, artykuły, dyskusje (Reddit, Stack Overflow, YouTube) i dłuższą aktywność. Wniosek można złożyć ponownie, gdy projekt będzie bardziej rozpoznawalny.
+
+| Droga | Koszt | Czy dla nas |
+|---|---|---|
+| **Certum Open Source w chmurze** | 244,77 zł rocznie | tak, od razu; opis niżej |
+| SignPath Foundation, drugi raz | 0 zł | później, gdy projekt będzie bardziej znany |
+| OSSign (ossign.org, Szwecja) | 0 zł | najwcześniej latem 2027: wymaga co najmniej 6 miesięcy aktywności i społeczności, a teraz nie przyjmuje wniosków |
+| Płatny SignPath | od 500 USD rocznie | nie: certyfikat wystawiają tylko zarejestrowanym organizacjom |
+| Azure Artifact Signing | ok. 10 USD miesięcznie | nie: osoby prywatne tylko z USA i Kanady |
+| Microsoft Store (MSIX) | 0 zł | jako dodatek po 1.0: podpis Microsoftu, bez ostrzeżeń, ale osobna paczka i osobny sposób aktualizacji |
+
+## Certum Open Source Code Signing
+
+Polski urząd, certyfikat tylko dla osób prywatnych z projektem open source, na rok. Ceny brutto ze sklepu Certum, stan na 2026-12-31:
+
+* **w chmurze, 244,77 zł rocznie**: podpis przez SimplySign (kod z telefonu), bez sprzętu, do 5000 podpisów miesięcznie. Pierwszy wybór;
+* **zestaw z kartą i czytnikiem, 367,77 zł**, potem sam certyfikat na tę kartę 121,77 zł rocznie. Po dwóch latach wychodzi tyle samo co chmura, taniej dopiero od trzeciego. Karta działa tylko na własnym komputerze.
+
+Potrzebne: potwierdzenie tożsamości (automatyczne, w punkcie, u notariusza albo zdjęcia z dokumentem), rachunek za media na swoje nazwisko i publiczna strona projektu, z której wynika związek z tą osobą (`https://github.com/external-user-84/radiopyra`). Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Programu nie wolno udostępniać komercyjnie, bo Certum unieważni certyfikat.
+
+### Jak podpisywać
+
+Trzy pliki w dwóch krokach, bo podpisany program i deinstalator wchodzą do środka instalatora. Są dwa sposoby:
+
+1. **W GitHub Actions** (zalecany): pliki dalej powstają tylko w `release.yml`, a potwierdzenie pochodzenia (D22) obejmuje podpisane pliki. Certum nie ma na to własnego narzędzia. Robi to `ssign` (https://github.com/Le-Syl21/ssign, MIT, Rust), nieoficjalny klient SimplySign. Wymaga zapisania w GitHubie stałego klucza do kodów jednorazowych: kto ma ten klucz i adres e-mail konta, może podpisywać w imieniu autora. Dlatego:
+   * sekrety tylko w środowisku `signing` z wymaganą zgodą autora (Settings → Environments → Required reviewers), nigdy jako zwykłe sekrety repozytorium. Wpisuje je autor;
+   * narzędzie w ustalonej wersji, zbudowane ze źródeł, po przejrzeniu kodu;
+   * przed użyciem sprawdzić w regulaminie Certum, czy wolno podpisywać automatycznie;
+   * gdyby klucz wyciekł: nowy kod QR w SimplySign, a w razie nadużycia unieważnienie certyfikatu.
+2. **Na własnym komputerze**: `RADIOPYRA_SIGN` w `build-release.ps1` i SimplySign Desktop, kod z telefonu przy każdym wydaniu. Klucz nie opuszcza telefonu, ale pliki dla Windows nie powstają wtedy w GitHubie i nie mają potwierdzenia pochodzenia.
 
 ## Co daje podpis, a czego nie
 
@@ -17,20 +50,24 @@ Podpis musi mieć **każdy** plik wykonywalny, który uruchamia się u użytkown
 | `uninst-*.exe` | deinstalator z Inno Setup. Instalator rozpakowuje ten sam plik do folderu tymczasowego i z niego działa, więc bez podpisu zatrzyma się zaraz po starcie |
 | `RadioPyra-<wersja>-setup.exe` | instalator |
 
-## Warunki SignPath Foundation
+## SignPath Foundation: przy ponownym wniosku
+
+Do użycia, gdy projekt będzie bardziej znany. Kroki podpisywania przez SignPath są w `release.yml`, wyłączone, dopóki nie ma zmiennej `SIGNPATH_ORGANIZATION_ID`. Wydawca w okienkach Windows: „SignPath Foundation”.
+
+### Warunki
 
 * Publiczne repozytorium na licencji OSI (GPL-3.0 ✓) ✓ (od 2026-12-27, D19).
 * Pliki budowane wyłącznie przez GitHub Actions na maszynach GitHuba ✓ (`release.yml`).
 * Brak kodu zamkniętego ✓. Podpisujemy tylko to, co sami budujemy ze źródeł.
 * Program był już wydany w takiej postaci, w jakiej ma być podpisywany (publiczne bety na GitHubie) ✓.
-* Strona pobierania wspomina o SignPath Foundation ✓ (https://radiopyra.com/en/download).
+* Strona pobierania wspomina o SignPath Foundation: wzmianki usunięte po odmowie, przywrócić przed nowym wnioskiem (stare teksty w 17 językach są w commicie `b79bb82`, tak samo w `CODE_SIGNING_POLICY.md`).
 * Uwierzytelnianie dwuskładnikowe (2FA) na GitHubie i w SignPath dla wszystkich członków zespołu.
 * Strona „Code signing policy” podlinkowana na stronie projektu i przy pobieraniu ✓ (README i https://radiopyra.com/en/code-signing).
 
-## Kroki (do zrobienia przez autora)
+### Kroki (do zrobienia przez autora)
 
 1. ~~Upublicznić repozytorium~~ (zrobione 2026-12-27, D19).
-2. ~~Złożyć wniosek: https://signpath.org/apply~~ (wysłany 2026-12-31, teksty niżej; czekamy na odpowiedź).
+2. ~~Złożyć wniosek: https://signpath.org/apply~~ (wysłany i odrzucony 2026-12-31, teksty niżej).
 3. Po akceptacji, w SignPath:
    * w organizacji dodać zaufany system budowania **GitHub.com** i połączyć go z projektem `radiopyra`;
    * opcjonalnie zainstalować aplikację GitHub **SignPath** (https://github.com/apps/signpath) dla repozytorium;
@@ -43,7 +80,7 @@ Podpis musi mieć **każdy** plik wykonywalny, który uruchamia się u użytkown
 
 Od tej chwili każde wydanie (tag `v*` lub ręczne uruchomienie Release dla Windows) wysyła do SignPath najpierw program z deinstalatorem, potem instalator: dwa żądania na wydanie. Zasada `release-signing` wymaga zatwierdzenia każdego żądania w SignPath (e-mail od SignPath → „Approve”); przebieg czeka na to do godziny. Bez zmiennej `SIGNPATH_ORGANIZATION_ID` pliki budują się bez podpisu, jak dotąd.
 
-## Teksty do wniosku
+### Teksty do wniosku
 
 Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 
@@ -76,11 +113,11 @@ Formularz jest po angielsku. Pola z gwiazdką są obowiązkowe.
 
 > RadioPyra is a young project: the first public beta came out on 27 December 2026 and three more followed by 31 December, so there is no press coverage yet. Everything can be verified: the whole development history is public, all releases are built by GitHub Actions from the public source code, with tests on Windows, Linux and macOS and with published checksums, and the station database is rebuilt and signed every night. The program and its website are available in 17 languages. Download statistics: https://github.com/external-user-84/radiopyra/releases. We apply this early because Smart App Control in Windows 11 blocks unsigned programs completely, so without a signature some users cannot even try it.
 
-To pole jest naszym słabym punktem: SignPath pyta w nim o popularność, a projekt ma parę dni. Warto dopisać to, co przybędzie: gwiazdki, wątki na forach, artykuły (np. wpis na LinkedInie). Liczb pobrań lepiej nie podawać wprost, bo część to nasze własne testy i automaty.
+To pole zdecydowało o odmowie: SignPath pyta w nim o popularność, a projekt miał parę dni. Przy nowym wniosku trzeba dopisać to, co przybędzie: gwiazdki, wątki na forach, artykuły (np. wpis na LinkedInie). Liczb pobrań lepiej nie podawać wprost, bo część to nasze własne testy i automaty.
 
 Zaznacz zgodę na „Code of Conduct” i na przetwarzanie danych; zgoda na inne wiadomości („other communications”) nie jest potrzebna.
 
-## Konfiguracje artefaktów
+### Konfiguracje artefaktów
 
 `app` – ZIP z artefaktu GitHuba: program i deinstalator:
 
@@ -117,16 +154,6 @@ Zaznacz zgodę na „Code of Conduct” i na przetwarzanie danych; zgoda na inne
   </zip-file>
 </artifact-configuration>
 ```
-
-## Gdyby SignPath odmówił
-
-* **Certum Open Source Code Signing** (polski urząd): tylko dla osób prywatnych z projektem open source, na rok. Ceny brutto ze sklepu Certum, stan na 2026-12-31:
-  * **w chmurze, 244,77 zł rocznie**: podpis przez SimplySign (kod z telefonu), bez sprzętu, do 5000 podpisów miesięcznie. Pierwszy wybór, gdy podpis ma być tylko do czasu przyjęcia przez SignPath;
-  * **zestaw z kartą i czytnikiem, 367,77 zł**, potem sam certyfikat na tę kartę 121,77 zł rocznie. Po dwóch latach wychodzi tyle samo co chmura, taniej dopiero od trzeciego.
-
-  Potrzebne: potwierdzenie tożsamości (automatyczne, w punkcie, u notariusza albo zdjęcia z dokumentem), rachunek za media na swoje nazwisko i publiczna strona projektu, z której wynika związek z tą osobą. Wydawca w Windows: „Open Source Developer, <imię i nazwisko>”. Programu nie wolno udostępniać komercyjnie, bo Certum unieważni certyfikat. Podpisuje się na własnym komputerze, więc każde wydanie dla Windows wymagałoby ręcznego kroku: `RADIOPYRA_SIGN` w `build-release.ps1`.
-* **Azure Artifact Signing** (ok. 10 $ miesięcznie): osoby prywatne tylko z USA i Kanady, w UE wyłącznie firmy i organizacje.
-* **Microsoft Store (MSIX)**: podpis Microsoftu za darmo i bez ostrzeżeń, ale to osobna paczka i osobny sposób aktualizacji. Do rozważenia jako dodatek po 1.0.
 
 ## Linux i macOS (sprawdzone 2026-12-31)
 

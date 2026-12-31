@@ -141,7 +141,6 @@ return [
             'head' => 'O Windows ou o macOS mostra um aviso da primeira vez',
             'text' => [
                 'Os ficheiros ainda não têm a assinatura de um editor e, nesse caso, o sistema pede uma confirmação. No Windows, clique em “Mais informações” e depois em “Executar mesmo assim”. Num Mac, abra Definições do Sistema, Privacidade e segurança, e clique em “Abrir”.',
-                'Estamos a pedir a assinatura à SignPath Foundation, que assina gratuitamente projetos de código aberto.',
             ],
             'link' => 'Política de assinatura de código',
         ],

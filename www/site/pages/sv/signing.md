@@ -1,10 +1,7 @@
 # Policy för kodsignering
 
-Filerna är inte signerade ännu: den här policyn gäller så snart SignPath Foundation
-har godkänt projektet.
-
-Kostnadsfri kodsignering tillhandahålls av [SignPath.io](https://about.signpath.io/),
-certifikat från [SignPath Foundation](https://signpath.org/).
+Filerna är inte signerade ännu: den här policyn gäller från den första
+signerade utgåvan.
 
 ## Vad som signeras
 
@@ -19,10 +16,10 @@ certifikat från [SignPath Foundation](https://signpath.org/).
 ## Team och roller
 
 * Utvecklare med skrivrättigheter och kodgranskare: [Jakub Górny och bidragsgivare](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Godkännare (godkänner varje begäran om signering i SignPath): Jakub Górny
+* Godkännare (godkänner varje begäran om signering): Jakub Górny
   ([external-user-84](https://github.com/external-user-84)).
 
-Alla i teamet använder multifaktorautentisering för GitHub och SignPath.
+Alla i teamet använder multifaktorautentisering för GitHub.
 
 ## Integritetspolicy
 

@@ -141,7 +141,6 @@ return [
             'head' => 'Windows o macOS muestra un aviso la primera vez',
             'text' => [
                 'Los archivos aún no llevan la firma de un editor y, en ese caso, el sistema pide confirmación. En Windows, haz clic en “Más información” y luego en “Ejecutar de todas formas”. En un Mac, abre Ajustes del Sistema, Privacidad y seguridad, y haz clic en “Abrir igualmente”.',
-                'Estamos solicitando la firma a SignPath Foundation, que firma gratis proyectos de código abierto.',
             ],
             'link' => 'Política de firma de código',
         ],

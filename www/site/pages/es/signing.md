@@ -1,8 +1,6 @@
 # Política de firma de código
 
-Los archivos todavía no están firmados: esta política se aplicará en cuanto SignPath Foundation haya aceptado el proyecto.
-
-Firma de código gratuita proporcionada por [SignPath.io](https://about.signpath.io/), con certificado de [SignPath Foundation](https://signpath.org/).
+Los archivos todavía no están firmados: esta política se aplicará a partir de la primera versión firmada.
 
 ## Qué se firma
 
@@ -12,9 +10,9 @@ Firma de código gratuita proporcionada por [SignPath.io](https://about.signpath
 ## Equipo y funciones
 
 * Autores y revisores del código: [Jakub Górny y colaboradores](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Responsables de aprobar (aprueban cada solicitud de firma en SignPath): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
+* Responsables de aprobar (aprueban cada solicitud de firma): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
 
-Todos los miembros del equipo usan la autenticación multifactor en GitHub y en SignPath.
+Todos los miembros del equipo usan la autenticación multifactor en GitHub.
 
 ## Política de privacidad
 

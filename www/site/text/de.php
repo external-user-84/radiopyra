@@ -141,7 +141,6 @@ return [
             'head' => 'Windows oder macOS warnt beim ersten Start',
             'text' => [
                 'Die Dateien haben noch keine Signatur des Herausgebers, und dann fragen die Systeme nach, ob du sicher bist. Klick unter Windows auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Auf dem Mac öffnest du in den Systemeinstellungen „Datenschutz & Sicherheit“ und klickst auf „Dennoch öffnen“.',
-                'Wir bewerben uns gerade bei der SignPath Foundation, die Open-Source-Projekte kostenlos signiert.',
             ],
             'link' => 'Richtlinie zur Codesignatur',
         ],

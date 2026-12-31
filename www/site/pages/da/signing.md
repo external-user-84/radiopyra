@@ -1,10 +1,7 @@
 # Politik for kodesignering
 
-Filerne er ikke signeret endnu: Denne politik gælder, så snart SignPath Foundation
-har godkendt projektet.
-
-Gratis kodesignering leveres af [SignPath.io](https://about.signpath.io/),
-certifikat fra [SignPath Foundation](https://signpath.org/).
+Filerne er ikke signeret endnu: Denne politik gælder fra den første
+signerede udgivelse.
 
 ## Hvad der signeres
 
@@ -19,10 +16,10 @@ certifikat fra [SignPath Foundation](https://signpath.org/).
 ## Team og roller
 
 * Committers og reviewers: [Jakub Górny og bidragydere](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Godkendere (godkender hver anmodning om signering i SignPath): Jakub Górny
+* Godkendere (godkender hver anmodning om signering): Jakub Górny
   ([external-user-84](https://github.com/external-user-84)).
 
-Alle medlemmer af teamet bruger multifaktorgodkendelse til GitHub og SignPath.
+Alle medlemmer af teamet bruger multifaktorgodkendelse til GitHub.
 
 ## Privatlivspolitik
 

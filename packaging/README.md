@@ -88,8 +88,8 @@ w obu plikach dla Linuksa i na liście dla macOS.
 * `.github/workflows/ci.yml` – formatowanie, clippy i testy na wszystkich trzech
   systemach: przy pushu, w pull requestach i co tydzień (D11). Zmiany samych
   tekstów i strony WWW niczego nie uruchamiają.
-* Podpis Windows: SignPath Foundation, kroki w `release.yml` włączane zmiennymi
-  repozytorium – zob. `docs/podpisywanie.pl.md`.
+* Podpis Windows: jeszcze go nie ma. SignPath Foundation odmówił (2026-12-31), jego
+  kroki w `release.yml` są wyłączone; dalsze drogi w `docs/podpisywanie.pl.md`.
 * **Numer wersji** jest w jednym miejscu: `version` w głównym `Cargo.toml` (po zmianie
   `cargo update --workspace --offline`). Wersje próbne: `1.0.0-beta.1`; program uznaje
   `1.0.0` za nowszą. Do właściwości plików Windows i `Info.plist`, gdzie wolno wpisać

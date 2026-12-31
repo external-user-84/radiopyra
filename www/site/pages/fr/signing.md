@@ -1,10 +1,7 @@
 # Politique de signature du code
 
-Les fichiers ne sont pas encore signés : cette politique s’appliquera dès que
-SignPath Foundation aura accepté le projet.
-
-Signature de code gratuite fournie par [SignPath.io](https://about.signpath.io/),
-certificat de [SignPath Foundation](https://signpath.org/).
+Les fichiers ne sont pas encore signés : cette politique s’appliquera à partir
+de la première version signée.
 
 ## Ce qui est signé
 
@@ -19,10 +16,10 @@ certificat de [SignPath Foundation](https://signpath.org/).
 ## Équipe et rôles
 
 * Auteurs des commits et relecteurs : [Jakub Górny et les contributeurs](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Approbateurs (ils approuvent chaque demande de signature dans SignPath) : Jakub Górny
+* Approbateurs (ils approuvent chaque demande de signature) : Jakub Górny
   ([external-user-84](https://github.com/external-user-84)).
 
-Tous les membres de l’équipe utilisent l’authentification multifacteur pour GitHub et SignPath.
+Tous les membres de l’équipe utilisent l’authentification multifacteur pour GitHub.
 
 ## Politique de confidentialité
 

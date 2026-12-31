@@ -76,7 +76,7 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 ## Kryterium 5: cele z rozdziału 4
 
-**Spełnione poza podpisem kodu** (2026-12-13, Windows 11, laptop z Intel Core i5-10310U, wersja wydaniowa z `build-release.ps1`). Podpis kodu czeka na SignPath (kryterium 6). Cel CPU rozdzielono na słuchanie w tle (≤ 2%) i z widocznym spektrum (≤ 4%), decyzja D14.
+**Spełnione poza podpisem kodu** (2026-12-13, Windows 11, laptop z Intel Core i5-10310U, wersja wydaniowa z `build-release.ps1`). Podpisu kodu jeszcze nie ma (kryterium 6). Cel CPU rozdzielono na słuchanie w tle (≤ 2%) i z widocznym spektrum (≤ 4%), decyzja D14.
 
 | Obszar | Cel | Wynik | |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 | RAM w trakcie gry | ~30–50 MB (rozdz. 5) | prywatna 13–17 MB, robocza 44–54 MB | ✔ |
 | Stabilność | błąd stacji nie kończy programu | panika w wątku odtwarzania → błąd stacji; 320 stacji i 8 h bez awarii | ✔ |
 | Jakość kodu | testy, ≥ 300 stacji, clippy, CI ×3 | testy jednostkowe, 304/305 stacji, clippy bez ostrzeżeń, CI na Windows/Linux/macOS (na macOS od 14.12 jeden test porównywał ścieżki zapisane na dwa sposoby i zgłaszał błąd; test poprawiony 2026-12-27) | ✔ |
-| Bezpieczeństwo | podpisane bazy i paczki, podpis kodu, brak kodu z sieci | bazy i manifest wydań podpisane Ed25519, program niczego z sieci nie uruchamia; podpis kodu Windows przygotowany, czeka na SignPath; notaryzacja macOS później (D13) | częściowo |
+| Bezpieczeństwo | podpisane bazy i paczki, podpis kodu, brak kodu z sieci | bazy i manifest wydań podpisane Ed25519, program niczego z sieci nie uruchamia; podpisu kodu Windows jeszcze nie ma (kryterium 6); notaryzacja macOS później (D13) | częściowo |
 | Rozmiar instalatora | ≤ 25 MB | 9,99 MB (ZIP przenośny 10,88 MB) | ✔ |
 | Dane użytkownika | ścieżki systemowe, tryb przenośny | `%APPDATA%\RadioPyra` itd.; z `portable.txt` wszystko w `data\` obok programu (sprawdzone na ZIP-ie) | ✔ |
 | Licencje | „O programie”, źródła FFmpeg | składniki z licencjami i odnośnik do pliku z informacjami; FFmpeg 9.1 z adresem źródeł | ✔ |
@@ -168,7 +168,7 @@ Obraz DMG z commitu `239c1e2` uruchomiony 2026-12-27 na Macu z procesorem Apple 
 
 ## Kryterium 6: podpisane instalatory i automatyczna aktualizacja
 
-**Aktualizacja: spełniona na próbie** (2026-12-23, Windows 11). **Podpis kodu: czeka** na odpowiedź SignPath, wniosek wysłany 2026-12-31 (`podpisywanie.pl.md`).
+**Aktualizacja: spełniona na próbie** (2026-12-23, Windows 11). **Podpis kodu: brak.** SignPath odmówił 2026-12-31, następna droga to Certum (`podpisywanie.pl.md`).
 
 Próba: osobna testowa instalacja „0.1.0”, lokalny serwer z zapowiedzią i instalatorem „0.2.0” podpisana testowym kluczem, instalator budowany tym samym `radiopyra.iss`.
 

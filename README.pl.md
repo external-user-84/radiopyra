@@ -99,7 +99,7 @@ Pobierz plik dla swojego systemu ze strony [Releases](https://github.com/externa
 | macOS, procesory Apple | `RadioPyra-…-macos-arm64.dmg` | M1 i nowsze |
 
 > [!IMPORTANT]
-> Pliki nie mają jeszcze podpisu wydawcy, więc przy pierwszym uruchomieniu Windows może pokazać okno „System Windows ochronił ten komputer” („Więcej informacji” → „Uruchom mimo to”), a macOS poprosi o zgodę w Ustawienia systemowe → Prywatność i ochrona („Otwórz mimo to”). Sumy kontrolne są w pliku `SHA256SUMS.txt` przy każdym wydaniu. Pliki dla Windows podpisze SignPath Foundation, zobacz [zasady podpisywania](CODE_SIGNING_POLICY.pl.md).
+> Pliki nie mają jeszcze podpisu wydawcy, więc przy pierwszym uruchomieniu Windows może pokazać okno „System Windows ochronił ten komputer” („Więcej informacji” → „Uruchom mimo to”), a macOS poprosi o zgodę w Ustawienia systemowe → Prywatność i ochrona („Otwórz mimo to”). Sumy kontrolne są w pliku `SHA256SUMS.txt` przy każdym wydaniu. Jak będą podpisywane pliki dla Windows: [zasady podpisywania](CODE_SIGNING_POLICY.pl.md).
 
 „Source code” na stronie wydania to same źródła, nie program.
 

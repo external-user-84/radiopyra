@@ -1,8 +1,6 @@
 # Zásady podepisování kódu
 
-Soubory zatím podepsané nejsou: tyto zásady začnou platit, jakmile SignPath Foundation projekt přijme.
-
-Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.io/), certifikát [SignPath Foundation](https://signpath.org/).
+Soubory zatím podepsané nejsou: tyto zásady začnou platit, jakmile vyjde první podepsané vydání.
 
 ## Co se podepisuje
 
@@ -12,9 +10,9 @@ Bezplatné podepisování kódu poskytuje [SignPath.io](https://about.signpath.i
 ## Tým a role
 
 * Autoři změn a recenzenti: [Jakub Górny a přispěvatelé](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Schvalovatelé (schvalují každou žádost o podpis ve službě SignPath): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
+* Schvalovatelé (schvalují každou žádost o podpis): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
 
-Všichni členové týmu používají pro GitHub a SignPath vícefaktorové ověřování.
+Všichni členové týmu používají pro GitHub vícefaktorové ověřování.
 
 ## Ochrana soukromí
 

@@ -141,7 +141,6 @@ return [
             'head' => 'Windows ou macOS affiche un avertissement au premier lancement',
             'text' => [
                 'Les fichiers ne portent pas encore la signature d’un éditeur, et les systèmes demandent alors confirmation. Sous Windows, cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ». Sur un Mac, ouvrez Réglages Système, Confidentialité et sécurité, et cliquez sur « Ouvrir quand même ».',
-                'Nous sollicitons SignPath Foundation, qui signe gratuitement les projets open source.',
             ],
             'link' => 'Politique de signature du code',
         ],

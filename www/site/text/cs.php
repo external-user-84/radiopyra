@@ -141,7 +141,6 @@ return [
             'head' => 'Varování Windows nebo macOS při prvním spuštění',
             'text' => [
                 'Soubory zatím nemají podpis vydavatele a systémy se pak ptají, jestli to myslíte vážně. Ve Windows klikněte na „Další informace“ a potom na „Přesto spustit“. Na Macu otevřete Nastavení systému, Soukromí a zabezpečení a klikněte na „Přesto otevřít“.',
-                'O podpis žádáme SignPath Foundation, která projekty s otevřeným kódem podepisuje zdarma.',
             ],
             'link' => 'Zásady podepisování kódu',
         ],

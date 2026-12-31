@@ -1,8 +1,6 @@
 # コード署名ポリシー
 
-ファイルにはまだ署名がありません。このポリシーは、SignPath Foundationがプロジェクトを承認した時点から適用されます。
-
-無料のコード署名は[SignPath.io](https://about.signpath.io/)が、証明書は[SignPath Foundation](https://signpath.org/)が提供します。
+ファイルにはまだ署名がありません。このポリシーは、署名付きの最初のリリースから適用されます。
 
 ## 署名の対象
 
@@ -12,9 +10,9 @@
 ## チームと役割
 
 * コミッターとレビュアー: [Jakub Górnyとコントリビューター](https://github.com/external-user-84/radiopyra/graphs/contributors)。
-* 承認者（SignPathで署名の申請を1件ずつ承認します）: Jakub Górny（[external-user-84](https://github.com/external-user-84)）。
+* 承認者（署名の申請を1件ずつ承認します）: Jakub Górny（[external-user-84](https://github.com/external-user-84)）。
 
-チームの全員が、GitHubとSignPathで多要素認証を使っています。
+チームの全員が、GitHubで多要素認証を使っています。
 
 ## プライバシーポリシー
 

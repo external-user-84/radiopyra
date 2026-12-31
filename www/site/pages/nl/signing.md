@@ -1,8 +1,6 @@
 # Beleid voor codeondertekening
 
-De bestanden zijn nog niet ondertekend: dit beleid geldt zodra SignPath Foundation het project heeft geaccepteerd.
-
-Gratis codeondertekening verzorgd door [SignPath.io](https://about.signpath.io/), certificaat van [SignPath Foundation](https://signpath.org/).
+De bestanden zijn nog niet ondertekend: dit beleid geldt vanaf de eerste ondertekende versie.
 
 ## Wat er wordt ondertekend
 
@@ -12,9 +10,9 @@ Gratis codeondertekening verzorgd door [SignPath.io](https://about.signpath.io/)
 ## Team en rollen
 
 * Committers en reviewers: [Jakub Górny en bijdragers](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Goedkeuring (van elk verzoek tot ondertekening in SignPath): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
+* Goedkeuring (van elk verzoek tot ondertekening): Jakub Górny ([external-user-84](https://github.com/external-user-84)).
 
-Alle teamleden gebruiken meervoudige verificatie voor GitHub en SignPath.
+Alle teamleden gebruiken meervoudige verificatie voor GitHub.
 
 ## Privacybeleid
 

@@ -1,8 +1,6 @@
 # 代码签名政策
 
-文件目前还没有签名：SignPath Foundation 接受本项目后，本政策立即生效。
-
-免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 提供。
+文件目前还没有签名：本政策从第一个已签名的版本起生效。
 
 ## 哪些文件会签名
 
@@ -12,9 +10,9 @@
 ## 团队和职责
 
 * 提交者和审查者：[Jakub Górny 及贡献者](https://github.com/external-user-84/radiopyra/graphs/contributors)。
-* 批准者（在 SignPath 中批准每个签名请求）：Jakub Górny（[external-user-84](https://github.com/external-user-84)）。
+* 批准者（批准每个签名请求）：Jakub Górny（[external-user-84](https://github.com/external-user-84)）。
 
-所有团队成员在 GitHub 和 SignPath 上都使用多重身份验证。
+所有团队成员在 GitHub 上都使用多重身份验证。
 
 ## 隐私政策
 

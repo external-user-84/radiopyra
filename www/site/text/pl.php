@@ -141,7 +141,6 @@ return [
             'head' => 'Windows albo macOS ostrzega przy pierwszym uruchomieniu',
             'text' => [
                 'Pliki nie mają jeszcze podpisu wydawcy, a systemy pytają wtedy, czy na pewno. W Windows kliknij „Więcej informacji”, potem „Uruchom mimo to”. Na Macu wejdź w Ustawienia systemowe, Prywatność i ochrona, i kliknij „Otwórz mimo to”.',
-                'Staramy się o bezpłatny podpis dla projektów z otwartym kodem od SignPath Foundation.',
             ],
             'link' => 'Zasady podpisywania plików',
         ],

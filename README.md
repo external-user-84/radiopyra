@@ -99,7 +99,7 @@ Take the file for your system from the [Releases](https://github.com/external-us
 | macOS, Apple silicon | `RadioPyra-…-macos-arm64.dmg` | M1 and newer |
 
 > [!IMPORTANT]
-> The files do not carry a publisher's signature yet, so on first start Windows may show "Windows protected your PC" ("More info" → "Run anyway"), and macOS asks for permission in System Settings → Privacy & Security ("Open Anyway"). Checksums are in `SHA256SUMS.txt` next to every release. Windows files will be signed by SignPath Foundation, see the [code signing policy](CODE_SIGNING_POLICY.md).
+> The files do not carry a publisher's signature yet, so on first start Windows may show "Windows protected your PC" ("More info" → "Run anyway"), and macOS asks for permission in System Settings → Privacy & Security ("Open Anyway"). Checksums are in `SHA256SUMS.txt` next to every release. How the Windows files will be signed: [code signing policy](CODE_SIGNING_POLICY.md).
 
 "Source code" on the release page is only the source, not the program.
 

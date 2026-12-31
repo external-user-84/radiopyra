@@ -1,10 +1,7 @@
 # Retningslinjer for kodesignering
 
-Filene er ikke signert ennå: Disse retningslinjene gjelder så snart SignPath Foundation
-har godtatt prosjektet.
-
-Gratis kodesignering leveres av [SignPath.io](https://about.signpath.io/),
-sertifikat fra [SignPath Foundation](https://signpath.org/).
+Filene er ikke signert ennå: Disse retningslinjene gjelder fra den første
+signerte utgivelsen.
 
 ## Hva som signeres
 
@@ -19,10 +16,10 @@ sertifikat fra [SignPath Foundation](https://signpath.org/).
 ## Team og roller
 
 * Bidragsytere med skrivetilgang og kodegranskere: [Jakub Górny og bidragsytere](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Godkjennere (godkjenner hver signeringsforespørsel i SignPath): Jakub Górny
+* Godkjennere (godkjenner hver signeringsforespørsel): Jakub Górny
   ([external-user-84](https://github.com/external-user-84)).
 
-Alle i teamet bruker flerfaktorautentisering for GitHub og SignPath.
+Alle i teamet bruker flerfaktorautentisering for GitHub.
 
 ## Personvernerklæring
 

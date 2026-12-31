@@ -141,7 +141,6 @@ return [
             'head' => 'Windows of macOS waarschuwt bij de eerste start',
             'text' => [
                 'De bestanden hebben nog geen handtekening van de uitgever, en dan vragen de systemen of je het zeker weet. Klik in Windows op ‘Meer informatie’ en daarna op ‘Toch uitvoeren’. Open op een Mac Systeeminstellingen, ga naar ‘Privacy en beveiliging’ en klik op ‘Open toch’.',
-                'We zijn bezig met een aanvraag bij SignPath Foundation, die opensourceprojecten gratis ondertekent.',
             ],
             'link' => 'Beleid voor codeondertekening',
         ],

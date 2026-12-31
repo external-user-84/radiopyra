@@ -2,11 +2,8 @@
 
 [Wersja polska](CODE_SIGNING_POLICY.pl.md)
 
-Files are not signed yet: this policy applies as soon as SignPath Foundation
-has accepted the project.
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/),
-certificate by [SignPath Foundation](https://signpath.org/).
+Files are not signed yet: this policy applies from the first signed
+release.
 
 ## What is signed
 
@@ -21,10 +18,10 @@ certificate by [SignPath Foundation](https://signpath.org/).
 ## Team and roles
 
 * Committers and reviewers: [Jakub Górny and contributors](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Approvers (approve each signing request in SignPath): Jakub Górny
+* Approvers (approve each signing request): Jakub Górny
   ([external-user-84](https://github.com/external-user-84)).
 
-All team members use multi-factor authentication for GitHub and SignPath.
+All team members use multi-factor authentication for GitHub.
 
 ## Privacy policy
 

@@ -2,9 +2,7 @@
 
 [English version](CODE_SIGNING_POLICY.md)
 
-Pliki nie są jeszcze podpisane: te zasady obowiązują od chwili, gdy SignPath Foundation przyjmie projekt.
-
-Bezpłatny podpis kodu zapewnia [SignPath.io](https://about.signpath.io/), a certyfikat [SignPath Foundation](https://signpath.org/).
+Pliki nie są jeszcze podpisane: te zasady obowiązują od pierwszego podpisanego wydania.
 
 ## Co jest podpisywane
 
@@ -14,9 +12,9 @@ Bezpłatny podpis kodu zapewnia [SignPath.io](https://about.signpath.io/), a cer
 ## Zespół i role
 
 * Autorzy zmian i recenzenci: [Jakub Górny i współtwórcy](https://github.com/external-user-84/radiopyra/graphs/contributors).
-* Osoba zatwierdzająca każde podpisanie w SignPath: Jakub Górny ([external-user-84](https://github.com/external-user-84)).
+* Osoba zatwierdzająca każde podpisanie: Jakub Górny ([external-user-84](https://github.com/external-user-84)).
 
-Wszyscy członkowie zespołu używają uwierzytelniania wieloskładnikowego w GitHubie i SignPath.
+Wszyscy członkowie zespołu używają uwierzytelniania wieloskładnikowego w GitHubie.
 
 ## Prywatność
 
