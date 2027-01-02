@@ -2,6 +2,19 @@
 
 [Po polsku](CHANGELOG.pl.md) · files to download: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.6 (in preparation)
+
+- A new station database works at once, without restarting the program. The music plays on and the list stays where it was.
+- A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. When you remove it, the program offers to play it first and check. If it plays, the sad potato goes away.
+- When a station breaks off, the program keeps reconnecting for about an hour (it used to be half a minute), and without internet it waits until the connection is back. A recording then goes on by itself, in a new file.
+- When headphones or a speaker are unplugged, the station plays on through another device. Before, it could fall silent without a word.
+- HLS stations with several qualities fetch only the one you listen to, not all at once, so they use less data.
+- HLS stations can be recorded without changing an option. They are saved as MP3.
+- Correct letters in titles from stations in Hungary and other countries that do not use UTF-8, and in the tags of MP3 recordings (such as "Żółć").
+- The title disappears when the station says that no song is playing.
+- When a station does not play, the program says what happened in a plain sentence, in your language.
+- Fewer repeated stations in the database, and no empty entry in the country filter.
+
 ## 1.0.0-beta.5 (2026-12-31)
 
 - When there is a new version, an orange "Update" button appears in the top line of the window. It opens the window with the list of changes. Before, it was a small link that was easy to miss.

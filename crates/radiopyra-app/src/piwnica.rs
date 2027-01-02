@@ -2,20 +2,26 @@
 //! favourites, recently played stations, search history, own stations and
 //! settings. Never touched by station database updates (decision D4).
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use radiopyra_net::text::unescape;
+use radiopyra_stations::address;
 use radiopyra_stations::db::StationDb;
 use radiopyra_stations::model::Station;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 pub const FILE: &str = "piwnica.pyra";
-const SCHEMA_VERSION: i32 = 3;
+const SCHEMA_VERSION: i32 = 4;
 /// Songs kept in "Historia utworów" (spec F3.2).
 pub const MAX_SONGS: i64 = 1000;
 const MAX_HISTORY: i64 = 50;
 const MAX_SEARCHES: i64 = 20;
 const MAX_BACKUPS: usize = 5;
+/// A favourite that played this recently broadcasts, whatever the station
+/// database says.
+const HEARD_COUNTS: i64 = 30 * 24 * 3600;
 
 #[derive(Debug, thiserror::Error)]
 pub enum PiwnicaError {
@@ -93,10 +99,17 @@ impl Piwnica {
         }
         if version < 3 {
             // v3: song history (title as heard, station name)
-            conn.execute_batch(&format!(
+            conn.execute_batch(
                 "CREATE TABLE IF NOT EXISTS songs (
                     id INTEGER PRIMARY KEY, played_at INTEGER NOT NULL,
                     title TEXT NOT NULL, station TEXT NOT NULL);
+                 PRAGMA user_version = 3;",
+            )?;
+        }
+        if version < 4 {
+            // v4: when a favourite was last heard to play (Unix seconds)
+            conn.execute_batch(&format!(
+                "ALTER TABLE favorites ADD COLUMN heard_at INTEGER NOT NULL DEFAULT 0;
                  PRAGMA user_version = {SCHEMA_VERSION};"
             ))?;
         }
@@ -237,6 +250,40 @@ impl Piwnica {
         self.conn
             .execute("DELETE FROM favorites WHERE url = ?1", [url])?;
         Ok(())
+    }
+
+    /// A favourite has just played: it broadcasts. Returns whether `url`
+    /// is a favourite.
+    pub fn favorite_heard(&self, url: &str) -> Result<bool, PiwnicaError> {
+        let n = self.conn.execute(
+            "UPDATE favorites SET heard_at = ?2 WHERE url = ?1",
+            params![url, now()],
+        )?;
+        Ok(n > 0)
+    }
+
+    /// Addresses of favourites that are not in the station database, so they
+    /// may have stopped broadcasting. Not among them: the user's own
+    /// stations, which never were there, and those heard not long ago.
+    pub fn gone_favorites(&self, db: &StationDb) -> Result<HashSet<String>, PiwnicaError> {
+        let mut st = self.conn.prepare(
+            "SELECT url, uuid FROM favorites
+             WHERE heard_at < ?1 AND url NOT IN (SELECT url FROM own_stations)",
+        )?;
+        let rows = st.query_map([now() - HEARD_COUNTS], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, Option<String>>(1)?.unwrap_or_default(),
+            ))
+        })?;
+        let mut gone = HashSet::new();
+        for row in rows {
+            let (url, uuid) = row?;
+            if !in_database(db, &uuid) {
+                gone.insert(url);
+            }
+        }
+        Ok(gone)
     }
 
     pub fn clear_favorites(&self) -> Result<(), PiwnicaError> {
@@ -534,7 +581,8 @@ impl Piwnica {
     }
 
     /// Complete favourites and history entries that came without database
-    /// details (imported from RadioSure, M3U, ...): stations found in the
+    /// details (imported from RadioSure, M3U, ...) or whose entry is no
+    /// longer there (the directory had it twice): stations found in the
     /// database by address get its id, logo, codec, bitrate, backup address
     /// and missing descriptions. The name the user knows stays. Returns how
     /// many entries were completed.
@@ -542,10 +590,16 @@ impl Piwnica {
         let mut n = 0;
         for table in ["favorites", "history"] {
             let urls: Vec<String> = {
-                let mut st = self.conn.prepare(&format!(
-                    "SELECT url FROM {table} WHERE uuid IS NULL OR uuid = ''"
-                ))?;
-                st.query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?
+                let mut st = self
+                    .conn
+                    .prepare(&format!("SELECT url, uuid FROM {table}"))?;
+                let all: Vec<(String, Option<String>)> = st
+                    .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+                    .collect::<Result<_, _>>()?;
+                all.into_iter()
+                    .filter(|(_, uuid)| !in_database(db, uuid.as_deref().unwrap_or("")))
+                    .map(|(url, _)| url)
+                    .collect()
             };
             if urls.is_empty() {
                 continue;
@@ -560,24 +614,24 @@ impl Piwnica {
                 .filter(|u| {
                     !found
                         .iter()
-                        .any(|d| d.url == **u || d.url_alt.as_deref() == Some(u))
+                        .any(|d| d.url == **u || d.url_alt.as_ref() == Some(u))
                 })
-                .filter_map(|u| url_host(u))
+                .cloned()
                 .collect();
-            if let Ok(more) = db.by_url_parts(&missing, 500) {
+            if let Ok(more) = db.by_streams(&missing) {
                 found.extend(more);
             }
             for url in &urls {
-                let key = url_key(url);
+                let key = address::key(url);
                 let Some(d) = found
                     .iter()
                     .find(|d| d.url == *url)
                     .or_else(|| found.iter().find(|d| d.url_alt.as_deref() == Some(url)))
-                    .or_else(|| found.iter().find(|d| url_key(&d.url) == key))
+                    .or_else(|| found.iter().find(|d| address::key(&d.url) == key))
                     .or_else(|| {
                         found
                             .iter()
-                            .find(|d| d.url_alt.as_deref().map(url_key) == Some(key.clone()))
+                            .find(|d| d.url_alt.as_deref().map(address::key) == Some(key.clone()))
                     })
                 else {
                     continue;
@@ -658,30 +712,9 @@ pub fn radiosure_settings(xml: &str) -> Vec<(&'static str, &'static str)> {
         .collect()
 }
 
-/// Host name of an address (without port), lower case.
-fn url_host(url: &str) -> Option<String> {
-    let rest = url.split_once("://")?.1;
-    let host = rest.split(['/', '?', '#', ':']).next()?;
-    (!host.is_empty()).then(|| host.to_ascii_lowercase())
-}
-
-/// An address for comparing streams: no scheme, lower-case host, no
-/// trailing slash, and no query that only carries a "ref=" tracking tag.
-fn url_key(url: &str) -> String {
-    let rest = url.split_once("://").map_or(url, |(_, r)| r);
-    let (main, query) = rest.split_once('?').unwrap_or((rest, ""));
-    let (host, path) = main.split_once('/').unwrap_or((main, ""));
-    let mut key = format!(
-        "{}/{}",
-        host.to_ascii_lowercase(),
-        path.trim_end_matches('/')
-    );
-    let tracking = query.is_empty() || query.split('&').all(|p| p.starts_with("ref="));
-    if !tracking {
-        key.push('?');
-        key.push_str(query);
-    }
-    key
+fn in_database(db: &StationDb, uuid: &str) -> bool {
+    // an error says nothing about the station
+    !uuid.is_empty() && db.by_uuid(uuid).map_or(true, |found| found.is_some())
 }
 
 fn section<'a>(xml: &'a str, name: &str) -> &'a str {
@@ -696,41 +729,6 @@ fn section<'a>(xml: &'a str, name: &str) -> &'a str {
 fn tag(s: &str, name: &str) -> Option<String> {
     let v = section(s, name);
     (!v.is_empty() || s.contains(&format!("<{name}>"))).then(|| unescape(v.trim()))
-}
-
-fn unescape(s: &str) -> String {
-    let s = s
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&apos;", "'");
-    // numeric references (&#233; &#xE9;), then &amp; last
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s.as_str();
-    while let Some(i) = rest.find("&#") {
-        out.push_str(&rest[..i]);
-        let tail = &rest[i + 2..];
-        let decoded = tail.find(';').and_then(|end| {
-            let num = &tail[..end];
-            let code = match num.strip_prefix(['x', 'X']) {
-                Some(hex) => u32::from_str_radix(hex, 16).ok(),
-                None => num.parse().ok(),
-            };
-            code.and_then(char::from_u32).map(|c| (c, end))
-        });
-        match decoded {
-            Some((c, end)) => {
-                out.push(c);
-                rest = &tail[end + 1..];
-            }
-            None => {
-                out.push_str("&#");
-                rest = tail;
-            }
-        }
-    }
-    out.push_str(rest);
-    out.replace("&amp;", "&")
 }
 
 /// `<Item-N><Source/><Title/><Genre/><Language/><Country/></Item-N>` entries in order.
@@ -902,6 +900,71 @@ mod tests {
     }
 
     #[test]
+    fn favourites_that_left_the_station_database() {
+        use radiopyra_stations::build::{clean, write_db_with_min};
+        use radiopyra_stations::model::RbStation;
+        let dir = std::env::temp_dir().join(format!("piwnica-gone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let p = Piwnica::open(&dir.join(FILE)).unwrap();
+        let raw = [
+            ("1", "https://stays.example/live"),
+            ("new-2", "https://moved.stream.laut.fm/moved"),
+        ]
+        .map(|(uuid, url)| RbStation {
+            stationuuid: uuid.into(),
+            name: uuid.into(),
+            url: url.into(),
+            lastcheckok: 1,
+            ..Default::default()
+        });
+        let path = dir.join("fresh.pyra");
+        write_db_with_min(&path, &clean(raw.to_vec()).0, "test", 0).unwrap();
+        let db = StationDb::open(&path).unwrap();
+
+        for (uuid, url) in [
+            ("1", "https://stays.example/live"),
+            // listed twice until now, the other entry stayed
+            ("old-2", "http://stream.laut.fm/moved"),
+            ("3", "http://left.example/"),
+            ("", "http://never-there.example/"),
+            ("", "http://my-own.example/"),
+        ] {
+            p.add_favorite(&Station {
+                uuid: uuid.into(),
+                ..st(url, url)
+            })
+            .unwrap();
+        }
+        p.save_own_station(&st("Mine", "http://my-own.example/"), "", &[], None)
+            .unwrap();
+
+        assert_eq!(p.fill_from_db(&db).unwrap(), 1);
+        let gone = |p: &Piwnica| {
+            let mut gone: Vec<_> = p.gone_favorites(&db).unwrap().into_iter().collect();
+            gone.sort();
+            gone
+        };
+        assert_eq!(
+            gone(&p),
+            ["http://left.example/", "http://never-there.example/"]
+        );
+        // it plays, so it broadcasts
+        assert!(p.favorite_heard("http://left.example/").unwrap());
+        assert!(!p.favorite_heard("http://not-a-favourite.example/").unwrap());
+        assert_eq!(gone(&p), ["http://never-there.example/"]);
+        // but not for ever
+        p.conn
+            .execute(
+                "UPDATE favorites SET heard_at = heard_at - ?1",
+                [HEARD_COUNTS + 9],
+            )
+            .unwrap();
+        assert_eq!(gone(&p).len(), 2);
+        drop((p, db));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn backup_after_a_crash_has_the_latest_changes() {
         let dir = std::env::temp_dir().join(format!("radiopyra-crash-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -965,29 +1028,6 @@ mod tests {
                 ("single_instance", "1"),
                 ("record_split", "0")
             ]
-        );
-    }
-
-    #[test]
-    fn compares_stream_addresses() {
-        let k = url_key;
-        assert_eq!(
-            k("https://Club-High.rautemusik.fm/?ref=radiobrowser"),
-            k("http://club-high.rautemusik.fm/")
-        );
-        assert_eq!(k("http://a.pl/live/"), k("https://a.pl/live"));
-        assert_ne!(k("http://a.pl/live?sid=1"), k("http://a.pl/live?sid=2"));
-        assert_eq!(
-            url_host("https://Stream.zeno.fm:443/x?y").as_deref(),
-            Some("stream.zeno.fm")
-        );
-    }
-
-    #[test]
-    fn unescapes_entities() {
-        assert_eq!(
-            unescape("Z&#252;rich &#x141;&#xf3;d&#378; &amp;#65; &#bad; &lt;b&gt;"),
-            "Zürich Łódź &#65; &#bad; <b>"
         );
     }
 

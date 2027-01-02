@@ -17,6 +17,8 @@ flowchart LR
 
 * Pobiera **pełną** listę z Radio-Browser: wykrywa serwery przez `all.api.radio-browser.info/json/servers`, pobiera po 10 000 rekordów (domyślnie API zwraca tylko 1000) i przedstawia się jako `RadioPyra/<wersja>`.
 * Odrzuca: stacje uznane przez Radio-Browser za niedziałające, wpisy bez nazwy lub adresu http(s), **strumienie wideo** (H.264/FLV itp., 71 szt.) i **duplikaty** tego samego strumienia (1 829 szt.; zostaje wpis z większą liczbą głosów i kliknięć).
+* Rozpoznaje tę samą stację pod różnymi adresami (`address.rs`): `http` i `https`, końcowy `/`, `/;` starych serwerów SHOUTcast, dopiski śledzące, a w laut.fm i zeno.fm także nazwa serwera i jednorazowe znaczniki. Zostaje wpis popularniejszy.
+* Kody krajów `ZZ` (nieznany) i `UN` traktuje jak brak kraju, żeby w filtrze nie było pustej pozycji.
 * Normalizuje: białe znaki i znaki sterujące w nazwach, tagi i języki (małe litery, bez powtórzeń), kody krajów.
 * **Bezpiecznik:** jeśli wyszło mniej niż 20 000 stacji, generator odmawia zapisu. Sprawdzone w praktyce: niepełne pobranie (1000 rekordów) zostało zatrzymane.
 
@@ -46,7 +48,7 @@ Ranking wyników: trafność BM25 (nazwa ważniejsza od tagów) plus premia za p
 1. Pobiera manifest i podpis, sprawdza podpis kluczem publicznym wbudowanym w aplikację (można mieć kilka kluczy, co pozwala na rotację).
 2. Jeśli wersja jest nowsza, pobiera plik z limitem rozmiaru i liczeniem SHA-256 w locie.
 3. Rozpakowuje do `fresh.pyra.new`, sprawdza SHA-256 i rozmiar, otwiera bazę, uruchamia `PRAGMA quick_check` i porównuje liczbę stacji oraz wersję z manifestem.
-4. `install_pending` podmienia plik (stary zostaje jako `fresh.pyra.bak`). Na Windows otwartej bazy nie da się podmienić, więc aplikacja robi to przy starcie lub po zamknięciu połączenia.
+4. `install_pending` podmienia plik (stary zostaje jako `fresh.pyra.bak`). Na Windows otwartej bazy nie da się podmienić, więc aplikacja na chwilę zamyka swoje połączenia. Dzieje się to w działającym programie, gdy przez 20 s nikt nie używał listy, a najpóźniej przy następnym starcie. Odtwarzanie, przewinięcie listy i zaznaczenie zostają bez zmian.
 
 Każdy błąd zostawia dotychczasową bazę nietkniętą.
 

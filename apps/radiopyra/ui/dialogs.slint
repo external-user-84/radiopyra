@@ -369,7 +369,7 @@ export component OptionsDialog inherits Window {
                         Soon {
                             text: root.record-mp3
                                 ? @tr("Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości.")
-                                : @tr("Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3.");
+                                : @tr("Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s.");
                         }
                         Rectangle { height: 8px; }
                         Check { text: @tr("Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"); checked <=> root.sleep-fade; }
@@ -388,6 +388,16 @@ export component OptionsDialog inherits Window {
                                     Button { text: @tr("Import"); clicked => { root.import-favorites(); } }
                                     Button { text: @tr("Usuń wszystkie"); clicked => { root.delete-favorites(); } }
                                 }
+                                HorizontalLayout { spacing: 8px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Image { source: @image-url("sad-pyra.svg"); width: 28px; height: 28px; }
+                                    }
+                                    Soon {
+                                        horizontal-stretch: 1;
+                                        text: @tr("Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie.");
+                                    }
+                                }
                             }
                         }
                     }
@@ -398,7 +408,7 @@ export component OptionsDialog inherits Window {
                             model: root.devices;
                             current-value <=> root.device;
                         }
-                        Soon { text: @tr("Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."); }
+                        Soon { text: @tr("Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."); }
                     }
                     if root.page == 5: Page {
                         heading: @tr("Sieć");
@@ -607,6 +617,59 @@ export component GroupDialog inherits Window {
             alignment: end;
             spacing: 8px;
             Button { text: "OK"; primary: true; enabled: root.name != ""; clicked => { root.ok(root.name); } }
+            Button { text: @tr("Anuluj"); clicked => { root.cancel(); } }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ gone
+
+// Before a favourite that is not in the station database is removed: it may
+// broadcast all the same.
+export component GoneDialog inherits Window {
+    in property <string> name;
+    callback try-it();
+    callback remove();
+    callback cancel();
+
+    title: @tr("Usuń z ulubionych");
+    icon: @image-url("radiopyra.svg");
+    width: max(400px, buttons.min-width + 28px);
+    height: content.preferred-height;
+    background: Theme.bg;
+    default-font-size: 12px;
+    default-font-family: Theme.font-family;
+
+    public function apply-theme(mode: int) {
+        Theme.mode = mode;
+        Palette.color-scheme = mode == 1 ? ColorScheme.light : mode == 2 ? ColorScheme.dark : ColorScheme.unknown;
+    }
+
+    content := VerticalLayout {
+        padding: 14px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("sad-pyra.svg"); width: 48px; height: 48px; }
+            }
+            VerticalLayout {
+                spacing: 6px;
+                horizontal-stretch: 1;
+                Text { text: root.name; color: Theme.text; font-weight: 700; font-size: 13px; wrap: word-wrap; }
+                Text {
+                    text: @tr("Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz.");
+                    color: Theme.text;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        buttons := HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button { text: @tr("Włącz i sprawdź"); primary: true; clicked => { root.try-it(); } }
+            Button { text: @tr("Usuń"); clicked => { root.remove(); } }
             Button { text: @tr("Anuluj"); clicked => { root.cancel(); } }
         }
     }

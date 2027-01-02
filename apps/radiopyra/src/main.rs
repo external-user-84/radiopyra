@@ -22,6 +22,7 @@ mod search;
 mod spectrum_image;
 mod stations_model;
 mod titlebar;
+mod trouble;
 mod updater;
 
 use std::cell::{Cell, RefCell};
@@ -33,10 +34,13 @@ use std::time::{Duration, Instant};
 
 use radiopyra_app::piwnica::{self, Piwnica};
 use radiopyra_app::{library, paths};
-use radiopyra_engine::player::{self, PlayerEvent, PlayerHandle, PlayerOptions};
+use radiopyra_engine::error::ErrorKind;
+use radiopyra_engine::icy::CodePage;
+use radiopyra_engine::player::{self, PlayerEvent, PlayerHandle, PlayerOptions, RecordError};
 use radiopyra_engine::spectrum::Analyzer;
 use radiopyra_stations::db::StationDb;
 use radiopyra_stations::model::Station;
+use radiopyra_stations::update::UpdateOutcome;
 use slint::{ComponentHandle, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 
 use stations_model::StationsModel;
@@ -47,7 +51,6 @@ slint::include_modules!();
 const BANDS: usize = 24;
 /// Crossfade length unless set in the options (spec F2.3: 0.5–5 s).
 pub(crate) const CROSSFADE_DEFAULT_MS: i32 = 1500;
-const MAX_RETRIES: u32 = 5;
 const MAX_SONGS: usize = radiopyra_app::piwnica::MAX_SONGS as usize;
 
 pub(crate) struct AppState {
@@ -72,6 +75,10 @@ pub(crate) struct AppState {
     startup_station: Option<String>,
     piwnica: Option<Piwnica>,
     favs: Rc<RefCell<HashSet<String>>>,
+    /// URLs of favourites that are not in the station database.
+    gone: Rc<RefCell<HashSet<String>>>,
+    /// Address of the station that could not be played just now.
+    silent: Option<String>,
     favorites: Vec<Station>,
     history: Vec<Station>,
     current_url: Option<String>,
@@ -86,12 +93,18 @@ pub(crate) struct AppState {
     /// Sleep timer "after the current song": stop at the next title change.
     sleep_after_track: bool,
     /// Auto-reconnect: attempts so far, and whether one is scheduled.
-    retry: u32,
+    retry: usize,
     reconnect_pending: bool,
+    /// The station is expected to play soon though it has not yet: started
+    /// with the program, perhaps before the network was ready.
+    patient: bool,
     /// The current station has played at least once since it was chosen.
     played_ok: bool,
     /// `--record` / `--record-track`: start recording once playback starts.
     record_on_start: Option<bool>,
+    /// The same for the current station: recording was asked for while it
+    /// was connecting, or broken off with the connection.
+    record_when_playing: Option<bool>,
     /// Muted automatically because the session was locked.
     lock_muted: bool,
     /// Crossfade: the previous station keeps playing until the new one
@@ -127,6 +140,8 @@ impl Default for AppState {
             startup_station: None,
             piwnica: None,
             favs: Rc::new(RefCell::new(HashSet::new())),
+            gone: Rc::new(RefCell::new(HashSet::new())),
+            silent: None,
             favorites: Vec::new(),
             history: Vec::new(),
             current_url: None,
@@ -139,6 +154,8 @@ impl Default for AppState {
             reconnect_pending: false,
             played_ok: false,
             record_on_start: None,
+            record_when_playing: None,
+            patient: false,
             lock_muted: false,
             fading_out: None,
             fade_start: None,
@@ -445,6 +462,7 @@ fn wire_callbacks(ui: &MainWindow) {
     ui.on_search({
         let weak = ui.as_weak();
         move |text| {
+            LIST_USED.set(Some(Instant::now()));
             if let Some(ui) = weak.upgrade() {
                 set_results(&ui, &text);
             }
@@ -454,6 +472,7 @@ fn wire_callbacks(ui: &MainWindow) {
     ui.on_select_row({
         let weak = ui.as_weak();
         move |row| {
+            LIST_USED.set(Some(Instant::now()));
             if let Some(ui) = weak.upgrade() {
                 let st = station_at(row);
                 if !ui.get_playing() {
@@ -774,17 +793,22 @@ fn wire_callbacks(ui: &MainWindow) {
         let weak = ui.as_weak();
         move || {
             let Some(ui) = weak.upgrade() else { return };
-            STATE.with(|s| {
+            let remove = STATE.with(|s| {
                 let s = s.borrow();
-                if let (Some(p), Some(c)) = (&s.piwnica, &s.current) {
-                    if p.is_favorite(&c.url) {
-                        let _ = p.remove_favorite(&c.url);
-                    } else {
-                        let _ = p.add_favorite(c);
-                    }
+                let (p, c) = (s.piwnica.as_ref()?, s.current.as_ref()?);
+                if p.is_favorite(&c.url) {
+                    return Some(c.clone());
                 }
+                let _ = p.add_favorite(c);
+                if s.playing_since.is_some() {
+                    let _ = p.favorite_heard(&c.url);
+                }
+                None
             });
-            refresh_lists(&ui);
+            match remove {
+                Some(station) => remove_favorite(&ui, &station),
+                None => refresh_lists(&ui),
+            }
         }
     });
     ui.on_set_fav_group({
@@ -818,12 +842,7 @@ fn wire_callbacks(ui: &MainWindow) {
         move |row| {
             let Some(ui) = weak.upgrade() else { return };
             if let Some(st) = station_at(row) {
-                STATE.with(|s| {
-                    if let Some(p) = &s.borrow().piwnica {
-                        let _ = p.remove_favorite(&st.url);
-                    }
-                });
-                refresh_lists(&ui);
+                remove_favorite(&ui, &st);
             }
         }
     });
@@ -1115,6 +1134,53 @@ pub(crate) fn set_current_fav_group(ui: &MainWindow, group: &str) {
     refresh_lists(ui);
 }
 
+/// Remove a favourite. One that is not in the station database may still
+/// broadcast, so offer to try it first - unless it has just stayed silent.
+fn remove_favorite(ui: &MainWindow, station: &Station) {
+    let ask = STATE.with(|s| {
+        let s = s.borrow();
+        s.gone.borrow().contains(&station.url)
+            && s.silent.as_ref() != Some(&station.url)
+            && s.playing_since
+                .is_none_or(|_| s.current.as_ref().is_none_or(|c| c.url != station.url))
+    });
+    if ask {
+        dialogs::open_gone_dialog(ui, station.clone());
+    } else {
+        remove_favorite_now(ui, station);
+    }
+}
+
+pub(crate) fn remove_favorite_now(ui: &MainWindow, station: &Station) {
+    STATE.with(|s| {
+        if let Some(p) = &s.borrow().piwnica {
+            let _ = p.remove_favorite(&station.url);
+        }
+    });
+    refresh_lists(ui);
+    // the list may be showing the favourites
+    if FILTERS.with(|f| f.borrow().only) == 1 {
+        set_results(ui, &ui.get_search_text());
+    }
+}
+
+/// The current station plays. If it is a favourite, it broadcasts, whatever
+/// the station database says.
+fn current_heard(ui: &MainWindow) {
+    let was_gone = STATE.with(|s| {
+        let s = s.borrow();
+        let (Some(p), Some(c)) = (&s.piwnica, &s.current) else {
+            return false;
+        };
+        matches!(p.favorite_heard(&c.url), Ok(true)) && s.gone.borrow().contains(&c.url)
+    });
+    if was_gone {
+        refresh_lists(ui);
+        ui.set_rotated_text(tr!("Ta stacja nadal nadaje – zostaje w ulubionych.").into());
+        ui.set_rotated_is_link(false);
+    }
+}
+
 /// Reload favourites, history and searches into the menus.
 pub(crate) fn refresh_lists(ui: &MainWindow) {
     let (favs, hist, searches, current, playing_url, model) = STATE.with(|s| {
@@ -1142,28 +1208,24 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
     });
     let cur_url = current.as_ref().map(|c| c.url.clone()).unwrap_or_default();
     // favourites the station database does not (or no longer) have (F4.2)
-    let outside: HashSet<String> = STATE.with(|s| {
+    let gone: HashSet<String> = STATE.with(|s| {
         let s = s.borrow();
-        let Some(db) = &s.db else {
-            return HashSet::new();
-        };
-        favs.iter()
-            .map(|(_, f)| f)
-            .filter(|f| f.uuid.is_empty() || db.by_uuid(&f.uuid).ok().flatten().is_none())
-            .map(|f| f.url.clone())
-            .collect()
+        let gone = s
+            .piwnica
+            .as_ref()
+            .zip(s.db.as_ref())
+            .and_then(|(p, db)| p.gone_favorites(db).ok())
+            .unwrap_or_default();
+        s.gone.borrow_mut().clone_from(&gone);
+        gone
     });
-    let outside_mark = tr!("poza bazą");
     let entries = |list: &[Station]| -> ModelRc<MenuEntry> {
         ModelRc::new(VecModel::from(
             list.iter()
                 .map(|st| MenuEntry {
-                    title: if outside.contains(&st.url) {
-                        format!("{}  ({outside_mark})", st.name).into()
-                    } else {
-                        st.name.as_str().into()
-                    },
+                    title: st.name.as_str().into(),
                     checked: !cur_url.is_empty() && st.url == cur_url,
+                    gone: gone.contains(&st.url),
                 })
                 .collect::<Vec<_>>(),
         ))
@@ -1230,6 +1292,7 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
                 MenuEntry {
                     title: format!("{}  ({when})", st.name).into(),
                     checked: !cur_url.is_empty() && st.url == cur_url,
+                    gone: false,
                 }
             })
             .collect::<Vec<_>>(),
@@ -1246,11 +1309,13 @@ pub(crate) fn refresh_lists(ui: &MainWindow) {
         sources.push(MenuEntry {
             title: c.url.as_str().into(),
             checked: playing_url == c.url,
+            gone: false,
         });
         if let Some(alt) = &c.url_alt {
             sources.push(MenuEntry {
                 title: alt.as_str().into(),
                 checked: playing_url == *alt,
+                gone: false,
             });
         }
     }
@@ -1457,7 +1522,7 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
     match library::open_installed(&dir) {
         Ok(Some(db)) => {
             install_db(ui, db);
-            watch_database_updates(dir);
+            watch_database_updates(ui, dir, true);
         }
         Ok(None) => fetch_first_database(ui, dir),
         // a damaged file, or one of another format: a new one replaces it
@@ -1469,10 +1534,9 @@ fn load_database(ui: &MainWindow, dir: std::path::PathBuf) {
 }
 
 /// Look for a newer station database now and every 6 hours (spec F9.1),
-/// in the background. A downloaded one is activated on the next start (an
-/// open database cannot be replaced on Windows).
-fn watch_database_updates(dir: std::path::PathBuf) {
-    fn check(dir: &std::path::Path) {
+/// in the background, and put it in place while the program runs.
+fn watch_database_updates(ui: &MainWindow, dir: std::path::PathBuf, now: bool) {
+    fn check(ui: &MainWindow, dir: &std::path::Path) {
         let enabled = STATE.with(|s| {
             s.borrow().piwnica.as_ref().is_none_or(|p| {
                 // not before the first-start wizard has asked (F11)
@@ -1481,22 +1545,135 @@ fn watch_database_updates(dir: std::path::PathBuf) {
         });
         if enabled {
             let dir = dir.to_path_buf();
-            std::thread::spawn(move || {
-                if let Err(e) = library::download_update(&dir) {
-                    radiopyra_app::log::error(&format!("station database update: {e}"));
+            let weak = ui.as_weak();
+            std::thread::spawn(move || match library::download_update(&dir) {
+                Ok(UpdateOutcome::Downloaded { .. }) => {
+                    let _ = weak.upgrade_in_event_loop(move |ui| replace_database(&ui, dir));
                 }
+                Ok(UpdateOutcome::UpToDate { .. }) => {}
+                Err(e) => radiopyra_app::log::error(&format!("station database update: {e}")),
             });
         }
     }
-    check(&dir);
+    if now {
+        check(ui, &dir);
+    }
+    let weak = ui.as_weak();
     let timer = Timer::default();
     timer.start(
         TimerMode::Repeated,
         Duration::from_secs(6 * 3600),
-        move || check(&dir),
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                check(&ui, &dir);
+            }
+        },
     );
     // the timer lives as long as the program
     std::mem::forget(timer);
+}
+
+thread_local! {
+    /// When the user last did something with the station list.
+    static LIST_USED: Cell<Option<Instant>> = const { Cell::new(None) };
+}
+
+/// The list has to have been left alone this long before a new database
+/// takes its place, so that no row changes under the user's hand.
+const LIST_QUIET: Duration = Duration::from_secs(20);
+
+/// Put a downloaded station database in the place of the one in use. What is
+/// playing goes on; the list keeps its search, filters, place and selection.
+fn replace_database(ui: &MainWindow, dir: std::path::PathBuf) {
+    let in_use = LIST_USED
+        .get()
+        .is_some_and(|at| at.elapsed() < LIST_QUIET)
+        // a search is on its way
+        || SEARCH_THEN.with(|t| t.borrow().is_some());
+    if in_use {
+        let weak = ui.as_weak();
+        Timer::single_shot(Duration::from_secs(5), move || {
+            if let Some(ui) = weak.upgrade() {
+                replace_database(&ui, dir);
+            }
+        });
+        return;
+    }
+    // Windows does not replace a file that is open anywhere
+    if !search::close() {
+        radiopyra_app::log::error("station database: the search did not end, trying again later");
+        return;
+    }
+    let place = ListPlace::of(ui);
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        if let Some(model) = &s.model {
+            model.detach();
+        }
+        s.db = None;
+    });
+    // if it cannot be replaced now (a second copy of the program has it
+    // open), this opens the old one again
+    match library::open_installed(&dir) {
+        Ok(Some(db)) => {
+            use_db(ui, db);
+            dialogs::sync_database();
+            set_results_then(ui, &ui.get_search_text(), move |ui| place.restore(ui));
+        }
+        Ok(None) => fetch_first_database(ui, dir),
+        Err(e) => {
+            radiopyra_app::log::error(&format!("station database: {e}"));
+            fetch_first_database(ui, dir);
+        }
+    }
+}
+
+/// Where the user is in the station list, by station rather than by row.
+struct ListPlace {
+    /// The first rows on the screen; the topmost one still there counts.
+    top: Vec<Station>,
+    /// How much of the topmost row is scrolled out of sight.
+    offset: f32,
+    selected: Option<Station>,
+    playing: Option<Station>,
+}
+
+impl ListPlace {
+    /// Height of a row (`row-h` in main.slint).
+    const ROW: f32 = 17.0;
+
+    fn of(ui: &MainWindow) -> Self {
+        let scroll = ui.invoke_list_scroll().max(0.0);
+        let first = (scroll / Self::ROW) as i32;
+        let current_row = STATE.with(|s| s.borrow().current_row);
+        Self {
+            // at the very top the list stays at the top, whatever is new there
+            top: (first..first + 10)
+                .filter(|_| scroll > 0.0)
+                .filter_map(station_at)
+                .collect(),
+            offset: scroll % Self::ROW,
+            selected: station_at(ui.get_selected()),
+            playing: current_row.and_then(|r| station_at(r as i32)),
+        }
+    }
+
+    fn restore(self, ui: &MainWindow) {
+        let Some(model) = STATE.with(|s| s.borrow().model.clone()) else {
+            return;
+        };
+        let row = |st: &Option<Station>| st.as_ref().and_then(|st| model.row_of(st));
+        ui.set_selected(row(&self.selected).map_or(-1, |r| r as i32));
+        STATE.with(|s| s.borrow_mut().current_row = row(&self.playing));
+        let top = self
+            .top
+            .iter()
+            .enumerate()
+            .find_map(|(i, st)| Some(model.row_of(st)?.saturating_sub(i)));
+        if let Some(top) = top {
+            ui.invoke_set_list_scroll(top as f32 * Self::ROW + self.offset);
+        }
+    }
 }
 
 /// Ask radiopyra.com for a newer RadioPyra now and every 12 hours
@@ -1607,6 +1784,7 @@ fn fetch_first_database(ui: &MainWindow, dir: std::path::PathBuf) {
                 Ok(Some(db)) => {
                     ui.set_list_message("".into());
                     install_db(&ui, db);
+                    watch_database_updates(&ui, dir, false);
                     ui.set_status_text(crate::tr!("Zatrzymano").into());
                 }
                 other => {
@@ -1634,7 +1812,8 @@ fn fetch_first_database(ui: &MainWindow, dir: std::path::PathBuf) {
     });
 }
 
-fn install_db(ui: &MainWindow, db: StationDb) {
+/// Use this station database from now on: favourites, menus and searches.
+fn use_db(ui: &MainWindow, db: StationDb) {
     // favourites and history imported without database details get them
     // (once per database version: a stations-wide pass takes ~30 ms)
     STATE.with(|s| {
@@ -1651,6 +1830,12 @@ fn install_db(ui: &MainWindow, db: StationDb) {
     // favourites outside the database get their mark now (and new details)
     refresh_lists(ui);
     update_filter_menus(ui);
+}
+
+/// The first station database since the start: what the command line asks
+/// for, or the station played last.
+fn install_db(ui: &MainWindow, db: StationDb) {
+    use_db(ui, db);
     if let Some(name) = STATE.with(|s| s.borrow_mut().startup_station.take()) {
         play_station_named(ui, &name);
     }
@@ -1677,6 +1862,7 @@ fn install_db(ui: &MainWindow, db: StationDb) {
         if let Some(st) = last {
             let url = st.url.clone();
             play(ui, st, url, None);
+            STATE.with(|s| s.borrow_mut().patient = true);
         }
     }
 }
@@ -1929,6 +2115,7 @@ fn show_results(
                 text,
                 ids,
                 s.favs.clone(),
+                s.gone.clone(),
                 &extra,
                 mine,
                 (sort, descending),
@@ -1961,13 +2148,30 @@ fn show_results(
     }
 }
 
-fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
+pub(crate) fn play(ui: &MainWindow, station: Station, url: String, row: Option<usize>) {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         s.retry = 0;
         s.played_ok = false;
+        s.patient = false;
+        s.record_when_playing = None;
     });
     play_inner(ui, station, url, row, false);
+}
+
+/// How to read titles that are not UTF-8: by the station's country, or by
+/// the user's language for a station that has none (their own, mostly).
+fn code_page(station: &Station) -> CodePage {
+    if !station.countrycode.is_empty() {
+        return CodePage::of_country(&station.countrycode);
+    }
+    CodePage::of_country(match i18n::language().code {
+        "pl" => "PL",
+        "cs" => "CZ",
+        "sk" => "SK",
+        "ru" => "RU",
+        _ => "",
+    })
 }
 
 fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>, reconnect: bool) {
@@ -2000,6 +2204,7 @@ fn play_inner(ui: &MainWindow, station: Station, url: String, row: Option<usize>
         device,
         // the current song in memory, for recording from its start (F5.5)
         backlog: from_start,
+        code_page: code_page(&station),
         // with crossfade the new station starts silent and fades in
         volume: if muted || crossfade {
             0.0
@@ -2069,6 +2274,7 @@ fn stop(ui: &MainWindow) {
         s.fade_start = None;
         s.reconnect_pending = false;
         s.playing_since = None;
+        s.record_when_playing = None;
     });
     ui.set_playing(false);
     ui.set_buffer_percent(0);
@@ -2115,6 +2321,7 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                 let mut s = s.borrow_mut();
                 s.playing_since = Some(Instant::now());
                 s.played_ok = true;
+                s.silent = None;
                 if s.fading_out.is_some() {
                     let ms = s
                         .piwnica
@@ -2127,14 +2334,23 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                 }
             });
             ui.set_status_text(crate::tr!("Odtwarzanie (00:00)").into());
-            if let Some(track) = STATE.with(|s| s.borrow_mut().record_on_start.take()) {
+            current_heard(ui);
+            let record = STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                let asked = s.record_when_playing.take();
+                s.record_on_start.take().or(asked)
+            });
+            if let Some(track) = record {
                 start_recording(ui, track);
             }
         }
         PlayerEvent::Title(t) => {
             // sleep timer "after the current song": the next one has begun
-            let had_title = !ui.get_track_title().is_empty();
-            if had_title && STATE.with(|s| s.borrow().sleep_after_track) {
+            let before = ui.get_track_title();
+            if before == t.as_str() {
+                return;
+            }
+            if !before.is_empty() && STATE.with(|s| s.borrow().sleep_after_track) {
                 stop(ui);
                 set_sleep(ui, 0);
                 ui.set_status_text(crate::tr!("Zatrzymano po utworze (wyłącznik czasowy)").into());
@@ -2154,7 +2370,7 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                     .unwrap_or_default()
             });
             radiopyra_app::log::error(&format!("station {station}: {e}"));
-            if schedule_reconnect(ui) {
+            if schedule_reconnect(ui, e.kind) {
                 return;
             }
             finish_recording(ui);
@@ -2162,28 +2378,25 @@ fn apply_event(ui: &MainWindow, ev: PlayerEvent) {
                 let mut s = s.borrow_mut();
                 s.player = None;
                 s.playing_since = None;
+                s.silent = s.current.as_ref().map(|c| c.url.clone());
                 if let Some(p) = s.fading_out.take() {
                     p.cancel();
                 }
             });
-            let text =
-                proxy_settings::explain(&e).unwrap_or_else(|| crate::tr!("Błąd: {e}", e = e));
-            ui.set_status_text(text.into());
+            ui.set_status_text(trouble::text(e.kind).into());
             ui.set_playing(false);
             ui.set_buffer_percent(0);
         }
         PlayerEvent::Stopped if ui.get_playing() => {
             // the server closed the stream: try to reconnect
-            if schedule_reconnect(ui) {
+            if schedule_reconnect(ui, ErrorKind::Ended) {
                 return;
             }
             finish_recording(ui);
             STATE.with(|s| s.borrow_mut().player = None);
             ui.set_playing(false);
             ui.set_buffer_percent(0);
-            if !ui.get_status_text().starts_with(&crate::tr!("Błąd")) {
-                ui.set_status_text(crate::tr!("Zatrzymano").into());
-            }
+            ui.set_status_text(trouble::text(ErrorKind::Ended).into());
         }
         _ => {}
     }
@@ -2254,7 +2467,7 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
                     from_start: from_start_rec,
                 },
             ),
-            _ => Err(crate::tr!("Nic nie jest odtwarzane.").to_string()),
+            _ => Err(RecordError::NotConnected),
         }
     });
     match result {
@@ -2263,7 +2476,24 @@ fn start_recording(ui: &MainWindow, only_current: bool) {
             ui.set_recording(true);
             ui.set_recording_track(only_current);
         }
-        Err(e) => ui.set_status_text(crate::tr!("Nagrywanie: {e}", e = e).into()),
+        Err(RecordError::NotConnected) => {
+            // begin with the first sound; asked for once more: changed their mind
+            let waiting = STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                s.record_when_playing = match s.record_when_playing {
+                    Some(_) => None,
+                    None => Some(only_current),
+                };
+                s.record_when_playing.is_some()
+            });
+            let text = if waiting {
+                crate::tr!("Nagrywanie ruszy, gdy stacja zagra")
+            } else {
+                crate::tr!("Łączenie…")
+            };
+            ui.set_status_text(text.into());
+        }
+        Err(RecordError::Io(e)) => ui.set_status_text(crate::tr!("Nagrywanie: {e}", e = e).into()),
     }
 }
 
@@ -2507,73 +2737,103 @@ fn add_song(title: &str) {
     dialogs::refresh_songs();
 }
 
-/// After a connection error or an unexpected end of stream, try again a
-/// few times with growing pauses, alternating with the backup address.
+/// How to connect to the current station again.
+#[derive(Clone)]
+struct Reconnect {
+    station: Station,
+    url: String,
+    row: Option<usize>,
+}
+
+/// After a connection error or an unexpected end of stream, try again with
+/// growing pauses, alternating with the backup address (see
+/// [`trouble::retry_after`]); without a network, as soon as it is back.
 /// Returns false when giving up (or nothing to reconnect).
-fn schedule_reconnect(ui: &MainWindow) -> bool {
+fn schedule_reconnect(ui: &MainWindow, why: ErrorKind) -> bool {
+    if STATE.with(|s| s.borrow().reconnect_pending) {
+        return true; // already scheduled
+    }
     let plan = STATE.with(|s| {
         let mut s = s.borrow_mut();
-        if s.reconnect_pending {
-            return Some(None); // already scheduled
-        }
-        let st = s.current.clone()?;
+        let station = s.current.clone()?;
         // a station that played for a while gets a fresh set of attempts
         if s.playing_since
             .is_some_and(|t| t.elapsed() > Duration::from_secs(60))
         {
             s.retry = 0;
         }
-        // a station that never started gets only two more tries
-        let max = if s.played_ok { MAX_RETRIES } else { 2 };
-        if s.retry >= max {
-            return None;
-        }
-        s.retry += 1;
+        let current = s.current_url.clone().unwrap_or_else(|| station.url.clone());
+        let offline = !trouble::network_for(&current);
+        let wait = if offline {
+            s.retry = 0;
+            s.patient = true;
+            trouble::NETWORK_CHECK
+        } else {
+            let wait = trouble::retry_after(s.retry + 1, why, s.played_ok, s.patient)?;
+            s.retry += 1;
+            wait
+        };
         s.reconnect_pending = true;
         s.playing_since = None;
         if let Some(p) = s.player.take() {
             p.cancel();
         }
-        let current = s.current_url.clone().unwrap_or_else(|| st.url.clone());
-        let url = match &st.url_alt {
+        let url = match &station.url_alt {
             // switch between the main and the backup address on each attempt
-            Some(alt) if s.retry % 2 == 0 => {
+            Some(alt) if !offline && s.retry % 2 == 0 => {
                 if current == *alt {
-                    st.url.clone()
+                    station.url.clone()
                 } else {
                     alt.clone()
                 }
             }
             _ => current,
         };
-        Some(Some((st, url, s.current_row, s.retry, max)))
+        let text = if offline {
+            crate::tr!("Brak sieci – czekam, aż wróci")
+        } else if wait == trouble::LATER {
+            crate::tr!("Brak połączenia – próbuję co 30 s")
+        } else {
+            crate::tr!(
+                "Ponowne łączenie ({attempt}/{max})…",
+                attempt = s.retry,
+                max = trouble::soon(s.played_ok || s.patient)
+            )
+        };
+        let row = s.current_row;
+        Some((Reconnect { station, url, row }, wait, text))
     });
-    let Some(plan) = plan else { return false };
-    let Some((st, url, row, attempt, max)) = plan else {
-        return true;
+    let Some((to, wait, text)) = plan else {
+        return false;
     };
+    // a recording goes on in a new file; of one song there is nothing left
+    let recording = ui.get_recording() && !ui.get_recording_track();
     finish_recording(ui);
-    let delay = [1u64, 2, 4, 8, 15][(attempt as usize - 1).min(4)];
-    ui.set_status_text(
-        crate::tr!(
-            "Ponowne łączenie ({attempt}/{max})…",
-            attempt = attempt,
-            max = max
-        )
-        .into(),
-    );
+    if recording {
+        STATE.with(|s| s.borrow_mut().record_when_playing = Some(false));
+    }
+    ui.set_status_text(text.into());
     ui.set_buffer_percent(0);
+    reconnect_after(ui, wait, to);
+    true
+}
+
+fn reconnect_after(ui: &MainWindow, wait: Duration, to: Reconnect) {
     let generation = GENERATION.load(Ordering::SeqCst);
     let weak = ui.as_weak();
-    Timer::single_shot(Duration::from_secs(delay), move || {
+    Timer::single_shot(wait, move || {
         let Some(ui) = weak.upgrade() else { return };
         // stopped or another station chosen in the meantime
         if GENERATION.load(Ordering::SeqCst) != generation || !ui.get_playing() {
             return;
         }
-        play_inner(&ui, st, url, row, true);
+        if trouble::network_for(&to.url) {
+            play_inner(&ui, to.station, to.url, to.row, true);
+        } else {
+            ui.set_status_text(crate::tr!("Brak sieci – czekam, aż wróci").into());
+            reconnect_after(&ui, trouble::NETWORK_CHECK, to);
+        }
     });
-    true
 }
 
 /// Command line of a later launch (or a remote-control call such as

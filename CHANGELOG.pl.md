@@ -2,6 +2,19 @@
 
 [In English](CHANGELOG.md) · pliki do pobrania: [Releases](https://github.com/external-user-84/radiopyra/releases)
 
+## 1.0.0-beta.6 (w przygotowaniu)
+
+- Nowa baza stacji działa od razu, bez ponownego uruchamiania programu. Muzyka gra dalej, a lista zostaje w tym samym miejscu.
+- Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Przy usuwaniu program zaproponuje, żeby ją najpierw włączyć i sprawdzić. Jeśli zagra, smutna pyra zniknie.
+- Gdy stacja przerwie, program łączy się z nią przez około godzinę (wcześniej pół minuty), a bez internetu czeka, aż wróci. Nagrywanie rusza wtedy dalej samo, w nowym pliku.
+- Po odłączeniu słuchawek lub głośnika stacja gra dalej przez inne urządzenie. Wcześniej mogła zapaść cisza bez żadnego komunikatu.
+- Stacje HLS z kilkoma jakościami pobierają tylko tę, której słuchasz, a nie wszystkie naraz. Zużywają więc mniej internetu.
+- Stacje HLS da się nagrywać bez zmiany opcji. Zapisują się do MP3.
+- Poprawne litery w tytułach stacji z Węgier i innych krajów, które nie używają UTF-8, oraz w opisach nagrań MP3 (np. „Żółć”).
+- Tytuł znika, gdy stacja poda, że żaden utwór nie gra.
+- Gdy stacja nie gra, program mówi zwykłym zdaniem, co się stało, w Twoim języku.
+- W bazie jest mniej powtórzonych stacji, a w filtrze krajów nie ma już pustej pozycji.
+
 ## 1.0.0-beta.5 (2026-12-31)
 
 - Gdy jest nowa wersja, w górnej linii okna pojawia się pomarańczowy przycisk „Aktualizacja”. Otwiera okno z opisem zmian. Wcześniej był tam mały link, który łatwo było przeoczyć.

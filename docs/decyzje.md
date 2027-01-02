@@ -162,3 +162,12 @@ Dwa odstępstwa od specyfikacji, które wyszły w trakcie pracy:
 * **Dlaczego nie w GitHub Actions:** Certum tego nie wspiera, każda sesja wymaga kodu z telefonu wpisanego ręcznie. Przy okazji klucz do kodów nigdy nie opuszcza telefonu.
 * **Dlaczego nie cała budowa na komputerze autora:** program ma pochodzić z publicznego kodu i jawnego przebiegu GitHuba, tak jak obiecuje `CODE_SIGNING_POLICY.md`.
 * **Cena:** potwierdzenie z D22 nie pasuje do podpisanych plików dla Windows, bo podpis zmienia ich sumę. Zostaje dla AppImage i DMG.
+
+## D24. Baza bez restartu, smutna pyra i cierpliwsze łączenie (2027-01-02)
+
+* **Nowa baza stacji działa od razu.** Dotąd pobrana baza czekała na następny start, czyli czasem tygodniami. Teraz program podmienia ją, gdy lista przez 20 s jest nieużywana (`replace_database` w `main.rs`). Gra dalej ta sama stacja, a lista zostaje w tym samym miejscu.
+* **Smutna pyra** oznacza ulubioną stację, której nie ma w bazie ani pod jej identyfikatorem, ani pod adresem. Nie dostają jej stacje własne i te, które zagrały w ostatnich 30 dniach (`heard_at` w `piwnica.pyra`), bo brak w Radio-Browser nie znaczy, że stacja milczy. Przy usuwaniu takiej stacji program proponuje „Włącz i sprawdź”. Nic nie usuwa się samo i program nie łączy się z ulubionymi stacjami w tle.
+* **Ponowne łączenie:** stacja, która już grała, dostaje 5 szybkich prób, a potem próbę co 30 s przez godzinę. Wybrana ręcznie, która nie zagrała ani razu, tylko 2, żeby szybko było wiadomo, że nie działa. Bez sieci (system nie ma trasy; nic nie wysyłamy) program czeka bez limitu.
+* **Nagrywanie HLS bez osobnej opcji:** fragmentów HLS nie da się zapisać jako zwykłego pliku, więc program sam koduje je do MP3 192 kb/s zamiast pokazywać błąd.
+* **HLS z kilkoma jakościami:** FFmpeg pobierał wszystkie naraz. Program wybiera najlepszy dźwięk, a przy równym dźwięku wariant z najmniejszym obrazem, i resztę wyłącza.
+* **Komunikaty:** silnik podaje rodzaj błędu (`ErrorKind`), a okno zamienia go na zdanie w języku użytkownika. Techniczny opis trafia do dziennika.

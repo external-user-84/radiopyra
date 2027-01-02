@@ -28,15 +28,19 @@ Okno „Witaj w RadioPyra” otwiera się w języku systemu i pyta o język, fol
 
 Stację spoza bazy włączysz, przeciągając na okno plik `.m3u`, `.pls`, `.asx` lub `.url` albo kopiując jej adres i wybierając Schowek → „Włącz radiostację z adresu URL w schowku”. Na stałe dodasz ją przez „Dodaj nową radiostację”.
 
+Gdy stacja przerwie, program łączy się z nią ponownie przez około godzinę, a bez internetu czeka, aż wróci. Baza stacji odświeża się co noc, także w działającym programie: muzyka gra dalej, a lista zostaje w tym samym miejscu.
+
 ## Ulubione
 
 Serce na dole okna otwiera listę ulubionych. Stamtąd dodasz lub usuniesz graną stację, zmienisz jej miejsce na liście i przeniesiesz ją do grupy. Przeniesienie stacji wyżej lub niżej wyłącza sortowanie alfabetyczne; włączysz je z powrotem w Opcje → Zaawansowane. Tam też jest eksport i import listy.
+
+**Smutna pyra** przy ulubionej stacji znaczy, że nie ma jej już w bazie. Możliwe, że przestała nadawać, ale nie zawsze tak jest. Gdy będziesz ją usuwać, program zaproponuje „Włącz i sprawdź”: jeśli zagra, smutna pyra zniknie. Własnych stacji to nie dotyczy, bo w bazie nigdy ich nie było.
 
 ## Nagrywanie
 
 Czerwone kółko zaczyna i kończy nagranie. Domyślnie program zapisuje dźwięk dokładnie tak, jak nadaje stacja, dzieli go na pliki według tytułów i zaczyna od początku bieżącego utworu. W Opcje → Nagrywanie zmienisz folder, włączysz pomijanie reklam i powtórek albo zapis do MP3.
 
-Stacje HLS da się nagrać tylko do MP3. Podział na utwory działa, gdy stacja nadaje tytuły.
+Stacje HLS zapisują się zawsze do MP3. Podział na utwory działa, gdy stacja nadaje tytuły. Gdy stacja na chwilę zniknie, nagrywanie ruszy dalej samo, w nowym pliku.
 
 Nagrania są do użytku własnego; to, co wolno z nimi zrobić, zależy od prawa autorskiego w Twoim kraju.
 

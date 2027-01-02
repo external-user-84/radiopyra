@@ -203,9 +203,9 @@ msgstr "Omkod til MP3, kvalitet (kbit/s):"
 msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
 msgstr "Lyden kodes til MP3 med tags (kunstner, titel, station). Virker med alle stationer, også HLS, men koster lidt CPU-kraft og kvalitet."
 
-#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
-msgstr "Streamen gemmes uden omkodning (MP3/AAC/OGG – som stationen sender den): bedste kvalitet, ingen CPU-belastning. HLS-stationer kan ikke optages på denne måde – vælg omkodning til MP3."
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be saved this way, so they are encoded to MP3 at 192 kb/s.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s."
+msgstr "Streamen gemmes uden omkodning (MP3/AAC/OGG – som stationen sender den): bedste kvalitet, ingen CPU-belastning. HLS-stationer kan ikke gemmes på denne måde og omkodes derfor til MP3 med 192 kb/s."
 
 #. Sleep timer: fade out over the last 30 s
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
@@ -239,6 +239,10 @@ msgstr "Importér"
 msgid "Usuń wszystkie"
 msgstr "Slet alle"
 
+#. A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. Play it to find out – when it plays, the sad potato goes away.
+msgid "Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie."
+msgstr "En trist kartoffel ved en favorit: stationen findes ikke længere i databasen, så den sender måske ikke mere. Afspil den for at finde ud af det – når den spiller, forsvinder den triste kartoffel."
+
 #. Audio
 msgid "Audio"
 msgstr "Lyd"
@@ -247,9 +251,9 @@ msgstr "Lyd"
 msgid "Urządzenie wyjściowe:"
 msgstr "Outputenhed:"
 
-#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
-msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
-msgstr "En ny enhed tages i brug, næste gang en station startes. Hvis den valgte enhed frakobles, bruges systemets standardenhed."
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the station goes on playing through the default system device.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."
+msgstr "En ny enhed tages i brug, næste gang en station startes. Hvis den valgte enhed frakobles, spiller stationen videre på systemets standardenhed."
 
 #. Network
 msgid "Sieć"
@@ -390,6 +394,18 @@ msgstr "Ny favoritgruppe"
 #. Group name:
 msgid "Nazwa grupy:"
 msgstr "Gruppens navn:"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "Fjern fra favoritter"
+
+#. This station is no longer in the database, but it may still be broadcasting. Play it and check before you remove it.
+msgid "Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz."
+msgstr "Stationen findes ikke længere i databasen, men den sender måske stadig. Afspil den og kontrollér, før du fjerner den."
+
+#. Play and check
+msgid "Włącz i sprawdź"
+msgstr "Afspil og kontrollér"
 
 #. Song history
 msgid "Historia utworów"
@@ -562,10 +578,6 @@ msgstr "Detaljer"
 #. Add a new station
 msgid "Dodaj nową radiostację"
 msgstr "Tilføj ny station"
-
-#. Remove from favorites
-msgid "Usuń z ulubionych"
-msgstr "Fjern fra favoritter"
 
 #. Add to favorites
 msgid "Dodaj do ulubionych"
@@ -803,6 +815,10 @@ msgstr "Alternativ adresse"
 msgid "Usuń radiostację"
 msgstr "Slet stationen"
 
+#. This station is no longer in the database
+msgid "Tej stacji nie ma już w bazie"
+msgstr "Stationen findes ikke længere i databasen"
+
 #. Buffer: {}%
 msgid "Bufor: {}%"
 msgstr "Buffer: {} %"
@@ -975,9 +991,9 @@ msgstr "Overført fra RadioSure – favoritter: {f}, historik: {h}"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "Overført fra RadioSure – favoritter: {f}, historik: {h}, egne stationer: {o}"
 
-#. not in the database
-msgid "poza bazą"
-msgstr "ikke i databasen"
+#. This station still broadcasts – it stays in your favorites.
+msgid "Ta stacja nadal nadaje – zostaje w ulubionych."
+msgstr "Stationen sender stadig – den bliver i favoritter."
 
 #. Playing
 msgid "Odtwarzanie"
@@ -1039,17 +1055,9 @@ msgstr "Afspiller (00:00)"
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "Stoppet efter sangen (sleeptimer)"
 
-#. Error: {e}
-msgid "Błąd: {e}"
-msgstr "Fejl: {e}"
-
-#. Error
-msgid "Błąd"
-msgstr "Fejl"
-
-#. Nothing is playing.
-msgid "Nic nie jest odtwarzane."
-msgstr "Der afspilles ikke noget."
+#. Recording will start when the station plays
+msgid "Nagrywanie ruszy, gdy stacja zagra"
+msgstr "Optagelsen starter, når stationen spiller"
 
 #. Recording: {e}
 msgid "Nagrywanie: {e}"
@@ -1062,6 +1070,14 @@ msgstr "Gemt: {name}"
 #. Stopped (sleep timer)
 msgid "Zatrzymano (wyłącznik czasowy)"
 msgstr "Stoppet (sleeptimer)"
+
+#. No network – waiting for it
+msgid "Brak sieci – czekam, aż wróci"
+msgstr "Intet netværk – venter på det"
+
+#. No connection – trying every 30 s
+msgid "Brak połączenia – próbuję co 30 s"
+msgstr "Ingen forbindelse – prøver hvert 30. s"
 
 #. Reconnecting ({attempt}/{max})…
 msgid "Ponowne łączenie ({attempt}/{max})…"
@@ -1083,14 +1099,6 @@ msgstr "Proxy: angiv server og port."
 msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
 msgstr "Systemet kunne ikke gemme adgangskoden til proxyen. Den virker, indtil du lukker programmet."
 
-#. Error: the proxy server did not accept the user name or password. Check Options → Network.
-msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-msgstr "Fejl: Proxyserveren afviste brugernavnet eller adgangskoden. Se Indstillinger → Netværk."
-
-#. Error: cannot reach the proxy server. Check Options → Network.
-msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-msgstr "Fejl: Ingen forbindelse til proxyserveren. Se Indstillinger → Netværk."
-
 #. No proxy is set in the system now.
 msgid "Teraz w systemie nie ma ustawionego proxy."
 msgstr "Ingen proxy i systemet lige nu."
@@ -1106,6 +1114,50 @@ msgstr "Systemet bruger et konfigurationsscript (PAC), som RadioPyra ikke unders
 #. In the system now: {proxy}
 msgid "Teraz w systemie: {proxy}"
 msgstr "I systemet lige nu: {proxy}"
+
+#. Cannot reach the station
+msgid "Brak połączenia ze stacją"
+msgstr "Ingen forbindelse til stationen"
+
+#. No station at this address any more ({code})
+msgid "Pod tym adresem nie ma już stacji ({code})"
+msgstr "Ingen station på denne adresse mere ({code})"
+
+#. The station’s server refused ({code})
+msgid "Serwer stacji odmówił ({code})"
+msgstr "Stationens server afviste ({code})"
+
+#. Cannot connect to the station securely
+msgid "Nie da się bezpiecznie połączyć ze stacją"
+msgstr "Ingen sikker forbindelse til stationen"
+
+#. There is no radio at this address
+msgid "Pod tym adresem nie ma radia"
+msgstr "Der er ingen radio på denne adresse"
+
+#. Unsupported audio format
+msgid "Nieobsługiwany format dźwięku"
+msgstr "Lydformatet understøttes ikke"
+
+#. The sound device does not work
+msgid "Nie działa urządzenie dźwiękowe"
+msgstr "Lydenheden virker ikke"
+
+#. The station stopped broadcasting
+msgid "Stacja przerwała nadawanie"
+msgstr "Stationen holdt op med at sende"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Fejl: Ingen forbindelse til proxyserveren. Se Indstillinger → Netværk."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Fejl: Proxyserveren afviste brugernavnet eller adgangskoden. Se Indstillinger → Netværk."
+
+#. Could not play the station
+msgid "Nie udało się włączyć stacji"
+msgstr "Stationen kunne ikke afspilles"
 
 #. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."

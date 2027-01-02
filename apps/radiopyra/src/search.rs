@@ -6,6 +6,7 @@
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 
 use radiopyra_stations::db::{SearchQuery, StationDb};
 
@@ -19,13 +20,19 @@ struct Job {
     done: Done,
 }
 
-static WORKER: OnceLock<Mutex<Sender<Job>>> = OnceLock::new();
+enum Message {
+    Search(Job),
+    /// Close the database file, then answer.
+    Close(Sender<()>),
+}
+
+static WORKER: OnceLock<Mutex<Sender<Message>>> = OnceLock::new();
 
 /// Find the matches of `query` in the database file `db`; `done` runs on
 /// the search thread (newer requests replace waiting older ones).
 pub fn request(generation: u64, db: PathBuf, query: SearchQuery, done: Done) {
     let tx = WORKER.get_or_init(|| {
-        let (tx, rx) = channel::<Job>();
+        let (tx, rx) = channel::<Message>();
         std::thread::Builder::new()
             .name("search".into())
             .spawn(move || worker(rx))
@@ -33,22 +40,44 @@ pub fn request(generation: u64, db: PathBuf, query: SearchQuery, done: Done) {
         Mutex::new(tx)
     });
     if let Ok(tx) = tx.lock() {
-        let _ = tx.send(Job {
+        let _ = tx.send(Message::Search(Job {
             generation,
             db,
             query,
             done,
-        });
+        }));
     }
 }
 
-fn worker(rx: Receiver<Job>) {
+/// Close the search thread's database file, so that it can be replaced; the
+/// next search opens it anew. A search still waiting is dropped without an
+/// answer. Returns `false` if the thread did not answer in time.
+pub fn close() -> bool {
+    let Some(tx) = WORKER.get() else {
+        return true; // nothing was searched yet
+    };
+    let (done, closed) = channel();
+    tx.lock()
+        .is_ok_and(|tx| tx.send(Message::Close(done)).is_ok())
+        && closed.recv_timeout(Duration::from_secs(2)).is_ok()
+}
+
+fn worker(rx: Receiver<Message>) {
     let mut conn: Option<(PathBuf, StationDb)> = None;
-    while let Ok(mut job) = rx.recv() {
+    while let Ok(first) = rx.recv() {
         // only the newest query matters
-        while let Ok(newer) = rx.try_recv() {
-            job = newer;
+        let mut newest = None;
+        for message in std::iter::once(first).chain(rx.try_iter()) {
+            match message {
+                Message::Search(job) => newest = Some(job),
+                Message::Close(done) => {
+                    newest = None;
+                    conn = None;
+                    let _ = done.send(());
+                }
+            }
         }
+        let Some(job) = newest else { continue };
         if conn.as_ref().is_none_or(|(p, _)| *p != job.db) {
             conn = StationDb::open(&job.db).ok().map(|d| (job.db.clone(), d));
         }

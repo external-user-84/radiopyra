@@ -13,6 +13,7 @@ pub mod decode;
 #[cfg(feature = "ffmpeg-inproc")]
 pub mod decode_lib;
 pub mod eq;
+pub mod error;
 pub mod icy;
 pub mod output;
 pub mod player;

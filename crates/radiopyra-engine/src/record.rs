@@ -15,7 +15,7 @@ use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use mp3lame_encoder::{Builder, FlushNoGap, Id3Tag, InterleavedPcm};
+use mp3lame_encoder::{Builder, FlushNoGap, InterleavedPcm};
 
 pub struct Recorder {
     dir: PathBuf,
@@ -97,7 +97,8 @@ impl Backlog {
     /// A new song began: forget the previous one.
     pub fn on_title(&mut self, title: &str) {
         if self.title.as_deref() != Some(title) {
-            self.title = Some(title.to_string());
+            // no title: nothing to go back to until the next song
+            self.title = (!title.is_empty()).then(|| title.to_string());
             self.data.clear();
         }
     }
@@ -136,6 +137,16 @@ impl Recorder {
             file_started: None,
             skipping: false,
         })
+    }
+
+    /// Name files after what the decoder found (`codec` as in
+    /// `PlayerEvent::Codec`) where the server's content type says nothing
+    /// or is wrong.
+    pub fn of_codec(mut self, codec: Option<&str>) -> Self {
+        if let Some(ext) = codec.and_then(|c| extension_of_codec(c, self.extension)) {
+            self.extension = ext;
+        }
+        self
     }
 
     /// With splitting: delete each track shorter than `min` when it ends
@@ -196,6 +207,9 @@ impl Recorder {
 
     /// Called when the stream title changes.
     pub fn on_title(&mut self, title: &str) {
+        if title.is_empty() {
+            return; // an advert or the news: part of the same file
+        }
         if self.only_current && self.started {
             self.done = true;
             let _ = self.close_file();
@@ -235,16 +249,11 @@ impl Recorder {
         {
             self.flush_mp3()?;
         }
-        let tag_title = self.file_title.clone();
-        let station = self.station_label.clone();
         let Some(mp3) = self.mp3.as_mut() else {
             return Ok(());
         };
         if mp3.enc.is_none() {
-            mp3.enc = Some((
-                rate,
-                build_encoder(rate, mp3.kbps, tag_title.as_deref(), &station)?,
-            ));
+            mp3.enc = Some((rate, build_encoder(rate, mp3.kbps)?));
         }
         // LAME takes stereo: mono is doubled, extra channels are dropped
         let ch = usize::from(channels);
@@ -340,8 +349,7 @@ impl Recorder {
         self.files.push(path.clone());
         self.file_started = Some(std::time::Instant::now());
         let mut w = BufWriter::new(file);
-        // direct MP3/AAC copies get a tag here (MP3 encoding writes its own)
-        if self.mp3.is_none() && matches!(self.extension, "mp3" | "aac") {
+        if matches!(self.extension, "mp3" | "aac") {
             let tag = id3v2_tag(self.file_title.as_deref(), &self.station_label);
             w.write_all(&tag)?;
             self.bytes += tag.len() as u64;
@@ -402,14 +410,9 @@ impl<R: Read> Read for TeeReader<R> {
     }
 }
 
-/// An MP3 encoder for one file, tagged with the track ("Artist - Title")
-/// and the station.
-fn build_encoder(
-    rate: u32,
-    kbps: u32,
-    title: Option<&str>,
-    station: &str,
-) -> io::Result<mp3lame_encoder::Encoder> {
+/// An MP3 encoder for one file. It writes no tags: LAME's are Latin-1, which
+/// would spoil "Żółć" (see [`id3v2_tag`]).
+fn build_encoder(rate: u32, kbps: u32) -> io::Result<mp3lame_encoder::Encoder> {
     use mp3lame_encoder::{Bitrate, Mode, Quality};
     let err = |e: &dyn std::fmt::Debug| io::Error::other(format!("MP3 encoder: {e:?}"));
     let brate = match kbps {
@@ -426,27 +429,11 @@ fn build_encoder(
     b.set_brate(brate).map_err(|e| err(&e))?;
     b.set_mode(Mode::JointStereo).map_err(|e| err(&e))?;
     b.set_quality(Quality::Good).map_err(|e| err(&e))?;
-    let (artist, song) = match title.map(str::trim).filter(|t| !t.is_empty()) {
-        Some(t) => match t.split_once(" - ") {
-            Some((a, s)) => (a.trim(), s.trim()),
-            None => ("", t),
-        },
-        None => ("", ""),
-    };
-    let year = chrono::Local::now().format("%Y").to_string();
-    let _ = b.set_id3_tag(Id3Tag {
-        title: song.as_bytes(),
-        artist: artist.as_bytes(),
-        album: station.as_bytes(),
-        album_art: &[],
-        year: year.as_bytes(),
-        comment: b"Recorded by RadioPyra",
-    });
     b.build().map_err(|e| err(&e))
 }
 
-/// An ID3v2.3 tag (UTF-16 text) for the start of a directly recorded MP3
-/// or AAC file (spec F5.7): song and artist from "Artist - Title", the
+/// An ID3v2.3 tag (UTF-16 text) for the start of a recorded MP3 or AAC
+/// file (spec F5.7): song and artist from "Artist - Title", the
 /// station as album, the year and "Recorded by RadioPyra".
 fn id3v2_tag(title: Option<&str>, station: &str) -> Vec<u8> {
     fn utf16(s: &str) -> Vec<u8> {
@@ -507,6 +494,21 @@ fn extension_for(ct: Option<&str>) -> &'static str {
         "audio/flac" | "audio/x-flac" => "flac",
         "video/x-ms-asf" | "audio/x-ms-wma" => "wma",
         _ => "bin",
+    }
+}
+
+/// The right ending for `codec`, unless `current` already fits.
+fn extension_of_codec(codec: &str, current: &str) -> Option<&'static str> {
+    let is = |name: &str| codec.starts_with(name);
+    match current {
+        "bin" if is("mp3") || is("mp2") => Some("mp3"),
+        "bin" if is("aac") => Some("aac"),
+        "bin" if is("vorbis") || is("opus") || is("libopus") => Some("ogg"),
+        "bin" if is("flac") => Some("flac"),
+        "bin" if is("wma") => Some("wma"),
+        "aac" if is("mp3") => Some("mp3"),
+        "mp3" if is("aac") => Some("aac"),
+        _ => None,
     }
 }
 
@@ -648,6 +650,47 @@ mod tests {
             .collect();
         assert!(data.windows(album.len()).any(|w| w == album.as_slice()));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn re_encoded_mp3_keeps_every_letter_in_its_tag() {
+        let dir = std::env::temp_dir().join(format!("radiopyra-mp3-tag-{}", std::process::id()));
+        let mut r = Recorder::new(&dir, "Radio Łódź", None, true)
+            .unwrap()
+            .with_title(Some("Kapela - Żółć"))
+            .transcode_mp3(128);
+        r.write_pcm(&[0.1; 48_000], 48_000, 2).unwrap();
+        let files = r.finish().unwrap();
+        let data = fs::read(&files[0]).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        for text in ["Kapela", "Żółć", "Radio Łódź"] {
+            let utf16: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+            assert!(data.windows(utf16.len()).any(|w| w == utf16), "{text}");
+        }
+        assert_eq!(data.windows(3).filter(|w| w == b"ID3").count(), 1);
+    }
+
+    #[test]
+    fn file_endings() {
+        let dir = std::env::temp_dir();
+        for (content_type, codec, ending) in [
+            (None, Some("mp3float, 44100 Hz"), "mp3"),
+            (None, Some("aac (LC), 44100 Hz"), "aac"),
+            (
+                Some("application/octet-stream"),
+                Some("opus, 48000 Hz"),
+                "ogg",
+            ),
+            (Some("audio/mpeg"), Some("aac (HE-AAC), 44100 Hz"), "aac"),
+            (Some("audio/ogg"), Some("flac, 44100 Hz"), "ogg"),
+            (Some("audio/mpeg"), None, "mp3"),
+            (None, None, "bin"),
+        ] {
+            let r = Recorder::new(&dir, "x", content_type, false)
+                .unwrap()
+                .of_codec(codec);
+            assert_eq!(r.extension, ending, "{content_type:?} {codec:?}");
+        }
     }
 
     #[test]

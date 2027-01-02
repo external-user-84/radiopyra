@@ -203,9 +203,9 @@ msgstr "MP3로 다시 인코딩, 음질(kbps):"
 msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
 msgstr "소리를 태그(아티스트, 제목, 방송국)가 포함된 MP3로 인코딩합니다. HLS를 포함한 모든 방송국에서 쓸 수 있지만 CPU를 조금 사용하고 음질이 약간 떨어집니다."
 
-#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
-msgstr "스트림을 다시 인코딩하지 않고 방송국이 보내는 그대로(MP3/AAC/OGG) 저장합니다. 음질이 가장 좋고 CPU를 쓰지 않습니다. HLS 방송국은 이 방식으로 녹음할 수 없으니 ‘MP3로 다시 인코딩’을 켜세요."
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be saved this way, so they are encoded to MP3 at 192 kb/s.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s."
+msgstr "스트림을 다시 인코딩하지 않고 방송국이 보내는 그대로(MP3/AAC/OGG) 저장합니다. 음질이 가장 좋고 CPU를 쓰지 않습니다. HLS 방송국은 이 방식으로 저장할 수 없어 192 kb/s MP3로 인코딩합니다."
 
 #. Sleep timer: fade out over the last 30 s
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
@@ -239,6 +239,10 @@ msgstr "가져오기"
 msgid "Usuń wszystkie"
 msgstr "모두 삭제"
 
+#. A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. Play it to find out – when it plays, the sad potato goes away.
+msgid "Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie."
+msgstr "즐겨찾기 옆의 슬픈 감자: 이 방송국은 더 이상 데이터베이스에 없어 방송을 끝냈을 수 있습니다. 재생해서 확인해 보세요. 재생되면 슬픈 감자가 사라집니다."
+
 #. Audio
 msgid "Audio"
 msgstr "오디오"
@@ -247,9 +251,9 @@ msgstr "오디오"
 msgid "Urządzenie wyjściowe:"
 msgstr "출력 장치:"
 
-#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
-msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
-msgstr "장치 변경은 다음에 방송국을 재생할 때부터 적용됩니다. 선택한 장치의 연결이 끊기면 시스템 기본 장치를 사용합니다."
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the station goes on playing through the default system device.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."
+msgstr "장치 변경은 다음에 방송국을 재생할 때부터 적용됩니다. 선택한 장치의 연결이 끊기면 시스템 기본 장치로 계속 재생합니다."
 
 #. Network
 msgid "Sieć"
@@ -390,6 +394,18 @@ msgstr "새 즐겨찾기 그룹"
 #. Group name:
 msgid "Nazwa grupy:"
 msgstr "그룹 이름:"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "즐겨찾기에서 제거"
+
+#. This station is no longer in the database, but it may still be broadcasting. Play it and check before you remove it.
+msgid "Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz."
+msgstr "이 방송국은 더 이상 데이터베이스에 없지만 아직 방송 중일 수 있습니다. 제거하기 전에 재생해서 확인해 보세요."
+
+#. Play and check
+msgid "Włącz i sprawdź"
+msgstr "재생해서 확인"
 
 #. Song history
 msgid "Historia utworów"
@@ -562,10 +578,6 @@ msgstr "세부 정보"
 #. Add a new station
 msgid "Dodaj nową radiostację"
 msgstr "새 방송국 추가"
-
-#. Remove from favorites
-msgid "Usuń z ulubionych"
-msgstr "즐겨찾기에서 제거"
 
 #. Add to favorites
 msgid "Dodaj do ulubionych"
@@ -803,6 +815,10 @@ msgstr "대체 주소"
 msgid "Usuń radiostację"
 msgstr "방송국 삭제"
 
+#. This station is no longer in the database
+msgid "Tej stacji nie ma już w bazie"
+msgstr "이 방송국은 더 이상 데이터베이스에 없습니다"
+
 #. Buffer: {}%
 msgid "Bufor: {}%"
 msgstr "버퍼: {}%"
@@ -975,9 +991,9 @@ msgstr "RadioSure에서 가져옴: 즐겨찾기 {f}개, 기록 {h}개"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "RadioSure에서 가져옴: 즐겨찾기 {f}개, 기록 {h}개, 내 방송국 {o}개"
 
-#. not in the database
-msgid "poza bazą"
-msgstr "데이터베이스에 없음"
+#. This station still broadcasts – it stays in your favorites.
+msgid "Ta stacja nadal nadaje – zostaje w ulubionych."
+msgstr "이 방송국은 아직 방송 중입니다. 즐겨찾기에 그대로 둡니다."
 
 #. Playing
 msgid "Odtwarzanie"
@@ -1039,17 +1055,9 @@ msgstr "재생 중 (00:00)"
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "곡이 끝나 중지됨(타이머)"
 
-#. Error: {e}
-msgid "Błąd: {e}"
-msgstr "오류: {e}"
-
-#. Error
-msgid "Błąd"
-msgstr "오류"
-
-#. Nothing is playing.
-msgid "Nic nie jest odtwarzane."
-msgstr "재생 중인 방송이 없습니다."
+#. Recording will start when the station plays
+msgid "Nagrywanie ruszy, gdy stacja zagra"
+msgstr "방송국이 재생되면 녹음을 시작합니다"
 
 #. Recording: {e}
 msgid "Nagrywanie: {e}"
@@ -1062,6 +1070,14 @@ msgstr "저장됨: {name}"
 #. Stopped (sleep timer)
 msgid "Zatrzymano (wyłącznik czasowy)"
 msgstr "중지됨(취침 타이머)"
+
+#. No network – waiting for it
+msgid "Brak sieci – czekam, aż wróci"
+msgstr "네트워크 없음 – 기다리는 중"
+
+#. No connection – trying every 30 s
+msgid "Brak połączenia – próbuję co 30 s"
+msgstr "연결 안 됨 – 30초마다 다시 시도"
 
 #. Reconnecting ({attempt}/{max})…
 msgid "Ponowne łączenie ({attempt}/{max})…"
@@ -1083,14 +1099,6 @@ msgstr "프록시: 서버와 포트를 입력하세요."
 msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
 msgstr "시스템에 프록시 암호를 저장하지 못했습니다. 프로그램을 종료할 때까지는 작동합니다."
 
-#. Error: the proxy server did not accept the user name or password. Check Options → Network.
-msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-msgstr "오류: 프록시 서버가 사용자 이름 또는 암호를 받아들이지 않았습니다. 설정 → 네트워크를 확인하세요."
-
-#. Error: cannot reach the proxy server. Check Options → Network.
-msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-msgstr "오류: 프록시 서버에 연결할 수 없습니다. 설정 → 네트워크를 확인하세요."
-
 #. No proxy is set in the system now.
 msgid "Teraz w systemie nie ma ustawionego proxy."
 msgstr "현재 시스템에 설정된 프록시가 없습니다."
@@ -1106,6 +1114,50 @@ msgstr "시스템이 자동 구성 스크립트(PAC)를 사용하지만 이 환�
 #. In the system now: {proxy}
 msgid "Teraz w systemie: {proxy}"
 msgstr "현재 시스템 설정: {proxy}"
+
+#. Cannot reach the station
+msgid "Brak połączenia ze stacją"
+msgstr "방송국에 연결할 수 없습니다"
+
+#. No station at this address any more ({code})
+msgid "Pod tym adresem nie ma już stacji ({code})"
+msgstr "이 주소에 더 이상 방송국이 없습니다({code})"
+
+#. The station’s server refused ({code})
+msgid "Serwer stacji odmówił ({code})"
+msgstr "방송국 서버가 거부했습니다({code})"
+
+#. Cannot connect to the station securely
+msgid "Nie da się bezpiecznie połączyć ze stacją"
+msgstr "방송국에 안전하게 연결할 수 없습니다"
+
+#. There is no radio at this address
+msgid "Pod tym adresem nie ma radia"
+msgstr "이 주소에는 라디오가 없습니다"
+
+#. Unsupported audio format
+msgid "Nieobsługiwany format dźwięku"
+msgstr "지원하지 않는 오디오 형식입니다"
+
+#. The sound device does not work
+msgid "Nie działa urządzenie dźwiękowe"
+msgstr "사운드 장치가 작동하지 않습니다"
+
+#. The station stopped broadcasting
+msgid "Stacja przerwała nadawanie"
+msgstr "방송국이 방송을 중단했습니다"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "오류: 프록시 서버에 연결할 수 없습니다. 설정 → 네트워크를 확인하세요."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "오류: 프록시 서버가 사용자 이름 또는 암호를 받아들이지 않았습니다. 설정 → 네트워크를 확인하세요."
+
+#. Could not play the station
+msgid "Nie udało się włączyć stacji"
+msgstr "방송국을 재생하지 못했습니다"
 
 #. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."

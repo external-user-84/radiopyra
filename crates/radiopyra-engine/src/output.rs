@@ -1,7 +1,7 @@
 //! Audio output via cpal (WASAPI / CoreAudio / ALSA-PulseAudio-PipeWire).
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -23,12 +23,72 @@ pub enum OutputError {
     Format(SampleFormat),
 }
 
+/// How a [`push`](AudioOutput::push) ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pushed {
+    All,
+    Cancelled,
+    /// The device is gone or takes nothing any more: open it again.
+    DeviceLost,
+}
+
+/// A device that takes nothing from a full queue for this many pauses of
+/// 10 ms does not play. (Pauses are counted rather than time, so that a
+/// computer that was asleep does not count.)
+const MAX_PAUSES: u32 = 300;
+
 struct Shared {
     queue: Mutex<VecDeque<f32>>,
     capacity: usize,
     volume: AtomicU32,
     underruns: AtomicU64,
     started: AtomicU32,
+    lost: AtomicBool,
+}
+
+impl Shared {
+    fn new(capacity: usize) -> Self {
+        Self {
+            queue: Mutex::new(VecDeque::with_capacity(capacity)),
+            capacity,
+            volume: AtomicU32::new(1.0f32.to_bits()),
+            underruns: AtomicU64::new(0),
+            started: AtomicU32::new(0),
+            lost: AtomicBool::new(false),
+        }
+    }
+
+    fn push(&self, samples: &[f32], cancel: Option<&Arc<Cancel>>) -> Pushed {
+        let mut offset = 0;
+        let mut pauses = 0;
+        while offset < samples.len() {
+            if cancel.is_some_and(|c| c.is_cancelled()) {
+                return Pushed::Cancelled;
+            }
+            if self.lost.load(Ordering::Relaxed) || pauses > MAX_PAUSES {
+                return Pushed::DeviceLost;
+            }
+            let pushed = {
+                let mut q = self.queue.lock().unwrap_or_else(|e| e.into_inner());
+                let room = self.capacity.saturating_sub(q.len());
+                let n = room.min(samples.len() - offset);
+                q.extend(&samples[offset..offset + n]);
+                // Count underruns only once an initial buffer has built up.
+                if q.len() >= self.capacity / 4 {
+                    self.started.store(1, Ordering::Relaxed);
+                }
+                n
+            };
+            offset += pushed;
+            if pushed == 0 {
+                pauses += 1;
+                thread::sleep(Duration::from_millis(10));
+            } else {
+                pauses = 0;
+            }
+        }
+        Pushed::All
+    }
 }
 
 /// Prepares the process environment for audio; call first thing in `main`,
@@ -69,7 +129,6 @@ pub fn prepare_environment() {
 fn audio_host() -> cpal::Host {
     #[cfg(target_os = "linux")]
     {
-        use std::sync::atomic::AtomicBool;
         static TOLD: AtomicBool = AtomicBool::new(false);
         let tell = |msg: String| {
             if !TOLD.swap(true, Ordering::Relaxed) {
@@ -169,13 +228,7 @@ impl AudioOutput {
         };
         let capacity =
             (buffer_secs.max(0.2) * format.rate as f32) as usize * usize::from(format.channels);
-        let shared = Arc::new(Shared {
-            queue: Mutex::new(VecDeque::with_capacity(capacity)),
-            capacity,
-            volume: AtomicU32::new(1.0f32.to_bits()),
-            underruns: AtomicU64::new(0),
-            started: AtomicU32::new(0),
-        });
+        let shared = Arc::new(Shared::new(capacity));
 
         if let Some(t) = &tap {
             t.set_rate(format.rate);
@@ -200,30 +253,8 @@ impl AudioOutput {
     }
 
     /// Queue samples in the device format. Blocks while the queue is full.
-    /// Returns `false` if cancelled while waiting.
-    pub fn push(&self, samples: &[f32], cancel: Option<&Arc<Cancel>>) -> bool {
-        let mut offset = 0;
-        while offset < samples.len() {
-            if cancel.is_some_and(|c| c.is_cancelled()) {
-                return false;
-            }
-            let pushed = {
-                let mut q = self.shared.queue.lock().unwrap_or_else(|e| e.into_inner());
-                let room = self.shared.capacity.saturating_sub(q.len());
-                let n = room.min(samples.len() - offset);
-                q.extend(&samples[offset..offset + n]);
-                // Count underruns only once an initial buffer has built up.
-                if q.len() >= self.shared.capacity / 4 {
-                    self.shared.started.store(1, Ordering::Relaxed);
-                }
-                n
-            };
-            offset += pushed;
-            if pushed == 0 {
-                thread::sleep(Duration::from_millis(10));
-            }
-        }
-        true
+    pub fn push(&self, samples: &[f32], cancel: Option<&Arc<Cancel>>) -> Pushed {
+        self.shared.push(samples, cancel)
     }
 
     pub fn set_volume(&self, v: f32) {
@@ -259,6 +290,7 @@ where
     T: SizedSample + FromSample<f32>,
 {
     let channels = config.channels;
+    let errors = shared.clone();
     device
         .build_output_stream::<T, _, _>(
             *config,
@@ -294,8 +326,53 @@ where
                     shared.underruns.fetch_add(1, Ordering::Relaxed);
                 }
             },
-            |e| eprintln!("audio stream error: {e}"),
+            move |e| {
+                use cpal::ErrorKind::*;
+                match e.kind() {
+                    // the sound goes on
+                    Xrun | RealtimeDenied | DeviceChanged => {}
+                    DeviceNotAvailable | StreamInvalidated | HostUnavailable => {
+                        errors.lost.store(true, Ordering::Relaxed);
+                    }
+                    // if this stops the sound, the full queue will tell
+                    _ => eprintln!("audio stream error: {e}"),
+                }
+            },
             None,
         )
         .map_err(|e| OutputError::Device(e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_device_that_stopped_is_noticed() {
+        // one that takes its samples is fine, however slow the station
+        let shared = Arc::new(Shared::new(100));
+        let device = shared.clone();
+        let plays = thread::spawn(move || {
+            let mut taken = 0;
+            while taken < 1000 {
+                taken += device.queue.lock().unwrap().drain(..).count();
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+        assert_eq!(shared.push(&[0.0; 1000], None), Pushed::All);
+        plays.join().unwrap();
+
+        // nobody takes the samples any more
+        assert_eq!(shared.push(&[0.0; 101], None), Pushed::DeviceLost);
+
+        // the system says so
+        let shared = Shared::new(100);
+        shared.lost.store(true, Ordering::Relaxed);
+        assert_eq!(shared.push(&[0.0; 10], None), Pushed::DeviceLost);
+
+        let cancel = Cancel::new();
+        cancel.cancel();
+        let shared = Shared::new(100);
+        assert_eq!(shared.push(&[0.0; 10], Some(&cancel)), Pushed::Cancelled);
+    }
 }

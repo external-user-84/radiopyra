@@ -9,20 +9,29 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread::{self, JoinHandle};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crossbeam_channel::Sender;
 
 use crate::PcmFormat;
 use crate::cancel::Cancel;
 use crate::decode::{self, DecodeOut, DecoderKind, FfmpegInput};
+use crate::error::{ErrorKind, PlayerError};
 use crate::http::RequestOptions;
-use crate::icy::IcyReader;
-use crate::output::AudioOutput;
+use crate::icy::{CodePage, IcyReader};
+use crate::output::{AudioOutput, OutputError, Pushed};
 use crate::record::{BACKLOG_CAP, Backlog, BacklogSlot, RecordSlot, Recorder, TeeReader};
 use crate::resample::{LinearResampler, map_channels};
 use crate::source::{self, Opened, StreamInfo};
 use crate::spectrum::SpectrumTap;
+
+/// HLS comes in pieces that do not make a file, so it is always re-encoded;
+/// this is the quality unless another one is set.
+const HLS_MP3_KBPS: u32 = 192;
+/// How long to wait for a lost sound device to come back.
+const DEVICE_WAIT: Duration = Duration::from_secs(10);
+/// A device lost more often than this within a minute is no good.
+const MAX_REOPENED: usize = 5;
 
 #[derive(Debug, Clone)]
 pub struct RecordOptions {
@@ -40,7 +49,7 @@ pub struct RecordSetup {
     pub only_current: bool,
     /// The title playing now (names the first file).
     pub current_title: Option<String>,
-    /// Re-encode to MP3 at this bitrate (kb/s).
+    /// Re-encode to MP3 at this bitrate (kb/s). HLS streams always are.
     pub mp3_kbps: Option<u32>,
     /// With splitting: delete tracks shorter than this (spec F5.6).
     pub skip_shorter: Option<std::time::Duration>,
@@ -64,6 +73,8 @@ pub struct PlayerOptions {
     pub buffer_secs: f32,
     /// Keep the current song in memory for "record from the start" (F5.5).
     pub backlog: bool,
+    /// For titles that are not UTF-8.
+    pub code_page: CodePage,
 }
 
 impl Default for PlayerOptions {
@@ -77,12 +88,30 @@ impl Default for PlayerOptions {
             device: None,
             buffer_secs: 2.0,
             backlog: false,
+            code_page: CodePage::default(),
         }
     }
 }
 
-/// (ICY name, content type, is HLS) of the connected stream.
-type StreamInfoSlot = Arc<std::sync::Mutex<Option<(String, Option<String>, bool)>>>;
+/// What a recording needs to know about the connected stream.
+#[derive(Debug, Clone, Default)]
+struct Connected {
+    icy_name: String,
+    content_type: Option<String>,
+    hls: bool,
+    /// Known once the decoder has started.
+    codec: Option<String>,
+}
+
+type ConnectedSlot = Arc<std::sync::Mutex<Option<Connected>>>;
+
+#[derive(Debug, thiserror::Error)]
+pub enum RecordError {
+    #[error("the station is not connected yet")]
+    NotConnected,
+    #[error("{0}")]
+    Io(#[from] std::io::Error),
+}
 
 #[derive(Debug, Clone)]
 pub enum PlayerEvent {
@@ -96,10 +125,11 @@ pub enum PlayerEvent {
         device: String,
         startup_ms: u128,
     },
+    /// Empty when the station says that no song is on.
     Title(String),
     RecordingStarted(PathBuf),
     RecordingFiles(Vec<PathBuf>),
-    Error(String),
+    Error(PlayerError),
     Stopped,
 }
 
@@ -111,8 +141,7 @@ pub struct PlayerHandle {
     tap: Arc<SpectrumTap>,
     record: RecordSlot,
     backlog: BacklogSlot,
-    /// (station name, content type, HLS) once connected.
-    stream: StreamInfoSlot,
+    stream: ConnectedSlot,
 }
 
 impl PlayerHandle {
@@ -132,36 +161,33 @@ impl PlayerHandle {
         self.tap.clone()
     }
 
-    /// Start recording: the stream as received, or re-encoded to MP3 at
-    /// `mp3_kbps` (which also works for HLS streams).
+    /// Start recording: the stream as received, or re-encoded to MP3 (if
+    /// the setup says so, and always for HLS).
     pub fn start_recording(
         &self,
         dir: &std::path::Path,
         station: &str,
         setup: &RecordSetup,
-    ) -> Result<(), String> {
-        let mp3_kbps = setup.mp3_kbps;
+    ) -> Result<(), RecordError> {
         let info = self.stream.lock().ok().and_then(|s| s.clone());
-        let Some((icy_name, content_type, hls)) = info else {
-            return Err("stacja jeszcze się łączy".into());
-        };
-        if hls && mp3_kbps.is_none() {
-            return Err(
-                "stacje HLS można nagrywać tylko z przekodowaniem do MP3 (Opcje → Nagrywanie)"
-                    .into(),
-            );
-        }
+        let info = info.ok_or(RecordError::NotConnected)?;
+        let mp3_kbps = setup.mp3_kbps.or(info.hls.then_some(HLS_MP3_KBPS));
         let name = if station.is_empty() {
-            icy_name
+            info.icy_name
         } else {
             station.to_string()
         };
-        let mut rec = Recorder::new(dir, &name, content_type.as_deref(), setup.split_by_track)
-            .map_err(|e| e.to_string())?
-            .only_current_track(setup.only_current)
-            .with_title(setup.current_title.as_deref())
-            .skip_shorter_than(setup.skip_shorter)
-            .skip_recorded(setup.skip_recorded);
+        let mut rec = Recorder::new(
+            dir,
+            &name,
+            info.content_type.as_deref(),
+            setup.split_by_track,
+        )?
+        .of_codec(info.codec.as_deref())
+        .only_current_track(setup.only_current)
+        .with_title(setup.current_title.as_deref())
+        .skip_shorter_than(setup.skip_shorter)
+        .skip_recorded(setup.skip_recorded);
         if let Some(kbps) = mp3_kbps {
             rec = rec.transcode_mp3(kbps);
         }
@@ -175,7 +201,7 @@ impl PlayerHandle {
                     .map(|b| b.since_title())
                     .unwrap_or_default();
                 if !before.is_empty() {
-                    rec.write(&before).map_err(|e| e.to_string())?;
+                    rec.write(&before)?;
                 }
             }
             *slot = Some(rec);
@@ -251,7 +277,8 @@ pub fn play(url: &str, opts: PlayerOptions, events: Sender<PlayerEvent>) -> Play
             // a bug in a decoder or a broken stream must not take the
             // program down: a panic becomes this station's error
             let result =
-                catch_panic(|| run(&url, &opts, &events, &c2, &v2, &b2, t2, (r2, bl2), s2));
+                catch_panic(|| Ok(run(&url, &opts, &events, &c2, &v2, &b2, t2, (r2, bl2), s2)))
+                    .unwrap_or_else(|panic| Err(PlayerError::new(ErrorKind::Other, panic)));
             if let Err(e) = result
                 && !c2.is_cancelled()
             {
@@ -284,6 +311,25 @@ pub fn catch_panic<T>(f: impl FnOnce() -> Result<T, String>) -> Result<T, String
     })
 }
 
+/// Open the sound device again after it was lost (unplugged, or the sound
+/// server was restarted). `None` if cancelled.
+fn reopen(
+    opts: &PlayerOptions,
+    tap: &Arc<SpectrumTap>,
+    cancel: &Cancel,
+) -> Option<Result<AudioOutput, OutputError>> {
+    let until = Instant::now() + DEVICE_WAIT;
+    while !cancel.is_cancelled() {
+        let output =
+            AudioOutput::open_with_tap(opts.device.as_deref(), opts.buffer_secs, Some(tap.clone()));
+        if output.is_ok() || Instant::now() > until {
+            return Some(output);
+        }
+        thread::sleep(Duration::from_millis(500));
+    }
+    None
+}
+
 #[allow(clippy::too_many_arguments)]
 fn run(
     url: &str,
@@ -294,32 +340,34 @@ fn run(
     buffer: &Arc<AtomicU32>,
     tap: Arc<SpectrumTap>,
     (record, backlog): (RecordSlot, BacklogSlot),
-    stream: StreamInfoSlot,
-) -> Result<(), String> {
+    stream: ConnectedSlot,
+) -> Result<(), PlayerError> {
     let started = Instant::now();
     let _ = events.send(PlayerEvent::Connecting(url.to_string()));
-    let opened = source::open(url, &opts.request, Some(cancel)).map_err(|e| e.to_string())?;
+    let opened = source::open(url, &opts.request, Some(cancel))?;
     let info = opened.info().clone();
     let _ = events.send(PlayerEvent::Connected(Box::new(info.clone())));
     if let Ok(mut s) = stream.lock() {
-        *s = Some((
-            info.icy_name.clone().unwrap_or_default(),
-            info.content_type.clone(),
-            info.hls,
-        ));
+        *s = Some(Connected {
+            icy_name: info.icy_name.clone().unwrap_or_default(),
+            content_type: info.content_type.clone(),
+            hls: info.hls,
+            codec: None,
+        });
     }
 
     let kind = opts.decoder.resolve(info.content_type.as_deref(), info.hls);
     if kind == DecoderKind::Symphonia && info.hls {
-        return Err("HLS streams need the FFmpeg decoder".into());
+        let text = "HLS streams need the FFmpeg decoder";
+        return Err(PlayerError::new(ErrorKind::Format, text));
     }
     let _ = events.send(PlayerEvent::Decoder(kind));
 
-    let output = AudioOutput::open_with_tap(opts.device.as_deref(), opts.buffer_secs, Some(tap))
-        .map_err(|e| e.to_string())?;
+    let mut output =
+        AudioOutput::open_with_tap(opts.device.as_deref(), opts.buffer_secs, Some(tap.clone()))?;
     let mut applied_volume = f32::from_bits(volume.load(Ordering::Relaxed));
     output.set_volume(applied_volume);
-    let out_fmt = output.format;
+    let mut out_fmt = output.format;
 
     if let Some(rec) = &opts.record {
         let station = info.icy_name.clone().unwrap_or_else(|| "station".into());
@@ -339,7 +387,8 @@ fn run(
                 let _ = events.send(PlayerEvent::RecordingStarted(rec.dir.clone()));
             }
             Err(e) => {
-                let _ = events.send(PlayerEvent::Error(format!("cannot record: {e}")));
+                let text = format!("cannot record: {e}");
+                let _ = events.send(PlayerEvent::Error(PlayerError::new(ErrorKind::Other, text)));
             }
         }
     }
@@ -356,6 +405,7 @@ fn run(
                 reader = Box::new(IcyReader::new(
                     reader,
                     metaint,
+                    opts.code_page,
                     Box::new(move |m| {
                         if let Some(t) = m.stream_title {
                             if let Ok(mut slot) = rec.lock()
@@ -386,9 +436,17 @@ fn run(
     let mut equalizer = crate::eq::Equalizer::new(out_fmt.rate, usize::from(out_fmt.channels));
     let mut announced = false;
     let pcm_record = record.clone();
+    let mut reopened: Vec<Instant> = Vec::new();
+    let mut device_error = None;
+    let decoded_rate = out_fmt.rate;
     let mut sink = |out: DecodeOut<'_>| -> bool {
         match out {
             DecodeOut::Codec(c) => {
+                if let Ok(mut s) = stream.lock()
+                    && let Some(s) = s.as_mut()
+                {
+                    s.codec = Some(c.clone());
+                }
                 let _ = events.send(PlayerEvent::Codec(c));
             }
             DecodeOut::Pcm(samples, fmt) => {
@@ -420,8 +478,35 @@ fn run(
                     *slot = None;
                 }
                 equalizer.process(&mut resampled);
-                if !output.push(&resampled, Some(cancel)) {
-                    return false;
+                match output.push(&resampled, Some(cancel)) {
+                    Pushed::All => {}
+                    Pushed::Cancelled => return false,
+                    Pushed::DeviceLost => {
+                        let now = Instant::now();
+                        reopened.retain(|t| now - *t < Duration::from_secs(60));
+                        reopened.push(now);
+                        if reopened.len() > MAX_REOPENED {
+                            let text = "the audio device keeps failing".to_string();
+                            device_error = Some(OutputError::Device(text));
+                            return false;
+                        }
+                        match reopen(opts, &tap, cancel) {
+                            None => return false,
+                            Some(Err(e)) => {
+                                device_error = Some(e);
+                                return false;
+                            }
+                            Some(Ok(new)) => {
+                                output = new;
+                                output.set_volume(applied_volume);
+                                // it may be another device
+                                out_fmt = output.format;
+                                resampler = None;
+                                let channels = usize::from(out_fmt.channels);
+                                equalizer = crate::eq::Equalizer::new(out_fmt.rate, channels);
+                            }
+                        }
+                    }
                 }
                 buffer.store(
                     (output.buffer_fill() * 100.0).round() as u32,
@@ -444,7 +529,7 @@ fn run(
         input,
         info.content_type.as_deref(),
         &opts.ffmpeg,
-        out_fmt.rate,
+        decoded_rate,
         Some(cancel),
         &mut sink,
     );
@@ -460,8 +545,9 @@ fn run(
 
     match result {
         Ok(_) if cancel.is_cancelled() => Ok(()),
-        Ok(_) => Err("stream ended".into()),
-        Err(e) => Err(e.to_string()),
+        _ if device_error.is_some() => Err(device_error.take().expect("just checked").into()),
+        Ok(_) => Err(PlayerError::new(ErrorKind::Ended, "stream ended")),
+        Err(e) => Err(e.into()),
     }
 }
 

@@ -203,9 +203,9 @@ msgstr "Prekódovať do MP3, kvalita (kb/s):"
 msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
 msgstr "Zvuk sa kóduje do MP3 s tagmi (interpret, názov, stanica). Funguje pri každej stanici vrátane HLS, za cenu trochy výkonu procesora a kvality."
 
-#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
-msgstr "Stream sa ukladá bez prekódovania (MP3/AAC/OGG – tak, ako ho stanica vysiela): najlepšia kvalita, žiadna záťaž procesora. Stanice HLS sa takto nahrať nedajú – zapnite prekódovanie do MP3."
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be saved this way, so they are encoded to MP3 at 192 kb/s.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s."
+msgstr "Stream sa ukladá bez prekódovania (MP3/AAC/OGG – tak, ako ho stanica vysiela): najlepšia kvalita, žiadna záťaž procesora. Stanice HLS sa takto uložiť nedajú, preto sa kódujú do MP3 192 kb/s."
 
 #. Sleep timer: fade out over the last 30 s
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
@@ -239,6 +239,10 @@ msgstr "Importovať"
 msgid "Usuń wszystkie"
 msgstr "Odstrániť všetko"
 
+#. A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. Play it to find out – when it plays, the sad potato goes away.
+msgid "Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie."
+msgstr "Smutný zemiak pri obľúbenej stanici: stanica už nie je v databáze, takže možno prestala vysielať. Spustite ju a overte to – keď začne hrať, smutný zemiak zmizne."
+
 #. Audio
 msgid "Audio"
 msgstr "Zvuk"
@@ -247,9 +251,9 @@ msgstr "Zvuk"
 msgid "Urządzenie wyjściowe:"
 msgstr "Výstupné zariadenie:"
 
-#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
-msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
-msgstr "Nové zariadenie sa použije pri najbližšom spustení stanice. Keď sa vybrané zariadenie odpojí, použije sa predvolené zariadenie systému."
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the station goes on playing through the default system device.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."
+msgstr "Nové zariadenie sa použije pri najbližšom spustení stanice. Keď sa vybrané zariadenie odpojí, stanica hrá ďalej cez predvolené zariadenie systému."
 
 #. Network
 msgid "Sieć"
@@ -390,6 +394,18 @@ msgstr "Nová skupina obľúbených"
 #. Group name:
 msgid "Nazwa grupy:"
 msgstr "Názov skupiny:"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "Odobrať z obľúbených"
+
+#. This station is no longer in the database, but it may still be broadcasting. Play it and check before you remove it.
+msgid "Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz."
+msgstr "Táto stanica už nie je v databáze, ale možno stále vysiela. Skôr než ju odoberiete, spustite ju a overte to."
+
+#. Play and check
+msgid "Włącz i sprawdź"
+msgstr "Spustiť a overiť"
 
 #. Song history
 msgid "Historia utworów"
@@ -562,10 +578,6 @@ msgstr "Podrobnosti"
 #. Add a new station
 msgid "Dodaj nową radiostację"
 msgstr "Pridať novú stanicu"
-
-#. Remove from favorites
-msgid "Usuń z ulubionych"
-msgstr "Odobrať z obľúbených"
 
 #. Add to favorites
 msgid "Dodaj do ulubionych"
@@ -803,6 +815,10 @@ msgstr "Alternatívna adresa"
 msgid "Usuń radiostację"
 msgstr "Odstrániť stanicu"
 
+#. This station is no longer in the database
+msgid "Tej stacji nie ma już w bazie"
+msgstr "Táto stanica už nie je v databáze"
+
 #. Buffer: {}%
 msgid "Bufor: {}%"
 msgstr "Buffer: {} %"
@@ -975,9 +991,9 @@ msgstr "Prenesené z RadioSure: obľúbené ({f}), história ({h})"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "Prenesené z RadioSure: obľúbené ({f}), história ({h}), vlastné stanice ({o})"
 
-#. not in the database
-msgid "poza bazą"
-msgstr "mimo databázy"
+#. This station still broadcasts – it stays in your favorites.
+msgid "Ta stacja nadal nadaje – zostaje w ulubionych."
+msgstr "Táto stanica stále vysiela – zostáva v obľúbených."
 
 #. Playing
 msgid "Odtwarzanie"
@@ -1039,17 +1055,9 @@ msgstr "Prehrávanie (00:00)"
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "Zastavené po skladbe (časovač vypnutia)"
 
-#. Error: {e}
-msgid "Błąd: {e}"
-msgstr "Chyba: {e}"
-
-#. Error
-msgid "Błąd"
-msgstr "Chyba"
-
-#. Nothing is playing.
-msgid "Nic nie jest odtwarzane."
-msgstr "Nič sa neprehráva."
+#. Recording will start when the station plays
+msgid "Nagrywanie ruszy, gdy stacja zagra"
+msgstr "Nahrávanie sa začne, keď stanica začne hrať"
 
 #. Recording: {e}
 msgid "Nagrywanie: {e}"
@@ -1062,6 +1070,14 @@ msgstr "Uložené: {name}"
 #. Stopped (sleep timer)
 msgid "Zatrzymano (wyłącznik czasowy)"
 msgstr "Zastavené (časovač vypnutia)"
+
+#. No network – waiting for it
+msgid "Brak sieci – czekam, aż wróci"
+msgstr "Bez siete – čakám, kým sa vráti"
+
+#. No connection – trying every 30 s
+msgid "Brak połączenia – próbuję co 30 s"
+msgstr "Bez spojenia – skúšam každých 30 s"
 
 #. Reconnecting ({attempt}/{max})…
 msgid "Ponowne łączenie ({attempt}/{max})…"
@@ -1083,14 +1099,6 @@ msgstr "Proxy: zadajte server a port."
 msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
 msgstr "Heslo k serveru proxy sa nepodarilo uložiť v systéme. Bude fungovať do ukončenia programu."
 
-#. Error: the proxy server did not accept the user name or password. Check Options → Network.
-msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-msgstr "Chyba: server proxy neprijal používateľské meno alebo heslo. Skontrolujte Možnosti → Sieť."
-
-#. Error: cannot reach the proxy server. Check Options → Network.
-msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-msgstr "Chyba: nedá sa pripojiť k serveru proxy. Skontrolujte Možnosti → Sieť."
-
 #. No proxy is set in the system now.
 msgid "Teraz w systemie nie ma ustawionego proxy."
 msgstr "V systéme teraz nie je nastavený server proxy."
@@ -1106,6 +1114,50 @@ msgstr "Systém používa konfiguračný skript (PAC), ktorý tu RadioPyra nepod
 #. In the system now: {proxy}
 msgid "Teraz w systemie: {proxy}"
 msgstr "Teraz v systéme: {proxy}"
+
+#. Cannot reach the station
+msgid "Brak połączenia ze stacją"
+msgstr "So stanicou sa nedá spojiť"
+
+#. No station at this address any more ({code})
+msgid "Pod tym adresem nie ma już stacji ({code})"
+msgstr "Na tejto adrese už stanica nie je ({code})"
+
+#. The station’s server refused ({code})
+msgid "Serwer stacji odmówił ({code})"
+msgstr "Server stanice odmietol ({code})"
+
+#. Cannot connect to the station securely
+msgid "Nie da się bezpiecznie połączyć ze stacją"
+msgstr "So stanicou sa nedá bezpečne spojiť"
+
+#. There is no radio at this address
+msgid "Pod tym adresem nie ma radia"
+msgstr "Na tejto adrese nie je rádio"
+
+#. Unsupported audio format
+msgid "Nieobsługiwany format dźwięku"
+msgstr "Nepodporovaný formát zvuku"
+
+#. The sound device does not work
+msgid "Nie działa urządzenie dźwiękowe"
+msgstr "Zvukové zariadenie nefunguje"
+
+#. The station stopped broadcasting
+msgid "Stacja przerwała nadawanie"
+msgstr "Stanica prerušila vysielanie"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Chyba: nedá sa pripojiť k serveru proxy. Skontrolujte Možnosti → Sieť."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Chyba: server proxy neprijal používateľské meno alebo heslo. Skontrolujte Možnosti → Sieť."
+
+#. Could not play the station
+msgid "Nie udało się włączyć stacji"
+msgstr "Stanicu sa nepodarilo spustiť"
 
 #. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."

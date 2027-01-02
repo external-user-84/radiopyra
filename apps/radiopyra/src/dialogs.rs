@@ -8,8 +8,8 @@ use slint::{ComponentHandle, Model, Weak};
 
 use crate::proxy_settings;
 use crate::{
-    AboutDialog, EqDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow, SongsDialog,
-    StationDialog, Theme, WelcomeDialog, record_dir, refresh_lists, set_clipboard,
+    AboutDialog, EqDialog, GoneDialog, GroupDialog, MainWindow, OptionsDialog, STATE, SongRow,
+    SongsDialog, StationDialog, Theme, WelcomeDialog, record_dir, refresh_lists, set_clipboard,
     set_current_fav_group, set_results, station_at,
 };
 
@@ -18,6 +18,7 @@ thread_local! {
     static OPTIONS_DLG: RefCell<Option<OptionsDialog>> = const { RefCell::new(None) };
     static ABOUT_DLG: RefCell<Option<AboutDialog>> = const { RefCell::new(None) };
     static SONGS_DLG: RefCell<Option<SongsDialog>> = const { RefCell::new(None) };
+    static GONE_DLG: RefCell<Option<GoneDialog>> = const { RefCell::new(None) };
     static GROUP_DLG: RefCell<Option<GroupDialog>> = const { RefCell::new(None) };
     static WELCOME_DLG: RefCell<Option<WelcomeDialog>> = const { RefCell::new(None) };
     static EQ_DLG: RefCell<Option<EqDialog>> = const { RefCell::new(None) };
@@ -54,6 +55,7 @@ fn dress_all() {
     ABOUT_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
     SONGS_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
     GROUP_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
+    GONE_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
     WELCOME_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
     EQ_DLG.with_borrow(|d| d.as_ref().map(|d| dress!(d)));
     crate::updater::sync_theme();
@@ -157,6 +159,36 @@ pub fn open_group_dialog(main: Weak<MainWindow>) {
     });
     let _ = dlg.show();
     GROUP_DLG.with(|d| *d.borrow_mut() = Some(dlg));
+}
+
+// ------------------------------------------------------------------ gone
+
+/// Ask before removing a favourite that is not in the station database.
+pub fn open_gone_dialog(main: &MainWindow, station: Station) {
+    let Ok(dlg) = GoneDialog::new() else { return };
+    dress!(dlg);
+    dlg.set_name(station.name.as_str().into());
+    let answer = |then: fn(&MainWindow, Station)| {
+        let (main, dw, station) = (main.as_weak(), dlg.as_weak(), station.clone());
+        move || {
+            if let Some(d) = dw.upgrade() {
+                let _ = d.hide();
+            }
+            if let Some(ui) = main.upgrade() {
+                then(&ui, station.clone());
+            }
+        }
+    };
+    dlg.on_try_it(answer(|ui, station| {
+        let url = station.url.clone();
+        crate::play(ui, station, url, None);
+    }));
+    dlg.on_remove(answer(|ui, station| {
+        crate::remove_favorite_now(ui, &station)
+    }));
+    dlg.on_cancel(answer(|_, _| {}));
+    let _ = dlg.show();
+    GONE_DLG.with(|d| *d.borrow_mut() = Some(dlg));
 }
 
 // ------------------------------------------------------------------ songs
@@ -1212,8 +1244,12 @@ fn open_eq(main: Weak<MainWindow>) {
 
 // ------------------------------------------------------------------ about
 
-/// Texts of the about window that do not come from `@tr()`.
-fn about_texts(dlg: &AboutDialog) {
+/// Another station database is in use: show its date and size.
+pub fn sync_database() {
+    ABOUT_DLG.with_borrow(|d| d.as_ref().map(about_database));
+}
+
+fn about_database(dlg: &AboutDialog) {
     let info = STATE.with(|s| {
         s.borrow().db.as_ref().map(|db| {
             crate::tr!(
@@ -1224,6 +1260,11 @@ fn about_texts(dlg: &AboutDialog) {
         })
     });
     dlg.set_db_info(info.unwrap_or_default().into());
+}
+
+/// Texts of the about window that do not come from `@tr()`.
+fn about_texts(dlg: &AboutDialog) {
+    about_database(dlg);
     // the answer to a check was in the previous language: offer a new one
     dlg.set_update_text("".into());
 }

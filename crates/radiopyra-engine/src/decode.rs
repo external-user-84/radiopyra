@@ -115,6 +115,11 @@ pub enum DecodeError {
     Ffmpeg(String),
     #[error("I/O: {0}")]
     Io(#[from] io::Error),
+    /// From a server that the decoder talks to itself (HLS).
+    #[error("HTTP status {0}")]
+    Status(u16),
+    #[error("the stream ended before any sound")]
+    Ended,
 }
 
 /// What a decoder hands to its consumer.

@@ -197,7 +197,7 @@ fn attr_values(text: &str, attr: &str) -> Vec<String> {
                 .next()
                 .unwrap_or(""),
         };
-        out.push(xml_unescape(val));
+        out.push(radiopyra_net::text::unescape(val));
         pos = start;
     }
     out
@@ -214,18 +214,10 @@ fn tag_values(text: &str, tag: &str) -> Vec<String> {
         let Some(j) = lower[start..].find(&close) else {
             break;
         };
-        out.push(xml_unescape(text[start..start + j].trim()));
+        out.push(radiopyra_net::text::unescape(text[start..start + j].trim()));
         pos = start + j;
     }
     out
-}
-
-fn xml_unescape(s: &str) -> String {
-    s.replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&apos;", "'")
 }
 
 #[cfg(test)]

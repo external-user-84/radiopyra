@@ -8,6 +8,7 @@ pub mod http;
 pub mod proxy;
 pub mod relay;
 pub mod system_proxy;
+pub mod text;
 
 /// User-Agent sent to radio servers and directories.
 /// MusicBrainz asks for a contact URL in it.

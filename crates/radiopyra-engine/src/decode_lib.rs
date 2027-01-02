@@ -114,6 +114,101 @@ fn describe(dec: &ff::decoder::Audio, rate: u32, channels: u16) -> String {
     s
 }
 
+/// An error from opening a stream; HLS is fetched by FFmpeg itself, so its
+/// network errors come this way.
+fn open_error(e: ff::Error) -> DecodeError {
+    let status = match e {
+        ff::Error::HttpBadRequest => 400,
+        ff::Error::HttpUnauthorized => 401,
+        ff::Error::HttpForbidden => 403,
+        ff::Error::HttpNotFound => 404,
+        ff::Error::HttpOther4xx => 499,
+        ff::Error::HttpServerError => 500,
+        ff::Error::Eof => return DecodeError::Ended,
+        ff::Error::Other { .. } => return DecodeError::Io(std::io::Error::other(e)),
+        _ => return DecodeError::Probe(e.to_string()),
+    };
+    DecodeError::Status(status)
+}
+
+/// One of the qualities an HLS station offers.
+#[derive(Debug, Clone, Copy)]
+struct Variant {
+    stream: usize,
+    /// Bit rate of the sound (b/s), 0 if unknown.
+    sound: i64,
+    /// Bit rate of everything that has to be fetched for it.
+    traffic: i64,
+}
+
+/// The best sound, and among about equal ones (the same sound with larger
+/// and smaller pictures) the one that takes the least traffic.
+fn best_variant(variants: &[Variant]) -> Option<usize> {
+    let best = variants.iter().map(|v| v.sound).max()?;
+    variants
+        .iter()
+        .filter(|v| v.sound * 5 >= best * 4)
+        .min_by_key(|v| (v.traffic, -v.sound))
+        .map(|v| v.stream)
+}
+
+/// The audio stream to play. All others are switched off: FFmpeg would
+/// otherwise go on fetching every quality of an HLS station at once.
+fn choose_stream(ictx: &mut ff::format::context::Input) -> Option<usize> {
+    let usual = ictx.streams().best(ff::media::Type::Audio)?.index();
+    let pictures: Vec<u32> = ictx
+        .streams()
+        .filter(|s| s.parameters().medium() == ff::media::Type::Video)
+        .map(|s| s.index() as u32)
+        .collect();
+    // FFmpeg makes a "program" of the streams of each quality
+    // SAFETY: the programs and their lists of streams live as long as `ictx`
+    let programs: Vec<&[u32]> = unsafe {
+        let ctx = ictx.as_ptr();
+        (0..(*ctx).nb_programs as usize)
+            .map(|i| *(*ctx).programs.add(i))
+            .filter(|p| (**p).nb_stream_indexes > 0)
+            .map(|p| std::slice::from_raw_parts((*p).stream_index, (*p).nb_stream_indexes as usize))
+            .collect()
+    };
+    let with_picture = |stream: usize| {
+        programs
+            .iter()
+            .any(|p| p.contains(&(stream as u32)) && pictures.iter().any(|v| p.contains(v)))
+    };
+    let variants: Vec<Variant> = ictx
+        .streams()
+        .filter(|s| s.parameters().medium() == ff::media::Type::Audio)
+        .filter_map(|s| {
+            let traffic: i64 = s.metadata().get("variant_bitrate")?.parse().ok()?;
+            // SAFETY: the parameters belong to the live stream
+            let measured = unsafe { (*s.parameters().as_ptr()).bit_rate };
+            let sound = if with_picture(s.index()) {
+                measured
+            } else {
+                traffic
+            };
+            Some(Variant {
+                stream: s.index(),
+                sound,
+                traffic,
+            })
+        })
+        .collect();
+    let chosen = match variants.len() {
+        0 | 1 => usual,
+        _ => best_variant(&variants).unwrap_or(usual),
+    };
+    for mut s in ictx.streams_mut() {
+        if s.index() != chosen {
+            // SAFETY: a plain field of the live stream, meant to be set by
+            // the caller
+            unsafe { (*s.as_mut_ptr()).discard = ff::ffi::AVDiscard::AVDISCARD_ALL };
+        }
+    }
+    Some(chosen)
+}
+
 pub fn decode_ffmpeg_lib(
     input: FfmpegInput,
     content_type: Option<&str>,
@@ -156,13 +251,10 @@ pub fn decode_ffmpeg_lib(
             ff::format::input_with_interrupt_and_dictionary(&url, interrupted, opts)
         }
     }
-    .map_err(|e| DecodeError::Probe(e.to_string()))?;
+    .map_err(open_error)?;
 
-    let stream = ictx
-        .streams()
-        .best(ff::media::Type::Audio)
-        .ok_or(DecodeError::NoTrack)?;
-    let stream_index = stream.index();
+    let stream_index = choose_stream(&mut ictx).ok_or(DecodeError::NoTrack)?;
+    let stream = ictx.stream(stream_index).ok_or(DecodeError::NoTrack)?;
     let codec_ctx = ff::codec::context::Context::from_parameters(stream.parameters())
         .map_err(|e| DecodeError::Unsupported(e.to_string()))?;
     let mut decoder = codec_ctx
@@ -387,6 +479,109 @@ mod tests {
         cancel.cancel();
         let summary = playing.join().unwrap().unwrap();
         assert!(summary.frames > 48_000, "{} samples", summary.frames);
+    }
+
+    #[test]
+    fn choosing_a_quality() {
+        let pick = |v: &[(i64, i64)]| {
+            let v: Vec<Variant> = v
+                .iter()
+                .enumerate()
+                .map(|(stream, &(sound, traffic))| Variant {
+                    stream,
+                    sound,
+                    traffic,
+                })
+                .collect();
+            best_variant(&v)
+        };
+        // sound only: the best one
+        assert_eq!(
+            pick(&[(48_000, 48_000), (192_000, 192_000), (96_000, 96_000)]),
+            Some(1)
+        );
+        // the same sound with pictures of three sizes: the smallest
+        assert_eq!(
+            pick(&[
+                (128_000, 5_000_000),
+                (126_000, 400_000),
+                (128_000, 1_200_000)
+            ]),
+            Some(1)
+        );
+        // a poor sound-only variant does not win over good sound
+        assert_eq!(pick(&[(64_000, 64_000), (192_000, 900_000)]), Some(1));
+        // nothing known about the sound
+        assert_eq!(pick(&[(0, 900_000), (0, 300_000)]), Some(1));
+        assert_eq!(pick(&[]), None);
+    }
+
+    /// A station with two qualities: only one may be fetched.
+    #[test]
+    fn hls_fetches_only_what_it_plays() {
+        use std::io::{BufRead, Write};
+        const INIT: &[u8] = include_bytes!("../tests/hls/init.mp4");
+        const SEGMENT: &[u8] = include_bytes!("../tests/hls/segment.m4s");
+        const SEGMENTS: usize = 12;
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/all.m3u8", listener.local_addr().unwrap());
+        let asked: Arc<std::sync::Mutex<Vec<String>>> = Default::default();
+        let asked2 = asked.clone();
+        std::thread::spawn(move || {
+            for mut c in listener.incoming().flatten() {
+                let asked = asked2.clone();
+                std::thread::spawn(move || {
+                    let mut lines = std::io::BufReader::new(c.try_clone().unwrap()).lines();
+                    while let Some(Ok(request)) = lines.next() {
+                        while lines.next().is_some_and(|l| l.is_ok_and(|l| !l.is_empty())) {}
+                        let path = request.split(' ').nth(1).unwrap_or_default().to_string();
+                        let body = if path == "/all.m3u8" {
+                            let mut list = "#EXTM3U\n#EXT-X-VERSION:7\n".to_string();
+                            for (name, rate) in [("low", 48_000), ("high", 192_000)] {
+                                list.push_str(&format!(
+                                    "#EXT-X-STREAM-INF:BANDWIDTH={rate},CODECS=\"mp4a.40.2\"\n\
+                                     {name}/list.m3u8\n"
+                                ));
+                            }
+                            list.into_bytes()
+                        } else if path.ends_with("list.m3u8") {
+                            let mut list = "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:1\n\
+                                #EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-MAP:URI=\"init.mp4\"\n"
+                                .to_string();
+                            for i in 0..SEGMENTS {
+                                list.push_str(&format!("#EXTINF:1.0,\nseg{i}.m4s\n"));
+                            }
+                            list.push_str("#EXT-X-ENDLIST\n");
+                            list.into_bytes()
+                        } else if path.ends_with("init.mp4") {
+                            INIT.to_vec()
+                        } else {
+                            SEGMENT.to_vec()
+                        };
+                        asked.lock().unwrap().push(path);
+                        let head = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n",
+                            body.len()
+                        );
+                        if c.write_all(head.as_bytes()).is_err() || c.write_all(&body).is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        let mut sink = |_: DecodeOut<'_>| true;
+        decode_ffmpeg_lib(FfmpegInput::Url(url), None, 48_000, None, &mut sink).unwrap();
+        let asked = asked.lock().unwrap();
+        let count = |name: &str| {
+            let segments = asked
+                .iter()
+                .filter(|p| p.starts_with(name) && p.ends_with(".m4s"));
+            segments.count()
+        };
+        assert_eq!(count("/high/"), SEGMENTS, "{asked:?}");
+        // a few at the start, while FFmpeg looks at what there is
+        assert!(count("/low/") < SEGMENTS / 2, "{asked:?}");
     }
 
     /// 44.1 kHz in, 48 kHz out: every second of the stream must give a full

@@ -8,9 +8,9 @@ use std::time::Duration;
 use radiopyra_net::http::{self, RequestOptions};
 use rusqlite::{Connection, params};
 
-use crate::FORMAT_VERSION;
 use crate::model::{RbStation, Station};
 use crate::util::now_rfc3339;
+use crate::{FORMAT_VERSION, address};
 
 #[derive(Debug, thiserror::Error)]
 pub enum BuildError {
@@ -153,7 +153,8 @@ pub fn clean(raw: Vec<RbStation>) -> (Vec<Station>, CleanReport) {
             continue;
         }
         let url_alt = (is_http(&resolved) && resolved != play_url).then_some(resolved.clone());
-        let key = dedupe_key(if url_alt.is_some() {
+        let (countrycode, country) = country(&r.countrycode, &r.country);
+        let key = address::key(if url_alt.is_some() {
             &resolved
         } else {
             &play_url
@@ -170,8 +171,8 @@ pub fn clean(raw: Vec<RbStation>) -> (Vec<Station>, CleanReport) {
             homepage: non_empty(clean_text(&r.homepage)).filter(|u| is_http(u)),
             favicon: non_empty(clean_text(&r.favicon)).filter(|u| is_http(u)),
             tags: normalize_list(&r.tags),
-            country: clean_text(&r.country),
-            countrycode: r.countrycode.trim().to_ascii_uppercase(),
+            country,
+            countrycode,
             state: non_empty(clean_text(&r.state)),
             language: normalize_list(&r.language),
             codec: non_empty(r.codec.trim().to_ascii_uppercase()).filter(|c| c != "UNKNOWN"),
@@ -262,33 +263,15 @@ fn normalize_list(s: &str) -> String {
         .join(",")
 }
 
-/// Key for detecting the same stream listed twice: scheme-less, lower-case
-/// host, no trailing slash, no tracking parameters.
-fn dedupe_key(url: &str) -> String {
-    let Ok(mut u) = url::Url::parse(url) else {
-        return url.to_ascii_lowercase();
-    };
-    let pairs: Vec<(String, String)> = u
-        .query_pairs()
-        .filter(|(k, _)| {
-            let k = k.to_ascii_lowercase();
-            !(k == "ref"
-                || k.starts_with("utm_")
-                || k == "aw_0_req.gdpr"
-                || k == "listening-from-radio-garden")
-        })
-        .map(|(k, v)| (k.into_owned(), v.into_owned()))
-        .collect();
-    if pairs.is_empty() {
-        u.set_query(None);
-    } else {
-        u.query_pairs_mut().clear().extend_pairs(pairs);
-    }
-    let host = u.host_str().unwrap_or("").to_ascii_lowercase();
-    let port = u.port().map(|p| format!(":{p}")).unwrap_or_default();
-    let path = u.path().trim_end_matches('/');
-    let query = u.query().map(|q| format!("?{q}")).unwrap_or_default();
-    format!("{host}{port}{path}{query}")
+/// Country code and name; both empty when the directory says "unknown"
+/// (code `ZZ`) or "the United Nations" (`UN`), which have no name either.
+fn country(code: &str, name: &str) -> (String, String) {
+    let name = clean_text(name);
+    let code = code.trim().to_ascii_uppercase();
+    let known = code.len() == 2
+        && code.bytes().all(|b| b.is_ascii_uppercase())
+        && !matches!(code.as_str(), "ZZ" | "UN" | "XX" | "AA");
+    (if known { code } else { String::new() }, name)
 }
 
 const SCHEMA: &str = r#"
@@ -345,7 +328,7 @@ pub fn write_db(
     write_db_with_min(path, stations, source_note, MIN_STATIONS)
 }
 
-pub(crate) fn write_db_with_min(
+pub fn write_db_with_min(
     path: &Path,
     stations: &[Station],
     source_note: &str,
@@ -438,7 +421,8 @@ fn facets(stations: &[Station]) -> Vec<(&'static str, FacetMap)> {
     let mut language = FacetMap::new();
     let mut codec = FacetMap::new();
     for s in stations {
-        if !s.countrycode.is_empty() {
+        // one without a name would be an empty line in the list
+        if !s.countrycode.is_empty() && !s.country.is_empty() {
             let e = country
                 .entry(s.countrycode.clone())
                 .or_insert((s.country.clone(), 0));
@@ -512,14 +496,38 @@ mod tests {
     }
 
     #[test]
+    fn stations_without_a_country() {
+        let mut raw = vec![
+            rb("a", "A", "https://a.example/", 1),
+            rb("b", "B", "https://b.example/", 1),
+            rb("c", "C", "https://c.example/", 1),
+            rb("d", "D", "https://d.example/", 1),
+        ];
+        for (r, (code, name)) in
+            raw.iter_mut()
+                .zip([("ZZ", ""), ("UN", ""), (" pl ", "Poland"), ("", "")])
+        {
+            r.countrycode = code.into();
+            r.country = name.into();
+        }
+        let (out, _) = clean(raw);
+        let mut codes: Vec<_> = out.iter().map(|s| s.countrycode.as_str()).collect();
+        codes.sort();
+        assert_eq!(codes, ["", "", "", "PL"]);
+        let countries = &facets(&out)[0].1;
+        assert_eq!(countries.len(), 1);
+        assert_eq!(countries["PL"], ("Poland".to_string(), 1));
+    }
+
+    #[test]
     fn dedupe_keys() {
         assert_eq!(
-            dedupe_key("https://A.example:8000/x/?utm_source=a&b=1"),
+            address::key("https://A.example:8000/x/?utm_source=a&b=1"),
             "a.example:8000/x?b=1"
         );
         assert_eq!(
-            dedupe_key("http://a.example/x"),
-            dedupe_key("https://a.example/x/")
+            address::key("http://a.example/x"),
+            address::key("https://a.example/x/")
         );
     }
 }

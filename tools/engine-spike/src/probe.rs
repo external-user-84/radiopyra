@@ -208,6 +208,7 @@ fn probe_one(
                         reader = Box::new(IcyReader::new(
                             reader,
                             mi,
+                            Default::default(),
                             Box::new(move |m| {
                                 if let (Some(t), Ok(mut s)) = (m.stream_title, ts.lock())
                                     && s.is_empty()

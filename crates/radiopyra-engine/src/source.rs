@@ -134,7 +134,7 @@ fn open_inner(
         }
         let mut text = head;
         resp.body.take(MAX_PLAYLIST_BYTES).read_to_end(&mut text)?;
-        let text = crate::icy::decode_text(&text);
+        let text = crate::icy::decode_text(&text, Default::default());
         let entries = playlist::parse(kind, &text, &resp.url);
         if entries.is_empty() {
             return Err(SourceError::EmptyPlaylist);

@@ -8,7 +8,8 @@
 //! 3. Decompress to `fresh.pyra.unpacked`, check SHA-256 again, open it, run
 //!    `PRAGMA quick_check` and compare the station count with the manifest.
 //!    Only then does it become `fresh.pyra.new`: the program may be closed
-//!    at any moment, and what has that name is installed on the next start.
+//!    at any moment, and what has that name is installed, at the latest on
+//!    the next start.
 //! 4. [`install_pending`] swaps it in. On Windows an open database cannot be
 //!    replaced, so the app calls it when the database is closed (at start-up
 //!    or after closing its connection). The previous file is kept as
@@ -125,7 +126,7 @@ pub fn check_and_download(
             return Ok(UpdateOutcome::UpToDate { version: current });
         }
     }
-    // already downloaded and waiting for the next start: nothing to fetch
+    // already downloaded and waiting to be installed: nothing to fetch
     let new_db = cfg.dir.join(format!("{DB_FILE}.new"));
     if is_whole(&new_db).unwrap_or(false)
         && StationDb::open(&new_db)
@@ -437,7 +438,7 @@ mod tests {
         assert_eq!(names(), ["fresh.pyra", "fresh.pyra.new"]);
         assert!(is_whole(&dir.join("fresh.pyra.new")).unwrap());
 
-        // waiting for the next start: not fetched again
+        // waiting to be installed: not fetched again
         let stored = fs::read(&packed.file_path).unwrap();
         fs::write(&packed.file_path, "something else").unwrap();
         assert!(done(check_and_download(&cfg, None).unwrap()));

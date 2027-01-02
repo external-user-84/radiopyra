@@ -5,7 +5,6 @@
 //! `piwnica.pyra`. The settings only remember which proxy it belongs to.
 
 use radiopyra_app::piwnica::Piwnica;
-use radiopyra_engine::http::HttpError;
 use radiopyra_engine::proxy::{self, Proxy, ProxyKind, ProxyMode};
 use radiopyra_engine::system_proxy;
 use slint::ComponentHandle;
@@ -200,21 +199,6 @@ pub fn apply(main: &MainWindow, choice: Choice, password: String) -> Result<(), 
     Ok(())
 }
 
-/// What to do about a playback error, if the proxy is the trouble.
-pub fn explain(error: &str) -> Option<String> {
-    if error == HttpError::ProxyLogin.to_string() {
-        Some(tr!(
-            "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-        ))
-    } else if error.starts_with("proxy: cannot connect") {
-        Some(tr!(
-            "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-        ))
-    } else {
-        None
-    }
-}
-
 /// What "as in the system" means at the moment.
 pub fn system_text() -> String {
     let s = system_proxy::current();
@@ -243,14 +227,6 @@ pub fn system_text() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn errors_with_advice() {
-        assert!(explain(&HttpError::ProxyLogin.to_string()).is_some());
-        let away = HttpError::Proxy("cannot connect: proxy:1: refused".into());
-        assert!(explain(&away.to_string()).is_some());
-        assert!(explain("cannot connect: DNS radio.example").is_none());
-    }
 
     #[test]
     fn typed_addresses() {

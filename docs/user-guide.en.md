@@ -28,15 +28,19 @@ The "Welcome to RadioPyra" window opens in the system's language and asks for th
 
 To play a station that is not in the database, drop a `.m3u`, `.pls`, `.asx` or `.url` file on the window, or copy its address and choose Clipboard → "Play the stream URL from the clipboard". "Add a new station" keeps it for good.
 
+When a station breaks off, the program keeps reconnecting for about an hour; without internet it waits until the connection is back. The station database is refreshed every night, also in the running program: the music plays on and the list stays where it was.
+
 ## Favorites
 
 The heart at the bottom opens your favorites. There you add or remove the playing station, change its place in the list and move it to a group. Moving a station up or down turns alphabetical sorting off; turn it back on in Options → Advanced, where you can also export and import the list.
+
+**A sad potato** next to a favorite means that the station is no longer in the database. It may have stopped broadcasting, but not always. When you remove it, the program offers "Play and check": if the station plays, the sad potato goes away. This does not concern your own stations, which never were in the database.
 
 ## Recording
 
 The red circle starts and stops a recording. By default the sound is saved exactly as the station sends it, split into files by song title, from the start of the current song. Options → Recording sets the folder, skips ads and repeats, or saves to MP3.
 
-HLS stations can only be recorded to MP3. Splitting into songs works when the station sends titles.
+HLS stations are always saved as MP3. Splitting into songs works when the station sends titles. When a station drops out for a moment, recording goes on by itself in a new file.
 
 Recordings are for your own use; what else you may do with them depends on the copyright law in your country.
 

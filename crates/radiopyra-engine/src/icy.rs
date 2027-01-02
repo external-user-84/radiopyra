@@ -8,6 +8,7 @@ use std::io::{self, Read};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct IcyMetadata {
+    /// Empty when the station says that nothing (with a title) is on.
     pub stream_title: Option<String>,
     pub stream_url: Option<String>,
 }
@@ -18,16 +19,18 @@ pub type MetaCallback = Box<dyn FnMut(IcyMetadata) + Send>;
 pub struct IcyReader<R: Read> {
     inner: R,
     metaint: usize,
+    page: CodePage,
     until_meta: usize,
     last_raw: Vec<u8>,
     on_meta: MetaCallback,
 }
 
 impl<R: Read> IcyReader<R> {
-    pub fn new(inner: R, metaint: usize, on_meta: MetaCallback) -> Self {
+    pub fn new(inner: R, metaint: usize, page: CodePage, on_meta: MetaCallback) -> Self {
         Self {
             inner,
             metaint,
+            page,
             until_meta: metaint,
             last_raw: Vec::new(),
             on_meta,
@@ -43,7 +46,7 @@ impl<R: Read> IcyReader<R> {
             self.inner.read_exact(&mut block)?;
             // Servers repeat the same block; only report changes.
             if block != self.last_raw {
-                let meta = parse_metadata(&block);
+                let meta = parse_metadata(&block, self.page);
                 self.last_raw = block;
                 (self.on_meta)(meta);
             }
@@ -72,12 +75,84 @@ impl<R: Read> Read for IcyReader<R> {
     }
 }
 
-/// Decode metadata text: UTF-8 when valid, otherwise Windows-1252/Latin-1,
-/// which is what most old servers actually send.
-pub fn decode_text(bytes: &[u8]) -> String {
+/// What a station that does not send UTF-8 most likely means by bytes
+/// above 127: the Windows code page of its country.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum CodePage {
+    /// Western European (1252), also what most old servers send.
+    #[default]
+    Western,
+    /// Central European (1250).
+    Central,
+    /// Cyrillic (1251).
+    Cyrillic,
+    /// Greek (1253).
+    Greek,
+    /// Turkish (1254).
+    Turkish,
+}
+
+impl CodePage {
+    /// For a country code such as "HU".
+    pub fn of_country(code: &str) -> Self {
+        match code {
+            "PL" | "CZ" | "SK" | "HU" | "RO" | "HR" | "SI" | "BA" | "RS" | "ME" | "AL" => {
+                Self::Central
+            }
+            "RU" | "UA" | "BG" | "BY" | "MK" | "KZ" | "KG" => Self::Cyrillic,
+            "GR" | "CY" => Self::Greek,
+            "TR" => Self::Turkish,
+            _ => Self::Western,
+        }
+    }
+
+    fn decode(self, b: u8) -> char {
+        let table = match self {
+            _ if b < 0x80 => return char::from(b),
+            Self::Western => return cp1252(b),
+            Self::Central => CP1250,
+            Self::Cyrillic => CP1251,
+            Self::Greek => CP1253,
+            Self::Turkish => CP1254,
+        };
+        table
+            .chars()
+            .nth(usize::from(b - 0x80))
+            .unwrap_or(char::REPLACEMENT_CHARACTER)
+    }
+}
+
+// Characters of the bytes 0x80..=0xFF.
+#[rustfmt::skip]
+const CP1250: &str = "\
+    €�‚�„…†‡�‰Š‹ŚŤŽŹ�‘’“”•–—�™š›śťžź\
+    \u{a0}ˇ˘Ł¤Ą¦§¨©Ş«¬\u{ad}®Ż°±˛ł´µ¶·¸ąş»Ľ˝ľż\
+    ŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢß\
+    ŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
+#[rustfmt::skip]
+const CP1251: &str = "\
+    ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—�™љ›њќћџ\
+    \u{a0}ЎўЈ¤Ґ¦§Ё©Є«¬\u{ad}®Ї°±Ііґµ¶·ё№є»јЅѕї\
+    АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ\
+    абвгдежзийклмнопрстуфхцчшщъыьэюя";
+#[rustfmt::skip]
+const CP1253: &str = "\
+    €�‚ƒ„…†‡�‰�‹�����‘’“”•–—�™�›����\
+    \u{a0}΅Ά£¤¥¦§¨©�«¬\u{ad}®―°±²³΄µ¶·ΈΉΊ»Ό½ΎΏ\
+    ΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ�ΣΤΥΦΧΨΩΪΫάέήί\
+    ΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ�";
+#[rustfmt::skip]
+const CP1254: &str = "\
+    €�‚ƒ„…†‡ˆ‰Š‹Œ����‘’“”•–—˜™š›œ��Ÿ\
+    \u{a0}¡¢£¤¥¦§¨©ª«¬\u{ad}®¯°±²³´µ¶·¸¹º»¼½¾¿\
+    ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏĞÑÒÓÔÕÖ×ØÙÚÛÜİŞß\
+    àáâãäåæçèéêëìíîïğñòóôõö÷øùúûüışÿ";
+
+/// Decode text from a radio server: UTF-8 when valid, otherwise `page`.
+pub fn decode_text(bytes: &[u8], page: CodePage) -> String {
     match std::str::from_utf8(bytes) {
         Ok(s) => s.to_string(),
-        Err(_) => bytes.iter().map(|&b| cp1252(b)).collect(),
+        Err(_) => bytes.iter().map(|&b| page.decode(b)).collect(),
     }
 }
 
@@ -93,12 +168,12 @@ fn cp1252(b: u8) -> char {
     }
 }
 
-pub fn parse_metadata(block: &[u8]) -> IcyMetadata {
+pub fn parse_metadata(block: &[u8], page: CodePage) -> IcyMetadata {
     let end = block.iter().position(|&b| b == 0).unwrap_or(block.len());
-    let text = decode_text(&block[..end]);
+    let text = decode_text(&block[..end], page);
     IcyMetadata {
         stream_title: field(&text, "StreamTitle"),
-        stream_url: field(&text, "StreamUrl"),
+        stream_url: field(&text, "StreamUrl").filter(|u| !u.is_empty()),
     }
 }
 
@@ -111,8 +186,9 @@ fn field(text: &str, key: &str) -> Option<String> {
         .find("';")
         .or_else(|| rest.rfind('\''))
         .unwrap_or(rest.len());
-    let v = rest[..end].trim();
-    (!v.is_empty()).then(|| v.to_string())
+    // some stations write titles the way web pages do: &amp; &#1056;
+    let v = radiopyra_net::text::unescape(&rest[..end]);
+    Some(v.trim().to_string())
 }
 
 #[cfg(test)]
@@ -139,6 +215,7 @@ mod tests {
         let mut r = IcyReader::new(
             Cursor::new(data),
             metaint,
+            CodePage::Western,
             Box::new(move |m| s2.lock().unwrap().push(m.stream_title)),
         );
         let mut out = Vec::new();
@@ -150,9 +227,35 @@ mod tests {
         );
     }
 
+    fn title(block: &[u8], country: &str) -> Option<String> {
+        parse_metadata(block, CodePage::of_country(country)).stream_title
+    }
+
     #[test]
-    fn latin1_fallback() {
-        let m = parse_metadata(b"StreamTitle='Caf\xe9 \x96 Ol\xe9';\0\0");
-        assert_eq!(m.stream_title.as_deref(), Some("Café – Olé"));
+    fn titles_that_are_not_utf8() {
+        for (country, bytes, text) in [
+            ("FR", &b"Caf\xe9 \x96 Ol\xe9"[..], "Café – Olé"),
+            ("", b"Caf\xe9", "Café"),
+            ("HU", b"Es\xf5 \xfbr", "Eső űr"),
+            ("PL", b"\xafycie \x9cni si\xea", "Życie śni się"),
+            ("RU", b"\xca\xe8\xed\xee", "Кино"),
+            ("GR", b"\xc1\xe8\xde\xed\xe1", "Αθήνα"),
+            ("TR", b"\xdeark\xfd", "Şarkı"),
+        ] {
+            let block = [b"StreamTitle='", bytes, b"';\0\0"].concat();
+            assert_eq!(title(&block, country).as_deref(), Some(text), "{country}");
+        }
+        // UTF-8 is recognised whatever the country
+        let block = "StreamTitle='Eső űr';".as_bytes();
+        assert_eq!(title(block, "RU").as_deref(), Some("Eső űr"));
+    }
+
+    #[test]
+    fn titles_with_entities_and_without_text() {
+        let m = b"StreamTitle='&#1056;&#1072;&#1076;&#1080;&#1086; &amp; Co';StreamUrl='';";
+        assert_eq!(title(m, "").as_deref(), Some("Радио & Co"));
+        assert_eq!(parse_metadata(m, CodePage::Western).stream_url, None);
+        assert_eq!(title(b"StreamTitle='';\0", "").as_deref(), Some(""));
+        assert_eq!(title(b"StreamUrl='http://a';\0", ""), None);
     }
 }

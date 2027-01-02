@@ -203,9 +203,9 @@ msgstr "Omzetten naar MP3, kwaliteit (kbps):"
 msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
 msgstr "Het geluid wordt omgezet naar MP3 met tags (artiest, titel, zender). Dat werkt bij elke zender, ook bij HLS, maar kost een beetje rekenkracht en kwaliteit."
 
-#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
-msgstr "De stream wordt onveranderd opgeslagen (MP3/AAC/OGG – zoals de zender hem uitzendt): beste kwaliteit, geen rekenkracht nodig. HLS-zenders kun je zo niet opnemen – zet daarvoor het omzetten naar MP3 aan."
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be saved this way, so they are encoded to MP3 at 192 kb/s.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s."
+msgstr "De stream wordt onveranderd opgeslagen (MP3/AAC/OGG – zoals de zender hem uitzendt): beste kwaliteit, geen rekenkracht nodig. HLS-zenders kunnen zo niet worden opgeslagen en worden daarom omgezet naar MP3 met 192 kb/s."
 
 #. Sleep timer: fade out over the last 30 s
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
@@ -239,6 +239,10 @@ msgstr "Importeren"
 msgid "Usuń wszystkie"
 msgstr "Alles verwijderen"
 
+#. A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. Play it to find out – when it plays, the sad potato goes away.
+msgid "Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie."
+msgstr "Een verdrietige aardappel naast een favoriet: de zender staat niet meer in de database en is misschien gestopt. Start hem om dat te controleren – zodra hij speelt, verdwijnt de verdrietige aardappel."
+
 #. Audio
 msgid "Audio"
 msgstr "Audio"
@@ -247,9 +251,9 @@ msgstr "Audio"
 msgid "Urządzenie wyjściowe:"
 msgstr "Uitvoerapparaat:"
 
-#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
-msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
-msgstr "Een ander apparaat geldt vanaf de volgende keer dat je een zender start. Als het gekozen apparaat wordt losgekoppeld, gaat het geluid naar het standaardapparaat van het systeem."
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the station goes on playing through the default system device.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."
+msgstr "Een ander apparaat geldt vanaf de volgende keer dat je een zender start. Als het gekozen apparaat wordt losgekoppeld, speelt de zender verder via het standaardapparaat van het systeem."
 
 #. Network
 msgid "Sieć"
@@ -390,6 +394,18 @@ msgstr "Nieuwe groep favorieten"
 #. Group name:
 msgid "Nazwa grupy:"
 msgstr "Groepsnaam:"
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "Uit favorieten verwijderen"
+
+#. This station is no longer in the database, but it may still be broadcasting. Play it and check before you remove it.
+msgid "Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz."
+msgstr "Deze zender staat niet meer in de database, maar zendt misschien nog uit. Start hem en controleer dat voordat je hem verwijdert."
+
+#. Play and check
+msgid "Włącz i sprawdź"
+msgstr "Starten en controleren"
 
 #. Song history
 msgid "Historia utworów"
@@ -562,10 +578,6 @@ msgstr "Details"
 #. Add a new station
 msgid "Dodaj nową radiostację"
 msgstr "Nieuwe zender toevoegen"
-
-#. Remove from favorites
-msgid "Usuń z ulubionych"
-msgstr "Uit favorieten verwijderen"
 
 #. Add to favorites
 msgid "Dodaj do ulubionych"
@@ -803,6 +815,10 @@ msgstr "Alternatief adres"
 msgid "Usuń radiostację"
 msgstr "Zender verwijderen"
 
+#. This station is no longer in the database
+msgid "Tej stacji nie ma już w bazie"
+msgstr "Deze zender staat niet meer in de database"
+
 #. Buffer: {}%
 msgid "Bufor: {}%"
 msgstr "Buffer: {}%"
@@ -975,9 +991,9 @@ msgstr "Overgenomen uit RadioSure: favorieten ({f}), geschiedenis ({h})"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "Overgenomen uit RadioSure: favorieten ({f}), geschiedenis ({h}), eigen zenders ({o})"
 
-#. not in the database
-msgid "poza bazą"
-msgstr "niet in de database"
+#. This station still broadcasts – it stays in your favorites.
+msgid "Ta stacja nadal nadaje – zostaje w ulubionych."
+msgstr "Deze zender zendt nog uit – hij blijft in je favorieten."
 
 #. Playing
 msgid "Odtwarzanie"
@@ -1039,17 +1055,9 @@ msgstr "Speelt nu (00:00)"
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "Gestopt na het nummer (slaaptimer)"
 
-#. Error: {e}
-msgid "Błąd: {e}"
-msgstr "Fout: {e}"
-
-#. Error
-msgid "Błąd"
-msgstr "Fout"
-
-#. Nothing is playing.
-msgid "Nic nie jest odtwarzane."
-msgstr "Er speelt nu niets."
+#. Recording will start when the station plays
+msgid "Nagrywanie ruszy, gdy stacja zagra"
+msgstr "Opname begint zodra de zender speelt"
 
 #. Recording: {e}
 msgid "Nagrywanie: {e}"
@@ -1062,6 +1070,14 @@ msgstr "Opgeslagen: {name}"
 #. Stopped (sleep timer)
 msgid "Zatrzymano (wyłącznik czasowy)"
 msgstr "Gestopt (slaaptimer)"
+
+#. No network – waiting for it
+msgid "Brak sieci – czekam, aż wróci"
+msgstr "Geen netwerk – wachten tot het terug is"
+
+#. No connection – trying every 30 s
+msgid "Brak połączenia – próbuję co 30 s"
+msgstr "Geen verbinding – elke 30 s een poging"
 
 #. Reconnecting ({attempt}/{max})…
 msgid "Ponowne łączenie ({attempt}/{max})…"
@@ -1083,14 +1099,6 @@ msgstr "Proxy: vul de server en de poort in."
 msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
 msgstr "Het proxywachtwoord kon niet in het systeem worden opgeslagen. Het werkt tot je het programma afsluit."
 
-#. Error: the proxy server did not accept the user name or password. Check Options → Network.
-msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-msgstr "Fout: de proxyserver accepteert de gebruikersnaam of het wachtwoord niet. Controleer Opties → Netwerk."
-
-#. Error: cannot reach the proxy server. Check Options → Network.
-msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-msgstr "Fout: de proxyserver is niet bereikbaar. Controleer Opties → Netwerk."
-
 #. No proxy is set in the system now.
 msgid "Teraz w systemie nie ma ustawionego proxy."
 msgstr "In het systeem is nu geen proxy ingesteld."
@@ -1106,6 +1114,50 @@ msgstr "Het systeem gebruikt een configuratiescript (PAC), dat RadioPyra hier ni
 #. In the system now: {proxy}
 msgid "Teraz w systemie: {proxy}"
 msgstr "Nu in het systeem: {proxy}"
+
+#. Cannot reach the station
+msgid "Brak połączenia ze stacją"
+msgstr "Geen verbinding met de zender"
+
+#. No station at this address any more ({code})
+msgid "Pod tym adresem nie ma już stacji ({code})"
+msgstr "Geen zender meer op dit adres ({code})"
+
+#. The station’s server refused ({code})
+msgid "Serwer stacji odmówił ({code})"
+msgstr "De server van de zender weigert ({code})"
+
+#. Cannot connect to the station securely
+msgid "Nie da się bezpiecznie połączyć ze stacją"
+msgstr "Geen veilige verbinding met de zender"
+
+#. There is no radio at this address
+msgid "Pod tym adresem nie ma radia"
+msgstr "Op dit adres is geen radio"
+
+#. Unsupported audio format
+msgid "Nieobsługiwany format dźwięku"
+msgstr "Audioformaat niet ondersteund"
+
+#. The sound device does not work
+msgid "Nie działa urządzenie dźwiękowe"
+msgstr "Het geluidsapparaat werkt niet"
+
+#. The station stopped broadcasting
+msgid "Stacja przerwała nadawanie"
+msgstr "De zender is gestopt met uitzenden"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Fout: de proxyserver is niet bereikbaar. Controleer Opties → Netwerk."
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Fout: de proxyserver accepteert de gebruikersnaam of het wachtwoord niet. Controleer Opties → Netwerk."
+
+#. Could not play the station
+msgid "Nie udało się włączyć stacji"
+msgstr "De zender kon niet worden gestart"
 
 #. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."

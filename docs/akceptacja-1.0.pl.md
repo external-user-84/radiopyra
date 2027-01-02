@@ -110,6 +110,8 @@ Import do pustego `piwnica.pyra` porównany pole po polu z plikiem (adres, nazwa
 
 Przegląd z 2026-12-13 znalazł 17 brakujących lub niepełnych wymagań **M** i tylko 7 z 14 wymagań **S** (50%). Wszystkie braki M są uzupełnione, a S działa teraz 14 z 14.
 
+**Sprostowanie (2027-01-02).** Ponowne porównanie z kodem pokazało dwa niepełne wymagania M. F2.5: program nie czekał na powrót sieci, tylko poddawał się po 5 próbach (poprawione tego dnia, D24). F3.1: tytuły działają tylko z ICY, a stacje HLS (ID3) i Ogg/Vorbis pokazują samą nazwę stacji (**do zrobienia**).
+
 Decyzje zmieniające wymagania: D9 (klasyczne okno: kolumny Tytuł/Kraj/Typ/Język, F1.4, F7.1), D10 (gettext zamiast Fluent, F8.2), D13 (nagrania HLS przez przekodowanie do MP3, F5.2; F11.2 usunięte), D15 (filtry pod przyciskiem, kolejność ulubionych przez „Przenieś wyżej/niżej”, bez koloru akcentu).
 
 ### Uzupełnione wymagania M

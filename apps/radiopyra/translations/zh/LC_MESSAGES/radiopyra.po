@@ -203,9 +203,9 @@ msgstr "转码为 MP3，音质 (kb/s)："
 msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
 msgstr "录音会编码为 MP3，并写入标签（歌手、歌名、电台）。适用于所有电台，包括 HLS 电台，但会占用少量 CPU，音质也略有损失。"
 
-#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3.
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
-msgstr "按电台播出的格式（MP3/AAC/OGG）直接保存音频流，不重新编码：音质最好，不占用 CPU。HLS 电台无法用这种方式录制，请启用“转码为 MP3”。"
+#. The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be saved this way, so they are encoded to MP3 at 192 kb/s.
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s."
+msgstr "按电台播出的格式（MP3/AAC/OGG）直接保存音频流，不重新编码：音质最好，不占用 CPU。HLS 电台无法用这种方式保存，因此会编码为 192 kb/s 的 MP3。"
 
 #. Sleep timer: fade out over the last 30 s
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
@@ -239,6 +239,10 @@ msgstr "导入"
 msgid "Usuń wszystkie"
 msgstr "全部删除"
 
+#. A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. Play it to find out – when it plays, the sad potato goes away.
+msgid "Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie."
+msgstr "收藏的电台旁出现伤心的土豆：该电台已不在数据库中，可能已停播。播放一下即可确认，只要能播放，伤心的土豆就会消失。"
+
 #. Audio
 msgid "Audio"
 msgstr "音频"
@@ -247,9 +251,9 @@ msgstr "音频"
 msgid "Urządzenie wyjściowe:"
 msgstr "输出设备："
 
-#. A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used.
-msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
-msgstr "更改设备后，下次播放电台时生效。如果所选设备断开连接，将使用系统默认设备。"
+#. A new device is used from the next time a station starts. If the chosen device is disconnected, the station goes on playing through the default system device.
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."
+msgstr "更改设备后，下次播放电台时生效。如果所选设备断开连接，电台会通过系统默认设备继续播放。"
 
 #. Network
 msgid "Sieć"
@@ -390,6 +394,18 @@ msgstr "新建收藏分组"
 #. Group name:
 msgid "Nazwa grupy:"
 msgstr "分组名称："
+
+#. Remove from favorites
+msgid "Usuń z ulubionych"
+msgstr "取消收藏"
+
+#. This station is no longer in the database, but it may still be broadcasting. Play it and check before you remove it.
+msgid "Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz."
+msgstr "该电台已不在数据库中，但可能仍在播出。取消收藏前，请先播放确认。"
+
+#. Play and check
+msgid "Włącz i sprawdź"
+msgstr "播放并确认"
 
 #. Song history
 msgid "Historia utworów"
@@ -562,10 +578,6 @@ msgstr "详细信息"
 #. Add a new station
 msgid "Dodaj nową radiostację"
 msgstr "添加新电台"
-
-#. Remove from favorites
-msgid "Usuń z ulubionych"
-msgstr "取消收藏"
 
 #. Add to favorites
 msgid "Dodaj do ulubionych"
@@ -803,6 +815,10 @@ msgstr "备用地址"
 msgid "Usuń radiostację"
 msgstr "删除电台"
 
+#. This station is no longer in the database
+msgid "Tej stacji nie ma już w bazie"
+msgstr "该电台已不在数据库中"
+
 #. Buffer: {}%
 msgid "Bufor: {}%"
 msgstr "缓冲：{}%"
@@ -975,9 +991,9 @@ msgstr "已从 RadioSure 导入：{f} 个收藏、{h} 条历史记录"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "已从 RadioSure 导入：{f} 个收藏、{h} 条历史记录、{o} 个自定义电台"
 
-#. not in the database
-msgid "poza bazą"
-msgstr "不在数据库中"
+#. This station still broadcasts – it stays in your favorites.
+msgid "Ta stacja nadal nadaje – zostaje w ulubionych."
+msgstr "该电台仍在播出，将保留在收藏中。"
 
 #. Playing
 msgid "Odtwarzanie"
@@ -1039,17 +1055,9 @@ msgstr "正在播放 (00:00)"
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "歌曲结束，已停止（睡眠定时器）"
 
-#. Error: {e}
-msgid "Błąd: {e}"
-msgstr "错误：{e}"
-
-#. Error
-msgid "Błąd"
-msgstr "错误"
-
-#. Nothing is playing.
-msgid "Nic nie jest odtwarzane."
-msgstr "当前没有正在播放的电台。"
+#. Recording will start when the station plays
+msgid "Nagrywanie ruszy, gdy stacja zagra"
+msgstr "电台开始播放后将开始录制"
 
 #. Recording: {e}
 msgid "Nagrywanie: {e}"
@@ -1062,6 +1070,14 @@ msgstr "已保存：{name}"
 #. Stopped (sleep timer)
 msgid "Zatrzymano (wyłącznik czasowy)"
 msgstr "已停止（睡眠定时器）"
+
+#. No network – waiting for it
+msgid "Brak sieci – czekam, aż wróci"
+msgstr "没有网络，正在等待恢复"
+
+#. No connection – trying every 30 s
+msgid "Brak połączenia – próbuję co 30 s"
+msgstr "无法连接，每 30 秒重试一次"
 
 #. Reconnecting ({attempt}/{max})…
 msgid "Ponowne łączenie ({attempt}/{max})…"
@@ -1083,14 +1099,6 @@ msgstr "代理：请输入服务器和端口。"
 msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
 msgstr "系统无法保存代理密码。密码仅在退出程序前有效。"
 
-#. Error: the proxy server did not accept the user name or password. Check Options → Network.
-msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-msgstr "错误：代理服务器拒绝了用户名或密码。请检查“选项 → 网络”。"
-
-#. Error: cannot reach the proxy server. Check Options → Network.
-msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-msgstr "错误：无法连接代理服务器。请检查“选项 → 网络”。"
-
 #. No proxy is set in the system now.
 msgid "Teraz w systemie nie ma ustawionego proxy."
 msgstr "系统当前没有设置代理。"
@@ -1106,6 +1114,50 @@ msgstr "系统使用自动配置脚本 (PAC)，RadioPyra 在此系统上不支�
 #. In the system now: {proxy}
 msgid "Teraz w systemie: {proxy}"
 msgstr "系统当前设置：{proxy}"
+
+#. Cannot reach the station
+msgid "Brak połączenia ze stacją"
+msgstr "无法连接电台"
+
+#. No station at this address any more ({code})
+msgid "Pod tym adresem nie ma już stacji ({code})"
+msgstr "该地址已没有电台（{code}）"
+
+#. The station’s server refused ({code})
+msgid "Serwer stacji odmówił ({code})"
+msgstr "电台服务器拒绝连接（{code}）"
+
+#. Cannot connect to the station securely
+msgid "Nie da się bezpiecznie połączyć ze stacją"
+msgstr "无法安全地连接电台"
+
+#. There is no radio at this address
+msgid "Pod tym adresem nie ma radia"
+msgstr "该地址没有电台节目"
+
+#. Unsupported audio format
+msgid "Nieobsługiwany format dźwięku"
+msgstr "不支持的音频格式"
+
+#. The sound device does not work
+msgid "Nie działa urządzenie dźwiękowe"
+msgstr "声音设备无法工作"
+
+#. The station stopped broadcasting
+msgid "Stacja przerwała nadawanie"
+msgstr "电台已停止播出"
+
+#. Error: cannot reach the proxy server. Check Options → Network.
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "错误：无法连接代理服务器。请检查“选项 → 网络”。"
+
+#. Error: the proxy server did not accept the user name or password. Check Options → Network.
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "错误：代理服务器拒绝了用户名或密码。请检查“选项 → 网络”。"
+
+#. Could not play the station
+msgid "Nie udało się włączyć stacji"
+msgstr "无法播放电台"
 
 #. RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay.
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."

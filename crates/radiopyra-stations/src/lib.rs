@@ -12,6 +12,7 @@
 //! The user's own data (favourites, history, own stations) lives elsewhere
 //! (`piwnica.pyra`) and is never touched by an update.
 
+pub mod address;
 pub mod build;
 pub mod db;
 pub mod model;

@@ -155,8 +155,8 @@ msgstr "Re-encode to MP3, quality (kb/s):"
 msgid "Dźwięk jest kodowany do MP3 z tagami (wykonawca, tytuł, stacja). Działa dla każdej stacji, także HLS, kosztem odrobiny CPU i jakości."
 msgstr "The sound is encoded to MP3 with tags (artist, title, station). Works for every station, HLS included, at the cost of a little CPU and quality."
 
-msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacji HLS nie da się tak nagrać – włącz przekodowanie do MP3."
-msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be recorded this way – turn on re-encoding to MP3."
+msgid "Strumień zapisywany jest bez ponownego kodowania (MP3/AAC/OGG – jak nadaje stacja): najlepsza jakość, zero CPU. Stacje HLS nie dają się tak zapisać, więc są kodowane do MP3 192 kb/s."
+msgstr "The stream is saved without re-encoding (MP3/AAC/OGG – as the station broadcasts it): best quality, no CPU. HLS stations cannot be saved this way, so they are encoded to MP3 at 192 kb/s."
 
 msgid "Wyłącznik czasowy: stopniowo ściszaj przez ostatnie 30 s"
 msgstr "Sleep timer: fade out over the last 30 s"
@@ -182,14 +182,17 @@ msgstr "Import"
 msgid "Usuń wszystkie"
 msgstr "Delete all"
 
+msgid "Smutna pyra przy ulubionej stacji: nie ma jej już w bazie, więc możliwe, że przestała nadawać. Włącz ją, żeby sprawdzić – gdy zagra, smutna pyra zniknie."
+msgstr "A sad potato next to a favorite station: it is no longer in the database, so it may have stopped broadcasting. Play it to find out – when it plays, the sad potato goes away."
+
 msgid "Audio"
 msgstr "Audio"
 
 msgid "Urządzenie wyjściowe:"
 msgstr "Output device:"
 
-msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, używane jest domyślne urządzenie systemowe."
-msgstr "A new device is used from the next time a station starts. If the chosen device is disconnected, the default system device is used."
+msgid "Zmiana urządzenia obowiązuje od następnego włączenia stacji. Gdy wybrane urządzenie zostanie odłączone, stacja gra dalej przez domyślne urządzenie systemowe."
+msgstr "A new device is used from the next time a station starts. If the chosen device is disconnected, the station goes on playing through the default system device."
 
 msgid "Sieć"
 msgstr "Network"
@@ -294,6 +297,15 @@ msgstr "New favorites group"
 
 msgid "Nazwa grupy:"
 msgstr "Group name:"
+
+msgid "Usuń z ulubionych"
+msgstr "Remove from favorites"
+
+msgid "Tej stacji nie ma już w bazie, ale może nadal nadawać. Włącz ją i sprawdź, zanim ją usuniesz."
+msgstr "This station is no longer in the database, but it may still be broadcasting. Play it and check before you remove it."
+
+msgid "Włącz i sprawdź"
+msgstr "Play and check"
 
 msgid "Historia utworów"
 msgstr "Song history"
@@ -423,9 +435,6 @@ msgstr "Details"
 
 msgid "Dodaj nową radiostację"
 msgstr "Add a new station"
-
-msgid "Usuń z ulubionych"
-msgstr "Remove from favorites"
 
 msgid "Dodaj do ulubionych"
 msgstr "Add to favorites"
@@ -604,6 +613,9 @@ msgstr "Alternative address"
 msgid "Usuń radiostację"
 msgstr "Delete the station"
 
+msgid "Tej stacji nie ma już w bazie"
+msgstr "This station is no longer in the database"
+
 msgid "Bufor: {}%"
 msgstr "Buffer: {}%"
 
@@ -733,8 +745,8 @@ msgstr "Imported from RadioSure: {f} favorites, {h} history entries"
 msgid "Zaimportowano z RadioSure: {f} ulubionych, {h} w historii, {o} własnych stacji"
 msgstr "Imported from RadioSure: {f} favorites, {h} history entries, {o} own stations"
 
-msgid "poza bazą"
-msgstr "not in the database"
+msgid "Ta stacja nadal nadaje – zostaje w ulubionych."
+msgstr "This station still broadcasts – it stays in your favorites."
 
 msgid "Odtwarzanie"
 msgstr "Playing"
@@ -781,14 +793,8 @@ msgstr "Playing (00:00)"
 msgid "Zatrzymano po utworze (wyłącznik czasowy)"
 msgstr "Stopped after the song (sleep timer)"
 
-msgid "Błąd: {e}"
-msgstr "Error: {e}"
-
-msgid "Błąd"
-msgstr "Error"
-
-msgid "Nic nie jest odtwarzane."
-msgstr "Nothing is playing."
+msgid "Nagrywanie ruszy, gdy stacja zagra"
+msgstr "Recording will start when the station plays"
 
 msgid "Nagrywanie: {e}"
 msgstr "Recording: {e}"
@@ -798,6 +804,12 @@ msgstr "Saved: {name}"
 
 msgid "Zatrzymano (wyłącznik czasowy)"
 msgstr "Stopped (sleep timer)"
+
+msgid "Brak sieci – czekam, aż wróci"
+msgstr "No network – waiting for it"
+
+msgid "Brak połączenia – próbuję co 30 s"
+msgstr "No connection – trying every 30 s"
 
 msgid "Ponowne łączenie ({attempt}/{max})…"
 msgstr "Reconnecting ({attempt}/{max})…"
@@ -814,12 +826,6 @@ msgstr "Proxy: enter the server and port."
 msgid "Nie udało się zapisać hasła proxy w systemie. Będzie działać do zamknięcia programu."
 msgstr "The system could not store the proxy password. It will work until you close the program."
 
-msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
-msgstr "Error: the proxy server did not accept the user name or password. Check Options → Network."
-
-msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
-msgstr "Error: cannot reach the proxy server. Check Options → Network."
-
 msgid "Teraz w systemie nie ma ustawionego proxy."
 msgstr "No proxy is set in the system now."
 
@@ -831,6 +837,39 @@ msgstr "The system uses a configuration script (PAC), which RadioPyra does not s
 
 msgid "Teraz w systemie: {proxy}"
 msgstr "In the system now: {proxy}"
+
+msgid "Brak połączenia ze stacją"
+msgstr "Cannot reach the station"
+
+msgid "Pod tym adresem nie ma już stacji ({code})"
+msgstr "No station at this address any more ({code})"
+
+msgid "Serwer stacji odmówił ({code})"
+msgstr "The station’s server refused ({code})"
+
+msgid "Nie da się bezpiecznie połączyć ze stacją"
+msgstr "Cannot connect to the station securely"
+
+msgid "Pod tym adresem nie ma radia"
+msgstr "There is no radio at this address"
+
+msgid "Nieobsługiwany format dźwięku"
+msgstr "Unsupported audio format"
+
+msgid "Nie działa urządzenie dźwiękowe"
+msgstr "The sound device does not work"
+
+msgid "Stacja przerwała nadawanie"
+msgstr "The station stopped broadcasting"
+
+msgid "Błąd: brak połączenia z serwerem proxy. Sprawdź Opcje → Sieć."
+msgstr "Error: cannot reach the proxy server. Check Options → Network."
+
+msgid "Błąd: serwer proxy nie przyjął nazwy lub hasła. Sprawdź Opcje → Sieć."
+msgstr "Error: the proxy server did not accept the user name or password. Check Options → Network."
+
+msgid "Nie udało się włączyć stacji"
+msgstr "Could not play the station"
 
 msgid "RadioPyra pobierze instalator, sprawdzi, czy jest prawdziwy, i uruchomi się ponownie w nowej wersji. Ulubione i ustawienia zostają."
 msgstr "RadioPyra will download the installer, check that it is genuine and restart in the new version. Your favorites and settings stay."

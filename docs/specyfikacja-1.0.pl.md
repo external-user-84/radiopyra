@@ -63,7 +63,7 @@ Zasady, które rozstrzygają spory przy projektowaniu:
 | F2.2 | Głośność (suwak, kółko myszy, klawisze), wyciszenie. Głośność pamiętana między uruchomieniami. | M |
 | F2.3 | **Crossfade** przy zmianie stacji (0–5 s, domyślnie 1,5 s), z możliwością wyłączenia. | M |
 | F2.4 | Status: łączenie / buforowanie (z procentem) / gra / błąd. Czas od startu słuchania. | M |
-| F2.5 | **Automatyczne ponowne łączenie** po zerwaniu (do 5 prób z rosnącą przerwą); przy braku sieci czeka na jej powrót. | M |
+| F2.5 | **Automatyczne ponowne łączenie** po zerwaniu (5 prób z rosnącą przerwą, potem co 30 s przez godzinę); przy braku sieci czeka na jej powrót. | M |
 | F2.6 | Przy błędzie adresu podstawowego próbuje kolejno adresu alternatywnego i dodatkowych źródeł stacji. | M |
 | F2.7 | Wybór urządzenia wyjściowego (lista urządzeń systemu, „domyślne systemowe” śledzi zmiany np. podłączenie słuchawek). | M |
 | F2.8 | **Wyłącznik czasowy**: 5, 10, 15, 30, 45, 60, 90, 120 min lub „po bieżącym utworze”; łagodne wyciszenie przez ostatnie 30 s. | M |

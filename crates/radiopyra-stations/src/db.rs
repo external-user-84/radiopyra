@@ -1,11 +1,12 @@
 //! App side: read-only access and search over `fresh.pyra`.
 
+use std::collections::HashSet;
 use std::path::Path;
 
 use rusqlite::{Connection, OpenFlags, Row, params_from_iter, types::Value};
 
-use crate::FORMAT_VERSION;
 use crate::model::Station;
+use crate::{FORMAT_VERSION, address};
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbError {
@@ -303,21 +304,26 @@ impl StationDb {
         Ok(out)
     }
 
-    /// Stations whose address (`url` or `url_alt`) contains one of
-    /// `parts` (e.g. host names). One pass over the table, at most `limit`.
-    pub fn by_url_parts(&self, parts: &[String], limit: usize) -> Result<Vec<Station>, DbError> {
-        if parts.is_empty() {
+    /// Stations with one of the addresses `urls`, in whatever way each is
+    /// written (see [`address::key`]). Goes once over the whole table.
+    pub fn by_streams(&self, urls: &[String]) -> Result<Vec<Station>, DbError> {
+        if urls.is_empty() {
             return Ok(Vec::new());
         }
-        let cond = (1..=parts.len())
-            .map(|i| format!("instr(s.url, ?{i}) > 0 OR instr(s.url_alt, ?{i}) > 0"))
-            .collect::<Vec<_>>()
-            .join(" OR ");
-        let mut st = self.conn.prepare(&format!(
-            "SELECT {COLUMNS} FROM stations s WHERE {cond} LIMIT {limit}"
-        ))?;
-        let rows = st.query_map(params_from_iter(parts.iter()), row_to_station)?;
-        Ok(rows.collect::<Result<_, _>>()?)
+        let tails: HashSet<String> = urls.iter().map(|u| address::tail(u)).collect();
+        let keys: HashSet<String> = urls.iter().map(|u| address::key(u)).collect();
+        let same =
+            |url: &str| tails.contains(&address::tail(url)) && keys.contains(&address::key(url));
+        let mut ids: Vec<i64> = Vec::new();
+        let mut st = self.conn.prepare("SELECT id, url, url_alt FROM stations")?;
+        let mut rows = st.query([])?;
+        while let Some(r) = rows.next()? {
+            let alt = r.get_ref(2)?.as_str_or_null().unwrap_or_default();
+            if r.get_ref(1)?.as_str().is_ok_and(same) || alt.is_some_and(same) {
+                ids.push(r.get(0)?);
+            }
+        }
+        self.by_ids(&ids)
     }
 
     /// Values for browsing (countries, tags, ...), most common first.

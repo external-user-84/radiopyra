@@ -19,13 +19,16 @@ const PAGE: usize = 200;
 const MAX_CACHED_PAGES: usize = 40;
 
 pub struct StationsModel {
-    db: Rc<StationDb>,
+    /// `None` once [`detach`](Self::detach)ed.
+    db: RefCell<Option<Rc<StationDb>>>,
     /// Database ids of the matches, in display order.
     ids: Vec<i64>,
     count: usize,
     pages: RefCell<HashMap<usize, Rc<Vec<Station>>>>,
     /// URLs of favourite stations (shared with the app, updated in place).
     favs: Rc<RefCell<HashSet<String>>>,
+    /// URLs of those not in the station database.
+    gone: Rc<RefCell<HashSet<String>>>,
     notify: ModelNotify,
     /// Stations shown before the database results (matching the search):
     /// the user's own stations, or the favourites with "only favourites".
@@ -35,11 +38,13 @@ pub struct StationsModel {
 }
 
 impl StationsModel {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         db: Rc<StationDb>,
         text: &str,
         ids: Vec<i64>,
         favs: Rc<RefCell<HashSet<String>>>,
+        gone: Rc<RefCell<HashSet<String>>>,
         own_all: &[Station],
         own_are_mine: bool,
         (sort, descending): (Sort, bool),
@@ -72,11 +77,12 @@ impl StationsModel {
         }
         let count = ids.len() + own.len();
         Self {
-            db,
+            db: RefCell::new(Some(db)),
             ids,
             count,
             pages: RefCell::new(HashMap::new()),
             favs,
+            gone,
             notify: ModelNotify::default(),
             own,
             own_are_mine,
@@ -108,13 +114,31 @@ impl StationsModel {
         }
         let start = (page * PAGE).min(self.ids.len());
         let end = (start + PAGE).min(self.ids.len());
-        let rows = Rc::new(self.db.by_ids(&self.ids[start..end]).ok()?);
+        let db = self.db.borrow().clone()?;
+        let rows = Rc::new(db.by_ids(&self.ids[start..end]).ok()?);
         let mut pages = self.pages.borrow_mut();
         if pages.len() >= MAX_CACHED_PAGES {
             pages.clear();
         }
         pages.insert(page, rows.clone());
         Some(rows)
+    }
+
+    /// Let go of the database file, so that it can be replaced. What was on
+    /// the screen stays there until the next list takes its place.
+    pub fn detach(&self) {
+        *self.db.borrow_mut() = None;
+    }
+
+    /// The row that shows `station`, which may come from an older database.
+    pub fn row_of(&self, station: &Station) -> Option<usize> {
+        if let Some(i) = self.own.iter().position(|s| s.url == station.url) {
+            return Some(i);
+        }
+        let db = self.db.borrow().clone()?;
+        let id = db.by_uuid(&station.uuid).ok()??.id;
+        let i = self.ids.iter().position(|x| *x == id)?;
+        Some(self.own.len() + i)
     }
 
     pub fn station(&self, row: usize) -> Option<Station> {
@@ -138,6 +162,7 @@ fn to_row(s: &Station, fav: bool, own: bool) -> StationRow {
         has_alt: s.url_alt.is_some(),
         fav,
         own,
+        gone: false,
     }
 }
 
@@ -180,7 +205,10 @@ impl Model for StationsModel {
         let favs = self.favs.borrow();
         if row < self.own.len() {
             let s = &self.own[row];
-            return Some(to_row(s, favs.contains(&s.url), self.own_are_mine));
+            return Some(StationRow {
+                gone: self.gone.borrow().contains(&s.url),
+                ..to_row(s, favs.contains(&s.url), self.own_are_mine)
+            });
         }
         let r = row - self.own.len();
         let page = self.page(r / PAGE)?;
